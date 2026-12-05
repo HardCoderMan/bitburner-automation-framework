@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cashCapacity,ramCapacity,threadCapacity,readCapacity} from '../../Core/Resources/resources.js';
+import {createResourceCoordinator} from '../../Core/Resources/coordinator.js';
+test('cash reserve scales from zero and caps',()=>{assert.equal(cashCapacity(0).available,0);assert.equal(cashCapacity(1e6).reserve,1e5);assert.equal(cashCapacity(2e12).reserve,1e11);});
+test('RAM reserve applies only to home',()=>{assert.equal(ramCapacity(64,1,'home').available,0);assert.equal(ramCapacity(256,32,'home').available,96);assert.equal(ramCapacity(64,1,'remote').available,63);});
+test('thread capacity and invalid input',()=>{assert.equal(threadCapacity(10,2.4),4);assert.throws(()=>threadCapacity(10,0));assert.throws(()=>cashCapacity(NaN));});
+test('snapshot skips unavailable hosts and deduplicates',()=>{const ns={getHostname:()=> 'home',serverExists:h=>h!=='missing',hasRootAccess:h=>h!=='locked',getServerMaxRam:()=>256,getServerUsedRam:()=>32,getServerMoneyAvailable:()=>1000};const s=readCapacity(ns,['home','home','locked','missing']);assert.equal(s.ram.size,1);assert.equal(s.cash.available,900);});
+test('pending grants cannot exceed capacity',()=>{const c=createResourceCoordinator();const a=c.reserve({owner:'a',key:'cash',amount:60,capacity:100});assert.ok(a);assert.equal(c.reserve({owner:'b',key:'cash',amount:50,capacity:100}),null);assert.equal(c.release(a.id,'b'),false);assert.equal(c.release(a.id,'a'),true);assert.equal(c.available('cash',100),100);});
+test('exclusive grants prevent competing owners',()=>{const c=createResourceCoordinator();assert.ok(c.reserve({owner:'rep',key:'exclusive:hacking-control'}));assert.equal(c.reserve({owner:'xp',key:'exclusive:hacking-control'}),null);assert.equal(c.releaseOwner('rep'),1);assert.ok(c.reserve({owner:'xp',key:'exclusive:hacking-control'}));});
+test('expiry and separate host reservations',()=>{let now=0;const c=createResourceCoordinator({clock:()=>now});c.reserve({owner:'a',key:'ram:a',amount:4,capacity:4,ttlMs:10});assert.equal(c.available('ram:b',4),4);assert.equal(c.available('ram:a',4),0);now=10;assert.equal(c.available('ram:a',4),4);assert.equal(c.list().length,0);});
+test('invalid and exclusive overbooking inputs rejected',()=>{const c=createResourceCoordinator();assert.throws(()=>c.reserve({owner:'a',key:'bad'}));assert.throws(()=>c.reserve({owner:'a',key:'exclusive:x',capacity:2}));assert.throws(()=>c.reserve({owner:'a',key:'cash',amount:0}));});
