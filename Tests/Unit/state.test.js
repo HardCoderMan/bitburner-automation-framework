@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readState,writeState,isLocked,setLock,statePath} from '../../Core/State/state.js';
+function mock(){const files=new Map(); const epoch={currentNode:1,lastNodeReset:10,lastAugReset:20}; return {files,epoch,getHostname:()=> 'home',getResetInfo:()=>({...epoch}),fileExists:p=>files.has(p),read:p=>files.get(p)??'',write:async(p,v)=>{files.set(p,v);}};}
+test('missing and roundtrip',async()=>{const ns=mock();assert.equal(readState(ns,'worker').status,'missing');await writeState(ns,'worker',{pid:2});assert.deepEqual(readState(ns,'worker'),{status:'active',data:{pid:2}});});
+test('augmentation expires but bitnode and persistent survive',async()=>{const ns=mock();await writeState(ns,'a',1);await writeState(ns,'b',2,'bitnode');await writeState(ns,'c',3,'persistent');ns.epoch.lastAugReset++;assert.equal(readState(ns,'a').status,'stale');assert.equal(readState(ns,'b','bitnode').data,2);ns.epoch.lastNodeReset++;assert.equal(readState(ns,'b','bitnode').status,'stale');assert.equal(readState(ns,'c','persistent').data,3);});
+test('lock lifecycle',async()=>{const ns=mock();assert.equal(isLocked(ns,'stock-lock'),false);await setLock(ns,'stock-lock',true);assert.equal(isLocked(ns,'stock-lock'),true);await setLock(ns,'stock-lock',false);assert.equal(isLocked(ns,'stock-lock'),false);await setLock(ns,'stock-lock',true);ns.epoch.lastAugReset++;assert.equal(isLocked(ns,'stock-lock'),false);});
+test('corrupt records preserved and locked',async()=>{const ns=mock();ns.files.set(statePath('lock'),'{');assert.equal(isLocked(ns,'lock'),true);await assert.rejects(setLock(ns,'lock',false));assert.equal(ns.read(statePath('lock')),'{');});
+test('unknown reset fails closed',async()=>{const ns=mock();ns.getResetInfo=()=>({});assert.equal(isLocked(ns,'lock'),true);await assert.rejects(writeState(ns,'lock',{}));});
+test('reserved paths and remote access rejected',()=>{const ns=mock();assert.throws(()=>statePath('config'));assert.throws(()=>statePath('../x'));ns.getHostname=()=> 'remote';assert.throws(()=>readState(ns,'x'));});
+test('failed write verification',async()=>{const ns=mock();ns.write=async()=>{};await assert.rejects(writeState(ns,'x',1),/verification/);});
