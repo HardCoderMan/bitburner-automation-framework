@@ -1,0 +1,10 @@
+export const CONFIG_VERSION = 1;
+export const DEFAULTS = Object.freeze({
+  version: CONFIG_VERSION,
+  logger: Object.freeze({ level: 'INFO', colors: true, icons: true, timestamps: true, output: 'log' }),
+  supervisor: Object.freeze({ intervalMs: 15000, rootIntervalMs: 300000 }),
+  resources: Object.freeze({ homeReserveGb: 128, cashReserveFraction: 0.1, cashReserveCap: 100e9 }),
+  stock: Object.freeze({ live: false, capitalFraction: 0.85 }),
+  booster: Object.freeze({ minGainPercent: 5, trialMs: 120000 }),
+  automation: Object.freeze({ autoInstallAugmentations: false, autoChangeBitNode: false })
+});
