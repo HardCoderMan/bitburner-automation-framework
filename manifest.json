@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "version": "0.1.0-dev",
+  "files": [
+    {
+      "path": "Core/Capabilities/capabilities.js",
+      "checksum": "f5b1aa91"
+    },
+    {
+      "path": "Core/Commands/commands.js",
+      "checksum": "5a828f20"
+    },
+    {
+      "path": "Core/Config/config.js",
+      "checksum": "3477bc6c"
+    },
+    {
+      "path": "Core/Config/defaults.js",
+      "checksum": "c77ec622"
+    },
+    {
+      "path": "Core/Logger/colors.js",
+      "checksum": "2a973c43"
+    },
+    {
+      "path": "Core/Logger/formatter.js",
+      "checksum": "972292cc"
+    },
+    {
+      "path": "Core/Logger/icons.js",
+      "checksum": "649b5c8f"
+    },
+    {
+      "path": "Core/Logger/logger.js",
+      "checksum": "cd7b46c5"
+    },
+    {
+      "path": "Core/Registry/modules.js",
+      "checksum": "7c0a6db8"
+    },
+    {
+      "path": "Core/Registry/registry.js",
+      "checksum": "4da8ddde"
+    },
+    {
+      "path": "Core/Resources/coordinator.js",
+      "checksum": "808ee227"
+    },
+    {
+      "path": "Core/Resources/resources.js",
+      "checksum": "c6825347"
+    },
+    {
+      "path": "Core/State/state.js",
+      "checksum": "0cc383da"
+    },
+    {
+      "path": "Core/Supervisor/supervisor.js",
+      "checksum": "7cb9c843"
+    },
+    {
+      "path": "Core/Terminal/terminal.js",
+      "checksum": "97b25aa0"
+    }
+  ]
+}
