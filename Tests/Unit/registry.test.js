@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRegistry } from '../../Core/Registry/registry.js';
+import { MODULES } from '../../Core/Registry/modules.js';
+const m = (id, extra={}) => ({id,script:`Manager/${id}.js`,kind:'service',enabled:true,...extra});
+const snapshot = {flags:{singularity:true,autoLink:true,tix:false}};
+const files = (...ids)=>ids.map(id=>`Manager/${id}.js`);
+test('empty migration catalog',()=>assert.deepEqual(createRegistry(MODULES).list(),[]));
+test('topological order and immutable entries',()=>{const r=createRegistry([m('b',{dependencies:['a']}),m('a')]);assert.deepEqual(r.list().map(x=>x.id),['a','b']);assert.throws(()=>r.get('a').args.push('x'));});
+test('reject duplicates and malformed records',()=>{assert.throws(()=>createRegistry([m('a'),m('a')]));assert.throws(()=>createRegistry([m('a',{script:'../x.js'})]));assert.throws(()=>createRegistry([m('a',{kind:'periodic'})]));});
+test('reject missing dependencies and cycles',()=>{assert.throws(()=>createRegistry([m('a',{dependencies:['b']})]));assert.throws(()=>createRegistry([m('a',{dependencies:['b']}),m('b',{dependencies:['a']})]));});
+test('capabilities fail closed and preserve camelCase',()=>{const r=createRegistry([m('a',{requires:['autoLink']}),m('b',{requires:['tix']}),m('c',{requires:['darknet']})]);const p=r.plan(snapshot,{availableScripts:files('a','b','c')});assert.equal(p[0].autoStart,true);assert.deepEqual(p[1].missing,['tix']);assert.deepEqual(p[2].unknown,['darknet']);});
+test('dependency must actually run',()=>{const r=createRegistry([m('a'),m('b',{dependencies:['a']})]);assert.equal(r.plan(snapshot,{availableScripts:files('a','b')})[1].eligible,false);assert.equal(r.plan(snapshot,{availableScripts:files('a','b'),activeIds:['a']})[1].autoStart,true);});
+test('manual, disabled and missing file never auto start',()=>{const r=createRegistry([m('a',{kind:'manual'}),m('b',{enabled:false}),m('c')]);assert.deepEqual(r.plan(snapshot,{availableScripts:files('a','b')}).map(x=>x.autoStart),[false,false,false]);});
+test('periodic dependencies require completion and active jobs not duplicated',()=>{const r=createRegistry([m('a',{kind:'periodic',intervalMs:1000}),m('b',{dependencies:['a']})]);const p=r.plan(snapshot,{availableScripts:files('a','b'),completedIds:['a'],activeIds:['a']});assert.equal(p[0].autoStart,false);assert.equal(p[1].autoStart,true);});
