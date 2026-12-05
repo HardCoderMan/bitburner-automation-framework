@@ -1,0 +1,67 @@
+import { loadConfig } from '../Config/config.js';
+import { createLogger } from '../Logger/logger.js';
+import { collectCapabilities } from '../Capabilities/capabilities.js';
+import { createRegistry } from '../Registry/registry.js';
+import { MODULES } from '../Registry/modules.js';
+import { createResourceCoordinator } from '../Resources/coordinator.js';
+import { readState, writeState, isLocked } from '../State/state.js';
+export const SUPERVISOR_VERSION = '1.0.0';
+export const STATE_KEY = 'supervisor';
+const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
+export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}} = {}) {
+    const history = new Map(Object.entries(initial));
+    function snapshot() { return Object.fromEntries(history); }
+    function tick(config, capabilities, {paused = false, enabled = {}} = {}) {
+        const events = [], now = clock(), modules = registry.list();
+        const processes = ns.ps('home');
+        const activeIds = modules.filter(m => processes.some(p => same(p,m))).map(m=>m.id);
+        // A process disappearing is not proof of successful completion.
+        // Periodic dependencies are therefore not marked completed automatically.
+        const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
+        for (const item of plan) {
+            const m = item.module;
+            if (paused || !item.autoStart) continue;
+            // Do not launch another instance even if it has different arguments.
+            if (processes.some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
+            const last = history.get(m.id);
+            if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
+            const ram = ns.getScriptRam(m.script,'home');
+            const max = ns.getServerMaxRam('home');
+            const free = Math.max(0,max-ns.getServerUsedRam('home'));
+            // Scale reserve on small machines; reserve no more than 10% of capacity.
+            const capacity = Math.max(0,free-Math.min(config.resources.homeReserveGb,max*0.1));
+            if (!(ram>0) || !Number.isFinite(ram)) {events.push({id:m.id,status:'invalid-ram'});continue;}
+            const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
+            if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
+            try {
+                const pid = ns.exec(m.script,'home',1,...m.args);
+                if (pid>0) {history.set(m.id,now);events.push({id:m.id,status:'started',pid});}
+                else events.push({id:m.id,status:'failed'});
+            } catch(error) {events.push({id:m.id,status:'failed',error:String(error)});}
+            finally {coordinator.release(lease.id,m.id);}
+        }
+        return events;
+    }
+    return Object.freeze({tick,snapshot,coordinator});
+}
+export async function main(ns) {
+    if (ns.getHostname()!=='home') {ns.tprint('BAF Supervisor requires home');return;}
+    if (ns.ps('home').some(p=>p.pid!==ns.pid && p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))) {ns.tprint('BAF Supervisor already running');return;}
+    ns.disableLog('ALL');
+    const registry=createRegistry(MODULES);
+    const saved=readState(ns,STATE_KEY);
+    if (!['missing','stale','active'].includes(saved.status)) {ns.tprint('BAF Supervisor: unsafe state; recovery required');return;}
+    const initial=saved.status==='active'?saved.data:{};
+    if (!initial || typeof initial!=='object' || Array.isArray(initial) || Object.values(initial).some(v=>!Number.isFinite(v)||v<0||v>Date.now())) {ns.tprint('BAF Supervisor: invalid schedule history');return;}
+    const supervisor=createSupervisor(ns,registry,{initial});
+    while(true) {
+        const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
+        const paused=['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        const before=JSON.stringify(supervisor.snapshot());
+        const events=supervisor.tick(config,collectCapabilities(ns),{paused});
+        if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
+        for(const event of events) (event.status==='started'?log.success:log.warn)(`${event.id} | ${event.status}`);
+        if(ns.args.includes('--once')) return;
+        await ns.sleep(config.supervisor.intervalMs);
+    }
+}
