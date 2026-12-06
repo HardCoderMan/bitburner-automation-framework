@@ -1,3 +1,4 @@
+import {colorize} from '../../Core/Logger/colors.js';
 import {createProgress} from '../../Core/UI/progress.js';
 import { BASE, checksum, validateManifest } from '../Installer/installer.js';
 export const UPDATE_PREFIX = '/BAF/update-journal-';
@@ -47,7 +48,7 @@ export async function update(ns,{ref='main',apply=false, progress=()=>{}}={}) {
             if(before!==after) entries.push({path,before,after});
             progress('Downloading and verifying',++done,manifest.files.length);
         }
-        const result={version:manifest.version,ref,changed:entries.filter(e=>e.before!==null).length,added:entries.filter(e=>e.before===null).length,paths:entries.map(e=>e.path)};
+        const result={version:manifest.version,ref,changed:entries.filter(e=>e.before!==null).length,added:entries.filter(e=>e.before===null).length,paths:entries.map(e=>e.path),files:entries.map(e=>({path:e.path,kind:e.before===null?'added':'changed'}))};
         if(!apply || !entries.length) return result;
         assertStopped(ns);
         const path=`${UPDATE_PREFIX}${Date.now()}-${ns.pid}.txt`;
@@ -73,12 +74,16 @@ export async function update(ns,{ref='main',apply=false, progress=()=>{}}={}) {
         return {...result,journal:path};
     } finally {if(ns.fileExists(tmp,'home')) ns.rm(tmp,'home');}
 }
+export function formatUpdateFile(file, applied=false) {
+ const added=file.kind==='added';
+ return `${colorize(added?'+':'~',added?'mutedGreen':'mutedYellow')} ${colorize(applied?(added?'ADDED':'UPDATED'):(added?'NEW':'CHANGED'),added?'mutedGreen':'mutedYellow')} ${colorize(file.path,'white')}`;
+}
 export async function main(ns) {
     if(ns.getHostname()!=='home'){ns.tprint('BAF Updater: run on home');return;}
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))) {ns.tprint('BAF package operation already running');return;}
     const flags=ns.flags([['ref','main'],['apply',false],['check',false]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
     const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply});
-    try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const path of r.paths)ns.tprint(`  ${path}`);if(r.journal)ns.tprint(`Backup: ${r.journal}`);}
+    try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
     catch(e){p.fail(e);}
 }
