@@ -7,3 +7,10 @@ test('unknown is not permission', () => { assert.equal(deriveCapabilities().sing
 test('safe failed read', () => { assert.equal(safeRead(()=>{throw Error('locked')}),null); });
 test('read-only snapshot', () => { const ns={getResetInfo:()=>({currentNode:1,ownedSF:new Map([[4,2]]),lastAugReset:10,lastNodeReset:1}),fileExists:n=>n==='Formulas.exe',hasTorRouter:()=>false,stock:{hasTixApiAccess:()=>true,has4SDataTixApi:()=>false},cloud:{getServerNames:()=>[]},hacknet:{numNodes:()=>0}}; const s=collectCapabilities(ns); assert.equal(s.flags.singularity,true); assert.equal(s.flags.formulas,true); assert.equal(s.flags.cloud,true); assert.equal(s.flags.fourS,false); assert.equal(s.lastAugReset,10); });
 test('requirements distinguish missing and unknown',()=>{assert.deepEqual(checkRequirements({flags:{a:true,b:false,c:null}},['a','b','c']),{ready:false,missing:['b'],unknown:['c']});});
+test('report distinguishes available, locked and unknown without errors',async()=>{
+    const {main}=await import('../../Core/Capabilities/capabilities.js'); const lines=[];
+    await main({tprint:x=>lines.push(x),getResetInfo:()=>({currentNode:1,ownedSF:new Map()}),fileExists:()=>true});
+    assert.ok(lines.some(x=>x.includes('✔ AVAILABLE')&&x.includes('formulas')));
+    assert.ok(lines.some(x=>x.includes('⌛︎ LOCKED')&&x.includes('singularity')));
+    assert.ok(lines.some(x=>x.includes('? UNKNOWN')&&x.includes('darknet')));
+});

@@ -1,5 +1,5 @@
 import { createLogger } from '../Logger/logger.js';
-export const CAPABILITIES_VERSION = '1.0.0';
+export const CAPABILITIES_VERSION = '1.1.0';
 // null means unknown, not denied. Never probe by performing a mutation.
 export function safeRead(fn) { try { return fn() ?? null; } catch { return null; } }
 export function deriveCapabilities(input = {}) {
@@ -41,7 +41,6 @@ export async function main(ns) {
     const data = collectCapabilities(ns);
     log.info(`BitNode ${data.currentNode ?? '?'} | read-only capability report`);
     for (const [key, value] of Object.entries(data.flags)) {
-        if (value === true) log.success(`${key}: AVAILABLE / ELIGIBLE`);
-        else log.info(`${key}: ${value === false ? 'LOCKED / UNAVAILABLE' : 'UNKNOWN'}`);
+        log.status(value === true ? 'AVAILABLE' : value === false ? 'LOCKED' : 'UNKNOWN', key);
     }
 }

@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
-      "checksum": "f5b1aa91"
+      "checksum": "15a36ca1"
     },
     {
       "path": "Core/Commands/commands.js",
@@ -20,7 +20,7 @@
     },
     {
       "path": "Core/Logger/colors.js",
-      "checksum": "2a973c43"
+      "checksum": "ffbd8f1d"
     },
     {
       "path": "Core/Logger/formatter.js",
@@ -28,11 +28,11 @@
     },
     {
       "path": "Core/Logger/icons.js",
-      "checksum": "649b5c8f"
+      "checksum": "eede859f"
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "cd7b46c5"
+      "checksum": "1da63988"
     },
     {
       "path": "Core/Registry/modules.js",
