@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.9.1-dev",
+  "version": "0.9.2-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -23,12 +23,16 @@
       "checksum": "5e21847c"
     },
     {
+      "path": "Core/Capabilities/access.js",
+      "checksum": "c48179e7"
+    },
+    {
       "path": "Core/Capabilities/capabilities.js",
       "checksum": "04313aa0"
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "5d5b59d9"
+      "checksum": "6037cce7"
     },
     {
       "path": "Core/Config/config.js",
@@ -64,11 +68,15 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "a68f5e7f"
+      "checksum": "a430f785"
     },
     {
       "path": "Core/Registry/registry.js",
       "checksum": "4da8ddde"
+    },
+    {
+      "path": "Core/Resources/command-reserve.js",
+      "checksum": "cb02e7c8"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -92,7 +100,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "3d247cc4"
+      "checksum": "5c5122b1"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -111,8 +119,12 @@
       "checksum": "81be6ac2"
     },
     {
+      "path": "Core/UI/progress-test.js",
+      "checksum": "d3b92877"
+    },
+    {
       "path": "Core/UI/progress.js",
-      "checksum": "a9e1585d"
+      "checksum": "fecd5c13"
     },
     {
       "path": "Core/UI/shell.js",
@@ -124,15 +136,19 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "e05f5bac"
+      "checksum": "2f0115c7"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
       "checksum": "8414f8b8"
     },
     {
+      "path": "Manager/Backdoor/backdoor-check.js",
+      "checksum": "39cfcf30"
+    },
+    {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "7bc7557e"
+      "checksum": "e7213a62"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -163,8 +179,20 @@
       "checksum": "d0730c48"
     },
     {
+      "path": "Manager/Home/core-upgrade.js",
+      "checksum": "55a2dee3"
+    },
+    {
       "path": "Manager/Home/home-manager.js",
-      "checksum": "dfa722a9"
+      "checksum": "7d667254"
+    },
+    {
+      "path": "Manager/Home/ram-upgrade.js",
+      "checksum": "6594fbb3"
+    },
+    {
+      "path": "Manager/Home/upgrade-policy.js",
+      "checksum": "a585c4c0"
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
@@ -180,7 +208,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "34953426"
+      "checksum": "4cc4da3c"
     },
     {
       "path": "Manager/Root/root-manager.js",
@@ -188,7 +216,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "d8cbe76b"
+      "checksum": "7199a910"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
@@ -218,7 +246,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "0c895fa6"
+      "checksum": "9eb06d67"
     },
     {
       "path": "Tools/Rollback/rollback.js",

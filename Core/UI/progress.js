@@ -12,10 +12,30 @@ export function coloredProgressLine({label, completed, total, elapsedMs=0}) {
  const p=Math.min(1,Math.max(0,completed/total)), n=Math.floor(p*20);
  return `${c(label,'white')} ${c('[','mutedGray')}${c('='.repeat(n),'mutedGreen')}${c('.'.repeat(20-n),'mutedGray')}${c(']','mutedGray')} ${c(`${Math.floor(p*100)}%`,'mutedCyan')} ${c(`(${completed}/${total}, ${time})`,'mutedGray')}`;
 }
-export function createProgress(ns, title, {mutation=false,live=false}={}) {
- const start=Date.now(); let last=0;
- if(live){ns.disableLog('ALL');ns.ui.openTail();}
- const output=line=>{if(live){ns.clearLog();ns.print(line);}else ns.tprint(line);};
- ns.tprint(colorize(`${mutation?'⚠ ':''}Starting ${title}…`, mutation?'mutedRed':'mutedCyan'));
- return {report(label,completed,total){const now=Date.now(); if(now-last<1000&&completed!==total)return;last=now;output(coloredProgressLine({label,completed,total,elapsedMs:now-start}));},done(message){const line=colorize(`✔ ${message} (${((Date.now()-start)/1000).toFixed(1)}s)`,'mutedGreen');if(live)output(line);ns.tprint(line);},fail(error){const line=colorize(`✖ ${String(error)}`,'mutedRed');if(live)output(line);ns.tprint(line);}};
+// One terminal React node, updated in place. No DOM injection or tail window.
+export function progressStore(initial){let current=initial;const listeners=new Set();return {get:()=>current,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},set(next){current=next;for(const fn of listeners)fn();}};}
+function ProgressRow({store}){
+ const h=React.createElement;
+ const data=React.useSyncExternalStore(store.subscribe,store.get,store.get);
+ const {label,completed,total,elapsedMs,phaseMs,status}=data;
+ const p=Number.isFinite(total)&&total>0&&Number.isFinite(completed)?Math.min(1,Math.max(0,completed/total)):null;
+ const elapsed=(elapsedMs/1000).toFixed(1)+'s';
+ const eta=p>0&&p<1?` · ETA ~${Math.ceil((phaseMs??elapsedMs)*(1-p)/p/1000)}s`:'';
+ const color=status==='error'?'#d75f5f':status==='done'?'#00af5f':'#d7af5f';
+ return h('div',{style:{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontFamily:'monospace',padding:'3px 0'}},
+ h('span',{style:{color}},status==='done'?'✔':status==='error'?'✖':'↻'),h('span',{style:{color:'#ddd'}},label),
+ p===null?null:h('span',{role:'progressbar','aria-valuenow':Math.floor(p*100),'aria-valuemin':0,'aria-valuemax':100,style:{display:'inline-block',width:180,height:9,background:'#333',borderRadius:2,overflow:'hidden'}},h('span',{style:{display:'block',height:'100%',width:`${p*100}%`,background:'#00af5f'}})),
+ p===null?null:h('span',{style:{color:'#00afaf'}},`${Math.floor(p*100)}%`),
+ h('span',{style:{color:'#999'}},`(${p===null?'':`${completed}/${total}, `}${elapsed}${eta})`));
+}
+export function createProgress(ns,title,{mutation=false,live=true}={}){
+ const start=Date.now();let last=0,previous='',phaseStart=start,raw=false,finished=false;
+ const store=progressStore({label:title,elapsedMs:0,status:'running'});
+ ns.tprint(colorize(`${mutation?'⚠ ':''}Starting ${title}…`,mutation?'mutedRed':'mutedCyan'));
+ if(live&&typeof React!=='undefined'&&typeof ns.tprintRaw==='function'&&typeof React.useSyncExternalStore==='function'){
+  try{ns.tprintRaw(React.createElement(ProgressRow,{store}));raw=true;}catch{/* plain terminal fallback */}
+ }
+ const finish=(message,status)=>{if(finished)return;finished=true;const elapsedMs=Date.now()-start;store.set({label:message,elapsedMs,status});if(!raw)ns.tprint(colorize(`${status==='done'?'✔':'✖'} ${message} (${(elapsedMs/1000).toFixed(1)}s)`,status==='done'?'mutedGreen':'mutedRed'));};
+ if(raw&&typeof ns.atExit==='function')ns.atExit(()=>{if(!finished)finish('Operation interrupted','error');});
+ return {report(label,completed,total){if(finished)return;const now=Date.now();if(label===previous&&now-last<1000&&completed!==total)return;if(label!==previous)phaseStart=now;previous=label;last=now;const data={label,completed,total,elapsedMs:now-start,phaseMs:now-phaseStart,status:'running'};store.set(data);if(!raw)ns.tprint(coloredProgressLine(data));},done(message){finish(message,'done');},fail(error){finish(String(error),'error');}};
 }

@@ -1,7 +1,8 @@
+import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.4.0';
+export const COMMANDS_VERSION = '1.4.1';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -39,6 +40,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    "progress-test": "/Core/UI/progress-test.js",
     "home-upgrade": "/Manager/Home/home-manager.js",
     programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
     start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
@@ -48,7 +50,13 @@ const ROUTES = Object.freeze({
     capabilities: '/Core/Capabilities/capabilities.js',
 });
 function dispatch(ns, log, command, args) {
-    const path = ROUTES[command];
+    let path = ROUTES[command];
+    if (command==='home-upgrade'||command==='programs'||(command==='backdoor'&&args.includes('--apply'))) {
+        const access=singularityAccess(ns);
+        if(access!==true){log.warn(access===false?'Singularity LOCKED: BitNode 4 / Source-File 4 required':'Singularity access could not be verified');return;}
+    }
+    if(command==='home-upgrade'){if(args.some(a=>!['--check','--apply','--cores'].includes(a))||(args.includes('--check')&&args.includes('--apply'))){log.warn('Usage: baf home-upgrade [--check|--apply] [--cores]');return;}path=args.includes('--cores')?'/Manager/Home/core-upgrade.js':'/Manager/Home/ram-upgrade.js';}
+    if(command==='backdoor'&&!args.includes('--apply'))path='/Manager/Backdoor/backdoor-check.js';
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
     if (['capabilities','dashboard','shell','doctor','bootstrap'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
@@ -70,7 +78,8 @@ function dispatch(ns, log, command, args) {
     const ram=ns.getScriptRam(path,'home');
     const own=ns.getRunningScript();
     const free=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+(own?.ramUsage||0)*(own?.threads||0);
-    if (!(ram>0) || ram>free) { log.error(`Insufficient RAM or invalid script: ${path}`); return; }
+    if (!(ram>0) || !Number.isFinite(ram)) { log.error(`Invalid script or RAM estimate: ${path}`); return; }
+    if(ram>free){log.error(`RAM required ${ram.toFixed(2)} GB; available ${free.toFixed(2)} GB; shortfall ${(ram-free).toFixed(2)} GB: ${path}`);return;}
     log.info(`${command.toUpperCase()}: Starting ${forwarded.join(' ') || 'report'}; results will appear in terminal.`);
     // Exit the dispatcher before package tools check for running Core scripts.
     ns.spawn(path,{threads:1,spawnDelay:0},...forwarded);
@@ -83,9 +92,9 @@ export async function main(ns) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
-        case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

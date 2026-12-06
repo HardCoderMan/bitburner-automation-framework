@@ -8,19 +8,19 @@ const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.
 const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
 const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
 const norm=s=>s.replace(/^\//,'');
-export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet'].includes(m.id)]));if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
+export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet','programs','backdoor'].includes(m.id)]));if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled.backdoor=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
 function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
- if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--invest','--live-stock'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock]; stop/restart/restore --apply; status');
+ if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--invest','--live-stock','--advanced'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced]; stop/restart/restore --apply; status');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&norm(p.filename)===norm(ns.getScriptName())))return log.warn('System operation already running');
  const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
  const all=inventory(ns); const old=all.filter(legacy),current=all.filter(managed);
  log.info(`Legacy: ${old.length} processes; BAF: ${current.length} processes; recovery: ${saved.status}`);
- if(action==='status'){for(const m of MODULES.filter(m=>m.kind!=='manual'))log.info(`${m.id}: ${current.some(p=>p.filename===m.script)?'ACTIVE':profile.data?.enabled?.[m.id]?(m.kind==='periodic'?'SCHEDULED':'ENABLED / NOT RUNNING'):'DISABLED'}`);return;}
+ if(action==='status'){const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>m.kind!=='manual')){if(current.some(p=>p.filename===m.script))log.success(`${m.id}: ACTIVE`);else if(!profile.data?.enabled?.[m.id])log.info(`${m.id}: DISABLED`);else if((m.requires??[]).some(k=>caps.flags[k]===false))log.warn(`${m.id}: LOCKED`);else if((m.requires??[]).some(k=>caps.flags[k]!==true))log.warn(`${m.id}: UNKNOWN`);else log.info(`${m.id}: ${m.kind==='periodic'?'SCHEDULED':'ENABLED / NOT RUNNING'}`);}return;}
  if(!args.includes('--apply')){log.info(`Preview: ${action}; no changes. Add --apply to confirm.`);return;}
  if(['invalid','unknown'].includes(saved.status)||['invalid','unknown'].includes(profile.status))return log.error('Unsafe recovery state');
  if(all.some(p=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)|^(rep-booster|hacker-booster|augmentation-manager)\.js$/.test(p.filename)))return log.error('Stop booster or package operation first');
@@ -37,7 +37,7 @@ export async function main(ns){
  if(current.length)throw Error('BAF already running; use restart');
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  let next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
- if(args.includes('--invest')||args.includes('--live-stock')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}}
+ if(args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}}
  const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
  for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
