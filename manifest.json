@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.2.1-dev",
+  "version": "0.2.2-dev",
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -36,7 +36,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "7c0a6db8"
+      "checksum": "63d422f2"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "7cb9c843"
+      "checksum": "3e7aa35a"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -76,7 +76,15 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "30ef636b"
+      "checksum": "d8d6b770"
+    },
+    {
+      "path": "Manager/Notes/note-scanner.js",
+      "checksum": "ea62fdcb"
+    },
+    {
+      "path": "Manager/Root/root-manager.js",
+      "checksum": "e8e3cc87"
     }
   ]
 }

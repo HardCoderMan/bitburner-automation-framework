@@ -49,6 +49,8 @@ export async function main(ns) {
     if (ns.ps('home').some(p=>p.pid!==ns.pid && p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))) {ns.tprint('BAF Supervisor already running');return;}
     ns.disableLog('ALL');
     const registry=createRegistry(MODULES);
+    const pilot=ns.args.includes('--pilot');
+    if(pilot && ns.ps('home').some(p=>['startup.js','root-manager.js','note-scanner.js'].includes(p.filename.replace(/^\//,'')))) {ns.tprint('BAF pilot blocked: legacy supervisors or modules still active');return;}
     const saved=readState(ns,STATE_KEY);
     if (!['missing','stale','active'].includes(saved.status)) {ns.tprint('BAF Supervisor: unsafe state; recovery required');return;}
     const initial=saved.status==='active'?saved.data:{};
@@ -58,10 +60,10 @@ export async function main(ns) {
         const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
         const paused=['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         const before=JSON.stringify(supervisor.snapshot());
-        const events=supervisor.tick(config,collectCapabilities(ns),{paused});
+        const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
         for(const event of events) (event.status==='started'?log.success:log.warn)(`${event.id} | ${event.status}`);
-        if(ns.args.includes('--once')) return;
+        if(ns.args.includes('--once')) {log.info(`Check complete: ${events.length} events`);return;}
         await ns.sleep(config.supervisor.intervalMs);
     }
 }

@@ -5,7 +5,7 @@ import { MODULES } from '../../Core/Registry/modules.js';
 const m = (id, extra={}) => ({id,script:`Manager/${id}.js`,kind:'service',enabled:true,...extra});
 const snapshot = {flags:{singularity:true,autoLink:true,tix:false}};
 const files = (...ids)=>ids.map(id=>`Manager/${id}.js`);
-test('empty migration catalog',()=>assert.deepEqual(createRegistry(MODULES).list(),[]));
+test('migration catalog defaults to disabled',()=>assert.ok(createRegistry(MODULES).list().every(m=>!m.enabled)));
 test('topological order and immutable entries',()=>{const r=createRegistry([m('b',{dependencies:['a']}),m('a')]);assert.deepEqual(r.list().map(x=>x.id),['a','b']);assert.throws(()=>r.get('a').args.push('x'));});
 test('reject duplicates and malformed records',()=>{assert.throws(()=>createRegistry([m('a'),m('a')]));assert.throws(()=>createRegistry([m('a',{script:'../x.js'})]));assert.throws(()=>createRegistry([m('a',{kind:'periodic'})]));});
 test('reject missing dependencies and cycles',()=>{assert.throws(()=>createRegistry([m('a',{dependencies:['b']})]));assert.throws(()=>createRegistry([m('a',{dependencies:['b']}),m('b',{dependencies:['a']})]));});

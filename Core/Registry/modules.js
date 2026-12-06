@@ -1,3 +1,5 @@
-// Only migrated, existing executable modules belong here. Libraries are not services.
-// Enable entries explicitly after their runtime integration is verified.
-export const MODULES = Object.freeze([]);
+// Pilot modules are opt-in until the legacy supervisor has been retired.
+export const MODULES = Object.freeze([
+  Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:300000,enabled:false}),
+  Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'service',enabled:false})
+]);
