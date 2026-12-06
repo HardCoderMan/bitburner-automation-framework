@@ -1,0 +1,109 @@
+import {pilotAllowed} from '../pilot-guard.js';
+import {isLocked} from '../../Core/State/state.js';
+import {createLogger} from '../../Core/Logger/logger.js';
+import {loadConfig} from '../../Core/Config/config.js';
+/** Bitburner Stock Manager v2.2 - 4S, long only. @param {NS} ns */
+export async function main(ns) {
+    const f = ns.flags([["check",false],["mode","paper"],["confirm-live",false],["reserve",100e9],["capital-fraction",0.85],["per-stock-fraction",0.25],["max-positions",8],["paper-cash",5e9],["reset-paper",false],["liquidate",false]]);
+    ns.disableLog("ALL");
+    const mode = String(f.mode).toLowerCase();
+    const live = mode === "live", paper = mode === "paper";
+    if (ns.getHostname() !== "home" || !["live","paper","watch"].includes(mode)) { ns.tprint("ERROR: Run on home with --mode paper, watch or live"); return; }
+    if(f.check){ns.tprint(`BAF STOCK CHECK: TIX ${ns.stock.hasTixApiAccess()}, 4S ${ns.stock.has4SDataTixApi()}; no orders`);return;}
+    if(!pilotAllowed(ns,['stock-manager.js'])){ns.tprint('BAF STOCK: legacy supervisor or trader active');return;}
+    const LOCK = "augmentation-stock-lock.txt";
+    function locked() {
+        if (isLocked(ns,"augmentation-lock")) return true;
+        if (!ns.fileExists(LOCK, "home")) return false;
+        try {
+            const lock = JSON.parse(ns.read(LOCK));
+            return !Number.isFinite(lock.lastAugReset) || ns.getResetInfo().lastAugReset <= lock.lastAugReset;
+        } catch { return true; }
+    }
+    if (live && !f.liquidate && locked()) {
+        ns.tprint("BLOCKED: Augmentation stock lock is active.");
+        return;
+    }
+    if (live && !f["confirm-live"]) { ns.tprint("BLOCKED: --confirm-live required"); return; }
+    if (f.liquidate && !live) { ns.tprint("BLOCKED: liquidation requires live confirmation"); return; }
+    if (ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) { ns.tprint("BLOCKED: Another stock manager is running"); return; }
+    if (!ns.stock.hasTixApiAccess()) { ns.tprint("ERROR: TIX API required"); return; }
+    if (!f.liquidate && !ns.stock.has4SDataTixApi()) { ns.tprint("ERROR: Buy 4S Market Data TIX API Access first"); return; }
+    const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+    const reserve = Number(f.reserve), fraction = Number(f["capital-fraction"]), perStock = Number(f["per-stock-fraction"]), maxPositions = Math.floor(Number(f["max-positions"]));
+    if (![reserve,fraction,perStock,maxPositions,Number(f["paper-cash"])].every(Number.isFinite) || reserve < 0 || fraction <= 0 || fraction > 1 || perStock <= 0 || perStock > 1 || maxPositions < 1 || Number(f["paper-cash"]) < 0) { ns.tprint("ERROR: Invalid configuration"); return; }
+    const fee = 100000, symbols = ns.stock.getSymbols();
+    const file = "/BAF/stock-manager-" + mode + ".txt";
+    const money = n => "$" + ns.format.number(n);
+    let state = {cash:Number(f["paper-cash"]),positions:{},realized:0,trades:0,ticks:0};
+    if (paper && !f["reset-paper"]) {
+        try { const saved = JSON.parse(ns.read(file) || "null"); if (saved) state = saved; } catch { ns.tprint("WARNING: Paper state reset"); }
+    }
+    // LIVE deliberately manages ALL existing long positions, including cache rewards.
+    // Short positions are never opened or closed by this script.
+    const position = s => live ? ns.stock.getPosition(s) : [state.positions[s]?.shares || 0,state.positions[s]?.price || 0,0,0];
+    const cash = () => live ? ns.getServerMoneyAvailable("home") : state.cash;
+    function market(s) {
+        const forecast = ns.stock.getForecast(s), vol = ns.stock.getVolatility(s);
+        const ask = ns.stock.getAskPrice(s), bid = ns.stock.getBidPrice(s);
+        const edge = (2 * forecast - 1) * vol;
+        return {s,forecast,vol,ask,bid,score:edge - (ask-bid)/ask/20};
+    }
+    function sell(s) {
+        const [shares,entry] = position(s);
+        if (!shares) return;
+        const price = live ? ns.stock.sellStock(s,shares) : ns.stock.getBidPrice(s);
+        if (!(price > 0)) return;
+        if (paper) { state.cash += shares*price-fee; delete state.positions[s]; }
+        const pnl = shares*(price-entry)-2*fee;
+        state.realized += pnl; state.trades++;
+        ns.print("SELL " + s + " | " + shares + " | est. PnL " + money(pnl));
+    }
+    if (f.liquidate) {
+        for (const s of symbols) sell(s);
+        const remaining = symbols.filter(s => position(s)[0]>0);
+        ns.tprint(remaining.length ? "WARNING: Remaining longs: " + remaining.join(", ") : "All long positions sold. Cash: " + money(cash()));
+        return;
+    }
+    function exposure() { return symbols.reduce((sum,s) => sum+position(s)[0]*ns.stock.getBidPrice(s),0); }
+    function buy(p,shares) {
+        const [old,entry] = position(p.s);
+        const price = live ? ns.stock.buyStock(p.s,shares) : p.ask;
+        if (!(price > 0)) return;
+        if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
+        state.trades++;
+        ns.print("BUY " + p.s + " | " + shares + " | " + money(shares*price+fee));
+    }
+    ns.tprint("STOCK MANAGER v2.2 | " + mode.toUpperCase() + " | 4S | long only");
+    if (live) ns.tprint("Managing all existing long positions. Reserve: " + money(reserve));
+    while (true) {
+        if (!pilotAllowed(ns,["stock-manager.js"])) return;
+        if (live && locked()) { ns.tprint("STOCK PAUSED: Augmentation lock"); return; }
+        const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && p.ask>0).sort((a,b)=>b.score-a.score);
+        if (live || paper) {
+            for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
+            const keep = live ? reserve : 0;
+            const equity = cash()+exposure();
+            const limit = Math.max(0,equity-keep)*fraction;
+            for (const p of picks) {
+                if (p.forecast < 0.60 || p.score <= 0) continue;
+                const owned = position(p.s)[0];
+                if (!owned && symbols.filter(s => position(s)[0]>0).length >= maxPositions) continue;
+                const remaining = Math.max(0,limit-exposure());
+                const budget = Math.min(cash()-keep,remaining,Math.max(0,limit*perStock-owned*p.bid));
+                if (budget < fee*100) continue;
+                const shares = Math.min(ns.stock.getMaxShares(p.s)-owned,Math.floor((budget-fee)/p.ask));
+                if (shares<1) continue;
+                const cost = live ? ns.stock.getPurchaseCost(p.s,shares,"L") : shares*p.ask+fee;
+                if (!Number.isFinite(cost) || cost>budget || cost>cash()-keep) continue;
+                if (live && locked()) return;
+                buy(p,shares);
+            }
+        }
+        state.ticks++;
+        const top = picks.slice(0,3).map(p=>p.s+":"+(p.forecast*100).toFixed(1)+"%").join(" | ");
+        ns.print(mode.toUpperCase()+" | Cash "+money(cash())+" | Long "+money(exposure())+" | Equity "+money(cash()+exposure())+" | Session est. PnL "+money(state.realized)+" | Trades "+state.trades+" | "+top);
+        if (paper) await ns.write(file,JSON.stringify(state),"w");
+        await ns.stock.nextUpdate();
+    }
+}

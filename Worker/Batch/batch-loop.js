@@ -1,0 +1,106 @@
+/** @param {NS} ns */
+export async function main(ns) {
+    const target = String(ns.args[0] ?? "n00dles");
+    const worker = "Worker/Batch/batch-worker.js";
+    const host = ns.getHostname();
+    const GAP = 200;
+    const LEAD = 1000;
+    const RAM_RESERVE = 0;
+    const ram = ns.getScriptRam(worker, host);
+    ns.disableLog("ALL");
+    if (!(ram > 0) || !ns.serverExists(target) || !ns.hasRootAccess(target) || ns.getServerMaxMoney(target) <= 0) {
+        ns.tprint("BATCH v2 ERROR: Invalid worker or target: " + target);
+        return;
+    }
+    let id = 0;
+    const free = () => Math.max(0, Math.floor((ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - RAM_RESERVE) / ram));
+    const launch = (action, threads, delay, batch) => ns.run(worker, threads, target, action, Math.max(0, Math.ceil(delay)), ns.pid + ":" + batch, ++id);
+    async function wait(pids) {
+        while (pids.some(pid => ns.isRunning(pid))) await ns.sleep(100);
+    }
+    function ready() {
+        return ns.getServerSecurityLevel(target) <= ns.getServerMinSecurityLevel(target) + 0.000001 && ns.getServerMoneyAvailable(target) >= ns.getServerMaxMoney(target) * 0.999999;
+    }
+    async function prepare() {
+        const cores = ns.getServer(host).cpuCores;
+        const sec = ns.getServerSecurityLevel(target) - ns.getServerMinSecurityLevel(target);
+        const money = ns.getServerMoneyAvailable(target);
+        const max = ns.getServerMaxMoney(target);
+        let action, need;
+        if (sec > 0.000001) {
+            action = "weaken";
+            need = Math.ceil(sec / ns.weakenAnalyze(1, cores));
+        } else if (money < max * 0.999999) {
+            action = "grow";
+            need = Math.ceil(ns.growthAnalyze(target, max / Math.max(1, money), cores));
+        } else return;
+        const n = Math.min(free(), Math.max(1, need));
+        if (!Number.isFinite(n) || n < 1) { await ns.sleep(1000); return; }
+        const pid = launch(action, n, 0, "prep");
+        if (pid) { ns.print("PREP " + action + " | " + n); await wait([pid]); }
+        else await ns.sleep(1000);
+    }
+    function plan() {
+        const capacity = free();
+        const cores = ns.getServer(host).cpuCores;
+        const fraction = ns.hackAnalyze(target);
+        const chance = ns.hackAnalyzeChance(target);
+        const ht = ns.getHackTime(target), gt = ns.getGrowTime(target), wt = ns.getWeakenTime(target);
+        const effect = ns.weakenAnalyze(1, cores);
+        if (!(fraction > 0 && chance > 0 && effect > 0 && wt > 0)) return null;
+        // Launch the entire wave before its first completion, while security is stable.
+        const launchWindow = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
+        let best = null;
+        const seen = new Set();
+        for (const desired of [0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.7,0.8]) {
+            const h = Math.max(1, Math.floor(desired / fraction));
+            if (seen.has(h)) continue;
+            seen.add(h);
+            const stolen = h * fraction;
+            if (!(stolen > 0 && stolen < 0.9)) continue;
+            const g = Math.ceil(ns.growthAnalyze(target, 1 / (1 - stolen), cores)) + 1;
+            const w1 = Math.max(1, Math.ceil(ns.hackAnalyzeSecurity(h) / effect));
+            const w2 = Math.max(1, Math.ceil(ns.growthAnalyzeSecurity(g, undefined, cores) / effect));
+            const required = h + g + w1 + w2;
+            if (!Number.isFinite(required) || required > capacity) continue;
+            const count = Math.min(launchWindow, Math.floor(capacity / required));
+            const duration = wt + LEAD + (count - 1) * GAP * 4 + 3 * GAP;
+            const score = ns.getServerMaxMoney(target) * stolen * chance * count / (duration / 1000);
+            if (!best || score > best.score) best = { h,g,w1,w2,count,required,stolen,score,ht,gt,wt };
+        }
+        return best;
+    }
+    ns.print("BATCH LOOP v2 | " + host + " -> " + target);
+    while (true) {
+        if (!ready()) { await prepare(); continue; }
+        const p = plan();
+        if (!p) { ns.print("WAIT: no feasible batch | " + target); await ns.sleep(2000); continue; }
+        const start = Date.now();
+        const first = start + p.wt + LEAD;
+        const all = [];
+        let count = 0;
+        for (let i = 0; i < p.count; i++) {
+            // Avoid launching a new batch after any hack can have completed.
+            if (Date.now() >= first - GAP || free() < p.required || !ready()) break;
+            const jobs = [["hack",p.h,p.ht],["weaken",p.w1,p.wt],["grow",p.g,p.gt],["weaken",p.w2,p.wt]];
+            const batch = [];
+            for (let j = 0; j < jobs.length; j++) {
+                const [action,n,time] = jobs[j];
+                const delay = first + (i * 4 + j) * GAP - Date.now() - time;
+                if (delay < 0) break;
+                const pid = launch(action,n,delay,i);
+                if (!pid) break;
+                batch.push(pid);
+            }
+            if (batch.length !== 4) {
+                for (const pid of batch) ns.kill(pid);
+                break;
+            }
+            all.push(...batch);
+            count++;
+        }
+        ns.print("HWGW | " + target + " | batches " + count + "/" + p.count + " | threads " + count * p.required + " | steal " + (p.stolen*100).toFixed(1) + "% | estimated $/s " + ns.format.number(p.score));
+        await wait(all);
+        await ns.sleep(count ? 100 : 1000);
+    }
+}

@@ -1,0 +1,147 @@
+import {pilotAllowed} from '../pilot-guard.js';
+import {isLocked} from '../../Core/State/state.js';
+import {createLogger} from '../../Core/Logger/logger.js';
+import {loadConfig} from '../../Core/Config/config.js';
+/** @param {NS} ns */
+export async function main(ns) {
+    const check = ns.args.includes('--check');
+    if (ns.getHostname() !== 'home') return;
+    const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
+    const VERSION = 8;
+    const INTERVAL = 30000;
+    const LOOP = "Worker/Batch/batch-loop.js";
+    const BATCH = "Worker/Batch/batch-worker.js";
+    const NORMAL = "Worker/Hacking/worker.js";
+    const MANAGED = new Set([LOOP, BATCH, NORMAL]);
+    // Keep the scheduler's existing target pool separate.
+    const RESERVED = new Set(["joesguns", "sigma-cosmetics", "foodnstuff"]);
+    const GAP = 200, LEAD = 1000;
+    ns.disableLog("ALL");
+    if (ns.getHostname() !== "home") return;
+    if (ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) return;
+    const fmt = n => ns.format.number(n);
+    function discover() {
+        const seen = new Set(["home"]), queue = ["home"];
+        for (let i = 0; i < queue.length; i++) {
+            for (const h of ns.scan(queue[i])) {
+                if (!seen.has(h)) { seen.add(h); queue.push(h); }
+            }
+        }
+        return queue;
+    }
+    const managed = host => ns.ps(host).filter(p => MANAGED.has(p.filename.replace(/^\//,'')));
+    function stop(host) {
+        const ps = managed(host);
+        for (const p of ps.filter(p => p.filename.replace(/^\//,'') === LOOP)) ns.kill(p.pid);
+        for (const p of managed(host)) ns.kill(p.pid);
+    }
+    function capacity(host) {
+        const used = ns.getServerUsedRam(host);
+        const ours = managed(host).reduce((sum,p) => sum + p.threads * ns.getScriptRam(p.filename,host),0);
+        return Math.max(0, ns.getServerMaxRam(host) - Math.max(0, used - ours));
+    }
+    function score(target, machine, player, formulas, loopRam, batchRam, normalRam) {
+        const s = ns.getServer(target);
+        const cores = machine.cores;
+        if (!formulas) {
+            if (machine.ram < normalRam) return 0;
+            return s.moneyMax * ns.hackAnalyzeChance(target) * Math.min(0.8, ns.hackAnalyze(target) * Math.floor(machine.ram / normalRam)) / Math.max(1, ns.getWeakenTime(target) / 1000);
+        }
+        const f = ns.formulas.hacking;
+        s.hackDifficulty = s.minDifficulty;
+        s.moneyAvailable = s.moneyMax;
+        const fraction = f.hackPercent(s,player), chance = f.hackChance(s,player), wt = f.weakenTime(s,player);
+        const cap = Math.floor((machine.ram - loopRam) / batchRam);
+        const effect = ns.weakenAnalyze(1,cores);
+        if (!(fraction > 0 && chance > 0 && wt > 0 && effect > 0 && cap > 0)) return 0;
+        const window = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
+        let best = 0;
+        for (const desired of [0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.7,0.8]) {
+            const h = Math.max(1, Math.floor(desired/fraction));
+            const stolen = h * fraction;
+            if (!(stolen > 0 && stolen < 0.9)) continue;
+            const after = {...s, moneyAvailable: s.moneyMax * (1-stolen)};
+            const g = Math.ceil(f.growThreads(after,player,s.moneyMax,cores)) + 1;
+            const w1 = Math.max(1,Math.ceil(ns.hackAnalyzeSecurity(h)/effect));
+            const w2 = Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(g,undefined,cores)/effect));
+            const required = h+g+w1+w2;
+            if (!Number.isFinite(required) || required > cap) continue;
+            const count = Math.min(window,Math.floor(cap/required));
+            const duration = wt+LEAD+(count-1)*GAP*4+3*GAP;
+            best = Math.max(best,s.moneyMax*stolen*chance*count/(duration/1000));
+        }
+        return best;
+    }
+    while (true) {
+        const formulas = ns.fileExists("Formulas.exe","home");
+        const files = formulas ? [LOOP,BATCH] : [NORMAL];
+        if (files.some(f => !ns.fileExists(f,"home") || !(ns.getScriptRam(f,"home") > 0))) {
+            if(check){log.warn("Read-only: missing worker files");return;}
+            ns.print("WAIT: Missing or invalid worker files");
+            await ns.sleep(INTERVAL); continue;
+        }
+        const loopRam = ns.getScriptRam(LOOP,"home"), batchRam = ns.getScriptRam(BATCH,"home"), normalRam = ns.getScriptRam(NORMAL,"home");
+        const cloudNames = ns.cloud.getServerNames();
+        const cloudSet = new Set(cloudNames);
+        const network = discover();
+        const excluded = new Set(RESERVED);
+        for (const host of network) {
+            if (cloudSet.has(host) || !ns.hasRootAccess(host)) continue;
+            for (const p of ns.ps(host).filter(p=>MANAGED.has(p.filename.replace(/^\//,'')) || ["worker.js","batch-loop.js","batch-worker.js"].includes(p.filename))) if (typeof p.args[0] === "string") excluded.add(p.args[0]);
+        }
+        const targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
+        const machines = cloudNames.filter(h=>ns.hasRootAccess(h)).map(host=>({host,ram:capacity(host),cores:ns.getServer(host).cpuCores})).sort((a,b)=>b.ram-a.ram || a.host.localeCompare(b.host,undefined,{numeric:true}));
+        const player = ns.getPlayer();
+        const assignments = new Map(), taken = new Set();
+        const expected = formulas ? LOOP : NORMAL;
+        // Preserve valid v7 assignments to avoid killing in-flight batches every scan.
+        for (const m of machines) {
+            const p = managed(m.host).find(p=>p.filename.replace(/^\//,'')===expected && p.args[1]===VERSION);
+            if (!p || !targets.includes(p.args[0]) || taken.has(p.args[0])) continue;
+            const value = score(p.args[0],m,player,formulas,loopRam,batchRam,normalRam);
+            if (!(value>0)) continue;
+            assignments.set(m.host,{target:p.args[0],value}); taken.add(p.args[0]);
+        }
+        for (const m of machines) {
+            if (assignments.has(m.host)) continue;
+            let best = null;
+            for (const t of targets) {
+                if (taken.has(t)) continue;
+                const value = score(t,m,player,formulas,loopRam,batchRam,normalRam);
+                if (value>0 && (!best || value>best.value)) best={target:t,value};
+            }
+            if (best) { assignments.set(m.host,best); taken.add(best.target); }
+        }
+        if(check){log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; no changes`);return;}
+        if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
+        if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
+        // Stop stale assignments across ALL clouds before starting any new ones.
+        const keep = new Set();
+        for (const m of machines) {
+            const a = assignments.get(m.host), ps = managed(m.host);
+            const parents = ps.filter(p=>p.filename.replace(/^\//,'')===LOOP || p.filename.replace(/^\//,'')===NORMAL);
+            const p = parents[0];
+            if (a && parents.length===1 && p.filename.replace(/^\//,'')===expected && p.args[0]===a.target && p.args[1]===VERSION && (formulas || (ps.length===1 && p.threads===Math.floor(m.ram/normalRam)))) {
+                keep.add(m.host);
+            } else stop(m.host);
+        }
+        let active=0, failed=0, idle=0, estimate=0;
+        for (const m of machines) {
+            const a = assignments.get(m.host);
+            if (!a) { idle++; continue; }
+            if (keep.has(m.host)) { active++; estimate+=a.value; continue; }
+            if (!(await ns.scp(files,m.host,"home"))) { failed++; continue; }
+            const free = ns.getServerMaxRam(m.host)-ns.getServerUsedRam(m.host);
+            const threads = formulas ? (free>=loopRam+batchRam*4 ? 1 : 0) : Math.floor(free/normalRam);
+            if (threads<1) { failed++; continue; }
+            const pid = ns.exec(expected,m.host,threads,a.target,VERSION);
+            if (!pid) { failed++; continue; }
+            active++; estimate+=a.value;
+            ns.print("DEPLOY v7 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
+        }
+        const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
+        const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
+        ns.print("CLOUD v7 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        await ns.sleep(INTERVAL);
+    }
+}

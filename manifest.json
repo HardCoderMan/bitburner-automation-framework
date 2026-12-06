@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.2.3-dev",
+  "version": "0.2.4-dev",
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -36,7 +36,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "3dba768e"
+      "checksum": "ec4b9799"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -76,7 +76,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "07af4215"
+      "checksum": "92acf8ba"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -85,6 +85,14 @@
     {
       "path": "Manager/Contract/contract-solver.js",
       "checksum": "24148c2a"
+    },
+    {
+      "path": "Manager/Hacking/cloud-batch-manager.js",
+      "checksum": "589cd553"
+    },
+    {
+      "path": "Manager/Hacking/scheduler.js",
+      "checksum": "89197268"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
@@ -105,6 +113,22 @@
     {
       "path": "Manager/Share/home-share-manager.js",
       "checksum": "4c1908c3"
+    },
+    {
+      "path": "Manager/Stock/stock-manager.js",
+      "checksum": "8ac47f0f"
+    },
+    {
+      "path": "Worker/Batch/batch-loop.js",
+      "checksum": "cd962e2a"
+    },
+    {
+      "path": "Worker/Batch/batch-worker.js",
+      "checksum": "1a9a4474"
+    },
+    {
+      "path": "Worker/Hacking/worker.js",
+      "checksum": "6f68c6e5"
     },
     {
       "path": "Worker/Share/share-ram.js",

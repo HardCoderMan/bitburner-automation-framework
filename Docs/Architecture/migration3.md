@@ -1,0 +1,2 @@
+# Migration III (0.2.4-dev)
+Pilot only. Scheduler and batch manager retain legacy strategies and use isolated worker paths. Stock defaults to paper; live requires explicit confirmation and respects legacy and BAF augmentation locks. Do not run live managers until legacy startup, managers and workers are stopped in a coordinated cutover. Stock liquidation remains long-only; full augmentation preparation must be migrated separately. Check mode does not trade, deploy or kill. Resource coordination and dynamic target optimization remain future work.
