@@ -1,3 +1,4 @@
+import {backdoorStatus} from '../../Core/UI/network-status.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 /** Bitburner 3.0.2 Network Analyzer v1 | @param {NS} ns */
 export async function main(ns) {
@@ -22,7 +23,7 @@ export async function main(ns) {
         const active = processes.length > 0;
         const type = h === 'home' ? 'HOME' : clouds.has(h) ? 'CLOUD' : 'NETWORK';
         const status = !root ? 'NO ROOT' : max <= 0 ? 'NO RAM' : !active ? 'IDLE' : 'ACTIVE';
-        rows.push({h, type, root, max, used, free, active, status, processes: processes.length});
+        rows.push({h, type, root, backdoor:backdoorStatus(ns,h,clouds.has(h)), max, used, free, active, status, processes: processes.length});
     }
     const sum = (list, key) => list.reduce((n, r) => n + r[key], 0);
     const rooted = rows.filter(r => r.root && r.max > 0);
@@ -30,7 +31,7 @@ export async function main(ns) {
     const fmt = n => `${n.toFixed(2)} GB`;
     const active = rows.filter(r => r.active);
     const lines = [
-        'NETWORK ANALYZER v1 | READ ONLY',
+        'NETWORK ANALYZER v1.1 | READ ONLY',
         `Scan: ${scanned} | Union with cloud: ${rows.length} | Cloud: ${clouds.size}`,
         `Active: ${active.length} | Inactive: ${rows.length - active.length}`,
         `Rooted with RAM: ${rooted.length} | No root: ${rows.filter(r => !r.root).length} | Zero RAM: ${rows.filter(r => r.max <= 0).length}`,
@@ -39,7 +40,7 @@ export async function main(ns) {
         `Additional worker threads (theoretical): ${workerRam > 0 ? remote.reduce((n,r) => n + Math.floor(r.free / workerRam),0) : 'worker.js missing'}`,
         '', 'INACTIVE SERVERS (exclusive status):'
     ];
-    const detail = r => `${r.h} | ${r.type} | ${r.status} | root=${r.root} | RAM ${fmt(r.used)}/${fmt(r.max)} | free ${fmt(r.free)} | processes ${r.processes}`;
+    const detail = r => `${r.h} | ${r.type} | ${r.status} | root=${r.root} | backdoor=${r.backdoor} | RAM ${fmt(r.used)}/${fmt(r.max)} | free ${fmt(r.free)} | processes ${r.processes}`;
     for (const r of rows.filter(r => !r.active).sort((a,b) => b.free-a.free)) lines.push(detail(r));
     lines.push('', 'ROOTED REMOTE SERVERS WITH FREE RAM:');
     for (const r of remote.filter(r => r.free >= (workerRam > 0 ? workerRam : 1)).sort((a,b) => b.free-a.free)) lines.push(detail(r));

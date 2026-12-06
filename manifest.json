@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.10.0-dev",
+  "version": "0.11.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -8,11 +8,11 @@
     },
     {
       "path": "Analyzer/Network/network-analyzer.js",
-      "checksum": "a4936617"
+      "checksum": "1b4a5dfa"
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "8c140af3"
+      "checksum": "26fe4657"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -40,7 +40,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "cb7930ff"
+      "checksum": "0a73df0c"
     },
     {
       "path": "Core/Config/config.js",
@@ -92,7 +92,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "415fdd3b"
+      "checksum": "20607f6d"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -140,7 +140,11 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "d0de1c06"
+      "checksum": "3369f17c"
+    },
+    {
+      "path": "Core/UI/network-status.js",
+      "checksum": "ed3132c0"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -160,7 +164,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "435751cf"
+      "checksum": "7476a7de"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -188,7 +192,11 @@
     },
     {
       "path": "Manager/Contract/contract-solver.js",
-      "checksum": "24148c2a"
+      "checksum": "a849d9d8"
+    },
+    {
+      "path": "Manager/Contract/extra-solvers.js",
+      "checksum": "8f26a85e"
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
@@ -244,7 +252,7 @@
     },
     {
       "path": "Manager/Notes/note-scanner.js",
-      "checksum": "ea62fdcb"
+      "checksum": "590fb645"
     },
     {
       "path": "Manager/pilot-guard.js",

@@ -3,7 +3,7 @@ import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.7.0';
+export const COMMANDS_VERSION = '1.8.0';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -42,6 +42,8 @@ export function removeAliases(ns) {
 
 export const ROUTES = Object.freeze({
     health: '/Core/Diagnostics/health.js',
+    network: '/Analyzer/Network/network-analyzer.js',
+    income: '/Analyzer/Income/income-analyzer.js',
     performance: "/Analyzer/Performance/performance-analyzer.js",
     gang:"/Manager/Gang/gang-manager.js", corporation:"/Manager/Corporation/corporation-manager.js", bladeburner:"/Manager/Bladeburner/bladeburner-manager.js", sleeve:"/Manager/Sleeve/sleeve-manager.js", stanek:"/Manager/Stanek/stanek-manager.js",
     faction: "/Manager/Faction/faction-manager.js", "aug-purchase": "/Manager/Augmentation/purchase-manager.js", augmentation: "/Manager/Augmentation/augmentation-manager.js",
@@ -63,6 +65,8 @@ function dispatch(ns, log, command, args) {
     }
     if(command==='home-upgrade'){if(args.some(a=>!['--check','--apply','--cores'].includes(a))||(args.includes('--check')&&args.includes('--apply'))){log.warn('Usage: baf home-upgrade [--check|--apply] [--cores]');return;}path=args.includes('--cores')?'/Manager/Home/core-upgrade.js':'/Manager/Home/ram-upgrade.js';}
     if(command==='backdoor'&&!args.includes('--apply'))path='/Manager/Backdoor/backdoor-check.js';
+    if(command==='network' && args.length) return log.warn('Usage: baf network');
+    if(command==='income' && (args.length>1 || (args.length===1 && (!Number.isSafeInteger(Number(args[0])) || Number(args[0])<1)))) return log.warn('Usage: baf income [seconds]');
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
     if (['capabilities','dashboard','shell','doctor','bootstrap'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
@@ -99,9 +103,9 @@ export async function main(ns) {
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'faction': case 'aug-purchase': case 'augmentation': case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'gang': case 'corporation': case 'bladeburner': case 'sleeve': case 'stanek':
-        case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'network': case 'income': case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, health, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, health, network, income, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

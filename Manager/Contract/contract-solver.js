@@ -1,3 +1,5 @@
+import {solveExtra} from './extra-solvers.js';
+import {createLogger} from '../../Core/Logger/logger.js';
 import {pilotAllowed} from '../pilot-guard.js';
 /** Bitburner 3.x - Contract Solver v2.0 */
 export function solve(type, data) {
@@ -59,7 +61,7 @@ export function solve(type, data) {
         case 'Proper 2-Coloring of a Graph': {
             const [n,edges]=data, adj=Array.from({length:n},()=>[]),colors=Array(n).fill(-1);for(const [a,b] of edges){adj[a].push(b);adj[b].push(a);}for(let i=0;i<n;i++){if(colors[i]!==-1)continue;colors[i]=0;const q=[i];for(let j=0;j<q.length;j++){const u=q[j];for(const v of adj[u]){if(colors[v]===colors[u])return [];if(colors[v]===-1){colors[v]=1-colors[u];q.push(v);}}}}return colors;
         }
-        default: return null;
+        default: return solveExtra(type,data);
     }
 }
 function stock(prices,k){if(k<=0||!prices.length)return 0;if(k>=Math.floor(prices.length/2))return prices.slice(1).reduce((s,p,i)=>s+Math.max(0,p-prices[i]),0);const buy=Array(k+1).fill(-Infinity),sell=Array(k+1).fill(0);for(const p of prices)for(let i=1;i<=k;i++){buy[i]=Math.max(buy[i],sell[i-1]-p);sell[i]=Math.max(sell[i],buy[i]+p);}return sell[k];}
@@ -68,13 +70,14 @@ function paths(grid){const dp=Array(grid[0].length).fill(0);dp[0]=1;for(const ro
 /** @param {NS} ns */
 export async function main(ns){
     ns.disableLog('ALL');
+    const log=createLogger(ns,'CONTRACT',{output:'terminal'});
     const check=ns.args.includes('--check');
     if(!check && !pilotAllowed(ns,['contract-solver.js'])) {ns.tprint('BAF CONTRACT: legacy or duplicate process active');return;}
     if(check){ns.tprint('BAF CONTRACT: read-only inventory');}
     const file='contract-solver-v2-failed.txt';
     let failed={};try{failed=JSON.parse(ns.read(file)||'{}')||{};}catch{}
     const watch=new Set();
-    ns.tprint('CONTRACT SOLVER v2 | safe mode | 21 types');
+    log.info('CONTRACT SOLVER v2.1 | safe mode | 25 types');
     while(true){
         const queue=['home'],visited=new Set(queue);let solved=0,unsupported=0,blocked=0,errors=0;
         for(let i=0;i<queue.length;i++){
@@ -87,13 +90,13 @@ export async function main(ns){
                     if(failed[key]){blocked++;continue;}
                     const answer=solve(type,data);
                     if(check){ns.tprint(`${host}: ${type} — ${answer===null?'unsupported':'supported'}`);continue;}
-                    if(answer===null){unsupported++;if(!watch.has(key)){watch.add(key);ns.tprint(`UNSUPPORTED: ${host} | ${type}`);}continue;}
+                    if(answer===null){unsupported++;if(!watch.has(key)){watch.add(key);log.warn(`UNSUPPORTED: ${host} | ${type}`);}continue;}
                     if(ns.codingcontract.getNumTriesRemaining(name,host)<=1){blocked++;continue;}
                     // Save before submitting so an interrupted or failed attempt is not repeated.
                     failed[key]=true;await ns.write(file,JSON.stringify(failed),'w');
                     const reward=ns.codingcontract.attempt(answer,name,host);
-                    if(reward){delete failed[key];await ns.write(file,JSON.stringify(failed),'w');solved++;ns.tprint(`SUCCESS: ${host} | ${type} | ${reward}`);}
-                    else{errors++;ns.tprint(`FAILED (blocked): ${host} | ${type}`);}
+                    if(reward){delete failed[key];await ns.write(file,JSON.stringify(failed),'w');solved++;log.success(`${host} | ${type} | ${reward}`);}
+                    else{errors++;log.error(`FAILED (blocked): ${host} | ${type}`);}
                 }catch(e){errors++;ns.print(`ERROR: ${host} | ${name} | ${String(e)}`);}
             }
         }

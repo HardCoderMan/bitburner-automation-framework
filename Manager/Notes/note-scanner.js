@@ -68,9 +68,9 @@ function discover() {
 
 function shouldScan(file) {
     return isNote(file) &&
-        !IGNORE_FILES.includes(file) &&
-        !IGNORE_PREFIXES.some(prefix => file.startsWith(prefix)) &&
-        !file.startsWith("notes-report");
+        !IGNORE_FILES.includes(file.replace(/^\//,'')) &&
+        !IGNORE_PREFIXES.some(prefix => file.replace(/^\//,'').startsWith(prefix)) &&
+        !file.replace(/^\//,'').startsWith("notes-report");
 }
 
 while (true) {
