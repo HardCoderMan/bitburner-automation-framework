@@ -1,12 +1,13 @@
+import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 /** @param {NS} ns */
 export async function main(ns) {
     ns.disableLog('ALL');
     const seconds = Number(ns.args[0] ?? 60);
     if (ns.getHostname() !== 'home' || !Number.isFinite(seconds) || seconds < 10) {
-        ns.tprint('Usage on home: run income-analyzer.js 60 (minimum 10 seconds)'); return;
+        moduleOutput(ns,'INCOME')('Usage on home: run income-analyzer.js 60 (minimum 10 seconds)'); return;
     }
     if (ns.ps('home').some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) {
-        ns.tprint('Income Analyzer already running.'); return;
+        moduleOutput(ns,'INCOME')('Income Analyzer already running.'); return;
     }
     const money = n => Number.isFinite(n) ? '$' + ns.format.number(n, 3) : 'N/A';
     const source = () => ({...ns.getMoneySources().sinceInstall});
@@ -70,7 +71,7 @@ export async function main(ns) {
     }
     safeCollect(true);
     const a = snapshot();
-    ns.tprint(`INCOME ANALYZER v1.1 | measuring ${seconds}s | read only`);
+    moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | measuring ${seconds}s | read only`);
     while (Date.now() - a.time < seconds * 1000) {
         await ns.sleep(Math.min(1000, Math.max(1, seconds * 1000 - (Date.now() - a.time))));
         safeCollect();
@@ -107,5 +108,5 @@ export async function main(ns) {
     }
     lines.push('', 'NOTES: Global counters are authoritative for this window; hourly rates are extrapolations. Cloud sampling counts only direct batch hack workers by host/PID and monotonic money counters. Recent history is bounded; missed jobs and boundary effects remain possible. Zero sampled income is not proof of zero actual income. Stock net contribution estimates cash accounting plus liquidation-value change, not realized profit. No processes are modified.');
     await ns.write('/BAF/income-report.txt',lines.join('\n'),'w');
-    ns.tprint('DONE | cat /BAF/income-report.txt');
+    moduleOutput(ns,'INCOME')('DONE | cat /BAF/income-report.txt');
 }

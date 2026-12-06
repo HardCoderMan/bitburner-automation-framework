@@ -1,3 +1,4 @@
+import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 /** Bitburner 3.0.2 Network Analyzer v1 | @param {NS} ns */
 export async function main(ns) {
     ns.disableLog('ALL');
@@ -45,6 +46,6 @@ export async function main(ns) {
     lines.push('', 'ALL SERVERS:');
     for (const r of rows.sort((a,b) => a.h.localeCompare(b.h))) lines.push(detail(r));
     await ns.write('/BAF/network-report.txt', lines.join('\n'), 'w');
-    for (const line of lines.slice(0,7)) ns.tprint(line);
-    ns.tprint('Full report: /BAF/network-report.txt | use cat /BAF/network-report.txt');
+    for (const line of lines.slice(0,7)) moduleOutput(ns,'NETWORK')(line);
+    moduleOutput(ns,'NETWORK')('Full report: /BAF/network-report.txt | use cat /BAF/network-report.txt');
 }

@@ -1,3 +1,4 @@
+import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 /** @param {NS} ns */
 export async function main(ns) {
@@ -5,13 +6,13 @@ export async function main(ns) {
     const TAG='XPBOOST-V3', RESERVE=128, CHECK=10000;
     const supervisors=['startup.js','scheduler.js','cloud-batch-manager.js','home-share-manager.js'];
     const workers=new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','share-ram.js']);
-    if(ns.args.includes('--check')) {ns.tprint('BAF BOOSTER CHECK: adaptive pilot; no workers started');return;}
+    if(ns.args.includes('--check')) {moduleOutput(ns,'HACKER')('BAF BOOSTER CHECK: adaptive pilot; no workers started');return;}
     ns.disableLog('ALL');
-    if(ns.getHostname()!=='home') {ns.tprint('Run on home.');return;}
+    if(ns.getHostname()!=='home') {moduleOutput(ns,'HACKER')('Run on home.');return;}
     const flags=ns.flags([['mode','adaptive'],['stop',false],['restore',false],['status',false]]);
-    if (!flags.stop && !flags.restore && !flags.status && isLocked(ns,'augmentation-lock')) {ns.tprint('BLOCKED: augmentation preparation active');return;}
-    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)!=='adaptive') {ns.tprint('BLOCKED: full mode awaits coordinated cutover');return;}
-    if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {ns.tprint('BLOCKED: legacy booster or recovery');return;}
+    if (!flags.stop && !flags.restore && !flags.status && isLocked(ns,'augmentation-lock')) {moduleOutput(ns,'HACKER')('BLOCKED: augmentation preparation active');return;}
+    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)!=='adaptive') {moduleOutput(ns,'HACKER')('BLOCKED: full mode awaits coordinated cutover');return;}
+    if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {moduleOutput(ns,'HACKER')('BLOCKED: legacy booster or recovery');return;}
     const goal=Number(flags._[0]??2500), mode=String(flags.mode);
     function discover(){const seen=new Set(['home']), q=['home'];for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}for(const h of ns.cloud.getServerNames())seen.add(h);return [...seen];}
     const hosts=()=>discover().filter(h=>ns.hasRootAccess(h)&&ns.getServerMaxRam(h)>0);
@@ -21,22 +22,22 @@ export async function main(ns) {
     async function restore(){
         for(const h of hosts())for(const p of ns.ps(h).filter(boost))ns.kill(p.pid);
         if(!ns.fileExists(STATE,'home')){ns.rm(STOP,'home');return;}
-        let state;try{state=JSON.parse(ns.read(STATE));if(!Array.isArray(state.processes))throw Error('invalid');}catch{ns.tprint('ERROR: Recovery file invalid; retained.');return;}
+        let state;try{state=JSON.parse(ns.read(STATE));if(!Array.isArray(state.processes))throw Error('invalid');}catch{moduleOutput(ns,'HACKER')('ERROR: Recovery file invalid; retained.');return;}
         let failed=0;
         for(const p of [...state.processes].sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'))){
             if(!ns.serverExists(p.host)||!ns.hasRootAccess(p.host)){failed++;continue;}
             if(ns.ps(p.host).some(x=>same(x,p)))continue;
             if(p.host!=='home'&&!ns.fileExists(p.filename,p.host))await ns.scp(p.filename,p.host,'home');
-            if(!ns.exec(p.filename,p.host,p.threads,...p.args)){failed++;ns.tprint('RESTORE FAILED: '+p.filename);}
+            if(!ns.exec(p.filename,p.host,p.threads,...p.args)){failed++;moduleOutput(ns,'HACKER')('RESTORE FAILED: '+p.filename);}
         }
-        if(!failed){ns.rm(STATE,'home');ns.rm(STOP,'home');ns.tprint('XP BOOSTER: restored.');}else ns.tprint('Recovery retained; retry --restore.');
+        if(!failed){ns.rm(STATE,'home');ns.rm(STOP,'home');moduleOutput(ns,'HACKER')('XP BOOSTER: restored.');}else moduleOutput(ns,'HACKER')('Recovery retained; retry --restore.');
     }
-    if(flags.status){const ps=hosts().flatMap(h=>ns.ps(h).filter(boost));ns.tprint(`XP | Hack ${ns.getHackingLevel()} | ${ps.reduce((s,p)=>s+p.threads,0)} threads | recovery ${ns.fileExists(STATE,'home')}`);return;}
-    if(flags.stop||flags.restore){if(other().length){await ns.write(STOP,'stop','w');ns.tprint('Stop requested; active booster will restore.');}else await restore();return;}
-    if(other().length||ns.fileExists(STATE,'home')||ns.fileExists('/BAF/rep-booster-state.txt','home')||ns.ps('home').some(p=>['rep-booster.js','Booster/Rep/rep-booster.js'].includes(p.filename.replace(/^\//,'')))){ns.tprint('BLOCKED: active booster or recovery file.');return;}
-    if(!Number.isFinite(goal)||goal<1||!['adaptive','full'].includes(mode)){ns.tprint('Invalid goal or mode.');return;}
-    if(ns.getHackingLevel()>=goal){ns.tprint('Goal already reached.');return;}
-    const ram=ns.getScriptRam(WORKER,'home');if(!(ram>0)){ns.tprint('Missing xp-worker.js');return;}
+    if(flags.status){const ps=hosts().flatMap(h=>ns.ps(h).filter(boost));moduleOutput(ns,'HACKER')(`XP | Hack ${ns.getHackingLevel()} | ${ps.reduce((s,p)=>s+p.threads,0)} threads | recovery ${ns.fileExists(STATE,'home')}`);return;}
+    if(flags.stop||flags.restore){if(other().length){await ns.write(STOP,'stop','w');moduleOutput(ns,'HACKER')('Stop requested; active booster will restore.');}else await restore();return;}
+    if(other().length||ns.fileExists(STATE,'home')||ns.fileExists('/BAF/rep-booster-state.txt','home')||ns.ps('home').some(p=>['rep-booster.js','Booster/Rep/rep-booster.js'].includes(p.filename.replace(/^\//,'')))){moduleOutput(ns,'HACKER')('BLOCKED: active booster or recovery file.');return;}
+    if(!Number.isFinite(goal)||goal<1||!['adaptive','full'].includes(mode)){moduleOutput(ns,'HACKER')('Invalid goal or mode.');return;}
+    if(ns.getHackingLevel()>=goal){moduleOutput(ns,'HACKER')('Goal already reached.');return;}
+    const ram=ns.getScriptRam(WORKER,'home');if(!(ram>0)){moduleOutput(ns,'HACKER')('Missing xp-worker.js');return;}
     function bestTarget(){let best=null, score=-1;const player=ns.getPlayer(), formulas=ns.fileExists('Formulas.exe','home');for(const h of discover()){
         if(h==='home'||!ns.hasRootAccess(h)||ns.getServerMaxMoney(h)<=0||ns.getServerRequiredHackingLevel(h)>ns.getHackingLevel())continue;
         const s=ns.getServer(h);if(!(s.baseDifficulty>0))continue;
@@ -44,7 +45,7 @@ export async function main(ns) {
         if(formulas){try{exp=ns.formulas.hacking.hackExp(s,player);time=ns.formulas.hacking.weakenTime(s,player);}catch{}}
         const value=exp/Math.max(1,time);if(Number.isFinite(value)&&value>score){best=h;score=value;}
     }return best;}
-    let target=bestTarget();if(!target){ns.tprint('No eligible XP target.');return;}
+    let target=bestTarget();if(!target){moduleOutput(ns,'HACKER')('No eligible XP target.');return;}
     const processes=[];
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
     ns.rm(STOP,'home');await ns.write(STATE,JSON.stringify({processes,mode,goal,started:Date.now()}),'w');
@@ -54,7 +55,7 @@ export async function main(ns) {
             for(const h of hosts())for(const p of ns.ps(h))if(workers.has(p.filename))ns.kill(p.pid);
         }
         let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();
-        ns.tprint(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
+        moduleOutput(ns,'HACKER')(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
         while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')){
             let total=0, machines=0;
             for(const h of hosts()){
@@ -66,7 +67,7 @@ export async function main(ns) {
                 const count=ns.ps(h).filter(boost).reduce((sum,p)=>sum+p.threads,0);if(count){machines++;total+=count;}
             }
             const now=Date.now(),xp=ns.getPlayer().exp.hacking;
-            ns.print(`Hack ${ns.getHackingLevel()}/${goal} | ${machines} hosts | ${total} threads | ${((xp-prev)*1000/Math.max(1,now-last)).toFixed(1)} total XP/s | ${target}`);
+            moduleOutput(ns,'HACKER','log')(`Hack ${ns.getHackingLevel()}/${goal} | ${machines} hosts | ${total} threads | ${((xp-prev)*1000/Math.max(1,now-last)).toFixed(1)} total XP/s | ${target}`);
             prev=xp;last=now;await ns.sleep(CHECK);
         }
     }finally{await restore();}

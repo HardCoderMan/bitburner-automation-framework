@@ -1,0 +1,46 @@
+import {MODULES} from '../Registry/modules.js';
+import {readState,writeState,isLocked} from '../State/state.js';
+import {createLogger} from '../Logger/logger.js';
+import {collectCapabilities} from '../Capabilities/capabilities.js';
+const SUP='Core/Supervisor/supervisor.js';
+const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.js','hacknet-manager.js','cloud-manager.js','scheduler.js','cloud-batch-manager.js','stock-manager.js','home-share-manager.js'];
+const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
+const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
+const norm=s=>s.replace(/^\//,'');
+export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet'].includes(m.id)]));if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
+export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}for(const h of ns.cloud.getServerNames())seen.add(h);return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
+function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
+function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
+export async function main(ns){
+ const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
+ if(ns.getHostname()!=='home')return log.error('Run on home');
+ if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--invest','--live-stock'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock]; stop/restart/restore --apply; status');
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&norm(p.filename)===norm(ns.getScriptName())))return log.warn('System operation already running');
+ const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
+ const all=inventory(ns); const old=all.filter(legacy),current=all.filter(managed);
+ log.info(`Legacy: ${old.length} processes; BAF: ${current.length} processes; recovery: ${saved.status}`);
+ if(action==='status'){for(const m of MODULES.filter(m=>m.kind!=='manual'))log.info(`${m.id}: ${current.some(p=>p.filename===m.script)?'ACTIVE':profile.data?.enabled?.[m.id]?'ENABLED / NOT RUNNING':'DISABLED'}`);return;}
+ if(!args.includes('--apply')){log.info(`Preview: ${action}; no changes. Add --apply to confirm.`);return;}
+ if(['invalid','unknown'].includes(saved.status)||['invalid','unknown'].includes(profile.status))return log.error('Unsafe recovery state');
+ if(all.some(p=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)|^(rep-booster|hacker-booster|augmentation-manager)\.js$/.test(p.filename)))return log.error('Stop booster or package operation first');
+ if(['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.error('Safety lock active');
+ function stop(list){for(const p of list){if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error(`Cannot stop ${p.filename} ${p.pid}`);}}
+ function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)));}
+ async function restore(){const record=readState(ns,'takeover');if(record.status!=='active'||record.data?.restored||!Array.isArray(record.data?.processes)||!record.data.processes.length)throw Error('No recovery snapshot');stopBAF();const list=record.data.processes;for(const p of list.sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'))){if(ns.ps(p.host).some(x=>norm(x.filename)===p.filename&&JSON.stringify(x.args)===JSON.stringify(p.args)))continue;if(!ns.exec(p.filename,p.host,p.threads,...p.args))throw Error(`Restore failed: ${p.filename}`);}await writeState(ns,'system-profile',{enabled:{},stockArgs:[]});await writeState(ns,'takeover',{processes:[],restored:true});log.success('Legacy managers restored');}
+ async function launch(next){await writeState(ns,'system-profile',next);const pid=ns.exec(SUP,'home',1,'--managed');if(!pid)throw Error('Supervisor launch failed');await ns.sleep(5000);if(!ns.isRunning(pid))throw Error('Supervisor exited during startup');const running=ns.ps('home');const missing=MODULES.filter(m=>m.kind==='service'&&next.enabled[m.id]&&!running.some(p=>norm(p.filename)===m.script));if(missing.length)throw Error('Services not running: '+missing.map(m=>m.id).join(', '));log.success(`Supervisor active (PID ${pid}); inspect baf status`);}
+ let takeoverStarted=false;
+ try{
+ if(action==='restore'){await restore();return;}
+ if(action==='stop'){stopBAF();log.success('BAF stopped; recovery snapshot retained');return;}
+ if(action==='restart'){if(old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean))throw Error('No active BAF profile or legacy running');stopBAF();await launch(profile.data);return;}
+ if(current.length)throw Error('BAF already running; use restart');
+ if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
+ const next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
+ const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))throw Error(`Capability unavailable: ${m.id}`);}
+ for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
+ if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
+ if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');
+ if(old.length){await writeState(ns,'takeover',{processes:old.filter(p=>p.host==='home'&&LEGACY.includes(p.filename)).map(({host,filename,threads,args})=>({host,filename,threads,args})),restored:false});takeoverStarted=true;stop(old.filter(p=>p.filename==='startup.js'));stop(inventory(ns).filter(p=>legacy(p)&&LEGACY.includes(p.filename)));stop(inventory(ns).filter(p=>OLD_WORK.includes(p.filename)));}
+ await launch(next);
+ }catch(e){log.error(String(e));if(takeoverStarted&&readState(ns,'takeover').status==='active'&&!readState(ns,'takeover').data?.restored){try{await restore();}catch(err){log.error(`Recovery incomplete: ${String(err)}; retry baf restore --apply`);}}}
+}

@@ -48,7 +48,11 @@ export async function main(ns) {
     if (ns.getHostname()!=='home') {ns.tprint('BAF Supervisor requires home');return;}
     if (ns.ps('home').some(p=>p.pid!==ns.pid && p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))) {ns.tprint('BAF Supervisor already running');return;}
     ns.disableLog('ALL');
-    const registry=createRegistry(MODULES);
+    const managed=ns.args.includes('--managed');
+    const profile=managed?readState(ns,'system-profile'):null;
+    if(managed && (profile.status!=='active'||!profile.data?.enabled)) {ns.tprint('BAF: no active system profile');return;}
+    if(managed && ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='startup.js')) {ns.tprint('BAF: legacy startup active');return;}
+    const registry=createRegistry(MODULES.map(m=>m.id==='stock'&&managed?{...m,args:profile.data.stockArgs}:m));
     const pilot=ns.args.includes('--pilot');
     if(pilot && ns.ps('home').some(p=>['startup.js','root-manager.js','note-scanner.js'].includes(p.filename.replace(/^\//,'')))) {ns.tprint('BAF pilot blocked: legacy supervisors or modules still active');return;}
     const saved=readState(ns,STATE_KEY);
@@ -60,7 +64,7 @@ export async function main(ns) {
         const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
         const paused=['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         const before=JSON.stringify(supervisor.snapshot());
-        const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:pilot?{root:true,notes:true}:{}});
+        const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
         for(const event of events) (event.status==='started'?log.success:log.warn)(`${event.id} | ${event.status}`);
         if(ns.args.includes('--once')) {log.info(`Check complete: ${events.length} events`);return;}

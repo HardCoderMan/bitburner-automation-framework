@@ -1,7 +1,7 @@
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.2.0';
+export const COMMANDS_VERSION = '1.3.0';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -39,6 +39,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
     dashboard: '/Core/UI/dashboard.js',
     update: '/Tools/Updater/updater.js',
     rollback: '/Tools/Rollback/rollback.js',
@@ -47,6 +48,7 @@ const ROUTES = Object.freeze({
 function dispatch(ns, log, command, args) {
     const path = ROUTES[command];
     let forwarded = [...args];
+    if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
     if (['capabilities','dashboard'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
     if (command === 'rollback' && (args.length > 1 || args.some(a => !['--check','--list','--apply'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--apply]'); return; }
     if (command === 'update') {
@@ -76,9 +78,10 @@ export async function main(ns) {
     const [command = 'help', ...args] = ns.args;
     switch (command) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
+        case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, start, stop, status, restart, restore');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

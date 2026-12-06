@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "version": "0.2.5-dev",
+  "version": "0.3.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
-      "checksum": "2fd13a0f"
+      "checksum": "76773e5b"
     },
     {
       "path": "Analyzer/Network/network-analyzer.js",
-      "checksum": "02dbc64f"
+      "checksum": "a4936617"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "f90aaa75"
+      "checksum": "714cd883"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "258e2fce"
+      "checksum": "55b03c2c"
     },
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "e6530e1b"
+      "checksum": "3ef23fd3"
     },
     {
       "path": "Core/Config/config.js",
@@ -47,12 +47,16 @@
       "checksum": "f507cd5f"
     },
     {
+      "path": "Core/Logger/legacy-output.js",
+      "checksum": "aa543739"
+    },
+    {
       "path": "Core/Logger/logger.js",
       "checksum": "9c0bca58"
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "ce9da274"
+      "checksum": "cfe19792"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -72,7 +76,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "3e7aa35a"
+      "checksum": "f50c8be5"
+    },
+    {
+      "path": "Core/Supervisor/system.js",
+      "checksum": "a39bbec4"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -92,7 +100,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "48b22507"
+      "checksum": "60f788af"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
