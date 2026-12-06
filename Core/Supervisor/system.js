@@ -8,7 +8,7 @@ const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
 const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
 const norm=s=>s.replace(/^\//,'');
 export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet'].includes(m.id)]));if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
-export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}for(const h of ns.cloud.getServerNames())seen.add(h);return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
+export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
 function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
 export async function main(ns){
@@ -27,7 +27,7 @@ export async function main(ns){
  function stop(list){for(const p of list){if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error(`Cannot stop ${p.filename} ${p.pid}`);}}
  function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)));}
  async function restore(){const record=readState(ns,'takeover');if(record.status!=='active'||record.data?.restored||!Array.isArray(record.data?.processes)||!record.data.processes.length)throw Error('No recovery snapshot');stopBAF();const list=record.data.processes;for(const p of list.sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'))){if(ns.ps(p.host).some(x=>norm(x.filename)===p.filename&&JSON.stringify(x.args)===JSON.stringify(p.args)))continue;if(!ns.exec(p.filename,p.host,p.threads,...p.args))throw Error(`Restore failed: ${p.filename}`);}await writeState(ns,'system-profile',{enabled:{},stockArgs:[]});await writeState(ns,'takeover',{processes:[],restored:true});log.success('Legacy managers restored');}
- async function launch(next){await writeState(ns,'system-profile',next);const pid=ns.exec(SUP,'home',1,'--managed');if(!pid)throw Error('Supervisor launch failed');await ns.sleep(5000);if(!ns.isRunning(pid))throw Error('Supervisor exited during startup');const running=ns.ps('home');const missing=MODULES.filter(m=>m.kind==='service'&&next.enabled[m.id]&&!running.some(p=>norm(p.filename)===m.script));if(missing.length)throw Error('Services not running: '+missing.map(m=>m.id).join(', '));log.success(`Supervisor active (PID ${pid}); inspect baf status`);}
+ async function launch(next){await writeState(ns,'system-profile',next);const pid=ns.exec(SUP,'home',1,'--managed');if(!pid)throw Error('Supervisor launch failed');await ns.sleep(5000);if(!ns.isRunning(pid))throw Error('Supervisor exited during startup');const running=ns.ps('home');const missing=MODULES.filter(m=>m.kind==='service'&&next.enabled[m.id]&&!running.some(p=>norm(p.filename)===m.script));if(missing.length){if(takeoverStarted)throw Error('Services not running: '+missing.map(m=>m.id).join(', '));log.warn('Deferred services (RAM or prerequisites): '+missing.map(m=>m.id).join(', '));}log.success(`Supervisor active (PID ${pid}); inspect baf status`);}
  let takeoverStarted=false;
  try{
  if(action==='restore'){await restore();return;}
@@ -36,7 +36,7 @@ export async function main(ns){
  if(current.length)throw Error('BAF already running; use restart');
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  const next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
- const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))throw Error(`Capability unavailable: ${m.id}`);}
+ const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
  for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');

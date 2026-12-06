@@ -81,9 +81,9 @@ export function formatUpdateFile(file, applied=false) {
 export async function main(ns) {
     if(ns.getHostname()!=='home'){ns.tprint('BAF Updater: run on home');return;}
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))) {ns.tprint('BAF package operation already running');return;}
-    const flags=ns.flags([['ref','main'],['apply',false],['check',false]]);
+    const flags=ns.flags([['ref','main'],['apply',false],['check',false],['live',false]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
-    const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply});
+    const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply,live:flags.live});
     try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
     catch(e){p.fail(e);}
 }

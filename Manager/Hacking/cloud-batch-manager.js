@@ -1,3 +1,4 @@
+import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
@@ -7,7 +8,7 @@ export async function main(ns) {
     const check = ns.args.includes('--check');
     if (ns.getHostname() !== 'home') return;
     const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
-    const VERSION = 8;
+    const VERSION = 9;
     const INTERVAL = 30000;
     const LOOP = "Worker/Batch/batch-loop.js";
     const BATCH = "Worker/Batch/batch-worker.js";
@@ -66,7 +67,7 @@ export async function main(ns) {
             const w2 = Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(g,undefined,cores)/effect));
             const required = h+g+w1+w2;
             if (!Number.isFinite(required) || required > cap) continue;
-            const count = Math.min(window,Math.floor(cap/required));
+            const count = Math.min(128,window,Math.floor(cap/required));
             const duration = wt+LEAD+(count-1)*GAP*4+3*GAP;
             best = Math.max(best,s.moneyMax*stolen*chance*count/(duration/1000));
         }
@@ -77,7 +78,7 @@ export async function main(ns) {
         const files = formulas ? [LOOP,BATCH] : [NORMAL];
         if (files.some(f => !ns.fileExists(f,"home") || !(ns.getScriptRam(f,"home") > 0))) {
             if(check){log.warn("Read-only: missing worker files");return;}
-            ns.print("WAIT: Missing or invalid worker files");
+            moduleOutput(ns,'HACKING','log')("WAIT: Missing or invalid worker files");
             await ns.sleep(INTERVAL); continue;
         }
         const loopRam = ns.getScriptRam(LOOP,"home"), batchRam = ns.getScriptRam(BATCH,"home"), normalRam = ns.getScriptRam(NORMAL,"home");
@@ -137,11 +138,11 @@ export async function main(ns) {
             const pid = ns.exec(expected,m.host,threads,a.target,VERSION);
             if (!pid) { failed++; continue; }
             active++; estimate+=a.value;
-            ns.print("DEPLOY v7 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
+            moduleOutput(ns,'HACKING','log')("DEPLOY v7 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
         }
         const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
-        ns.print("CLOUD v7 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        moduleOutput(ns,'HACKING','log')("CLOUD v7 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }

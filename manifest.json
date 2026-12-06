@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.7.0-dev",
+  "version": "0.9.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -19,12 +19,16 @@
       "checksum": "9e22da70"
     },
     {
+      "path": "Core/Bootstrap/bootstrap.js",
+      "checksum": "5e21847c"
+    },
+    {
       "path": "Core/Capabilities/capabilities.js",
       "checksum": "04313aa0"
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "8f91908b"
+      "checksum": "58f16a94"
     },
     {
       "path": "Core/Config/config.js",
@@ -84,7 +88,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "a39bbec4"
+      "checksum": "656d1d54"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -104,11 +108,11 @@
     },
     {
       "path": "Core/UI/progress.js",
-      "checksum": "bf886663"
+      "checksum": "a9e1585d"
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "bf89912e"
+      "checksum": "6778de0b"
     },
     {
       "path": "Core/UI/theme.js",
@@ -116,7 +120,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0c58a473"
+      "checksum": "b3ba4641"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -140,7 +144,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "589cd553"
+      "checksum": "9f9d804d"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -180,7 +184,7 @@
     },
     {
       "path": "Worker/Batch/batch-loop.js",
-      "checksum": "cd962e2a"
+      "checksum": "84fca6b6"
     },
     {
       "path": "Worker/Batch/batch-worker.js",
@@ -202,7 +206,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "33296812"
+      "checksum": "0c895fa6"
     },
     {
       "path": "Tools/Rollback/rollback.js",
