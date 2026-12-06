@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.4.0-dev",
+  "version": "0.5.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "3ef23fd3"
+      "checksum": "c7450196"
     },
     {
       "path": "Core/Config/config.js",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "cfe19792"
+      "checksum": "a0b7946b"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -108,11 +108,15 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "2b6a4d04"
+      "checksum": "7e15fe0d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
       "checksum": "8414f8b8"
+    },
+    {
+      "path": "Manager/Backdoor/backdoor-manager.js",
+      "checksum": "7bc7557e"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -121,6 +125,10 @@
     {
       "path": "Manager/Contract/contract-solver.js",
       "checksum": "24148c2a"
+    },
+    {
+      "path": "Manager/Darknet/darknet-manager.js",
+      "checksum": "ede651bb"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
@@ -135,6 +143,10 @@
       "checksum": "e58a0ea5"
     },
     {
+      "path": "Manager/IPvGO/ipvgo-manager.js",
+      "checksum": "d00625e5"
+    },
+    {
       "path": "Manager/Notes/note-scanner.js",
       "checksum": "ea62fdcb"
     },
@@ -143,8 +155,12 @@
       "checksum": "50a45d3f"
     },
     {
+      "path": "Manager/Programs/program-manager.js",
+      "checksum": "34953426"
+    },
+    {
       "path": "Manager/Root/root-manager.js",
-      "checksum": "e8e3cc87"
+      "checksum": "2ff2deaf"
     },
     {
       "path": "Manager/Share/home-share-manager.js",

@@ -1,0 +1,2 @@
+# Advanced automation pilot
+Manual commands: `baf programs --check`, `baf backdoor --check`, `baf darknet --check`, `baf ipvgo --check`. Programs and backdoor require Singularity for mutation. IPvGO apply submits one heuristic move only. Darknet is adjacent discovery only. No automatic BitNode change. Root periodic no-op logs suppressed. Program spending is capped to 10% of cash with a $1m minimum reserve per invocation. Batch optimization, unattended advanced services, shell, progress UI and clean-install verification remain open.

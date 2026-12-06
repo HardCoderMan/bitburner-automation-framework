@@ -39,6 +39,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
     start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
     dashboard: '/Core/UI/dashboard.js',
     update: '/Tools/Updater/updater.js',
@@ -79,9 +80,10 @@ export async function main(ns) {
     switch (command) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
+        case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, start, stop, status, restart, restore');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, start, stop, status, restart, restore, programs, backdoor, darknet, ipvgo');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {
