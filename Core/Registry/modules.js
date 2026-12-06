@@ -14,6 +14,8 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'backdoor',script:'Manager/Backdoor/backdoor-manager.js',kind:'periodic',intervalMs:300000,args:['--apply','--scheduled'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'darknet',script:'Manager/Darknet/darknet-manager.js',kind:'manual',enabled:false,requires:['darknet']}),
   Object.freeze({id:'ipvgo',script:'Manager/IPvGO/ipvgo-manager.js',kind:'manual',enabled:false,requires:['ipvgo']}),
+  Object.freeze({id:'faction',script:'Manager/Faction/faction-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
+  Object.freeze({id:'aug-purchase',script:'Manager/Augmentation/purchase-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'augmentation',script:'Manager/Augmentation/augmentation-manager.js',kind:'manual',enabled:false}),
   Object.freeze({id:'rep-booster',script:'Booster/Rep/rep-booster.js',kind:'manual',enabled:false}),
   Object.freeze({id:'xp-booster',script:'Booster/Hacker/hacker-booster.js',kind:'manual',enabled:false}),
