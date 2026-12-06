@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.2.0-dev",
+  "version": "0.2.1-dev",
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -32,7 +32,7 @@
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "3398cb86"
+      "checksum": "975305dc"
     },
     {
       "path": "Core/Registry/modules.js",
@@ -64,7 +64,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "1dcbc3b7"
+      "checksum": "a68dbe4c"
     },
     {
       "path": "Core/UI/progress.js",
@@ -76,7 +76,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "b4e09e3e"
+      "checksum": "30ef636b"
     }
   ]
 }

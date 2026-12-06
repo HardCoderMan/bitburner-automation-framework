@@ -21,3 +21,4 @@ test('plain semantic status respects color and icon settings',()=>{
     const lines=[];createLogger({print:x=>lines.push(x)},'CAP',{colors:false,icons:false,timestamps:false}).status('LOCKED','x');
     assert.equal(lines[0],'LOCKED  CAP  x');
 });
+test('compact timestamp uses exactly one separator',()=>{const lines=[];createLogger({print:x=>lines.push(x)},'CAP',{colors:false,icons:false}).info('ready');assert.match(lines[0],/^\d\d:\d\d:\d\d \|  INFO  CAP  ready$/);});

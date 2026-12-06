@@ -1,10 +1,70 @@
 import {theme} from './theme.js';
 import {VERSION} from '../Version/version.js';
-import {money,ram} from '../Logger/formatter.js';
-export async function main(ns) {
+import {money,ram,percent} from '../Logger/formatter.js';
+import {collectCapabilities} from '../Capabilities/capabilities.js';
+const safe=(fn,fallback=null)=>{try{return fn()??fallback;}catch{return fallback;}};
+const sum=(rows,key)=>rows.reduce((n,r)=>n+r[key],0);
+export function snapshot(ns){
+ const clouds=safe(()=>ns.cloud.getServerNames(),[]), cloudSet=new Set(clouds);
+ const seen=new Set(['home',...clouds]), queue=[...seen];
+ for(let i=0;i<queue.length;i++)for(const host of safe(()=>ns.scan(queue[i]),[]))if(!seen.has(host)){seen.add(host);queue.push(host);}
+ const network=queue.map(host=>{
+  const max=safe(()=>ns.getServerMaxRam(host),0),used=safe(()=>ns.getServerUsedRam(host),0),root=safe(()=>ns.hasRootAccess(host),false);
+  const processes=root&&max>0?safe(()=>ns.ps(host),[]):[];
+  const loop=processes.find(p=>/(^|\/)batch-loop\.js$/.test(p.filename));
+  return {host,max,used,root,cloud:cloudSet.has(host),processes,target:loop?.args?.[0]??null};
+ });
+ const cash=ns.getServerMoneyAvailable('home');
+ const stock=safe(()=>{if(!ns.stock.hasTixApiAccess())return null;let value=0,positions=0;for(const sym of ns.stock.getSymbols()){const [l,,s]=ns.stock.getPosition(sym);if(l>0){value+=ns.stock.getSaleGain(sym,l,'L');positions++;}if(s>0){value+=ns.stock.getSaleGain(sym,s,'S');positions++;}}return {value,positions};});
+ const hacknet=safe(()=>{const count=ns.hacknet.numNodes();let production=0;for(let i=0;i<count;i++)production+=ns.hacknet.getNodeStats(i).production;return {count,production};});
+ return {time:Date.now(),cash,hacking:ns.getHackingLevel(),network,stock,hacknet,source:safe(()=>ns.getMoneySources().sinceInstall),reset:safe(()=>ns.getResetInfo().lastAugReset),capabilities:safe(()=>collectCapabilities(ns))};
+}
+export function incomeRates(a,b){
+ if(!a||!b||a.reset===null||a.reset!==b.reset||b.time<=a.time)return null;
+ const seconds=(b.time-a.time)/1000;
+ const delta=k=>Number.isFinite(a.source?.[k])&&Number.isFinite(b.source?.[k])?(b.source[k]-a.source[k])/seconds:null;
+ const cash=(b.cash-a.cash)/seconds;
+ const wealth=a.stock&&b.stock?(b.cash+b.stock.value-a.cash-a.stock.value)/seconds:null;
+ const stock=delta('stock');
+ return {seconds,hacking:delta('hacking'),hacknet:delta('hacknet'),contracts:delta('codingcontract'),cash,wealth,stock:stock!==null&&a.stock&&b.stock?stock+(b.stock.value-a.stock.value)/seconds:null};
+}
+function Dashboard({initial,bridge}){
  const h=React.createElement;
- const card=(label,value)=>h('div',{key:label,style:{padding:16,background:theme.panel,border:`1px solid ${theme.border}`,borderRadius:8}},h('div',{style:{color:theme.muted}},label),h('h2',{style:{color:theme.success,margin:'8px 0'}},value));
- const processes=ns.ps('home');
- const page=h('div',{style:{padding:24,color:theme.text,background:theme.background,fontFamily:'monospace'}},h('h1',{style:{color:theme.accent}},'BAF Dashboard'),h('p',null,`v${VERSION} · Snapshot ${new Date().toLocaleTimeString()}`),h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:12}},card('Cash',money(ns.getServerMoneyAvailable('home'))),card('Hacking',String(ns.getHackingLevel())),card('Home RAM',ram(ns.getServerUsedRam('home'))+' / '+ram(ns.getServerMaxRam('home'))),card('Home processes',String(processes.length))),h('h2',null,'Home processes'),...processes.map(p=>h('div',{key:p.pid,style:{padding:6,borderBottom:`1px solid ${theme.border}`}},`${p.filename} — PID ${p.pid}`)),h('p',{style:{color:theme.muted}},'Read-only snapshot. Return to Terminal and run baf dashboard to refresh.'));
- ns.ui.renderPage(page);
+ const [data,setData]=React.useState(initial),[tab,setTab]=React.useState('Overview');
+ const [rates,setRates]=React.useState(null),[history,setHistory]=React.useState([]);
+ React.useEffect(()=>{bridge.publish=(d,r,series)=>{setData(d);setRates(r);setHistory(series);};bridge.mounted=true;return()=>{bridge.mounted=false;bridge.publish=null;};},[bridge]);
+ const panel={padding:16,background:theme.panel,border:`1px solid ${theme.border}`,borderRadius:8};
+ const card=(label,value,detail='')=>h('div',{key:label,style:panel},h('div',{style:{color:theme.muted}},label),h('h2',{style:{color:theme.success,margin:'8px 0'}},value),h('small',{style:{color:theme.muted}},detail));
+ const grid=(...children)=>h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:12}},...children);
+ const table=(headers,rows)=>h('div',{style:{overflowX:'auto'}},h('table',{style:{width:'100%',borderCollapse:'collapse',textAlign:'left'}},h('thead',null,h('tr',null,...headers.map((v,i)=>h('th',{key:i,style:{padding:8,color:theme.muted}},v)))),h('tbody',null,...rows.map((row,i)=>h('tr',{key:i},...row.map((v,j)=>h('td',{key:j,style:{padding:8,borderBottom:`1px solid ${theme.border}`}},v)))))));
+ const home=data.network.find(r=>r.host==='home'),cloud=data.network.filter(r=>r.cloud),root=data.network.filter(r=>r.root),usable=root.filter(r=>r.max>0),procs=data.network.flatMap(r=>r.processes.map(p=>({...p,host:r.host})));
+ const rate=v=>v===null||v===undefined?'Measuring…':money(v)+'/s';
+ const usage=(u,m)=>m>0?percent(u/m,1):'—';
+ const status=(yes,label)=>h('span',{style:{color:yes?theme.success:theme.warning}},`${yes?'✔':'◷'} ${label}`);
+ const chart=()=>{const values=history.map(x=>x.hacking).filter(Number.isFinite);if(values.length<2)return h('p',null,'Collecting income samples…');const max=Math.max(1,...values),min=Math.min(0,...values),points=values.map((v,i)=>`${i*600/(values.length-1)},${100-(v-min)/(max-min||1)*90}`).join(' ');return h('svg',{viewBox:'0 0 600 110',style:{width:'100%',maxHeight:150}},h('polyline',{points,fill:'none',stroke:theme.success,strokeWidth:2,vectorEffect:'non-scaling-stroke'}));};
+ const pages={
+ Overview:()=>h('div',null,grid(card('Cash',money(data.cash)),card('Liquid wealth',data.stock?money(data.cash+data.stock.value):'N/A','Cash + liquidation value'),card('Hacking',String(data.hacking)),card('Hacking income',rate(rates?.hacking),'Measured over rolling window'),card('Home RAM',usage(home.used,home.max),`${ram(home.used)} / ${ram(home.max)} · ${ram(Math.max(0,home.max-home.used))} free`),card('Cloud servers',`${cloud.filter(r=>r.processes.length).length} / ${cloud.length}`,'With running processes'),card('Network root',`${root.length} / ${data.network.length}`),card('Hacknet',data.hacknet?String(data.hacknet.count):'N/A')),h('h2',null,'Hacking income'),h('div',{style:panel},chart()),h('h2',null,'System processes'),table(['Service','PID','Threads'],home.processes.map(p=>[p.filename,String(p.pid),String(p.threads)]))),
+ Network:()=>h('div',null,grid(card('Discovered',String(data.network.length)),card('Rooted',String(root.length)),card('Usable RAM hosts',String(usable.length)),card('Network RAM',usage(sum(usable,'used'),sum(usable,'max')),ram(sum(usable,'max')))),h('h2',null,'Server inventory'),table(['Host','Root','RAM used','Processes'],data.network.map(r=>[r.host,status(r.root,r.root?'YES':'NO'),`${ram(r.used)} / ${ram(r.max)}`,String(r.processes.length)]))),
+ Cloud:()=>h('div',null,grid(card('Servers',String(cloud.length)),card('Total RAM',ram(sum(cloud,'max'))),card('RAM usage',usage(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Cloud assignments'),table(['Host','Target','RAM usage','Processes'],cloud.map(r=>[r.host,String(r.target??'—'),usage(r.used,r.max),String(r.processes.length)]))),
+ Income:()=>h('div',null,grid(card('Hacking',rate(rates?.hacking)),card('Stock contribution (est.)',rate(rates?.stock)),card('Hacknet gross',rate(rates?.hacknet)),card('Contracts',rate(rates?.contracts)),card('Cash change',rate(rates?.cash)),card('Liquid wealth change',rate(rates?.wealth))),h('p',{style:{color:theme.muted}},rates?`Rolling measurement: ${rates.seconds.toFixed(1)} seconds. Stock contribution includes unrealized changes; cash change includes spending.`:'Collecting first measurement…'),chart()),
+ Stock:()=>h('div',null,grid(card('Liquidation value',data.stock?money(data.stock.value):'N/A'),card('Open positions',data.stock?String(data.stock.positions):'N/A'),card('Estimated contribution',rate(rates?.stock))),h('p',null,'Read-only; no orders are placed.')),
+ Capabilities:()=>table(['Capability','Status'],Object.entries(data.capabilities?.flags??{}).map(([k,v])=>[k,h('span',{style:{color:v===true?theme.success:v===false?theme.warning:theme.muted}},v===true?'✔ AVAILABLE':v===false?'◷ LOCKED':'? UNKNOWN')])),
+ Processes:()=>table(['Host','Script','PID','Threads'],procs.map(p=>[p.host,p.filename,String(p.pid),String(p.threads)]))
+ };
+ return h('div',{style:{padding:24,color:theme.text,background:theme.background,fontFamily:'monospace',minHeight:'100%'}},h('h1',{style:{color:theme.accent,marginTop:0}},'BAF Dashboard'),h('p',{style:{color:theme.muted}},`v${VERSION} · BitNode ${data.capabilities?.currentNode??'?'} · Live ${new Date(data.time).toLocaleTimeString()} · Read only`),h('nav',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}},...Object.keys(pages).map(name=>h('button',{key:name,onClick:()=>setTab(name),style:{cursor:'pointer',padding:'8px 12px',background:name===tab?theme.border:theme.panel,color:name===tab?theme.accent:theme.text,border:`1px solid ${theme.border}`,borderRadius:4,font:'inherit'}},name))),pages[tab]());
+}
+export async function main(ns){
+ ns.disableLog('ALL');
+ const bridge={mounted:false,publish:null};
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))){ns.tprint('BAF Dashboard already running. Close its page or stop its process first.');return;}
+ const compact=({time,reset,cash,stock,source})=>({time,reset,cash,stock,source});
+ const initial=snapshot(ns);let samples=[compact(initial)],history=[];
+ ns.ui.renderPage(React.createElement(Dashboard,{initial,bridge}));
+ for(let i=0;i<20&&!bridge.mounted;i++)await ns.sleep(100);
+ while(bridge.mounted){
+  await ns.sleep(2000);if(!bridge.mounted)break;
+  const data=snapshot(ns);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  const rates=incomeRates(samples[0],data);if(rates)history=[...history,rates].slice(-60);
+  bridge.publish?.(data,rates,history);
+ }
 }
