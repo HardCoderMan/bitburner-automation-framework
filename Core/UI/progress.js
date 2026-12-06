@@ -16,7 +16,8 @@ export function coloredProgressLine({label, completed, total, elapsedMs=0}) {
 export function progressStore(initial){let current=initial;const listeners=new Set();return {get:()=>current,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},set(next){current=next;for(const fn of listeners)fn();}};}
 function ProgressRow({store}){
  const h=React.createElement;
- const data=React.useSyncExternalStore(store.subscribe,store.get,store.get);
+ const [data,setData]=React.useState(store.get);
+ React.useEffect(()=>{const off=store.subscribe(()=>setData(store.get()));setData(store.get());return off;},[store]);
  const {label,completed,total,elapsedMs,phaseMs,status}=data;
  const p=Number.isFinite(total)&&total>0&&Number.isFinite(completed)?Math.min(1,Math.max(0,completed/total)):null;
  const elapsed=(elapsedMs/1000).toFixed(1)+'s';
@@ -32,8 +33,8 @@ export function createProgress(ns,title,{mutation=false,live=true}={}){
  const start=Date.now();let last=0,previous='',phaseStart=start,raw=false,finished=false;
  const store=progressStore({label:title,elapsedMs:0,status:'running'});
  ns.tprint(colorize(`${mutation?'⚠ ':''}Starting ${title}…`,mutation?'mutedRed':'mutedCyan'));
- if(live&&typeof React!=='undefined'&&typeof ns.tprintRaw==='function'&&typeof React.useSyncExternalStore==='function'){
-  try{ns.tprintRaw(React.createElement(ProgressRow,{store}));raw=true;}catch{/* plain terminal fallback */}
+ if(live){
+  try{if(typeof React==='undefined')throw Error('React global unavailable');if(typeof React.useState!=='function'||typeof React.useEffect!=='function')throw Error('React state/effect hooks unavailable');if(typeof ns.tprintRaw!=='function')throw Error('tprintRaw unavailable');ns.tprintRaw(React.createElement(ProgressRow,{store}));raw=true;}catch(e){ns.tprint(colorize('Progress fallback: '+String(e),'mutedYellow'));}
  }
  const finish=(message,status)=>{if(finished)return;finished=true;const elapsedMs=Date.now()-start;store.set({label:message,elapsedMs,status});if(!raw)ns.tprint(colorize(`${status==='done'?'✔':'✖'} ${message} (${(elapsedMs/1000).toFixed(1)}s)`,status==='done'?'mutedGreen':'mutedRed'));};
  if(raw&&typeof ns.atExit==='function')ns.atExit(()=>{if(!finished)finish('Operation interrupted','error');});
