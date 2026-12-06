@@ -11,7 +11,7 @@
       "checksum": "a4936617"
     },
     {
-      "path": "Analyzer/performance-analyzer.js",
+      "path": "Analyzer/Performance/performance-analyzer.js",
       "checksum": "8c140af3"
     },
     {
