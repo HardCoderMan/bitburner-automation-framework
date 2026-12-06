@@ -25,6 +25,7 @@ export function resolveConfig(overrides = {}) {
   if (c.version !== CONFIG_VERSION) throw new Error('Unsupported config version');
   for (const n of [c.resources.cashReserveFraction,c.stock.capitalFraction]) if (n > 1) throw new Error('Fraction must be between 0 and 1');
   for (const n of [c.supervisor.intervalMs,c.supervisor.rootIntervalMs,c.booster.trialMs]) if (!Number.isSafeInteger(n) || n < 1000) throw new Error('Interval must be an integer >= 1000 ms');
+  if (!Number.isSafeInteger(c.batch.processBudget) || c.batch.processBudget < 100 || c.batch.processBudget > 12800) throw new Error('Batch process budget must be an integer from 100 to 12800');
   if (c.booster.minGainPercent > 100) throw new Error('Invalid booster threshold');
   return c;
 }

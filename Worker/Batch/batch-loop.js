@@ -1,10 +1,12 @@
+import {waveLimit} from '../../Core/Resources/batch-budget.js';
 /** @param {NS} ns */
 export async function main(ns) {
     const target = String(ns.args[0] ?? "n00dles");
     const worker = "Worker/Batch/batch-worker.js";
     const host = ns.getHostname();
     const GAP = 200;
-    const MAX_BATCHES = 128;
+    const configured = Number(ns.args[2] ?? 128);
+    const MAX_BATCHES = Number.isSafeInteger(configured) && configured >= 1 && configured <= 128 ? configured : 128;
     const LEAD = 1000;
     const RAM_RESERVE = 0;
     const ram = ns.getScriptRam(worker, host);
@@ -78,7 +80,7 @@ export async function main(ns) {
             const w2 = Math.max(1, Math.ceil(ns.growthAnalyzeSecurity(g, undefined, cores) / effect));
             const required = h + g + w1 + w2;
             if (!Number.isFinite(required) || required > capacity) continue;
-            const count = Math.min(MAX_BATCHES, launchWindow, Math.floor(capacity / required));
+            const count = waveLimit(MAX_BATCHES, launchWindow, capacity, required);
             const duration = wt + LEAD + (count - 1) * GAP * 4 + 3 * GAP;
             const score = ns.getServerMaxMoney(target) * stolen * chance * count / (duration / 1000);
             if (!best || score > best.score) best = { h,g,w1,w2,count,required,stolen,score,ht,gt,wt };
