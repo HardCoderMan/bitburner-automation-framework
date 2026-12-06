@@ -1,3 +1,4 @@
+import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 /** @param {NS} ns */
@@ -11,16 +12,16 @@ export async function main(ns) {
     if(ns.getHostname()!=='home') {moduleOutput(ns,'HACKER')('Run on home.');return;}
     const flags=ns.flags([['mode','adaptive'],['stop',false],['restore',false],['status',false]]);
     if (!flags.stop && !flags.restore && !flags.status && isLocked(ns,'augmentation-lock')) {moduleOutput(ns,'HACKER')('BLOCKED: augmentation preparation active');return;}
-    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)!=='adaptive') {moduleOutput(ns,'HACKER')('BLOCKED: full mode awaits coordinated cutover');return;}
+    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)==='full' && !managedFullReady(ns)) {moduleOutput(ns,'HACKER')('BLOCKED: full mode requires managed BAF Supervisor');return;}
     if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {moduleOutput(ns,'HACKER')('BLOCKED: legacy booster or recovery');return;}
     const goal=Number(flags._[0]??2500), mode=String(flags.mode);
     function discover(){const seen=new Set(['home']), q=['home'];for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}for(const h of ns.cloud.getServerNames())seen.add(h);return [...seen];}
     const hosts=()=>discover().filter(h=>ns.hasRootAccess(h)&&ns.getServerMaxRam(h)>0);
-    const boost=p=>p.filename===WORKER&&['XPBOOST-V2',TAG].includes(p.args[1]);
+    const boost=p=>p.filename.replace(/^\//,'')===WORKER&&['XPBOOST-V2',TAG].includes(p.args[1]);
     const other=()=>ns.ps('home').filter(p=>p.filename===ns.getScriptName()&&p.pid!==ns.pid&&!p.args.some(a=>['--status','--stop','--restore'].includes(a)));
     const same=(a,b)=>a.filename===b.filename&&JSON.stringify(a.args)===JSON.stringify(b.args);
     async function restore(){
-        for(const h of hosts())for(const p of ns.ps(h).filter(boost))ns.kill(p.pid);
+        for(const h of hosts())for(const p of ns.ps(h).filter(boost))if(ns.isRunning(p.pid)&&!ns.kill(p.pid)){moduleOutput(ns,'HACKER')('Recovery retained: worker stop failed');return;}
         if(!ns.fileExists(STATE,'home')){ns.rm(STOP,'home');return;}
         let state;try{state=JSON.parse(ns.read(STATE));if(!Array.isArray(state.processes))throw Error('invalid');}catch{moduleOutput(ns,'HACKER')('ERROR: Recovery file invalid; retained.');return;}
         let failed=0;
@@ -51,14 +52,14 @@ export async function main(ns) {
     ns.rm(STOP,'home');await ns.write(STATE,JSON.stringify({processes,mode,goal,started:Date.now()}),'w');
     try{
         if(mode==='full'){
-            for(const name of supervisors)for(const p of processes.filter(x=>x.filename===name))for(const live of ns.ps(p.host).filter(x=>same(x,p)))ns.kill(live.pid);
-            for(const h of hosts())for(const p of ns.ps(h))if(workers.has(p.filename))ns.kill(p.pid);
+            suspendIncome(ns,hosts());
         }
         let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();
         moduleOutput(ns,'HACKER')(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
         while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')){
             let total=0, machines=0;
             for(const h of hosts()){
+                if(mode==='adaptive'&&ns.cloud.getServerNames().includes(h))continue;
                 const free=ns.getServerMaxRam(h)-ns.getServerUsedRam(h)-(h==='home'?RESERVE:0);
                 const n=Math.max(0,Math.floor(free/ram));
                 if(n>0&&(h==='home'||await ns.scp(WORKER,h,'home'))){

@@ -9,6 +9,7 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'batch',script:'Manager/Hacking/cloud-batch-manager.js',kind:'service',enabled:false,requires:['cloud']}),
   Object.freeze({id:'stock',script:'Manager/Stock/stock-manager.js',kind:'service',enabled:false,requires:['tix','fourS']}),
   Object.freeze({id:'share',script:'Manager/Share/home-share-manager.js',kind:'service',enabled:false}),
+  Object.freeze({id:'home-upgrade',script:'Manager/Home/home-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'programs',script:'Manager/Programs/program-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'backdoor',script:'Manager/Backdoor/backdoor-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'darknet',script:'Manager/Darknet/darknet-manager.js',kind:'manual',enabled:false,requires:['darknet']}),

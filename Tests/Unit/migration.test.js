@@ -5,4 +5,4 @@ import {MODULES} from '../../Core/Registry/modules.js';
 import {createRegistry} from '../../Core/Registry/registry.js';
 test('root plan handles cycles and missing port programs',()=>{const ns={scan:h=>h==='home'?['a','b']:['home'],fileExists:f=>f==='BruteSSH.exe',hasRootAccess:h=>h==='home',getServerNumPortsRequired:h=>h==='a'?1:2};assert.deepEqual(discover(ns),['home','a','b']);assert.deepEqual(rootPlan(ns).eligible,['a']);});
 test('note scanner ignores framework journals',()=>{assert.equal(isNote('/BAF/update-journal.txt'),false);assert.equal(isNote('BAF/State/lock.txt'),false);assert.equal(isNote('truthgazer.msg'),true);});
-test('pilot catalog is disabled by default',()=>{assert.equal(createRegistry(MODULES).list().length,18);assert.ok(MODULES.every(m=>!m.enabled));});
+test('pilot catalog is disabled by default',()=>{assert.equal(createRegistry(MODULES).list().length,19);assert.ok(MODULES.every(m=>!m.enabled));});

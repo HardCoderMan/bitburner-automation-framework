@@ -1,3 +1,4 @@
+import {fullSession} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
 import { collectCapabilities } from '../Capabilities/capabilities.js';
@@ -62,7 +63,7 @@ export async function main(ns) {
     const supervisor=createSupervisor(ns,registry,{initial});
     while(true) {
         const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
-        const paused=['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        const paused=fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         const before=JSON.stringify(supervisor.snapshot());
         const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());

@@ -39,6 +39,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    "home-upgrade": "/Manager/Home/home-manager.js",
     programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
     start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
     bootstrap:'/Core/Bootstrap/bootstrap.js', doctor: '/Core/Diagnostics/readiness.js', dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
@@ -81,10 +82,10 @@ export async function main(ns) {
     switch (command) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
-        case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
+        case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, bootstrap, start, stop, status, restart, restore, programs, backdoor, darknet, ipvgo');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

@@ -1,3 +1,6 @@
+import {hashMode,hashCycle} from './hash-engine.js';
+import {fullSession,availableBudget} from '../../Core/Resources/engine.js';
+import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {loadConfig} from '../../Core/Config/config.js';
 /** Bitburner Hacknet Manager v2.1 - money nodes, ROI + adaptive full upgrade. @param {NS} ns */
@@ -15,13 +18,21 @@ export async function main(ns) {
     const h = ns.hacknet;
     const money = () => ns.getServerMoneyAvailable("home");
     const fmt = n => ns.format.number(n);
+    let nextHashInvestment=0;
     while (true) {
-        if(f.check){ns.tprint(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
-        if(!pilotAllowed(ns,["hacknet-manager.js"])) {ns.tprint("BAF HACKNET: legacy or duplicate process active");return;} 
+        if(f.check){moduleOutput(ns,'HACKNET')(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
+        if(!pilotAllowed(ns,["hacknet-manager.js"])) {moduleOutput(ns,'HACKNET')("BAF HACKNET: legacy or duplicate process active");return;} 
         const count = h.numNodes();
-        if (count && ("cache" in h.getNodeStats(0))) {
-            ns.tprint("HACKNET v2.1: hash servers detected; money-node strategy disabled.");
-            return;
+        if(fullSession(ns)){await ns.sleep(10000);continue;}
+        if (hashMode(ns)) {
+            const cash=money(), reserve=Math.min(reserveCap,cash*reserveFraction);
+            let budget=availableBudget(cash,reserve,fraction);
+            if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-reserve)budget=Math.max(budget,h.getPurchaseNodeCost());
+            const now=Date.now();
+            const result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity);
+            if(now>=nextHashInvestment)nextHashInvestment=now+30000;
+            moduleOutput(ns,'HACKNET','log')(`HASH | sold ${result.sold} lots | spent $${fmt(result.spent)} | balance ${fmt(h.numHashes())}`);
+            await ns.sleep(1000);continue;
         }
         const cash = money();
         const full = cash >= fullAt;
@@ -89,14 +100,14 @@ export async function main(ns) {
             }
             if (!ok) { reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
-            ns.print(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
+            moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }
         let production = 0, finished = 0;
         for(let i=0;i<h.numNodes();i++) {
             const s=h.getNodeStats(i); production+=s.production;
             if (![h.getLevelUpgradeCost(i,1),h.getRamUpgradeCost(i,1),h.getCoreUpgradeCost(i,1)].some(x=>Number.isFinite(x)&&x>0)) finished++;
         }
-        ns.print(`HACKNET v2.1 | ${full?"FULL":"ROI"} | Nodes ${h.numNodes()} | Maxed ${finished}/${h.numNodes()} | $${fmt(production)}/s | Spent $${fmt(spent)} | Actions ${actions} | Reserve $${fmt(reserve)} | Budget left $${fmt(budget)} | ${reason}`);
+        moduleOutput(ns,'HACKNET','log')(`HACKNET v2.1 | ${full?"FULL":"ROI"} | Nodes ${h.numNodes()} | Maxed ${finished}/${h.numNodes()} | $${fmt(production)}/s | Spent $${fmt(spent)} | Actions ${actions} | Reserve $${fmt(reserve)} | Budget left $${fmt(budget)} | ${reason}`);
         await ns.sleep(30000);
     }
 }

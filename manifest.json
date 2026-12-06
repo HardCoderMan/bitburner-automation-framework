@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.9.0-dev",
+  "version": "0.9.1-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -12,11 +12,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "714cd883"
+      "checksum": "88e03494"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "9e22da70"
+      "checksum": "e8458000"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -28,7 +28,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "58f16a94"
+      "checksum": "5d5b59d9"
     },
     {
       "path": "Core/Config/config.js",
@@ -64,7 +64,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "a0b7946b"
+      "checksum": "a68f5e7f"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -73,6 +73,10 @@
     {
       "path": "Core/Resources/coordinator.js",
       "checksum": "808ee227"
+    },
+    {
+      "path": "Core/Resources/engine.js",
+      "checksum": "3980e1f5"
     },
     {
       "path": "Core/Resources/resources.js",
@@ -84,11 +88,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "f50c8be5"
+      "checksum": "db778c43"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "656d1d54"
+      "checksum": "3d247cc4"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -120,7 +124,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "b3ba4641"
+      "checksum": "e05f5bac"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -132,7 +136,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "56f915fe"
+      "checksum": "beabced7"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -144,7 +148,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "9f9d804d"
+      "checksum": "4476cb35"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -152,7 +156,15 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "e58a0ea5"
+      "checksum": "989ab8c4"
+    },
+    {
+      "path": "Manager/Hacknet/hash-engine.js",
+      "checksum": "d0730c48"
+    },
+    {
+      "path": "Manager/Home/home-manager.js",
+      "checksum": "dfa722a9"
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
@@ -176,15 +188,15 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "4c1908c3"
+      "checksum": "d8cbe76b"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "8ac47f0f"
+      "checksum": "d3b32822"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
-      "checksum": "84fca6b6"
+      "checksum": "c90701ac"
     },
     {
       "path": "Worker/Batch/batch-worker.js",

@@ -8,7 +8,7 @@ export async function main(ns) {
     const check = ns.args.includes('--check');
     if (ns.getHostname() !== 'home') return;
     const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
-    const VERSION = 9;
+    const VERSION = 10;
     const INTERVAL = 30000;
     const LOOP = "Worker/Batch/batch-loop.js";
     const BATCH = "Worker/Batch/batch-worker.js";

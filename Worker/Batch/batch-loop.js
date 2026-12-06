@@ -32,8 +32,22 @@ export async function main(ns) {
             action = "weaken";
             need = Math.ceil(sec / ns.weakenAnalyze(1, cores));
         } else if (money < max * 0.999999) {
-            action = "grow";
-            need = Math.ceil(ns.growthAnalyze(target, max / Math.max(1, money), cores));
+            // Prepare with a grow/weaken pair so the next wave can start immediately.
+            const available=free(), effect=ns.weakenAnalyze(1,cores);
+            const required=Math.ceil(ns.growthAnalyze(target,max/Math.max(1,money),cores));
+            let lo=0,hi=Math.min(available,Number.isFinite(required)?Math.max(1,required):available);
+            while(lo<hi){const mid=Math.ceil((lo+hi)/2);const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(mid,undefined,cores)/effect));if(mid+w<=available)lo=mid;else hi=mid-1;}
+            if(lo>0&&effect>0){
+                const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(lo,undefined,cores)/effect));
+                const end=Date.now()+Math.max(ns.getGrowTime(target),ns.getWeakenTime(target))+LEAD;
+                const a=launch('grow',lo,end-Date.now()-ns.getGrowTime(target),'prep');
+                const b=a?launch('weaken',w,end+GAP-Date.now()-ns.getWeakenTime(target),'prep'):0;
+                if(a&&b){ns.print(`PREP grow/weaken | ${lo}/${w}`);await wait([a,b]);return;}
+                if(a)ns.kill(a);
+                if(b)ns.kill(b);
+                await ns.sleep(1000);return;
+            }
+            action = "grow"; need=required;
         } else return;
         const n = Math.min(free(), Math.max(1, need));
         if (!Number.isFinite(n) || n < 1) { await ns.sleep(1000); return; }

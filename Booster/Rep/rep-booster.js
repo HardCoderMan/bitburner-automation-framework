@@ -1,3 +1,4 @@
+import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -27,15 +28,15 @@ export async function main(ns) {
         for (const host of ns.cloud.getServerNames()) found.add(host);
         return [...found].filter(h => ns.hasRootAccess(h));
     };
-    const ownShares = host => ns.ps(host).filter(p => p.filename === SHARE && p.args[0] === TAG);
+    const ownShares = host => ns.ps(host).filter(p => p.filename.replace(/^\//,'') === SHARE && p.args[0] === TAG);
     let saved = null;
     if (ns.fileExists(STATE,'home')) {
         try { saved = JSON.parse(ns.read(STATE)); if (!Array.isArray(saved.managers)) throw Error('invalid state'); }
         catch { moduleOutput(ns,'REP')('ERROR: Invalid recovery file. Inspect '+STATE); return; }
     }
     async function restore() {
-        for (const host of discover()) for (const p of ownShares(host)) ns.kill(p.pid);
         let failed = false;
+        for (const host of discover()) for (const p of ownShares(host)) if(ns.isRunning(p.pid)&&!ns.kill(p.pid))failed=true;
         for (const name of MANAGERS) for (const p of (saved?.managers ?? []).filter(p => p.filename === name)) {
             if (ns.ps('home').some(x => x.filename === name && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
             const pid = ns.exec(name,'home',p.threads,...p.args);
@@ -48,7 +49,7 @@ export async function main(ns) {
     if (flags.restore) { await restore(); return; }
     if (saved) { moduleOutput(ns,'REP')('Previous session needs recovery: run '+SELF+' --restore'); return; }
     if (!flags.stop && !flags.restore && !flags.status && isLocked(ns,'augmentation-lock')) {moduleOutput(ns,'REP')('BLOCKED: augmentation preparation active');return;}
-    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)!=='adaptive') {moduleOutput(ns,'REP')('BLOCKED: full mode awaits coordinated cutover');return;}
+    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)==='full' && !managedFullReady(ns)) {moduleOutput(ns,'REP')('BLOCKED: full mode requires managed BAF Supervisor');return;}
     if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {moduleOutput(ns,'REP')('BLOCKED: legacy booster or recovery');return;}
     const minutes = Number(flags._[0] ?? 30), mode = String(flags.mode);
     const reserve = Number(flags['home-reserve']);
@@ -86,13 +87,14 @@ export async function main(ns) {
         let samples = [], nextReview = started + trialSeconds*1000;
         moduleOutput(ns,'REP')(`BASELINE | Share x${baseline.toFixed(5)} | Minimum gain ${minGain}%`);
         if (mode === 'full') {
-            for (const name of [...MANAGERS].reverse()) for (const p of ns.ps('home').filter(p => p.filename === name)) ns.kill(p.pid);
+            suspendIncome(ns,discover());
         }
         moduleOutput(ns,'REP')(`REP BOOSTER v2.1 | ${mode.toUpperCase()} | ${timing(started,minutes*60000)}`);
         while (Date.now()<deadline && !ns.fileExists(STOP,'home')) {
             let total=0, usedHosts=0;
             for (const host of discover()) {
-                if (mode === 'full') for (const p of ns.ps(host)) if (WORKERS.has(p.filename)) ns.kill(p.pid);
+                if(mode==='adaptive'&&ns.cloud.getServerNames().includes(host))continue;
+                
                 // Adaptive deliberately avoids hosts with active money workers or loops.
                 const processes = ns.ps(host), existing = ownShares(host);
                 const old = existing.reduce((n,p)=>n+p.threads,0);
