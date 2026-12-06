@@ -1,0 +1,102 @@
+import {pilotAllowed} from '../pilot-guard.js';
+import {loadConfig} from '../../Core/Config/config.js';
+/** Bitburner Hacknet Manager v2.1 - money nodes, ROI + adaptive full upgrade. @param {NS} ns */
+export async function main(ns) {
+    const f = ns.flags([["check", false],["roi-hours", 24], ["full-at", 1e12], ["budget-fraction", 0.001], ["max-nodes", 0]]);
+    const config = loadConfig(ns);
+    const reserveCap = config.resources.cashReserveCap;
+    const reserveFraction = config.resources.cashReserveFraction;
+    const roi = Math.max(0, Number(f["roi-hours"])) * 3600;
+    const fullAt = Math.max(0, Number(f["full-at"]));
+    const fraction = Math.min(1, Math.max(0, Number(f["budget-fraction"])));
+    const userMax = Math.max(0, Math.floor(Number(f["max-nodes"])));
+    if (![reserveCap, reserveFraction, roi, fullAt, fraction, userMax].every(Number.isFinite)) return;
+    ns.disableLog("ALL");
+    const h = ns.hacknet;
+    const money = () => ns.getServerMoneyAvailable("home");
+    const fmt = n => ns.format.number(n);
+    while (true) {
+        if(f.check){ns.tprint(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
+        if(!pilotAllowed(ns,["hacknet-manager.js"])) {ns.tprint("BAF HACKNET: legacy or duplicate process active");return;} 
+        const count = h.numNodes();
+        if (count && ("cache" in h.getNodeStats(0))) {
+            ns.tprint("HACKNET v2.1: hash servers detected; money-node strategy disabled.");
+            return;
+        }
+        const cash = money();
+        const full = cash >= fullAt;
+        const reserve = Math.min(reserveCap, cash * reserveFraction);
+        const surplus = Math.max(0, cash - reserve);
+        let budget = Math.min(surplus, surplus * fraction);
+        if (count === 0 && fraction > 0) {
+            const firstCost = h.getPurchaseNodeCost();
+            if (Number.isFinite(firstCost) && firstCost <= surplus) budget = Math.max(budget, firstCost);
+        }
+        let spent = 0, actions = 0, reason = budget > 0 ? "no eligible investment" : "no available budget";
+        const formulas = ns.fileExists("Formulas.exe", "home");
+        const F = formulas ? ns.formulas.hacknetNodes : null;
+        const m = ns.getPlayer().mults;
+        const limits = F ? F.constants() : { MaxLevel: 200, MaxRam: 64, MaxCores: 16 };
+        const maxNodes = Math.min(h.maxNumNodes(), userMax || Infinity);
+        const shape = (l, r, c) => l * Math.pow(1.035, r - 1) * ((c + 5) / 6);
+        const seed = count ? h.getNodeStats(0) : null;
+        const base = seed && seed.production > 0 ? seed.production / shape(seed.level, seed.ram, seed.cores) : 1.5 * m.hacknet_node_money;
+        const rate = (l, r, c) => base * shape(l, r, c);
+        function add(list, type, index, cost, gain, payback = cost / gain, n = 1) {
+            if (Number.isFinite(cost) && cost > 0 && Number.isFinite(gain) && gain > 0 && Number.isFinite(payback)) list.push({type,index,cost,gain,payback,n});
+        }
+        while (actions < 100 && budget > 0) {
+            const nodes = h.numNodes();
+            const options = [];
+            let allFull = true;
+            for (let i = 0; i < nodes; i++) {
+                const s = h.getNodeStats(i);
+                const lc = h.getLevelUpgradeCost(i, 1), rc = h.getRamUpgradeCost(i, 1), cc = h.getCoreUpgradeCost(i, 1);
+                if ([lc,rc,cc].some(x => Number.isFinite(x) && x > 0)) allFull = false;
+                add(options,"level",i,lc,rate(s.level+1,s.ram,s.cores)-rate(s.level,s.ram,s.cores));
+                add(options,"ram",i,rc,rate(s.level,s.ram*2,s.cores)-rate(s.level,s.ram,s.cores));
+                add(options,"core",i,cc,rate(s.level,s.ram,s.cores+1)-rate(s.level,s.ram,s.cores));
+                // Full mode may buy whole upgrade blocks if affordable; still ranked by payback.
+                if (full) {
+                    const l = limits.MaxLevel-s.level, r = Math.floor(Math.log2(limits.MaxRam/s.ram)), c = limits.MaxCores-s.cores;
+                    if (l>1) add(options,"level",i,h.getLevelUpgradeCost(i,l),rate(s.level+l,s.ram,s.cores)-rate(s.level,s.ram,s.cores),undefined,l);
+                    if (r>1) add(options,"ram",i,h.getRamUpgradeCost(i,r),rate(s.level,s.ram*2**r,s.cores)-rate(s.level,s.ram,s.cores),undefined,r);
+                    if (c>1) add(options,"core",i,h.getCoreUpgradeCost(i,c),rate(s.level,s.ram,s.cores+c)-rate(s.level,s.ram,s.cores),undefined,c);
+                }
+            }
+            if (nodes < maxNodes && (!full || allFull || nodes === 0)) {
+                const cost = h.getPurchaseNodeCost();
+                const gain = rate(1,1,1);
+                let payback = cost/gain;
+                if (F) {
+                    const upgrades = F.levelUpgradeCost(1,limits.MaxLevel-1,m.hacknet_node_level_cost) + F.ramUpgradeCost(1,Math.log2(limits.MaxRam),m.hacknet_node_ram_cost) + F.coreUpgradeCost(1,limits.MaxCores-1,m.hacknet_node_core_cost);
+                    const maxGain = rate(limits.MaxLevel,limits.MaxRam,limits.MaxCores);
+                    if (cost+upgrades <= budget && maxGain>0) payback = Math.min(payback,(cost+upgrades)/maxGain);
+                }
+                // Even in FULL mode, never buy an economically unjustified extra node.
+                add(options,"buy",-1,cost,gain,payback);
+            }
+            const currentCash = money();
+            const available = Math.min(budget, Math.max(0, currentCash - Math.min(reserveCap, currentCash * reserveFraction)));
+            const best = options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi)).sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
+            if (!best) { reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
+            let ok = false;
+            switch(best.type) {
+                case "buy": ok = h.purchaseNode() >= 0; break;
+                case "level": ok = h.upgradeLevel(best.index,best.n); break;
+                case "ram": ok = h.upgradeRam(best.index,best.n); break;
+                case "core": ok = h.upgradeCore(best.index,best.n); break;
+            }
+            if (!ok) { reason = "purchase rejected; retry next cycle"; break; }
+            budget -= best.cost; spent += best.cost; actions++;
+            ns.print(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
+        }
+        let production = 0, finished = 0;
+        for(let i=0;i<h.numNodes();i++) {
+            const s=h.getNodeStats(i); production+=s.production;
+            if (![h.getLevelUpgradeCost(i,1),h.getRamUpgradeCost(i,1),h.getCoreUpgradeCost(i,1)].some(x=>Number.isFinite(x)&&x>0)) finished++;
+        }
+        ns.print(`HACKNET v2.1 | ${full?"FULL":"ROI"} | Nodes ${h.numNodes()} | Maxed ${finished}/${h.numNodes()} | $${fmt(production)}/s | Spent $${fmt(spent)} | Actions ${actions} | Reserve $${fmt(reserve)} | Budget left $${fmt(budget)} | ${reason}`);
+        await ns.sleep(30000);
+    }
+}

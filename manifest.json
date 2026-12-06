@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.2.2-dev",
+  "version": "0.2.3-dev",
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -36,7 +36,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "63d422f2"
+      "checksum": "3dba768e"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -76,15 +76,39 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "d8d6b770"
+      "checksum": "07af4215"
+    },
+    {
+      "path": "Manager/Cloud/cloud-manager.js",
+      "checksum": "faf0de1e"
+    },
+    {
+      "path": "Manager/Contract/contract-solver.js",
+      "checksum": "24148c2a"
+    },
+    {
+      "path": "Manager/Hacknet/hacknet-manager.js",
+      "checksum": "e58a0ea5"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
       "checksum": "ea62fdcb"
     },
     {
+      "path": "Manager/pilot-guard.js",
+      "checksum": "50a45d3f"
+    },
+    {
       "path": "Manager/Root/root-manager.js",
       "checksum": "e8e3cc87"
+    },
+    {
+      "path": "Manager/Share/home-share-manager.js",
+      "checksum": "4c1908c3"
+    },
+    {
+      "path": "Worker/Share/share-ram.js",
+      "checksum": "5f9506ba"
     }
   ]
 }
