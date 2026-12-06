@@ -1,9 +1,10 @@
+import {clock,timing,duration} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 /** @param {NS} ns */
 export async function main(ns) {
     ns.disableLog('ALL');
     const seconds = Number(ns.args[0] ?? 60);
-    if (ns.getHostname() !== 'home' || !Number.isFinite(seconds) || seconds < 10) {
+    if (ns.getHostname() !== 'home' || !Number.isFinite(seconds) || seconds < 10 || seconds > 86400) {
         moduleOutput(ns,'INCOME')('Usage on home: run income-analyzer.js 60 (minimum 10 seconds)'); return;
     }
     if (ns.ps('home').some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) {
@@ -71,10 +72,18 @@ export async function main(ns) {
     }
     safeCollect(true);
     const a = snapshot();
-    moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | measuring ${seconds}s | read only`);
+    const id = `${a.time}-${ns.pid}`;
+    const reportPath='/BAF/income-report.txt';
+    const deadline=a.time+seconds*1000;
+    const header=`ID: ${id} | Started: ${clock(a.time)} | Expected: ${clock(deadline,a.time)}`;
+    await ns.write(reportPath,`STATUS: RUNNING\n${header}\nPrevious completed report: /BAF/income-last-completed.txt`,'w');
+    try {
+    moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | ${timing(a.time,seconds*1000)} | read only`);
+    let last=a.time;
     while (Date.now() - a.time < seconds * 1000) {
         await ns.sleep(Math.min(1000, Math.max(1, seconds * 1000 - (Date.now() - a.time))));
         safeCollect();
+        if(Date.now()-last>=30000){last=Date.now();moduleOutput(ns,'INCOME')(`Measuring ${Math.min(100,Math.floor((last-a.time)/(seconds*10)))}% | Remaining ${duration(deadline-last)}`);}
     }
     const b = snapshot(), elapsed = (b.time - a.time) / 1000;
     const diff = k => Number.isFinite(a.sources[k]) && Number.isFinite(b.sources[k]) ? b.sources[k] - a.sources[k] : NaN;
@@ -107,6 +116,9 @@ export async function main(ns) {
         lines.push(`RECONCILIATION | ${!Number.isFinite(global) || global < 0 ? 'UNAVAILABLE' : sum > global + Math.max(1, global*0.001) ? 'INVALID: sampled cloud exceeds global; do not use for targeting' : 'PLAUSIBLE ONLY: not an exact ledger'}`);
     }
     lines.push('', 'NOTES: Global counters are authoritative for this window; hourly rates are extrapolations. Cloud sampling counts only direct batch hack workers by host/PID and monotonic money counters. Recent history is bounded; missed jobs and boundary effects remain possible. Zero sampled income is not proof of zero actual income. Stock net contribution estimates cash accounting plus liquidation-value change, not realized profit. No processes are modified.');
-    await ns.write('/BAF/income-report.txt',lines.join('\n'),'w');
-    moduleOutput(ns,'INCOME')('DONE | cat /BAF/income-report.txt');
+    const report=`STATUS: COMPLETED\n${header} | Finished: ${clock(b.time,a.time)}\n${lines.join('\n')}`;
+    await ns.write('/BAF/income-last-completed.txt',report,'w');
+    await ns.write(reportPath,report,'w');
+    moduleOutput(ns,'INCOME')(`COMPLETED | ${clock(b.time,a.time)} | ${duration(b.time-a.time)} | cat ${reportPath}`);
+    } catch(e){await ns.write(reportPath,`STATUS: FAILED\n${header}\n${String(e)}`,'w');moduleOutput(ns,'INCOME')(`ERROR: ${String(e)}`);}
 }

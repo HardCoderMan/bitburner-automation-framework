@@ -1,0 +1,2 @@
+# v0.3.2-dev
+Cloud upgrade gate: at least 85% instantaneous utilization of the host; this is a conservative heuristic, not ROI. Existing purchases and investments are not reversed. Batch scheduling unchanged pending comparable measurements. Income report has RUNNING/COMPLETED/FAILED and a session ID; forced process termination can leave RUNNING stale. REP duration excludes baseline sampling and can stop early. Progress remains multiline. Stop BAF before updating and restart using retained profile. Do not restore legacy unless necessary.

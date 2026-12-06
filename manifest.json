@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "0.3.1-dev",
+  "version": "0.3.2-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
-      "checksum": "76773e5b"
+      "checksum": "ad1f920a"
     },
     {
       "path": "Analyzer/Network/network-analyzer.js",
@@ -16,7 +16,7 @@
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "55b03c2c"
+      "checksum": "9e22da70"
     },
     {
       "path": "Core/Capabilities/capabilities.js",
@@ -87,6 +87,10 @@
       "checksum": "97b25aa0"
     },
     {
+      "path": "Core/Time/time.js",
+      "checksum": "7ae3e4b0"
+    },
+    {
       "path": "Core/UI/dashboard.js",
       "checksum": "a68dbe4c"
     },
@@ -100,7 +104,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0ab7c3c2"
+      "checksum": "5ea45869"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -108,7 +112,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "faf0de1e"
+      "checksum": "56f915fe"
     },
     {
       "path": "Manager/Contract/contract-solver.js",

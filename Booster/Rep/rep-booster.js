@@ -1,3 +1,4 @@
+import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 /** REP Booster v2.1 | Bitburner 3.0.2 | @param {NS} ns */
@@ -87,7 +88,7 @@ export async function main(ns) {
         if (mode === 'full') {
             for (const name of [...MANAGERS].reverse()) for (const p of ns.ps('home').filter(p => p.filename === name)) ns.kill(p.pid);
         }
-        moduleOutput(ns,'REP')(`REP BOOSTER v2.1 | ${mode.toUpperCase()} | ${minutes} min`);
+        moduleOutput(ns,'REP')(`REP BOOSTER v2.1 | ${mode.toUpperCase()} | ${timing(started,minutes*60000)}`);
         while (Date.now()<deadline && !ns.fileExists(STOP,'home')) {
             let total=0, usedHosts=0;
             for (const host of discover()) {
