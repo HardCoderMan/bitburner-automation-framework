@@ -1,3 +1,4 @@
+import {advancedAccess,ADVANCED} from '../Capabilities/advanced-access.js';
 import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
@@ -40,6 +41,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    gang:"/Manager/Gang/gang-manager.js", corporation:"/Manager/Corporation/corporation-manager.js", bladeburner:"/Manager/Bladeburner/bladeburner-manager.js", sleeve:"/Manager/Sleeve/sleeve-manager.js", stanek:"/Manager/Stanek/stanek-manager.js",
     faction: "/Manager/Faction/faction-manager.js", "aug-purchase": "/Manager/Augmentation/purchase-manager.js", augmentation: "/Manager/Augmentation/augmentation-manager.js",
     "progress-test": "/Core/UI/progress-test.js",
     "home-upgrade": "/Manager/Home/home-manager.js",
@@ -52,6 +54,7 @@ const ROUTES = Object.freeze({
 });
 function dispatch(ns, log, command, args) {
     let path = ROUTES[command];
+    if(ADVANCED.includes(command)&&advancedAccess(ns,command)!==true)return log.warn(`${command}: LOCKED or access unknown; see baf capabilities`);
     if (['faction','aug-purchase'].includes(command)||command==='home-upgrade'||command==='programs'||(command==='backdoor'&&args.includes('--apply'))) {
         const access=singularityAccess(ns);
         if(access!==true){log.warn(access===false?'Singularity LOCKED: BitNode 4 / Source-File 4 required':'Singularity access could not be verified');return;}
@@ -93,9 +96,10 @@ export async function main(ns) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'faction': case 'aug-purchase': case 'augmentation': case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
+        case 'gang': case 'corporation': case 'bladeburner': case 'sleeve': case 'stanek':
         case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

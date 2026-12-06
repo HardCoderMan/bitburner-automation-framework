@@ -7,7 +7,7 @@ export function deriveCapabilities(input = {}) {
     const sf = input.sourceFiles ?? null;
     const unlock = (...ids) => ids.includes(node) || ids.some(i => (sf?.[i] ?? 0) > 0) ? true : node === null || sf === null ? null : false;
     return { singularity: unlock(4), gang: unlock(2), corporation: unlock(3),
-        bladeburner: unlock(6, 7), sleeve: unlock(10), stanek: unlock(13),
+        bladeburner: unlock(7), sleeve: unlock(10), stanek: unlock(13),
         formulas: input.formulas ?? null, autoLink: input.autoLink ?? null,
         tor: input.tor ?? null, tix: input.tix ?? null, fourS: input.fourS ?? null,
         cloud: input.cloud ?? null, darknet: input.darknet ?? null,
