@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.5.0-dev",
+  "version": "0.6.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "c7450196"
+      "checksum": "fd115e4c"
     },
     {
       "path": "Core/Config/config.js",
@@ -103,12 +103,16 @@
       "checksum": "bf886663"
     },
     {
+      "path": "Core/UI/shell.js",
+      "checksum": "bf89912e"
+    },
+    {
       "path": "Core/UI/theme.js",
       "checksum": "b3e49947"
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "7e15fe0d"
+      "checksum": "baaaf4a2"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
