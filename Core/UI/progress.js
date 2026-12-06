@@ -5,8 +5,8 @@ export function progressLine({label, completed, total, elapsedMs=0}) {
  const p=Math.min(1,Math.max(0,completed/total)), n=Math.floor(p*20);
  return `${label} [${'='.repeat(n)}${'.'.repeat(20-n)}] ${Math.floor(p*100)}% (${completed}/${total}, ${time})`;
 }
-export function createProgress(ns, title) {
+export function createProgress(ns, title, {mutation=false}={}) {
  const start=Date.now(); let last=0;
- ns.tprint(colorize(`Starting ${title}…`, 'mutedCyan'));
+ ns.tprint(colorize(`${mutation?'⚠ ':''}Starting ${title}…`, mutation?'mutedRed':'mutedCyan'));
  return {report(label,completed,total){const now=Date.now(); if(now-last<1000&&completed!==total)return;last=now;ns.tprint(progressLine({label,completed,total,elapsedMs:now-start}));},done(message){ns.tprint(colorize(`✔ ${message} (${((Date.now()-start)/1000).toFixed(1)}s)`,'mutedGreen'));},fail(error){ns.tprint(colorize(`✖ ${String(error)}`,'mutedRed'));}};
 }

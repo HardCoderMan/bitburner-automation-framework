@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "version": "0.2.4-dev",
+  "version": "0.2.5-dev",
   "files": [
+    {
+      "path": "Analyzer/Income/income-analyzer.js",
+      "checksum": "2fd13a0f"
+    },
+    {
+      "path": "Analyzer/Network/network-analyzer.js",
+      "checksum": "02dbc64f"
+    },
+    {
+      "path": "Booster/Hacker/hacker-booster.js",
+      "checksum": "f90aaa75"
+    },
+    {
+      "path": "Booster/Rep/rep-booster.js",
+      "checksum": "258e2fce"
+    },
     {
       "path": "Core/Capabilities/capabilities.js",
       "checksum": "738881ed"
@@ -32,11 +48,11 @@
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "975305dc"
+      "checksum": "9c0bca58"
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "ec4b9799"
+      "checksum": "ce9da274"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -68,7 +84,7 @@
     },
     {
       "path": "Core/UI/progress.js",
-      "checksum": "ab77895e"
+      "checksum": "46029948"
     },
     {
       "path": "Core/UI/theme.js",
@@ -76,7 +92,11 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "92acf8ba"
+      "checksum": "48b22507"
+    },
+    {
+      "path": "Manager/Augmentation/augmentation-manager.js",
+      "checksum": "8414f8b8"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -133,6 +153,10 @@
     {
       "path": "Worker/Share/share-ram.js",
       "checksum": "5f9506ba"
+    },
+    {
+      "path": "Worker/XP/xp-worker.js",
+      "checksum": "126ba2d4"
     }
   ]
 }

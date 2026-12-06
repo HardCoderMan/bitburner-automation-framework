@@ -78,7 +78,7 @@ export async function main(ns) {
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))) {ns.tprint('BAF package operation already running');return;}
     const flags=ns.flags([['ref','main'],['apply',false],['check',false]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
-    const p=createProgress(ns,flags.apply?'framework update':'update check');
+    const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply});
     try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const path of r.paths)ns.tprint(`  ${path}`);if(r.journal)ns.tprint(`Backup: ${r.journal}`);}
     catch(e){p.fail(e);}
 }

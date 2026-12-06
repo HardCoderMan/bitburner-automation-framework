@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {MODULES} from '../../Core/Registry/modules.js';import {main as rep} from '../../Booster/Rep/rep-booster.js';import {main as xp} from '../../Booster/Hacker/hacker-booster.js';import {createProgress} from '../../Core/UI/progress.js';
+test('new entries manual and disabled',()=>{for(const id of ['augmentation','rep-booster','xp-booster','income','network']){const m=MODULES.find(x=>x.id===id);assert.equal(m.kind,'manual');assert.equal(m.enabled,false);}});
+test('booster checks never mutate',async()=>{for(const main of [rep,xp]){const lines=[];await main({args:['--check'],tprint:x=>lines.push(x)});assert.match(lines[0],/no workers started/);}});
+test('mutation progress has red warning',()=>{const lines=[];createProgress({tprint:x=>lines.push(x)},'framework update',{mutation:true});assert.match(lines[0],/\x1b\[38;5;167m⚠/);});

@@ -1,0 +1,126 @@
+import {isLocked} from '../../Core/State/state.js';
+/** REP Booster v2.1 | Bitburner 3.0.2 | @param {NS} ns */
+export async function main(ns) {
+    if(ns.args.includes('--check')) {ns.tprint('BAF BOOSTER CHECK: adaptive pilot; no workers started');return;}
+    ns.disableLog('ALL');
+    const flags = ns.flags([['mode','adaptive'],['stop',false],['restore',false],['home-reserve',128],['min-gain',5],['trial-seconds',120]]);
+    const SELF = ns.getScriptName();
+    const SHARE = 'Worker/Share/share-ram.js', TAG = 'rep-booster';
+    const STATE = '/BAF/rep-booster-state.txt', STOP = '/BAF/rep-booster-stop.txt';
+    const MANAGERS = ['scheduler.js','cloud-batch-manager.js','startup.js'];
+    const WORKERS = new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js']);
+    const active = () => ns.ps('home').some(p => p.filename === SELF && p.pid !== ns.pid);
+    if (ns.getHostname() !== 'home') { ns.tprint('ERROR: Run on home.'); return; }
+    if (flags.stop) {
+        if (active()) { await ns.write(STOP,'stop','w'); ns.tprint('Graceful stop requested.'); }
+        else ns.tprint('No active booster. Use --restore if recovery is needed.');
+        return;
+    }
+    if (active()) { ns.tprint('ERROR: Booster already running.'); return; }
+    const discover = () => {
+        const found = new Set(['home']), queue = ['home'];
+        for (let i=0;i<queue.length;i++) for (const next of ns.scan(queue[i])) {
+            if (!found.has(next)) { found.add(next); queue.push(next); }
+        }
+        for (const host of ns.cloud.getServerNames()) found.add(host);
+        return [...found].filter(h => ns.hasRootAccess(h));
+    };
+    const ownShares = host => ns.ps(host).filter(p => p.filename === SHARE && p.args[0] === TAG);
+    let saved = null;
+    if (ns.fileExists(STATE,'home')) {
+        try { saved = JSON.parse(ns.read(STATE)); if (!Array.isArray(saved.managers)) throw Error('invalid state'); }
+        catch { ns.tprint('ERROR: Invalid recovery file. Inspect '+STATE); return; }
+    }
+    async function restore() {
+        for (const host of discover()) for (const p of ownShares(host)) ns.kill(p.pid);
+        let failed = false;
+        for (const name of MANAGERS) for (const p of (saved?.managers ?? []).filter(p => p.filename === name)) {
+            if (ns.ps('home').some(x => x.filename === name && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
+            const pid = ns.exec(name,'home',p.threads,...p.args);
+            if (!pid) { failed = true; ns.tprint('RESTORE FAILED: '+name); }
+            else ns.tprint('RESTORED: '+name);
+        }
+        if (!failed) { ns.rm(STATE,'home'); ns.rm(STOP,'home'); }
+        else ns.tprint('Recovery file retained. Retry --restore.');
+    }
+    if (flags.restore) { await restore(); return; }
+    if (saved) { ns.tprint('Previous session needs recovery: run '+SELF+' --restore'); return; }
+    if (!flags.stop && !flags.restore && !flags.status && isLocked(ns,'augmentation-lock')) {ns.tprint('BLOCKED: augmentation preparation active');return;}
+    if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)!=='adaptive') {ns.tprint('BLOCKED: full mode awaits coordinated cutover');return;}
+    if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {ns.tprint('BLOCKED: legacy booster or recovery');return;}
+    const minutes = Number(flags._[0] ?? 30), mode = String(flags.mode);
+    const reserve = Number(flags['home-reserve']);
+    const ram = ns.getScriptRam(SHARE,'home');
+    if (!Number.isFinite(minutes) || minutes <= 0 || !Number.isFinite(reserve) || reserve < 0 || !['adaptive','full'].includes(mode) || ram <= 0) {
+        ns.tprint('ERROR: Invalid settings or missing share-ram.js.'); return;
+    }
+    const minGain = Number(flags['min-gain']);
+    const trialSeconds = Number(flags['trial-seconds']);
+    if (!Number.isFinite(minGain) || minGain < 0 || !Number.isFinite(trialSeconds) || trialSeconds < 60) {
+        ns.tprint('ERROR: min-gain >= 0; trial-seconds >= 60'); return;
+    }
+    if (ns.ps('home').some(p => ['hacker-booster.js','Booster/Hacker/hacker-booster.js'].includes(p.filename.replace(/^\//,''))) || ns.fileExists('/BAF/xp-booster-state.txt','home')) {
+        ns.tprint('ERROR: XP booster active or recovery pending.'); return;
+    }
+    async function samplePower(seconds) {
+        const values = [];
+        for (let i=0;i<seconds/2;i++) {
+            if (ns.fileExists(STOP,'home')) return null;
+            values.push(ns.getSharePower());
+            await ns.sleep(2000);
+        }
+        return values.reduce((a,b)=>a+b,0)/values.length;
+    }
+    // Persist before stopping anything. Stock, Hacknet, contracts and home-share stay active.
+    saved = {mode, managers: mode === 'full' ? ns.ps('home').filter(p => MANAGERS.includes(p.filename)).map(p => ({filename:p.filename,args:p.args,threads:p.threads})) : []};
+    ns.rm(STOP,'home');
+    await ns.write(STATE,JSON.stringify(saved),'w');
+    try {
+        // Measure existing share (including home-share) before changing resources.
+        const baseline = await samplePower(20);
+        if (!(baseline > 0) || ns.fileExists(STOP,'home')) return;
+        const started = Date.now();
+        const deadline = started+minutes*60000;
+        let samples = [], nextReview = started + trialSeconds*1000;
+        ns.tprint(`BASELINE | Share x${baseline.toFixed(5)} | Minimum gain ${minGain}%`);
+        if (mode === 'full') {
+            for (const name of [...MANAGERS].reverse()) for (const p of ns.ps('home').filter(p => p.filename === name)) ns.kill(p.pid);
+        }
+        ns.tprint(`REP BOOSTER v2.1 | ${mode.toUpperCase()} | ${minutes} min`);
+        while (Date.now()<deadline && !ns.fileExists(STOP,'home')) {
+            let total=0, usedHosts=0;
+            for (const host of discover()) {
+                if (mode === 'full') for (const p of ns.ps(host)) if (WORKERS.has(p.filename)) ns.kill(p.pid);
+                // Adaptive deliberately avoids hosts with active money workers or loops.
+                const processes = ns.ps(host), existing = ownShares(host);
+                const old = existing.reduce((n,p)=>n+p.threads,0);
+                const homeReserve = host === 'home' ? reserve : 0;
+                const busy = mode === 'adaptive' && processes.some(p=>WORKERS.has(p.filename));
+                const desired = busy ? 0 : Math.max(0,Math.floor((ns.getServerMaxRam(host)-ns.getServerUsedRam(host)+old*ram-homeReserve)/ram));
+                if (existing.length===1 && old===desired) { total+=old; usedHosts++; continue; }
+                for (const p of existing) ns.kill(p.pid);
+                if (!desired) continue;
+                if (host!=='home' && !(await ns.scp(SHARE,host,'home'))) continue;
+                const threads=Math.min(desired,Math.floor((ns.getServerMaxRam(host)-ns.getServerUsedRam(host)-homeReserve)/ram));
+                if (threads>0 && ns.exec(SHARE,host,threads,TAG)>0) { total+=threads; usedHosts++; }
+            }
+            const power = ns.getSharePower();
+            const gain = 100*(power/baseline-1);
+            // Ignore startup transients; average the most recent 60 seconds.
+            if (Date.now()-started >= 30_000) samples.push({time:Date.now(),gain});
+            samples = samples.filter(x=>Date.now()-x.time<=60_000);
+            const mean = samples.length ? samples.reduce((a,x)=>a+x.gain,0)/samples.length : gain;
+            ns.print(`SHARE x${power.toFixed(5)} | Gain ${gain.toFixed(2)}% | Mean ${mean.toFixed(2)}%`);
+            if (Date.now() >= nextReview && samples.length >= 3) {
+                if (mean < minGain) {
+                    ns.tprint(`AUTO STOP | Gain ${mean.toFixed(2)}% < ${minGain}% | Restoring managers`);
+                    break;
+                }
+                nextReview = Date.now()+60_000;
+            }
+            ns.print(`BOOST | ${mode} | Hosts ${usedHosts} | Extra threads ${total} | Remaining ${Math.max(0,Math.ceil((deadline-Date.now())/60000))}m`);
+            await ns.sleep(Math.min(10000,Math.max(1,deadline-Date.now())));
+        }
+    } finally { await restore(); }
+    ns.tprint('REP BOOSTER v2.1 COMPLETE');
+}

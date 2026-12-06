@@ -1,7 +1,7 @@
 import { colorize, PALETTE } from './colors.js';
 import { ICONS } from './icons.js';
 import { timestamp } from './formatter.js';
-export const LOGGER_VERSION = '1.2.1';
+export const LOGGER_VERSION = '1.2.2';
 export const LEVELS = Object.freeze({ DEBUG: 10, INFO: 20, SUCCESS: 25, WARNING: 30, ERROR: 40 });
 const palette = Object.freeze({ DEBUG: 'mutedGray', INFO: 'mutedCyan', SUCCESS: 'mutedGreen', WARNING: 'mutedYellow', ERROR: 'mutedRed' });
 export const STATUSES = Object.freeze({ AVAILABLE: Object.freeze({ level: 'SUCCESS', color: PALETTE.success }), LOCKED: Object.freeze({ level: 'INFO', color: PALETTE.locked }), UNKNOWN: Object.freeze({ level: 'INFO', color: PALETTE.unknown }) });
@@ -21,7 +21,7 @@ export function createLogger(ns, moduleName = 'SYSTEM', options = {}) {
         const badge = `${icons ? ICONS[label] + ' ' : ''}${label.padEnd(7)}`;
         const legacy = `${timestamps ? colorize(timestamp(), PALETTE.timestamp, colors) + ' | ' : ''}${colorize(badge, color, colors)} | ${colorize(module, PALETTE.module, colors)} | ${colorize(message, label === severity ? PALETTE.text : color, colors)}`;
         const clock = timeFormat === 'utc' ? timestamp() : new Date().toLocaleTimeString('en-GB', {hour12:false});
-        const line = format === 'legacy' ? legacy : [timestamps ? colorize(clock, PALETTE.timestamp, colors) + ' |' : '', colorize(`${icons ? ICONS[label] + ' ' : ''}${label}`, color, colors), colorize(module, PALETTE.module, colors), colorize(message, label === severity ? 'white' : color, colors)].filter(Boolean).join('  ');
+        const line = format === 'legacy' ? legacy : [timestamps ? colorize(clock, PALETTE.timestamp, colors) + ' |' : '', colorize(`${icons ? ICONS[label] + ' ' : ''}${label}`, color, colors), colorize(module, PALETTE.module, colors) + ' |', colorize(message, label === severity ? 'white' : color, colors)].filter(Boolean).join(' ');
         if (output === 'log' || output === 'both') ns.print(line);
         if (output === 'terminal' || output === 'both') ns.tprint(line);
         return true;

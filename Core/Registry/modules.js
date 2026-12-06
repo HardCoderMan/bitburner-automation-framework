@@ -8,5 +8,10 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'share',script:'Manager/Share/home-share-manager.js',kind:'service',enabled:false}),
   Object.freeze({id:'hacking',script:'Manager/Hacking/scheduler.js',kind:'service',enabled:false}),
   Object.freeze({id:'batch',script:'Manager/Hacking/cloud-batch-manager.js',kind:'service',enabled:false,requires:['cloud']}),
-  Object.freeze({id:'stock',script:'Manager/Stock/stock-manager.js',kind:'service',enabled:false,requires:['tix','fourS']})
+  Object.freeze({id:'stock',script:'Manager/Stock/stock-manager.js',kind:'service',enabled:false,requires:['tix','fourS']}),
+  Object.freeze({id:'augmentation',script:'Manager/Augmentation/augmentation-manager.js',kind:'manual',enabled:false}),
+  Object.freeze({id:'rep-booster',script:'Booster/Rep/rep-booster.js',kind:'manual',enabled:false}),
+  Object.freeze({id:'xp-booster',script:'Booster/Hacker/hacker-booster.js',kind:'manual',enabled:false}),
+  Object.freeze({id:'income',script:'Analyzer/Income/income-analyzer.js',kind:'manual',enabled:false}),
+  Object.freeze({id:'network',script:'Analyzer/Network/network-analyzer.js',kind:'manual',enabled:false})
 ]);
