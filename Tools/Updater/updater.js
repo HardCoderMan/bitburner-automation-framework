@@ -1,14 +1,53 @@
+import {MODULES} from '../../Core/Registry/modules.js';
+import {readState,isLocked} from '../../Core/State/state.js';
+import {fullSession} from '../../Core/Resources/engine.js';
+function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:p.filename.replace(/^\//,'')})));}
+const SUP='Core/Supervisor/supervisor.js';
+const workers=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
+const managed=p=>p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||workers.includes(p.filename);
+const framework=p=>/^(Core|Manager|Worker|Booster|Analyzer)\//.test(p.filename);
+export function planMaintenance(processes,profile){
+ const owned=processes.filter(managed), supervisors=owned.filter(p=>p.filename===SUP);
+ if(processes.some(p=>framework(p)&&!managed(p)))throw Error('Close manual BAF tools, dashboard, shell and boosters before updating');
+ if(processes.some(p=>/^(startup|root-manager|scheduler|cloud-manager|cloud-batch-manager|worker|batch-loop|batch-worker|stock-manager|hacknet-manager|home-share-manager|share-ram|rep-booster|hacker-booster|contract-solver|note-scanner)\.js$/.test(p.filename)))throw Error('Legacy processes active; stop or migrate first');
+ if(!owned.length)return {resume:false,groups:[]};
+ if(supervisors.length!==1||!supervisors[0].args?.includes('--managed')||profile.status!=='active'||!profile.data?.enabled)throw Error('Unmanaged or incomplete system; stop it manually before updating');
+ return {resume:true,groups:[supervisors,owned.filter(p=>p.filename!==SUP&&!workers.includes(p.filename)),owned.filter(p=>p.filename==='Worker/Batch/batch-loop.js'),owned.filter(p=>workers.includes(p.filename)&&p.filename!=='Worker/Batch/batch-loop.js')]};
+}
+export function pauseForUpdate(ns){
+ if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))throw Error('Safety lock active');
+ const plan=planMaintenance(inventory(ns),readState(ns,'system-profile'));
+ if(!plan.resume)return false;
+ for(let i=0;i<4;i++){
+  // Re-scan after stopping producers so newly created workers cannot escape.
+  const group=inventory(ns).filter(managed).filter(p=>i===0?p.filename===SUP:i===1?p.filename!==SUP&&!workers.includes(p.filename):i===2?p.filename==='Worker/Batch/batch-loop.js':workers.includes(p.filename));
+  for(const p of group)if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error(`Unable to stop ${p.filename} (${p.pid}); run baf restart after inspection`);
+ }
+ if(inventory(ns).some(p=>framework(p)))throw Error('BAF process still active; update not applied');
+ return true;
+}
+export async function resumeAfterUpdate(ns){
+ const profile=readState(ns,'system-profile');
+ if(profile.status!=='active'||!profile.data?.enabled)throw Error('Saved system profile unavailable; run baf start after inspection');
+ if(inventory(ns).some(managed))throw Error('BAF already running; inspect baf status');
+ const pid=ns.exec(SUP,'home',1,'--managed');
+ if(!pid)throw Error('Update installed; Supervisor launch failed. Run baf start');
+ await ns.sleep(5000);
+ if(!ns.isRunning(pid))throw Error('Update installed; Supervisor exited. Run baf doctor');
+ return pid;
+}
+
 import {colorize} from '../../Core/Logger/colors.js';
 import {createProgress} from '../../Core/UI/progress.js';
 import { BASE, checksum, validateManifest } from '../Installer/installer.js';
 export const UPDATE_PREFIX = '/BAF/update-journal-';
-const managed = p => /^(Core|Manager|Booster|Worker|Analyzer)\//.test(p.replace(/^\//,''));
+const managedPath = p => /^(Core|Manager|Booster|Worker|Analyzer)\//.test(p.replace(/^\//,''));
 export function assertStopped(ns) {
     const seen = new Set(['home']), queue = ['home'];
     for (let i=0;i<queue.length;i++) {
         const host=queue[i];
         for(const next of ns.scan(host)) if(!seen.has(next)){seen.add(next);queue.push(next);}
-        if(ns.ps(host).some(p=>managed(p.filename))) throw Error(`Stop BAF processes first: ${host}`);
+        if(ns.ps(host).some(p=>managedPath(p.filename))) throw Error(`Stop BAF processes first: ${host}`);
     }
 }
 async function save(ns,path,data) {
@@ -25,7 +64,7 @@ export async function restoreEntries(ns, entries) {
         else {await ns.write(e.path,e.before,'w');if(ns.read(e.path)!==e.before) throw Error(`Restore failed: ${e.path}`);}
     }
 }
-export async function update(ns,{ref='main',apply=false, progress=()=>{}}={}) {
+export async function update(ns,{ref='main',apply=false, progress=()=>{}, beforeApply=()=>{}}={}) {
     if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$/.test(ref)) throw Error('Invalid ref');
     for(const path of ns.ls('home','update-journal-').filter(p=>p.replace(/^\//,'').startsWith('BAF/update-journal-'))) {
         let j; try {j=JSON.parse(ns.read(path));}catch {throw Error(`Unreadable journal: ${path}`);}
@@ -50,6 +89,7 @@ export async function update(ns,{ref='main',apply=false, progress=()=>{}}={}) {
         }
         const result={version:manifest.version,ref,changed:entries.filter(e=>e.before!==null).length,added:entries.filter(e=>e.before===null).length,paths:entries.map(e=>e.path),files:entries.map(e=>({path:e.path,kind:e.before===null?'added':'changed'}))};
         if(!apply || !entries.length) return result;
+        await beforeApply();
         assertStopped(ns);
         const path=`${UPDATE_PREFIX}${Date.now()}-${ns.pid}.txt`;
         if(ns.fileExists(path,'home')) throw Error('Journal already exists');
@@ -84,6 +124,6 @@ export async function main(ns) {
     const flags=ns.flags([['ref','main'],['apply',false],['check',false],['live',true]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
     const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply,live:flags.live});
-    try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
-    catch(e){p.fail(e);}
+    let paused=false;try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report,beforeApply:()=>{p.report('Pausing managed services');paused=pauseForUpdate(ns);}}); if(paused){p.report('Restarting Supervisor');const pid=await resumeAfterUpdate(ns);ns.tprint(`BAF Supervisor resumed (PID ${pid}) with saved profile`);}p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
+    catch(e){p.fail(e);if(paused)ns.tprint('BAF maintenance interrupted; inspect baf status and rollback history before restarting.');}
 }

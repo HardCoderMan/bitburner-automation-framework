@@ -45,8 +45,9 @@ export async function rollback(ns,{apply=false}={}) {
 export async function main(ns){
     if(ns.getHostname()!=='home'){ns.tprint('BAF Rollback: run on home');return;}
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))){ns.tprint('BAF package operation already running');return;}
-    const f=ns.flags([['check',false],['apply',false],['list',false]]);
+    const f=ns.flags([['check',false],['apply',false],['list',false],['yes',false]]);
     if(f._.length || [f.check,f.apply,f.list].filter(Boolean).length>1){ns.tprint('Usage: run /Tools/Rollback/rollback.js [--check | --apply | --list]');return;}
+    if(f.apply&&!f.yes&&!await ns.prompt('Restore previous BAF files? Stop BAF first.',{type:'boolean'})){ns.tprint('Rollback cancelled');return;}
     const p=createProgress(ns,'rollback '+(f.list?'history':f.apply?'restore':'check'));
     try {
         if(f.list){for(const x of listJournals(ns))ns.tprint(`${x.journal.status}: ${x.journal.entries.length} files — ${x.path}`);p.done('History listed');return;}

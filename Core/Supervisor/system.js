@@ -15,13 +15,15 @@ function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WO
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
- if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--invest','--live-stock','--advanced'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced]; stop/restart/restore --apply; status');
+ if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--check','--dry-run','--yes','--invest','--live-stock','--advanced'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced]; stop/restart/restore [--check|--dry-run]; status');
+ if((args.includes('--check')||args.includes('--dry-run'))&&(args.includes('--apply')||args.includes('--yes')))return log.warn('Conflicting preview and execution options');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&norm(p.filename)===norm(ns.getScriptName())))return log.warn('System operation already running');
  const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
  const all=inventory(ns); const old=all.filter(legacy),current=all.filter(managed);
  log.info(`Legacy: ${old.length} processes; BAF: ${current.length} processes; recovery: ${saved.status}`);
  if(action==='status'){const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>m.kind!=='manual')){if(current.some(p=>p.filename===m.script))log.success(`${m.id}: ACTIVE`);else if(!profile.data?.enabled?.[m.id])log.info(`${m.id}: DISABLED`);else if((m.requires??[]).some(k=>caps.flags[k]===false))log.warn(`${m.id}: LOCKED`);else if((m.requires??[]).some(k=>caps.flags[k]!==true))log.warn(`${m.id}: UNKNOWN`);else log.info(`${m.id}: ${m.kind==='periodic'?'SCHEDULED':'ENABLED / NOT RUNNING'}`);}return;}
- if(!args.includes('--apply')){log.info(`Preview: ${action}; no changes. Add --apply to confirm.`);return;}
+ if(args.includes('--check')||args.includes('--dry-run')){log.info(`Preview: ${action}; no changes.`);return;}
+ if(action==='restore'&&!args.includes('--yes')&&!await ns.prompt('Restore legacy automation and stop BAF?',{type:'boolean'}))return log.info('Cancelled');
  if(['invalid','unknown'].includes(saved.status)||['invalid','unknown'].includes(profile.status))return log.error('Unsafe recovery state');
  if(all.some(p=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)|^(rep-booster|hacker-booster|augmentation-manager)\.js$/.test(p.filename)))return log.error('Stop booster or package operation first');
  if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.error('Safety lock active');

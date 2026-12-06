@@ -2,7 +2,7 @@ import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.4.1';
+export const COMMANDS_VERSION = '1.5.0';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -61,19 +61,19 @@ function dispatch(ns, log, command, args) {
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
     if (['capabilities','dashboard','shell','doctor','bootstrap'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
-    if (command === 'rollback' && (args.length > 1 || args.some(a => !['--check','--list','--apply'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--apply]'); return; }
+    if (command === 'rollback' && (args.length > 2 || args.some(a => !['--check','--list','--apply','--dry-run','--yes'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--yes]'); return; }
     if (command === 'update') {
         let mode = null, ref = null, live=false;
         for (let i=0;i<args.length;i++) {
             const a=args[i];
-            if (['--check','--apply'].includes(a) && !mode) mode=a;
+            if (['--check','--dry-run','--apply'].includes(a) && !mode) mode=a==='--dry-run'?'--check':a;
             else if(a==='--live'&&!live) live=true;
             else if (a==='--ref' && ref===null && typeof args[i+1]==='string' && /^[A-Za-z0-9._/-]+$/.test(args[i+1])) ref=args[++i];
-            else { log.warn('Usage: baf update [--check|--apply] [--ref REF]'); return; }
+            else { log.warn('Usage: baf update [--check|--dry-run] [--ref REF]'); return; }
         }
-        forwarded=[mode || '--check', ...(ref===null?[]:['--ref',ref]),...(live?['--live']:[])];
+        forwarded=[mode || '--apply', ...(ref===null?[]:['--ref',ref]),...(live?['--live']:[])];
     }
-    if (command==='rollback' && !args.length) forwarded=['--check'];
+    if (command==='rollback') { if(args.includes('--check')||args.includes('--dry-run')||args.includes('--list')) {if(args.length!==1)return log.warn('Conflicting rollback options');forwarded=[args.includes('--list')?'--list':'--check'];} else forwarded=['--apply',...(args.includes('--yes')?['--yes']:[])]; }
     if (ns.getHostname()!=='home') { log.warn('Run BAF commands on home.'); return; }
     if (!ns.fileExists(path,'home')) { log.error(`Missing tool: ${path}. Install it first.`); return; }
     const ram=ns.getScriptRam(path,'home');

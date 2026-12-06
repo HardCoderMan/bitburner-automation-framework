@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.9.4-dev",
+  "version": "0.9.5-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -32,7 +32,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "1c1d363e"
+      "checksum": "da13010d"
     },
     {
       "path": "Core/Config/config.js",
@@ -100,7 +100,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "5c5122b1"
+      "checksum": "075a813f"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -136,7 +136,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "edfe32d5"
+      "checksum": "415cb230"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -204,7 +204,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "f62e769c"
+      "checksum": "117a8ae4"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -254,11 +254,11 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "9eb06d67"
+      "checksum": "d81ce8e9"
     },
     {
       "path": "Tools/Rollback/rollback.js",
-      "checksum": "519a861e"
+      "checksum": "393ffe8e"
     }
   ]
 }
