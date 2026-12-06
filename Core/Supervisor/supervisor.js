@@ -1,3 +1,4 @@
+import {createRecoveryPolicy,legacyConflict} from './recovery-policy.js';
 import {fullSession} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
@@ -11,6 +12,7 @@ export const STATE_KEY = 'supervisor';
 const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}} = {}) {
     const history = new Map(Object.entries(initial));
+    const recovery=createRecoveryPolicy({clock});
     function snapshot() { return Object.fromEntries(history); }
     function tick(config, capabilities, {paused = false, enabled = {}} = {}) {
         const events = [], now = clock(), modules = registry.list();
@@ -21,7 +23,8 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
         for (const item of plan) {
             const m = item.module;
-            if (paused || !item.autoStart) continue;
+            if (m.kind === "service") recovery.observe(m.id, activeIds.includes(m.id));
+            if (paused || !item.autoStart || (m.kind === "service" && !recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
             if (processes.some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
             const last = history.get(m.id);
@@ -35,6 +38,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
             if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
             try {
+                if(m.kind === "service") recovery.attempt(m.id);
                 const pid = ns.exec(m.script,'home',1,...m.args);
                 if (pid>0) {history.set(m.id,now);events.push({id:m.id,status:'started',pid});}
                 else events.push({id:m.id,status:'failed'});
@@ -61,9 +65,16 @@ export async function main(ns) {
     const initial=saved.status==='active'?saved.data:{};
     if (!initial || typeof initial!=='object' || Array.isArray(initial) || Object.values(initial).some(v=>!Number.isFinite(v)||v<0||v>Date.now())) {ns.tprint('BAF Supervisor: invalid schedule history');return;}
     const supervisor=createSupervisor(ns,registry,{initial});
+    const monitor=createRecoveryPolicy();
+    let lastConflict=false;
     while(true) {
         const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
-        const paused=fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        const conflict=managed&&legacyConflict(ns);
+        if(conflict&&!lastConflict) log.error("Legacy conflict: automatic launches paused; stop legacy scripts, then inspect baf health");
+        if(!conflict&&lastConflict) log.success("Legacy conflict cleared; supervision resumed");
+        lastConflict=conflict;
+        const paused=conflict||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
         const before=JSON.stringify(supervisor.snapshot());
         const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());

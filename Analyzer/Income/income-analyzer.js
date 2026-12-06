@@ -78,9 +78,9 @@ export async function main(ns) {
     const deadline=a.time+seconds*1000;
     const header=`ID: ${id} | Started: ${clock(a.time)} | Expected: ${clock(deadline,a.time)}`;
     await ns.write(reportPath,`STATUS: RUNNING\n${header}\nPrevious completed report: /BAF/income-last-completed.txt`,'w');
+    moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | ${timing(a.time,seconds*1000)} | read only`);
     const progress=createProgress(ns,'income measurement',{fallbackIntervalMs:30000});
     try {
-    moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | ${timing(a.time,seconds*1000)} | read only`);
     progress.report('Measuring income',0,Math.ceil(seconds));
     while (Date.now() - a.time < seconds * 1000) {
         await ns.sleep(Math.min(1000, Math.max(1, seconds * 1000 - (Date.now() - a.time))));
