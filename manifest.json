@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.1.0-dev",
+  "version": "0.2.0-dev",
   "files": [
     {
       "path": "Core/Capabilities/capabilities.js",
-      "checksum": "15a36ca1"
+      "checksum": "738881ed"
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "cb618469"
+      "checksum": "e6530e1b"
     },
     {
       "path": "Core/Config/config.js",
@@ -32,7 +32,7 @@
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "49466131"
+      "checksum": "3398cb86"
     },
     {
       "path": "Core/Registry/modules.js",
@@ -61,6 +61,22 @@
     {
       "path": "Core/Terminal/terminal.js",
       "checksum": "97b25aa0"
+    },
+    {
+      "path": "Core/UI/dashboard.js",
+      "checksum": "1dcbc3b7"
+    },
+    {
+      "path": "Core/UI/progress.js",
+      "checksum": "ab77895e"
+    },
+    {
+      "path": "Core/UI/theme.js",
+      "checksum": "b3e49947"
+    },
+    {
+      "path": "Core/Version/version.js",
+      "checksum": "b4e09e3e"
     }
   ]
 }

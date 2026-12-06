@@ -10,7 +10,7 @@ test('requirements distinguish missing and unknown',()=>{assert.deepEqual(checkR
 test('report distinguishes available, locked and unknown without errors',async()=>{
     const {main}=await import('../../Core/Capabilities/capabilities.js'); const lines=[];
     await main({tprint:x=>lines.push(x),getResetInfo:()=>({currentNode:1,ownedSF:new Map()}),fileExists:()=>true});
-    assert.ok(lines.some(x=>x.includes('✔ AVAILABLE')&&x.includes('formulas')));
-    assert.ok(lines.some(x=>x.includes('◷ LOCKED')&&x.includes('singularity')));
-    assert.ok(lines.some(x=>x.includes('? UNKNOWN')&&x.includes('darknet')));
+    assert.ok(lines.some(x=>x.includes('✔ formulas')));
+    assert.ok(lines.some(x=>x.includes('◷ singularity')));
+    assert.ok(lines.some(x=>x.includes('? darknet')));
 });

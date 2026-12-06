@@ -1,3 +1,4 @@
+import {createProgress} from '../../Core/UI/progress.js';
 import { assertStopped, restoreEntries } from '../Updater/updater.js';
 const PATTERN = /^\/?BAF\/update-journal-(\d+)-(\d+)\.txt$/;
 const FILE = /^\/(Core|Manager|Booster|Worker|Analyzer)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.js$/;
@@ -46,8 +47,9 @@ export async function main(ns){
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))){ns.tprint('BAF package operation already running');return;}
     const f=ns.flags([['check',false],['apply',false],['list',false]]);
     if(f._.length || [f.check,f.apply,f.list].filter(Boolean).length>1){ns.tprint('Usage: run /Tools/Rollback/rollback.js [--check | --apply | --list]');return;}
+    const p=createProgress(ns,'rollback '+(f.list?'history':f.apply?'restore':'check'));
     try {
-        if(f.list){for(const x of listJournals(ns))ns.tprint(`${x.path} | ${x.journal.status} | ${x.journal.entries.length} files`);return;}
-        const r=await rollback(ns,{apply:f.apply});ns.tprint(`BAF ROLLBACK | ${r.status.toUpperCase()} | ${r.files} files | ${r.path??'no backup'}`);
-    }catch(e){ns.tprint(`BAF ROLLBACK ERROR | ${String(e)}`);}
+        if(f.list){for(const x of listJournals(ns))ns.tprint(`${x.journal.status}: ${x.journal.entries.length} files — ${x.path}`);p.done('History listed');return;}
+        const r=await rollback(ns,{apply:f.apply});p.done(`${r.status}: ${r.files} files — ${r.path??'no backup'}`);
+    }catch(e){p.fail(e);}
 }

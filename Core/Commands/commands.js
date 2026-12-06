@@ -1,6 +1,7 @@
+import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.1.0';
+export const COMMANDS_VERSION = '1.2.0';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -38,6 +39,7 @@ export function removeAliases(ns) {
 }
 
 const ROUTES = Object.freeze({
+    dashboard: '/Core/UI/dashboard.js',
     update: '/Tools/Updater/updater.js',
     rollback: '/Tools/Rollback/rollback.js',
     capabilities: '/Core/Capabilities/capabilities.js',
@@ -45,7 +47,7 @@ const ROUTES = Object.freeze({
 function dispatch(ns, log, command, args) {
     const path = ROUTES[command];
     let forwarded = [...args];
-    if (command === 'capabilities' && args.length) { log.warn('Usage: baf capabilities'); return; }
+    if (['capabilities','dashboard'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
     if (command === 'rollback' && (args.length > 1 || args.some(a => !['--check','--list','--apply'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--apply]'); return; }
     if (command === 'update') {
         let mode = null, ref = null;
@@ -64,7 +66,7 @@ function dispatch(ns, log, command, args) {
     const own=ns.getRunningScript();
     const free=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+(own?.ramUsage||0)*(own?.threads||0);
     if (!(ram>0) || ram>free) { log.error(`Insufficient RAM or invalid script: ${path}`); return; }
-    log.info(`${command.toUpperCase()} | Starting ${forwarded.join(' ') || 'report'}; results will appear in terminal.`);
+    log.info(`${command.toUpperCase()}: Starting ${forwarded.join(' ') || 'report'}; results will appear in terminal.`);
     // Exit the dispatcher before package tools check for running Core scripts.
     ns.spawn(path,{threads:1,spawnDelay:0},...forwarded);
 }
@@ -74,11 +76,11 @@ export async function main(ns) {
     const [command = 'help', ...args] = ns.args;
     switch (command) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
-        case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands | help | version | capabilities | update [--check|--apply] [--ref REF] | rollback [--check|--list|--apply] | aliases install | aliases remove | find-server <hostname> [--plain]');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard');
             return;
-        case 'version': log.info(`Commands v${COMMANDS_VERSION}`); return;
+        case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {
             const target = args[0];
             if (typeof target !== 'string' || !/^[A-Za-z0-9_.-]+$/.test(target) || args.slice(1).some(a => a !== '--plain')) { log.warn('Usage: find-server <hostname> [--plain]'); return; }

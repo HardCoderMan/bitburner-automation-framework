@@ -1,5 +1,5 @@
-import { createLogger } from '../Logger/logger.js';
-export const CAPABILITIES_VERSION = '1.1.0';
+import { colorize } from '../Logger/colors.js';
+export const CAPABILITIES_VERSION = '1.2.0';
 // null means unknown, not denied. Never probe by performing a mutation.
 export function safeRead(fn) { try { return fn() ?? null; } catch { return null; } }
 export function deriveCapabilities(input = {}) {
@@ -37,10 +37,13 @@ export function checkRequirements(snapshot, requirements = []) {
     return { ready: !missing.length && !unknown.length, missing, unknown };
 }
 export async function main(ns) {
-    const log = createLogger(ns, 'CAPABILITIES', { output: 'terminal' });
+    const started = Date.now();
     const data = collectCapabilities(ns);
-    log.info(`BitNode ${data.currentNode ?? '?'} | read-only capability report`);
-    for (const [key, value] of Object.entries(data.flags)) {
-        log.status(value === true ? 'AVAILABLE' : value === false ? 'LOCKED' : 'UNKNOWN', key);
+    ns.tprint(colorize(`Player capabilities — BitNode ${data.currentNode ?? '?'}`, 'mutedCyan'));
+    for (const [label, value, icon, color] of [['AVAILABLE',true,'✔','mutedGreen'],['LOCKED',false,'◷','mutedYellow'],['UNKNOWN',null,'?','mutedGray']]) {
+        const keys = Object.keys(data.flags).filter(k=>data.flags[k]===value);
+        ns.tprint(colorize(`${label} (${keys.length})`, color));
+        for (const key of keys) ns.tprint(colorize(`  ${icon} ${key}`,color));
     }
+    ns.tprint(colorize(`✔ Scan completed (${((Date.now()-started)/1000).toFixed(2)}s)`, 'mutedGreen'));
 }

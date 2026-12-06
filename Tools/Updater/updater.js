@@ -1,3 +1,4 @@
+import {createProgress} from '../../Core/UI/progress.js';
 import { BASE, checksum, validateManifest } from '../Installer/installer.js';
 export const UPDATE_PREFIX = '/BAF/update-journal-';
 const managed = p => /^(Core|Manager|Booster|Worker|Analyzer)\//.test(p.replace(/^\//,''));
@@ -23,7 +24,7 @@ export async function restoreEntries(ns, entries) {
         else {await ns.write(e.path,e.before,'w');if(ns.read(e.path)!==e.before) throw Error(`Restore failed: ${e.path}`);}
     }
 }
-export async function update(ns,{ref='main',apply=false}={}) {
+export async function update(ns,{ref='main',apply=false, progress=()=>{}}={}) {
     if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$/.test(ref)) throw Error('Invalid ref');
     for(const path of ns.ls('home','update-journal-').filter(p=>p.replace(/^\//,'').startsWith('BAF/update-journal-'))) {
         let j; try {j=JSON.parse(ns.read(path));}catch {throw Error(`Unreadable journal: ${path}`);}
@@ -36,12 +37,15 @@ export async function update(ns,{ref='main',apply=false}={}) {
         return ns.read(tmp);
     }
     try {
+        progress('Fetching manifest');
         const manifest=validateManifest(JSON.parse(await fetch('manifest.json'))), entries=[];
+        let done=0;
         for(const f of manifest.files) {
             const path='/'+f.path, after=await fetch(f.path);
             if(checksum(after)!==f.checksum) throw Error(`Checksum mismatch: ${path}`);
             const before=ns.fileExists(path,'home')?ns.read(path):null;
             if(before!==after) entries.push({path,before,after});
+            progress('Downloading and verifying',++done,manifest.files.length);
         }
         const result={version:manifest.version,ref,changed:entries.filter(e=>e.before!==null).length,added:entries.filter(e=>e.before===null).length,paths:entries.map(e=>e.path)};
         if(!apply || !entries.length) return result;
@@ -51,12 +55,14 @@ export async function update(ns,{ref='main',apply=false}={}) {
         const journal={schema:1,status:'pending',version:manifest.version,ref,entries};
         await save(ns,path,journal);
         try {
+            let written=0;
             for(const e of entries) {
                 assertStopped(ns);
                 const current=ns.fileExists(e.path,'home')?ns.read(e.path):null;
                 if(current!==e.before) throw Error(`Local file changed: ${e.path}`);
                 await ns.write(e.path,e.after,'w');
                 if(!ns.fileExists(e.path,'home') || ns.read(e.path)!==e.after) throw Error(`Write failed: ${e.path}`);
+                progress('Applying update',++written,entries.length);
             }
             journal.status='committed'; await save(ns,path,journal);
         } catch(error) {
@@ -72,6 +78,7 @@ export async function main(ns) {
     if(ns.ps('home').some(p=>p.pid!==ns.pid && /^(Tools\/(Installer|Updater|Rollback)\/)/.test(p.filename.replace(/^\//,'')))) {ns.tprint('BAF package operation already running');return;}
     const flags=ns.flags([['ref','main'],['apply',false],['check',false]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
-    try {const r=await update(ns,{ref:flags.ref,apply:flags.apply});ns.tprint(`BAF ${r.version} | ${flags.apply?'UPDATE':'CHECK'} | ${r.changed} changed | ${r.added} added`);for(const p of r.paths)ns.tprint(p);if(r.journal)ns.tprint(`Backup: ${r.journal}`);}
-    catch(e){ns.tprint(`BAF UPDATE ERROR | ${String(e)}`);}
+    const p=createProgress(ns,flags.apply?'framework update':'update check');
+    try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report});p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const path of r.paths)ns.tprint(`  ${path}`);if(r.journal)ns.tprint(`Backup: ${r.journal}`);}
+    catch(e){p.fail(e);}
 }
