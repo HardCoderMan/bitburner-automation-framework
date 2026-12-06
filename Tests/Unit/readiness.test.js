@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assess} from '../../Core/Diagnostics/readiness.js';
+test('readiness reports missing tools and excludes unavailable modules',()=>{const ns={fileExists:p=>!p.includes('Rollback'),getServerMaxRam:()=>8,getServerUsedRam:()=>3,getScriptRam:()=>4};const r=assess(ns,{flags:{cloud:false,hacknet:true}});assert.deepEqual(r.missing,['Tools/Rollback/rollback.js']);assert.equal(r.free,5);assert.ok(r.ram.some(x=>x.id==='hacknet'));assert.ok(!r.ram.some(x=>x.id==='cloud'));});

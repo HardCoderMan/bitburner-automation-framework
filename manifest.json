@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.6.0-dev",
+  "version": "0.7.0-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "fd115e4c"
+      "checksum": "8f91908b"
     },
     {
       "path": "Core/Config/config.js",
@@ -33,6 +33,10 @@
     {
       "path": "Core/Config/defaults.js",
       "checksum": "c77ec622"
+    },
+    {
+      "path": "Core/Diagnostics/readiness.js",
+      "checksum": "3eeaca98"
     },
     {
       "path": "Core/Logger/colors.js",
@@ -112,7 +116,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "baaaf4a2"
+      "checksum": "0c58a473"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -193,6 +197,16 @@
     {
       "path": "Worker/XP/xp-worker.js",
       "checksum": "126ba2d4"
+    }
+  ],
+  "tools": [
+    {
+      "path": "Tools/Updater/updater.js",
+      "checksum": "33296812"
+    },
+    {
+      "path": "Tools/Rollback/rollback.js",
+      "checksum": "519a861e"
     }
   ]
 }

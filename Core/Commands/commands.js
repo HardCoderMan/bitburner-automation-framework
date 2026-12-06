@@ -41,7 +41,7 @@ export function removeAliases(ns) {
 const ROUTES = Object.freeze({
     programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
     start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
-    dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
+    doctor: '/Core/Diagnostics/readiness.js', dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
     update: '/Tools/Updater/updater.js',
     rollback: '/Tools/Rollback/rollback.js',
     capabilities: '/Core/Capabilities/capabilities.js',
@@ -50,7 +50,7 @@ function dispatch(ns, log, command, args) {
     const path = ROUTES[command];
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
-    if (['capabilities','dashboard','shell'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
+    if (['capabilities','dashboard','shell','doctor'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
     if (command === 'rollback' && (args.length > 1 || args.some(a => !['--check','--list','--apply'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--apply]'); return; }
     if (command === 'update') {
         let mode = null, ref = null;
@@ -81,9 +81,9 @@ export async function main(ns) {
         case 'update': case 'updater': return dispatch(ns, log, 'update', args);
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
-        case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, start, stop, status, restart, restore, programs, backdoor, darknet, ipvgo');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, start, stop, status, restart, restore, programs, backdoor, darknet, ipvgo');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {
