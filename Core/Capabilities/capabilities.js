@@ -23,6 +23,8 @@ export function collectCapabilities(ns) {
         tix: safeRead(() => ns.stock.hasTixApiAccess()),
         fourS: safeRead(() => ns.stock.has4SDataTixApi()),
         cloud: safeRead(() => Array.isArray(ns.cloud.getServerNames())),
+        darknet: program('DarkscapeNavigator.exe') === false ? false : safeRead(() => typeof ns.dnet.isDarknetServer('darkweb') === 'boolean'),
+        ipvgo: safeRead(() => Array.isArray(ns.go.getBoardState())),
         hacknet: safeRead(() => Number.isFinite(ns.hacknet.numNodes())) };
     return { version: CAPABILITIES_VERSION, sampledAt: Date.now(), currentNode: input.currentNode,
         sourceFiles, lastAugReset: reset?.lastAugReset ?? null, lastNodeReset: reset?.lastNodeReset ?? null,
