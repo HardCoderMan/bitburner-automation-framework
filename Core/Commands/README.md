@@ -1,2 +1,5 @@
 # Commands v1.0.0
 Requires Logger and Terminal v1.0.0. Install the files on home at their repository paths. From the game terminal: `home; run /Core/Commands/commands.js aliases install`. Commands: `baf help`, `baf version`, `find-server n00dles`, `baf find-server n00dles --plain`, `baf aliases remove`. Existing conflicting aliases are preserved. Removal only affects aliases matching the exact BAF definitions (including aliases independently created with identical definitions). Aliases use `home; run` and therefore change the terminal location to home. They are not native extensions. If alias API is unavailable, run the entry script directly. AutoLink is optional. Game-level alias expansion and RAM requirements still need testing. No manager commands are registered until their implementations exist.
+
+## v1.1.0
+`baf capabilities`, `baf update [--check|--apply] [--ref REF]` (also `updater`), `baf rollback [--check|--list|--apply]`. Defaults are read-only. Tools must already be installed. Dispatcher exits via spawn before package operation checks. Existing aliases remain unchanged. Start message is not confirmation of completion.

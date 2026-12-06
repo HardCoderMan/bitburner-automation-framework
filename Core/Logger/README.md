@@ -16,3 +16,5 @@ Options: `level` (DEBUG/INFO/SUCCESS/WARNING/ERROR), `output` (log/terminal/both
 Game smoke test: `run /Core/Logger/logger.js`. The warning and error examples are intentional. Node test from repository root: `node --experimental-default-type=module --test Tests/Unit/logger.test.js` (Node 22).
 
 v1.1.0 adds a muted ANSI 256-color palette and `log.status('AVAILABLE'|'LOCKED'|'UNKNOWN', ...values)`. Statuses are distinct from severity; LOCKED and UNKNOWN are INFO, AVAILABLE is SUCCESS. Existing methods, options and legacy color names remain compatible. Color output applies only to BAF messages; native game prefixes and theme are not changed. Hourglass text presentation depends on font. Confirm rendering in game.
+
+Version 1.1.1 replaces the hourglass with the text clock ◷. Actual font rendering requires game testing.

@@ -15,3 +15,12 @@ test('failed API write is detected', () => { const ns=mock(); ns.ui.alias=()=>{}
 test('help and unknown commands', async () => { const ns=mock(); await main(ns); assert.match(ns.lines.join(' '),/BAF Commands/); ns.args=['bad']; await main(ns); assert.match(ns.lines.join(' '),/Unknown command/); });
 test('find-server fallback route', async () => { const ns=mock(); ns.args=['find-server','n00dles']; const result=await main(ns); assert.equal(result.command,'home; connect n00dles'); });
 test('invalid target rejected', async () => { const ns=mock(); ns.args=['find-server','a; killall']; assert.equal(await main(ns),undefined); assert.match(ns.lines.join(' '),/Usage/); });
+
+function toolMock() {
+ const ns=mock(); ns.fileExists=()=>true; ns.getScriptRam=()=>4; ns.getRunningScript=()=>({ramUsage:6,threads:1}); ns.getServerMaxRam=()=>8; ns.getServerUsedRam=()=>6; ns.calls=[]; ns.spawn=(...a)=>ns.calls.push(a); return ns;
+}
+test('update default read-only and dispatcher exits via spawn',async()=>{const ns=toolMock();ns.args=['update'];await main(ns);assert.deepEqual(ns.calls,[['/Tools/Updater/updater.js',{threads:1,spawnDelay:0},'--check']]);assert.match(ns.lines.join(' '),/Starting/);});
+test('explicit update apply and ref',async()=>{const ns=toolMock();ns.args=['updater','--apply','--ref','main'];await main(ns);assert.deepEqual(ns.calls[0].slice(2),['--apply','--ref','main']);});
+test('reject conflicting and unknown options',async()=>{const ns=toolMock();for(const args of [['update','--apply','--check'],['rollback','--bad'],['capabilities','--apply']]){ns.args=args;await main(ns);}assert.equal(ns.calls.length,0);});
+test('rollback list and capability routes',async()=>{const ns=toolMock();ns.args=['rollback','--list'];await main(ns);ns.args=['capabilities'];await main(ns);assert.deepEqual(ns.calls.map(x=>x[0]),['/Tools/Rollback/rollback.js','/Core/Capabilities/capabilities.js']);});
+test('missing tool and RAM guard',async()=>{const ns=toolMock();ns.args=['update'];ns.fileExists=()=>false;await main(ns);ns.fileExists=()=>true;ns.getScriptRam=()=>100;await main(ns);assert.equal(ns.calls.length,0);});

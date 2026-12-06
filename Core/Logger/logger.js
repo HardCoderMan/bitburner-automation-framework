@@ -1,7 +1,7 @@
 import { colorize, PALETTE } from './colors.js';
 import { ICONS } from './icons.js';
 import { timestamp } from './formatter.js';
-export const LOGGER_VERSION = '1.1.0';
+export const LOGGER_VERSION = '1.1.1';
 export const LEVELS = Object.freeze({ DEBUG: 10, INFO: 20, SUCCESS: 25, WARNING: 30, ERROR: 40 });
 const palette = Object.freeze({ DEBUG: 'mutedGray', INFO: 'mutedCyan', SUCCESS: 'mutedGreen', WARNING: 'mutedYellow', ERROR: 'mutedRed' });
 export const STATUSES = Object.freeze({ AVAILABLE: Object.freeze({ level: 'SUCCESS', color: PALETTE.success }), LOCKED: Object.freeze({ level: 'INFO', color: PALETTE.locked }), UNKNOWN: Object.freeze({ level: 'INFO', color: PALETTE.unknown }) });

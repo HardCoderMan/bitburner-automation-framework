@@ -12,7 +12,7 @@ test('semantic statuses use separate colors and preserve severity filtering', ()
     const log=createLogger(ns,'CAP',{timestamps:false});
     log.status('AVAILABLE','formulas'); log.status('LOCKED','singularity'); log.status('UNKNOWN','darknet');
     assert.match(lines[0], /\x1b\[38;5;35m✔ AVAILABLE/);
-    assert.match(lines[1], /\x1b\[38;5;179m⌛︎ LOCKED/);
+    assert.match(lines[1], /\x1b\[38;5;179m◷ LOCKED/);
     assert.match(lines[2], /\x1b\[38;5;246m\? UNKNOWN/);
     assert.equal(createLogger(ns,'CAP',{level:'WARNING'}).status('LOCKED','x'),false);
     assert.throws(()=>log.status('INVALID','x'));

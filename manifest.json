@@ -8,7 +8,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "5a828f20"
+      "checksum": "cb618469"
     },
     {
       "path": "Core/Config/config.js",
@@ -28,11 +28,11 @@
     },
     {
       "path": "Core/Logger/icons.js",
-      "checksum": "eede859f"
+      "checksum": "f507cd5f"
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "1da63988"
+      "checksum": "49466131"
     },
     {
       "path": "Core/Registry/modules.js",
