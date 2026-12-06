@@ -3,7 +3,7 @@ import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.6.0';
+export const COMMANDS_VERSION = '1.7.0';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -40,7 +40,8 @@ export function removeAliases(ns) {
     return results;
 }
 
-const ROUTES = Object.freeze({
+export const ROUTES = Object.freeze({
+    health: '/Core/Diagnostics/health.js',
     performance: "/Analyzer/Performance/performance-analyzer.js",
     gang:"/Manager/Gang/gang-manager.js", corporation:"/Manager/Corporation/corporation-manager.js", bladeburner:"/Manager/Bladeburner/bladeburner-manager.js", sleeve:"/Manager/Sleeve/sleeve-manager.js", stanek:"/Manager/Stanek/stanek-manager.js",
     faction: "/Manager/Faction/faction-manager.js", "aug-purchase": "/Manager/Augmentation/purchase-manager.js", augmentation: "/Manager/Augmentation/augmentation-manager.js",
@@ -98,9 +99,9 @@ export async function main(ns) {
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'faction': case 'aug-purchase': case 'augmentation': case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'gang': case 'corporation': case 'bladeburner': case 'sleeve': case 'stanek':
-        case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, health, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {
@@ -120,6 +121,11 @@ export async function main(ns) {
             } catch (error) { log.error(`Alias API unavailable: ${String(error)}`); }
             return;
         }
-        default: log.warn(`Unknown command: ${String(command)}. Use baf help.`);
+        default: { const suggestion=nearestCommand(String(command)); log.warn(`Unknown command: ${String(command)}. ${suggestion?`Did you mean: baf ${suggestion}? `:""}Use baf help.`); }
     }
+}
+
+export function nearestCommand(input){
+ const distance=(a,b)=>{let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+Number(a[i-1]!==b[j-1]));row=next;}return row[b.length];};
+ const ranked=[...Object.keys(ROUTES),'help','version','aliases','find-server'].map(k=>[k,distance(input.toLowerCase(),k)]).sort((a,b)=>a[1]-b[1]);return ranked[0][1]<=3&&ranked[0][1]<ranked[1][1]?ranked[0][0]:null;
 }

@@ -2,7 +2,7 @@ import {MODULES} from '../Registry/modules.js';
 import {collectCapabilities} from '../Capabilities/capabilities.js';
 import {createLogger} from '../Logger/logger.js';
 export function assess(ns,caps){
- const paths=['Core/Commands/commands.js','Core/Supervisor/system.js','Core/Supervisor/supervisor.js','Tools/Installer/installer.js','Tools/Updater/updater.js','Tools/Rollback/rollback.js',...MODULES.map(m=>m.script),'Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
+ const paths=['Analyzer/Performance/performance-analyzer.js','Core/Diagnostics/health.js','Core/Commands/commands.js','Core/Supervisor/system.js','Core/Supervisor/supervisor.js','Tools/Installer/installer.js','Tools/Updater/updater.js','Tools/Rollback/rollback.js',...MODULES.map(m=>m.script),'Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
  const missing=paths.filter(p=>!ns.fileExists(p,'home'));
  const max=ns.getServerMaxRam('home'),free=Math.max(0,max-ns.getServerUsedRam('home'));
  const eligible=MODULES.filter(m=>m.kind!=='manual'&&(m.requires??[]).every(k=>caps.flags[k]===true));

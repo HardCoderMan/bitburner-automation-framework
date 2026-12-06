@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {inspectHealth,SUP} from '../../Core/Diagnostics/health.js';
+import {ROUTES,nearestCommand} from '../../Core/Commands/commands.js';
+import {MODULES} from '../../Core/Registry/modules.js';
+import {verifyResumedServices} from '../../Tools/Updater/updater.js';
+const profile={status:'active',data:{enabled:{batch:true,root:true}}};
+const caps={flags:{cloud:true}};
+const sup={host:'home',filename:SUP,args:['--managed']};
+const batch={host:'home',filename:'Manager/Hacking/cloud-batch-manager.js'};
+test('stopped system is not healthy even with saved profile',()=>{const r=inspectHealth([],profile,caps);assert.equal(r.healthy,false);assert.deepEqual(r.missing,['batch']);});
+test('eligible missing service fails health; periodic task need not run',()=>{assert.equal(inspectHealth([sup],profile,caps).healthy,false);assert.equal(inspectHealth([sup,batch],profile,caps).healthy,true);});
+test('legacy conflict and duplicate supervisor fail health',()=>{assert.equal(inspectHealth([sup,batch,{host:'home',filename:'startup.js'}],profile,caps).conflict,true);assert.equal(inspectHealth([sup,sup,batch],profile,caps).healthy,false);});
+test('locked service is deferred, intentional pause is distinguished',()=>{assert.equal(inspectHealth([sup],profile,{flags:{cloud:false}}).healthy,true);assert.equal(inspectHealth([sup],profile,caps,true).paused,true);assert.equal(inspectHealth([sup],{status:'invalid'},caps).healthy,false);});
+test('command typo suggests exact intended command',()=>{assert.equal(nearestCommand('performans'),'performance');assert.equal(nearestCommand('xyzxyzxyz'),null);});
+test('all command and registry paths are present in release manifest',()=>{const m=JSON.parse(readFileSync(new URL('../../manifest.json',import.meta.url)));const paths=new Set([...m.files,...m.tools].map(f=>f.path));for(const p of [...Object.values(ROUTES),...MODULES.map(m=>m.script)]){const n=p.replace(/^\//,'');assert.ok(paths.has(n),n);assert.ok(existsSync(new URL('../../'+n,import.meta.url)),n);}});
+test('post-resume verification rejects missing eligible services',()=>{const epoch={currentNode:1,lastNodeReset:1,lastAugReset:1};const ns={getHostname:()=> 'home',getResetInfo:()=>({...epoch,ownedSF:new Map()}),fileExists:()=>true,read:()=>JSON.stringify({version:'1.0.0',scope:'augmentation',epoch,data:profile.data}),cloud:{getServerNames:()=>[]},ps:()=>[]};assert.throws(()=>verifyResumedServices(ns),/batch/);ns.ps=()=>[batch];assert.doesNotThrow(()=>verifyResumedServices(ns));});

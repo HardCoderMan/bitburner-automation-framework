@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "0.9.7-dev",
+  "version": "0.9.8-dev",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
-      "checksum": "ad1f920a"
+      "checksum": "fb914a1e"
     },
     {
       "path": "Analyzer/Network/network-analyzer.js",
@@ -40,7 +40,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "76198537"
+      "checksum": "cb7930ff"
     },
     {
       "path": "Core/Config/config.js",
@@ -51,8 +51,12 @@
       "checksum": "b50270e9"
     },
     {
+      "path": "Core/Diagnostics/health.js",
+      "checksum": "f35d1871"
+    },
+    {
       "path": "Core/Diagnostics/readiness.js",
-      "checksum": "3eeaca98"
+      "checksum": "dd2324b0"
     },
     {
       "path": "Core/Logger/colors.js",
@@ -88,7 +92,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "bac16167"
+      "checksum": "415fdd3b"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -112,7 +116,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "075a813f"
+      "checksum": "7269dd16"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -136,7 +140,7 @@
     },
     {
       "path": "Core/UI/progress.js",
-      "checksum": "9e62b368"
+      "checksum": "6ee7affe"
     },
     {
       "path": "Core/UI/shell.js",
@@ -148,7 +152,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "1d6698fe"
+      "checksum": "72901049"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -286,7 +290,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "d81ce8e9"
+      "checksum": "f24c65d1"
     },
     {
       "path": "Tools/Rollback/rollback.js",

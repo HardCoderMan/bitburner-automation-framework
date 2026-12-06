@@ -29,7 +29,7 @@ function ProgressRow({store}){
  p===null?null:h('span',{style:{color:'#00afaf'}},`${Math.floor(p*100)}%`),
  h('span',{style:{color:'#999'}},`(${p===null?'':`${completed}/${total}, `}${elapsed}${eta})`));
 }
-export function createProgress(ns,title,{mutation=false,live=true}={}){
+export function createProgress(ns,title,{mutation=false,live=true,fallbackIntervalMs=1000}={}){
  const start=Date.now();let last=0,previous='',phaseStart=start,raw=false,finished=false;
  const store=progressStore({label:title,elapsedMs:0,status:'running'});
  ns.tprint(colorize(`${mutation?'⚠ ':''}Starting ${title}…`,mutation?'mutedRed':'mutedCyan'));
@@ -38,5 +38,5 @@ export function createProgress(ns,title,{mutation=false,live=true}={}){
  }
  const finish=(message,status)=>{if(finished)return;finished=true;const elapsedMs=Date.now()-start;store.set({label:message,elapsedMs,status});if(!raw)ns.tprint(colorize(`${status==='done'?'✔':'✖'} ${message} (${(elapsedMs/1000).toFixed(1)}s)`,status==='done'?'mutedGreen':'mutedRed'));};
  if(raw&&typeof ns.atExit==='function')ns.atExit(()=>{if(!finished)finish('Operation interrupted','error');});
- return {report(label,completed,total){if(finished)return;const now=Date.now();if(label===previous&&now-last<1000&&completed!==total)return;if(label!==previous)phaseStart=now;previous=label;last=now;const data={label,completed,total,elapsedMs:now-start,phaseMs:now-phaseStart,status:'running'};store.set(data);if(!raw)ns.tprint(coloredProgressLine(data));},done(message){finish(message,'done');},fail(error){finish(String(error),'error');}};
+ return {report(label,completed,total){if(finished)return;const now=Date.now();if(label===previous&&now-last<(raw?1000:fallbackIntervalMs)&&completed!==total)return;if(label!==previous)phaseStart=now;previous=label;last=now;const data={label,completed,total,elapsedMs:now-start,phaseMs:now-phaseStart,status:'running'};store.set(data);if(!raw)ns.tprint(coloredProgressLine(data));},done(message){finish(message,'done');},fail(error){finish(String(error),'error');}};
 }

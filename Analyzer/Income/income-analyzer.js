@@ -1,3 +1,4 @@
+import {createProgress} from '../../Core/UI/progress.js';
 import {clock,timing,duration} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 /** @param {NS} ns */
@@ -77,13 +78,14 @@ export async function main(ns) {
     const deadline=a.time+seconds*1000;
     const header=`ID: ${id} | Started: ${clock(a.time)} | Expected: ${clock(deadline,a.time)}`;
     await ns.write(reportPath,`STATUS: RUNNING\n${header}\nPrevious completed report: /BAF/income-last-completed.txt`,'w');
+    const progress=createProgress(ns,'income measurement',{fallbackIntervalMs:30000});
     try {
     moduleOutput(ns,'INCOME')(`INCOME ANALYZER v1.1 | ${timing(a.time,seconds*1000)} | read only`);
-    let last=a.time;
+    progress.report('Measuring income',0,Math.ceil(seconds));
     while (Date.now() - a.time < seconds * 1000) {
         await ns.sleep(Math.min(1000, Math.max(1, seconds * 1000 - (Date.now() - a.time))));
         safeCollect();
-        if(Date.now()-last>=30000){last=Date.now();moduleOutput(ns,'INCOME')(`Measuring ${Math.min(100,Math.floor((last-a.time)/(seconds*10)))}% | Remaining ${duration(deadline-last)}`);}
+        progress.report('Measuring income',Math.min(Math.ceil(seconds),Math.floor((Date.now()-a.time)/1000)),Math.ceil(seconds));
     }
     const b = snapshot(), elapsed = (b.time - a.time) / 1000;
     const diff = k => Number.isFinite(a.sources[k]) && Number.isFinite(b.sources[k]) ? b.sources[k] - a.sources[k] : NaN;
@@ -119,6 +121,7 @@ export async function main(ns) {
     const report=`STATUS: COMPLETED\n${header} | Finished: ${clock(b.time,a.time)}\n${lines.join('\n')}`;
     await ns.write('/BAF/income-last-completed.txt',report,'w');
     await ns.write(reportPath,report,'w');
+    progress.done('Income measurement completed');
     moduleOutput(ns,'INCOME')(`COMPLETED | ${clock(b.time,a.time)} | ${duration(b.time-a.time)} | cat ${reportPath}`);
-    } catch(e){await ns.write(reportPath,`STATUS: FAILED\n${header}\n${String(e)}`,'w');moduleOutput(ns,'INCOME')(`ERROR: ${String(e)}`);}
+    } catch(e){progress.fail(e);await ns.write(reportPath,`STATUS: FAILED\n${header}\n${String(e)}`,'w');moduleOutput(ns,'INCOME')(`ERROR: ${String(e)}`);}
 }
