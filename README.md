@@ -77,3 +77,9 @@ The performance analyzer reports the actual configured cloud process ceiling and
 
 ### Advanced progression (beta.7)
 `baf corporation --manage`, `baf gang --develop`, `baf bladeburner --manage`, `baf sleeve --manage`, `baf stanek --layout` (empty gift only) or `baf stanek --manage` are explicit, bounded actions. `--check` remains read-only. They require the relevant game API and membership/gift. For periodic expanded management, merge `{"automation":{"advancedManagement":true}}` into the existing `/BAF/State/config.txt` (preserve all other settings), enable the progression modules in the saved profile using `baf start --progression` when stopped, and start/restart Supervisor. Existing profiles are not rewritten by the updater. These modes may spend game cash or company funds and choose tasks; they are not enabled by default. No automatic BlackOps, gang warfare, corporation founding, industry/product creation, or destructive Stanek layouts. `baf augmentation --status` reports locked order-book access instead of an API stack trace; automatic reset remains blocked when order state cannot be verified. Ordinary updates: `baf update`.
+
+### Beta.8 progression and contract tools
+- `baf progression --check`: source-file goals and daemon readiness; never resets the game.
+- `baf infiltration --check`, `baf infiltration --cash 1`, `baf infiltration --rep 1`: read-only difficulty-filtered reward-per-clearance estimates, not actual success rates.
+- `run /Manager/Contract/contract-solver.js --check`: read-only live type coverage.
+- `baf corporation --product`: explicit opt-in, bounded product creation only for existing profitable corporations. Requires Corporation access. Never removes existing products.

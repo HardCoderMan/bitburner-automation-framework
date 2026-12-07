@@ -37,3 +37,7 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## Beta.7 local results
 - Node.js 22: 261/261 automated tests passed, including 12 new tests. Simulated APIs only for new advanced behaviors; no unlocked-node live tests performed. Beta.6 game screenshots show update/audit 41/41, health pass, locked order API exception and successful read-only Darknet/IPvGO checks.
 - Pending: real runtime RAM, advanced API and opt-in acceptance, clean-save, reset/rollback, throughput. Deploy script tested separately against a local bare Git remote.
+
+## Beta.8 automated checkpoint
+- Node v22.16.0: 271 passed, 0 failed (10 new regression cases). Coverage includes progression read-only guards, infiltration ranking and invalid data, corporation product budget and capacity, Hamming single-bit error correction, nearest-square BigInt precision, unsupported contract reporting.
+- Live game acceptance: pending. No real API access, reset, contract submission or corporate product purchase was performed in the development environment.

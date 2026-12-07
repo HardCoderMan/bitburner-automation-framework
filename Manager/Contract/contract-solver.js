@@ -1,7 +1,9 @@
 import {solveExtra} from './extra-solvers.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {pilotAllowed} from '../pilot-guard.js';
-/** Bitburner 3.x - Contract Solver v2.0 */
+export const SUPPORTED_TYPES=Object.freeze(["Compression I: RLE Compression", "Compression II: LZ Decompression", "Algorithmic Stock Trader I", "Algorithmic Stock Trader II", "Algorithmic Stock Trader III", "Algorithmic Stock Trader IV", "Find Largest Prime Factor", "Total Ways to Sum", "Total Ways to Sum II", "Subarray with Maximum Sum", "Encryption I: Caesar Cipher", "Encryption II: Vigen\u00e8re Cipher", "Array Jumping Game", "Array Jumping Game II", "Merge Overlapping Intervals", "Generate IP Addresses", "Spiralize Matrix", "Minimum Path Sum in a Triangle", "Unique Paths in a Grid I", "Unique Paths in a Grid II", "Proper 2-Coloring of a Graph", "HammingCodes: Integer to Encoded Binary", "HammingCodes: Encoded Binary to Integer", "Square Root", "Sanitize Parentheses in Expression", "Find All Valid Math Expressions", "Shortest Path in a Grid", "Compression III: LZ Compression"]);
+export function contractCoverage(types){return {supported:types.filter(t=>SUPPORTED_TYPES.includes(t)),unsupported:types.filter(t=>!SUPPORTED_TYPES.includes(t))};}
+/** Bitburner 3.x - Contract Solver v2.2 */
 export function solve(type, data) {
     switch (type) {
         case 'Compression I: RLE Compression': {
@@ -77,7 +79,8 @@ export async function main(ns){
     const file='contract-solver-v2-failed.txt';
     let failed={};try{failed=JSON.parse(ns.read(file)||'{}')||{};}catch{}
     const watch=new Set();
-    log.info('CONTRACT SOLVER v2.1 | safe mode | 25 types');
+    log.info(`CONTRACT SOLVER v2.2 | safe mode | ${SUPPORTED_TYPES.length} types`);
+    if(check){try{const coverage=contractCoverage(ns.codingcontract.getContractTypes());log.info(`Runtime type coverage: ${coverage.supported.length}/${coverage.supported.length+coverage.unsupported.length}; missing: ${coverage.unsupported.join(', ')||'none'}`);}catch(e){log.warn('Runtime type list unavailable: '+String(e));}}
     while(true){
         const queue=['home'],visited=new Set(queue);let solved=0,unsupported=0,blocked=0,errors=0;
         for(let i=0;i<queue.length;i++){

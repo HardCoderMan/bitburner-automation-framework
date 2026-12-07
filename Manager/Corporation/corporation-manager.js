@@ -12,7 +12,7 @@ export function manageGrowth(c,log){
   if(o.numEmployees<o.size){for(let i=0;i<Math.min(3,o.size-o.numEmployees);i++){if(!c.hireEmployee(name,city,'Unassigned'))break;actions++;}}
   const updated=c.getOffice(name,city);const jobs=updated.employeeJobs;
   // Preserve existing player assignments; assign only when all employees are unassigned.
-  if(updated.numEmployees>0&&jobs?.Unassigned===updated.numEmployees){for(const [job,count] of Object.entries(jobPlan(updated.numEmployees)))if(count>0&&c.setAutoJobAssignment(name,city,job,count)!==false)actions++;}
+  if(updated.numEmployees>0&&jobs?.Unassigned===updated.numEmployees){for(const [job,count] of Object.entries(jobPlan(updated.numEmployees)))if(count>0&&c.setJobAssignment(name,city,job,count)!==false)actions++;}
   if(!officeExpanded&&company.revenue>company.expenses&&updated.numEmployees===updated.size&&updated.size>0&&typeof c.getOfficeSizeUpgradeCost==='function'){officeExpanded=buy(c.getOfficeSizeUpgradeCost(name,city,3),()=>c.upgradeOfficeSize(name,city,3));}
   if(c.hasWarehouse(name,city)){
    const w=c.getWarehouse(name,city);if(w.size>0&&w.sizeUsed/w.size>.85)buy(c.getUpgradeWarehouseCost(name,city,1),()=>c.upgradeWarehouse(name,city,1));
@@ -26,10 +26,26 @@ export function manageGrowth(c,log){
  if(company.revenue>company.expenses){const upgrade='Smart Factories';buy(c.getUpgradeLevelCost(upgrade),()=>c.levelUpgrade(upgrade));}
  log.info(`${actions} staffing/investment actions; existing production sales configured; no industry/product creation`);return actions;
 }
+/** Create at most one product in an existing profitable division; never discontinue products. */
+export function developProduct(c,log){
+ const company=c.getCorporation();if(!(company.revenue>company.expenses))return false;
+ for(const name of company.divisions){const d=c.getDivision(name);
+  if(!Number.isSafeInteger(d.maxProducts)||d.maxProducts<=0||!Array.isArray(d.products)||d.products.length>=d.maxProducts)continue;
+  const city=d.cities.filter(x=>c.hasWarehouse(name,x)).map(x=>({x,staff:c.getOffice(name,x).numEmployees})).filter(x=>x.staff>0).sort((a,b)=>b.staff-a.staff)[0]?.x;
+  if(!city||d.products.some(p=>!(c.getProduct(name,city,p).developmentProgress>=100)))continue;
+  const current=c.getCorporation(),investment=Math.floor(Math.min(corporationBudget(current),current.funds*.02)/2);
+  if(!Number.isFinite(investment)||investment<1e9)continue;
+  let i=1;while(d.products.includes(`BAF-Product-${i}`))i++;
+  const product=`BAF-Product-${i}`;const result=c.makeProduct(name,city,product,investment,investment);
+  if(result===false)return false;
+  const created=c.getDivision(name).products.includes(product);if(created)log.info(`Product development started: ${name}/${product}`);return created;
+ }return false;
+}
 export async function main(ns){
  const log=createLogger(ns,'CORPORATION',{output:'terminal'}),mode=ns.args[0]??'--check';
- if(ns.args.length>1||!['--check','--maintain','--manage'].includes(mode))return log.warn('Usage: baf corporation [--check|--maintain|--manage]');
+ if(ns.args.length>1||!['--check','--maintain','--manage','--product'].includes(mode))return log.warn('Usage: baf corporation [--check|--maintain|--manage|--product]');
  try{if(!advancedReady(ns,'corporation',log,mode!=='--check'))return;const c=ns.corporation;if(!c.hasCorporation())return log.warn('Corporation must be founded first');const company=c.getCorporation();log.info(`${company.name} · funds ${ns.format.number(company.funds)} · revenue ${ns.format.number(company.revenue)} · expenses ${ns.format.number(company.expenses)}`);
+ if(mode==='--product'){if(!developProduct(c,log))log.info('No eligible product slot or budget');return;}
  let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&corporationBudget(c.getCorporation())>=office.numEmployees*500000){c.buyTea(division,city);actions++;}if(officeCare(office,c.getCorporation().funds).party&&corporationBudget(c.getCorporation())>=office.numEmployees*100000){c.throwParty(division,city,100000);actions++;}}
  if(mode==='--manage')manageGrowth(c,log);
  log.success(mode==='--check'?'Read-only check complete':`${actions} office care actions`);

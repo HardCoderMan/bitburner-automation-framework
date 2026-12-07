@@ -53,3 +53,9 @@ Release acceptance requires actual game evidence, not just Node mocks.
 ## Beta.7 acceptance
 - Locked BN1: `baf augmentation --status` must describe order-book lock without invoking `getOrders`; automatic reset remains blocked. `baf status` should identify locked advanced APIs. Existing active services remain unchanged.
 - Unlocked nodes: check each advanced command before explicit management. Verify company expense buffer, actual office/warehouse spending, product and material sales, gang purchases and ascension, Bladeburner action and skill selection, sleeve recovery/purchases, Stanek empty layout and preservation of existing fragments. Verify automatic mode requires both profile and configuration. Run against an expendable save; no claim of in-game acceptance until evidence collected.
+
+## Beta.8 live acceptance (pending)
+- `baf progression --check`: owned Source-Files, next-node suggestion and daemon status; no reset.
+- `baf infiltration --check` and `baf infiltration --rep 1`: evaluate game fields, ranking and locked/unavailable behavior; no travel or reward claim.
+- `run /Manager/Contract/contract-solver.js --check`: confirm runtime type coverage, no attempts consumed. Test new solver types on dummy contracts in a separate save before declaring full acceptance.
+- With Corporation unlocked, confirm `setJobAssignment` and `baf corporation --product` on a disposable save, checking funds, existing products, capacity and no unexpected purchase. Do not run `--product` on a production save unless desired.

@@ -1,6 +1,9 @@
 /** Pure solvers. Unknown contract names remain unsupported. */
 export function solveExtra(type,data){
  switch(type){
+ case 'HammingCodes: Integer to Encoded Binary': return hammingEncode(data);
+ case 'HammingCodes: Encoded Binary to Integer': return hammingDecode(data);
+ case 'Square Root': return nearestSquareRoot(data);
  case 'Sanitize Parentheses in Expression': {
   let level=new Set([data]);
   const valid=s=>{let n=0;for(const c of s){if(c==='(')n++;if(c===')'&&--n<0)return false;}return n===0;};
@@ -30,4 +33,32 @@ export function solveExtra(type,data){
  }
  default:return null;
  }
+}
+
+// Extended Hamming code (SECDED), even parity, most significant data bit first.
+const parityPosition=i=>i>0&&(i&(i-1))===0;
+export function hammingEncode(n){
+ if(!Number.isSafeInteger(n)||n<0)return null;
+ const data=n.toString(2).split('').map(Number),bits=[0];let k=0;
+ for(let i=1;k<data.length;i++)bits.push(parityPosition(i)?0:data[k++]);
+ let syndrome=0;for(let i=1;i<bits.length;i++)if(bits[i])syndrome^=i;
+ for(let i=1;i<bits.length;i++)if(parityPosition(i))bits[i]=Number((syndrome&i)!==0);
+ bits[0]=bits.slice(1).reduce((p,b)=>p^b,0);return bits.join('');
+}
+export function hammingDecode(s){
+ if(typeof s!=='string'||!/^[01]{4,64}$/.test(s))return null;
+ const bits=s.split('').map(Number);let syndrome=0,parity=0;
+ for(let i=0;i<bits.length;i++){if(bits[i])syndrome^=i;parity^=bits[i];}
+ if(syndrome&&!parity||syndrome>=bits.length)return null; // double error / invalid syndrome
+ if(parity)bits[syndrome]^=1;
+ const data=bits.filter((_,i)=>i>0&&!parityPosition(i)).join('');
+ const n=parseInt(data,2);return Number.isSafeInteger(n)&&hammingEncode(n)?.length===s.length?n:null;
+}
+export function nearestSquareRoot(n){
+ if(typeof n==='string'&&/^\d+$/.test(n))n=BigInt(n);
+ if(typeof n!=='bigint'||n<0n)return null;
+ if(n<2n)return n;
+ let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+ for(;;){const y=(x+n/x)/2n;if(y>=x)break;x=y;}
+ const next=x+1n;return n-x*x<=next*next-n?x:next;
 }

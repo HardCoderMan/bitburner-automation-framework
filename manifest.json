@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.7",
+  "version": "1.0.0-beta.8",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "55733d4f"
+      "checksum": "fe5694a0"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -232,15 +232,15 @@
     },
     {
       "path": "Manager/Contract/contract-solver.js",
-      "checksum": "a849d9d8"
+      "checksum": "b4d759bf"
     },
     {
       "path": "Manager/Contract/extra-solvers.js",
-      "checksum": "8f26a85e"
+      "checksum": "dec70a2a"
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "5e5e4cb3"
+      "checksum": "bcddf32e"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Manager/Infiltration/infiltration-manager.js",
-      "checksum": "e1e6514a"
+      "checksum": "83c9a05d"
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
@@ -308,7 +308,7 @@
     },
     {
       "path": "Manager/Progression/progression.js",
-      "checksum": "929afd90"
+      "checksum": "9c7e0c98"
     },
     {
       "path": "Manager/Root/root-manager.js",

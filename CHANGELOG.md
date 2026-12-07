@@ -46,3 +46,10 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Opt-in Corporation scheduling and `automation.advancedManagement` policy, preserving old saved profiles.
 - Avoid calling locked limit/stop order API; maintain conservative reset block.
 - Added 12 regression tests (261 total), including opt-in, budget, layout and locked-order behavior.
+
+## 1.0.0-beta.8
+- Read-only BitNode/Source-File plan includes level targets and daemon visibility/root/hacking checks. No automatic destructive transition.
+- Infiltration inventory includes reward, difficulty, clearance count and cash/reputation ranking. No minigame automation.
+- Corporation: use v3 `setJobAssignment`; explicit bounded `--product` mode creates one product in an existing profitable division without discontinuing anything.
+- Contract Solver v2.2 adds both HammingCodes contracts and BigInt Square Root; read-only inventory reports actual supported/unsupported game type names.
+- Existing profiles and defaults preserved. Ten new regression tests. Remaining requirements documented in ROADMAP.
