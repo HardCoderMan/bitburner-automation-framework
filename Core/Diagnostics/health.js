@@ -16,6 +16,17 @@ export function inspectHealth(processes,profile,caps,paused=false){
  const conflict=old.length>0&&processes.some(p=>/^(Core\/Supervisor\/supervisor|Manager\/|Worker\/)/.test(p.filename));
  return {supervisors:supervisors.length,legacy:old.length,conflict,missing,duplicates,paused,healthy:profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0&&(paused||missing.length===0)};
 }
+/** Explain reset-scoped retry state without changing it. */
+export function retryRows(record, now=Date.now()){
+ if(record?.status==='missing'||record?.status==='stale')return {status:record.status,rows:[]};
+ if(record?.status!=='active'||!record.data||typeof record.data!=='object'||Array.isArray(record.data))return {status:'invalid',rows:[]};
+ const rows=[];
+ for(const [id,r] of Object.entries(record.data)){
+  if(!r||!Number.isSafeInteger(r.count)||r.count<1||r.count>100||!Number.isFinite(r.since)||r.since<0||r.since>now||!Number.isFinite(r.next)||r.next<r.since||r.next-r.since>300000)return {status:'invalid',rows:[]};
+  rows.push({id,attempts:r.count,remainingMs:Math.max(0,r.next-now)});
+ }
+ return {status:'active',rows:rows.sort((a,b)=>a.id.localeCompare(b.id))};
+}
 export async function main(ns){
  const log=createLogger(ns,'HEALTH',{output:'terminal'});
  if(ns.getHostname()!=='home')return log.warn('Run on home');
@@ -27,5 +38,8 @@ export async function main(ns){
  if(r.duplicates.length)log.error('Duplicate managed services: '+r.duplicates.join(', '));
  if(r.missing.length)log.warn('Missing eligible services: '+r.missing.join(', '));
  (r.healthy?log.success:log.warn)(r.healthy?'Process health check passed':'System requires inspection; use baf status / baf doctor');
+ const retry=retryRows(readState(ns,'supervisor-retries'));
+ if(retry.status==='invalid')log.warn('Supervisor retry state invalid or unavailable; inspect before restarting');
+ for(const row of retry.rows)log.info(`${row.id}: ${row.attempts} recorded attempt(s); retry delay ${Math.ceil(row.remainingMs/1000)}s`);
  log.info('Read-only process snapshot; income throughput is not verified.');
 }
