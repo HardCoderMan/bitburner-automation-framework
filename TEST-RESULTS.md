@@ -96,3 +96,5 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - RC.10 hosted tests: 341/341; in-game pinned update and 8/8 sampled acceptance confirmed by owner. Added mocked program purchase admission tests; unlocked live API tests remain deferred.
 
 - Added updater URL regressions; live cache behavior and separate tool refresh pending.
+
+- Added periodic failure/restart/backoff/success regression; live recovery validation pending.

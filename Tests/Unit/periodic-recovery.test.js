@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSupervisor} from '../../Core/Supervisor/supervisor.js';
+import {createRegistry} from '../../Core/Registry/registry.js';
+const registry=createRegistry([{id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:60000,enabled:true}]);
+function fixture(){let now=1000,attempts=0,fail=true;const ns={ps:()=>[],fileExists:()=>true,getScriptRam:()=>2,getServerMaxRam:()=>64,getServerUsedRam:()=>0,exec:()=>{attempts++;return fail?0:1;}};const clock=()=>now;const config={resources:{homeReserveGb:0}};return {ns,clock,config,advance:n=>now+=n,success:()=>fail=false,count:()=>attempts};}
+test('periodic exec failure backs off, persists and clears on successful launch',()=>{const f=fixture();let s=createSupervisor(f.ns,registry,{clock:f.clock});assert.equal(s.tick(f.config,{flags:{}})[0].status,'failed');assert.equal(s.retrySnapshot().root.count,1);s=createSupervisor(f.ns,registry,{clock:f.clock,retryInitial:s.retrySnapshot()});assert.deepEqual(s.tick(f.config,{flags:{}}),[]);f.advance(15000);assert.equal(s.tick(f.config,{flags:{}})[0].status,'failed');assert.equal(s.retrySnapshot().root.count,2);f.advance(30000);f.success();assert.equal(s.tick(f.config,{flags:{}})[0].status,'started');assert.deepEqual(s.retrySnapshot(),{});assert.deepEqual(s.tick(f.config,{flags:{}}),[]);assert.equal(f.count(),3);});

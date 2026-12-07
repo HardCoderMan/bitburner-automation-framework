@@ -5,6 +5,7 @@ export function createRecoveryPolicy({clock=Date.now,interval=15000,stallMs=6000
  if(!initial||typeof initial!=='object'||Array.isArray(initial))throw Error('Invalid retry history');
  for(const [id,r] of Object.entries(initial)){if(!r||!Number.isSafeInteger(r.count)||r.count<1||r.count>100||!Number.isFinite(r.since)||r.since<0||r.since>clock()||!Number.isFinite(r.next)||r.next<r.since||r.next>r.since+300000||!(r.runningSince===undefined||(Number.isFinite(r.runningSince)&&r.runningSince>=r.since&&r.runningSince<=clock())))throw Error('Invalid retry history');retries.set(id,{...r,runningSince:undefined});}let income=null,changedAt=0,reported=false;
  return {
+  clear(id){retries.delete(id);},
   canStart(id){return clock()>=(retries.get(id)?.next??0);},
   attempt(id){const count=Math.min(100,(retries.get(id)?.count??0)+1);retries.set(id,{count,next:clock()+retryDelay(count,interval),since:clock()});},
   observe(id,running){const r=retries.get(id);if(!r)return;if(!running){delete r.runningSince;return;}if(r.runningSince===undefined)r.runningSince=clock();if(clock()-r.runningSince>=300000)retries.delete(id);},
