@@ -75,3 +75,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Health detects duplicate Supervisor processes even if one is unmanaged.
 - Full-manifest mocked installation, update, rollback, retry and failure tests; corrected clean install and release gate documentation.
 - No profile changes or new automatic game actions. Remaining contractual and live acceptance gaps are listed in ROADMAP.md.
+
+## 1.0.0-rc.2
+- Add read-only global target assignment comparison, usable alongside an active batch manager.
+- Add version-checked draft release workflow, project site and publishing guide; prevent accidental npm publishing.
+- Preserve current runtime behavior and saved profiles. Live acceptance and license remain pending.

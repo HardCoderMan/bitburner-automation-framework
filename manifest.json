@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -140,7 +140,7 @@
     },
     {
       "path": "Core/Resources/target-assignment.js",
-      "checksum": "405bec47"
+      "checksum": "e75c74b9"
     },
     {
       "path": "Core/State/state.js",
@@ -204,7 +204,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "d8ba2cb2"
+      "checksum": "be8b92a9"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -268,7 +268,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "3c048649"
+      "checksum": "3a9a7ff7"
     },
     {
       "path": "Manager/Hacking/scheduler.js",

@@ -1,8 +1,14 @@
 # Bitburner Automation Framework (BAF)
 
-**1.0.0-rc.1 — acceptance checkpoint for the implemented scope; not a stable release or completed master contract.**
+**1.0.0-rc.2 — acceptance checkpoint for the implemented scope; not a stable release or completed master contract.**
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
+
+[![CI](https://github.com/HardCoderMan/bitburner-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/HardCoderMan/bitburner-automation-framework/actions/workflows/ci.yml)
+
+BAF is a JavaScript/Netscript automation framework for the Bitburner programming game. It includes adaptive HWGW batching, cloud server management, coding contract solvers, stock and Hacknet management, a dashboard and a terminal console. Advanced modules are gated by game capabilities and opt-in policies. Not affiliated with the Bitburner developers.
+
+[Installation](Tools/Installer/README.md) · [Releases](https://github.com/HardCoderMan/bitburner-automation-framework/releases) · [Issues](https://github.com/HardCoderMan/bitburner-automation-framework/issues) · [Release and discovery guide](Docs/PUBLISHING.md)
 
 ## Developer checks
 
@@ -101,3 +107,7 @@ New cloud assignments are optimized jointly while valid running assignments rema
 On the current working save: `baf update`, `baf acceptance`, `baf rollback --list`, `baf rollback --check`. These are diagnostics except for the explicit update. Acceptance writes `/BAF/acceptance-report.txt`; it does not buy, reset, stop, or restore anything. PASS refers to the sampled check only. Contract registration does not prove each answer is accepted. A fresh save with insufficient RAM is PENDING, not a failed install.
 
 Before an actual rollback or reset, export a separate disposable save. Do not reset your working account just to validate BAF. See TEST-PLAN.md for the gated sequence. The original master contract was reconstructed, and unresolved functional items remain in ROADMAP.md. No license has been chosen; public source availability alone is not permission to redistribute.
+
+## RC.2 publication and optimization diagnostics
+
+Run `run /Manager/Hacking/cloud-batch-manager.js --check` on home to compare the preserved target plan against a globally optimized one-to-one assignment at current quotas. Model estimates do not include restart/preparation cost; this check never reassigns workers. The GitHub tag-driven draft release and optional project website workflows are documented in [Docs/PUBLISHING.md](Docs/PUBLISHING.md). No public release, registry package or license is created by `baf update`.

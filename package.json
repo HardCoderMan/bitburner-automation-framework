@@ -1,6 +1,6 @@
 {
   "name": "bitburner-automation-framework",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Modular, adaptive and extensible automation framework for Bitburner.",
   "type": "module",
   "scripts": {
@@ -10,5 +10,22 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HardCoderMan/bitburner-automation-framework.git"
+  },
+  "homepage": "https://hardcoderman.github.io/bitburner-automation-framework/",
+  "bugs": {
+    "url": "https://github.com/HardCoderMan/bitburner-automation-framework/issues"
+  },
+  "keywords": [
+    "bitburner",
+    "netscript",
+    "game-automation",
+    "hwgw",
+    "coding-contracts",
+    "javascript"
+  ]
 }

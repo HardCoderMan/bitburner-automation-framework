@@ -84,3 +84,7 @@ Release acceptance requires actual game evidence, not just Node mocks.
 4. Disposable copy on eligible nodes: test augmentation reset and its callback with explicit authorization and verified stock state; each unlocked manager in check mode before action; verify API calls, resources and outcomes.
 5. Sustained throughput: run 300-second windows after warmup with identical profile/character and comparable targets; record process ceiling, income and UI responsiveness. Do not infer speedup from unequal windows.
 6. Stable release gate: no unresolved agreed feature blocker, no unexplained health/acceptance failures, recorded actual clean-save and recovery evidence, license chosen by owner. Mock PASS does not replace these gates.
+
+## RC.2
+- On current save run `baf acceptance` and `run /Manager/Hacking/cloud-batch-manager.js --check`; confirm no jobs are stopped or started by the latter, record modeled baseline/candidate and proposed changes. Do not treat model estimates as realized income.
+- Inspect draft release workflow on an authorized tag and Pages workflow only after repository settings and license review. Confirm asset checksums and live sitemap, record hosted results separately.

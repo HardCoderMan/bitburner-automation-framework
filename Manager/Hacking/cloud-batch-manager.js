@@ -1,4 +1,4 @@
-import {optimizeAssignments} from '../../Core/Resources/target-assignment.js';
+import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
 import {timingDemand} from '../../Core/Resources/adaptive-budget.js';
 import {waveLimit} from '../../Core/Resources/batch-budget.js';
@@ -23,7 +23,7 @@ export async function main(ns) {
     const GAP = 200, LEAD = 1000;
     ns.disableLog("ALL");
     if (ns.getHostname() !== "home") return;
-    if (ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) return;
+    if (!check && ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) return;
     const fmt = n => ns.format.number(n);
     function discover() {
         const seen = new Set(["home"]), queue = ["home"];
@@ -133,7 +133,14 @@ export async function main(ns) {
         // Joint optimization for the remaining hosts/targets, without disrupting valid waves.
         const optimized=optimizeAssignments(machines.filter(m=>!assignments.has(m.host)&&m.quota>0),targets.filter(t=>!taken.has(t)),(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
         for(const [host,a] of optimized)assignments.set(host,a);
-        if(check){log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; ${[...quotas.values()].reduce((a,b)=>a+b,0)} allocated slots; total planned ${cloudPlan.planned}/${policy.processBudget}, external ${cloudPlan.external}; no changes`);return;}
+        if(check){
+            const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
+            const comparison=compareAssignments(assignments,ideal);
+            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; total planned ${cloudPlan.planned}/${policy.processBudget}, external ${cloudPlan.external}`);
+            log.info(`Estimated preserved plan $${fmt(comparison.baseline)}/s; unconstrained reassignment $${fmt(comparison.candidate)}/s; delta ${comparison.gainPercent===null?'N/A':comparison.gainPercent.toFixed(2)+'%'}; ${comparison.changes.length} changed hosts`);
+            for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
+            log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;
+        }
         if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
         // Stop stale assignments across ALL clouds before starting any new ones.

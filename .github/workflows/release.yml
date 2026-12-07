@@ -1,0 +1,48 @@
+name: BAF release draft
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run manifest && git diff --exit-code -- manifest.json
+      - run: npm test
+      - run: node Tools/Release/verify-tag.mjs "$GITHUB_REF_NAME"
+      - run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=bitburner-automation-framework/ -o "dist/BAF-${GITHUB_REF_NAME}.zip" HEAD
+          (cd dist && sha256sum "BAF-${GITHUB_REF_NAME}.zip" > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/
+  draft:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Create draft (manual publication required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite assets.'
+            exit 1
+          fi
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --draft "${flags[@]}" --title "BAF $GITHUB_REF_NAME" --generate-notes

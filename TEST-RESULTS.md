@@ -59,3 +59,8 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 - Full current manifest: 91 runtime scripts plus 2 separately delivered tools. Mock tests use the actual manifest and published script bytes for clean install, no-op reinstall, update preview, applied update, rollback and retry, failed download and interrupted update. They do not emulate Netscript RAM accounting or game behavior.
 - Beta.11 in-game evidence (user): update, audit 41/41, health and status passed; 300-second hacking income $393.043t ($1.310t/s); cloud sample 4,967/6,400 processes and 6.42% RAM. No controlled comparison or stability certification.
 - RC.1 live tests pending: acceptance diagnostic, fresh install/bootstrap, actual rollback/reset, unlocked modules and sustained performance. No license choice or completed original contract is asserted.
+
+## RC.2
+- Node.js 22.16.0: 311 tests passed, 0 failed. Added assignment comparison, release version gate and metadata checks.
+- RC.1 live evidence supplied by maintainer: 8 PASS, 0 FAIL, 0 WARN, 0 PENDING (sample only); rollback list and check passed. Live acceptance remains pending as explicitly stated in that report.
+- RC.2 game comparison, hosted workflows, public distribution/license, actual fresh-save/reset/rollback apply and sustained performance remain unverified.

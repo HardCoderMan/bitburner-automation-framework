@@ -24,3 +24,14 @@ export function optimizeAssignments(hosts, targets, score) {
  for(let j=1;j<=ts.length;j++)if(p[j]&&values[p[j]-1][j-1]>0)out.set(hs[p[j]-1].host,{target:ts[j-1],value:values[p[j]-1][j-1]});
  return out;
 }
+
+/** Compare two feasible plans, not observed revenue. No mutations or game APIs. */
+export function compareAssignments(baseline, candidate){
+ const sum=plan=>[...plan.values()].reduce((a,r)=>a+(Number.isFinite(r.value)&&r.value>0?r.value:0),0);
+ const before=sum(baseline),after=sum(candidate);
+ const changes=[...new Set([...baseline.keys(),...candidate.keys()])].sort().flatMap(host=>{
+  const from=baseline.get(host)?.target??null,to=candidate.get(host)?.target??null;
+  return from===to?[]:[{host,from,to}];
+ });
+ return {baseline:before,candidate:after,gainPercent:before>0?100*(after-before)/before:null,changes};
+}
