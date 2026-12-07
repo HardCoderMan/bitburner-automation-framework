@@ -96,3 +96,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.6 — resource ROI integration checkpoint
 - Integrate the marginal spending planner in ordinary money-mode Hacknet and cap shared spending admission by current surplus. Preserve bootstrap/full-mode and hash-server policy. Cross-module ROI execution is not implemented yet.
+
+## 1.0.0-rc.7 — Darknet recovery checkpoint
+- Explicit continuous Darknet service with safety-gate checks, capped backoff and refreshed adjacency before worker launch. Existing default and bounded modes preserved. No new puzzle solvers or automatic startup.

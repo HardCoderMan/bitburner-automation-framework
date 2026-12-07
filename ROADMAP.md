@@ -116,3 +116,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.6 — resource ROI integration checkpoint
 - Common marginal cash ROI planner is integrated into ordinary money-mode Hacknet purchases, preserving first-node and full-mode policy. Every purchase rebuilds offers; existing immediate spending safeguards remain. Shared port budget also caps admission by current surplus. Cloud RAM and stock returns are not assumed comparable to cash-per-second; cross-module priority scheduling and global RAM/exclusive-work arbitration remain open. No new opt-in setting or automatic reset.
 - RC.5 owner reported successful update and acceptance snapshot; modeled joint gain remains unverified in actual throughput. GitHub publication backlog remains unchanged.
+
+## RC.7 — Darknet continuous exploration checkpoint
+- Explicit opt-in `baf darknet --service [depth 0-4]` supports repeated exploration, bounded retry delays, rotating traversal, home-side safety-lock pause and immediate connection revalidation before worker launch. Existing bounded modes remain. No new default service or saved-profile mutation. Descendants retain independent deadlines; no guaranteed immediate cancellation of an entire remote subtree.
+- Password-model support remains limited to existing sessions and explicitly empty passwords; other game models require verified puzzle semantics. Persistent visit ledger, supervisor-managed offline resume and full Darknet acceptance remain open. RC.6 owner screenshot showed 8/8 snapshot checks and 42/42 entry points.

@@ -77,3 +77,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.6
 - Added marginal spending planner tests and a regression for falling surplus in an active shared budget window. Hosted CI and in-game acceptance must be checked separately. No live investment performance is claimed.
+
+## RC.7
+- Added tests for continuous-mode validation, capped backoff, safety-lock exit and explorer gating. Live Darknet execution remains pending.
