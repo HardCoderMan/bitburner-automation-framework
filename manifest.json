@@ -143,6 +143,10 @@
       "checksum": "d59ae096"
     },
     {
+      "path": "Core/Resources/spending-roi.js",
+      "checksum": "a8d720f2"
+    },
+    {
       "path": "Core/Resources/spending.js",
       "checksum": "dd5bc37f"
     },
