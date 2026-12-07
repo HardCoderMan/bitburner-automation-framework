@@ -32,4 +32,4 @@ test('insufficient RAM waits',()=>{const f=fixture([service],2);assert.equal(f.t
 test('capability unknown blocks launch',()=>{const f=fixture([{...service,requires:['singularity']}]);f.tick();assert.equal(f.calls.length,0);});
 test('different arguments do not duplicate service',()=>{const f=fixture();f.ps.push({filename:'/root.js',args:['other']});f.tick();assert.equal(f.calls.length,0);});
 test('dependency starts only after service active',()=>{const f=fixture([service,{...periodic,dependencies:['root']}]);f.tick();assert.deepEqual(f.calls,['root.js']);f.tick();assert.deepEqual(f.calls,['root.js','scan.js']);});
-test('failed exec does not consume interval',()=>{const f=fixture([periodic]);const exec=f.ns.exec;f.ns.exec=()=>0;assert.equal(f.tick()[0].status,'failed');f.ns.exec=exec;assert.equal(f.tick()[0].status,'started');});
+test('failed exec does not consume interval',()=>{const f=fixture([periodic]);const exec=f.ns.exec;f.ns.exec=()=>0;assert.equal(f.tick()[0].status,'failed');f.ns.exec=exec;assert.deepEqual(f.tick(),[]);f.advance(15000);assert.equal(f.tick()[0].status,'started');});

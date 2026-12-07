@@ -60,7 +60,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "fe91b27a"
+      "checksum": "571471a8"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -164,11 +164,11 @@
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
-      "checksum": "025dc60c"
+      "checksum": "b5ad316b"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "ba4925b5"
+      "checksum": "5709b095"
     },
     {
       "path": "Core/Supervisor/system.js",
