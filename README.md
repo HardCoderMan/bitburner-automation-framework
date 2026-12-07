@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.10 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.11 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -145,3 +145,6 @@ Development and hosted CI are separate from gameplay acceptance. Complete clean 
 
 ### RC.10 — reset readiness
 Validate the saved resume profile before reset and recheck the authorized queued augmentation threshold immediately before installation. `baf progression --check` remains read-only; BitNode transitions remain manual. No reset or spending policy is enabled by this update. Live reset and recovery tests remain deferred.
+
+### RC.11 — spending coverage
+TOR and darkweb program purchases now use the common cash reserve and optional shared spending window; program prices are refreshed immediately before purchase. Existing explicit/scheduled authorization is unchanged. If `baf update` says up to date immediately after a merge, check `baf version` and use `baf update --ref FULL_REVIEWED_COMMIT_SHA` with the actual reviewed 40-character SHA. Raw branch cache can lag; this workaround is not an automatic cache fix.

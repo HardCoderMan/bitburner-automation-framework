@@ -108,3 +108,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.10 — reset readiness
 - Validate resume profile before preparation and revalidate queued augmentation authorization before reset. Add manual BitNode preflight advisory and regression tests.
+
+## 1.0.0-rc.11 — spending coverage
+- Route TOR and darkweb program purchases through shared purchase safeguards with fresh prices and retained per-pass caps.

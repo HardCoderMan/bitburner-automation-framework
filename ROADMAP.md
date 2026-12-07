@@ -133,3 +133,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.10 — reset readiness checkpoint
 - Reject malformed/empty resume profiles before augmentation preparation and recheck the authorized queue threshold before installation. Add regression coverage and explicit endgame preflight advisory. No automatic BitNode transition, no new default reset policy.
 - RC.9 owner screenshot: successful update, 8/8 sampled acceptance, 42/42 entry points, 30/30 contract registrations. Remaining implementation: cross-module ROI/RAM arbitration, remaining Darknet puzzle models and managed recovery, advanced strategies, safe BitNode transition if supported. All live gates deferred until functional development is finished; GitHub publication and site backlog retained.
+
+## RC.11 — spending coverage checkpoint
+- TOR and darkweb program purchases now use shared purchase admission and fresh quotes, retaining the existing per-pass cap and explicit authorization. Other unguarded paths and global ROI/RAM arbitration still require audit.
+- RC.10 owner screenshot: main-ref update initially returned up to date; explicit reviewed commit update succeeded and 8/8 sampled acceptance passed. Raw cache delay is suspected, not proven. Automated updater cache handling remains open; document the pinned-ref workaround.
