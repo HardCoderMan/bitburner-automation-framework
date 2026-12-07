@@ -111,3 +111,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.11 — spending coverage
 - Route TOR and darkweb program purchases through shared purchase safeguards with fresh prices and retained per-pass caps.
+
+### Unreleased — updater tool
+- Cache-bust mutable main manifest downloads and report version/ref when unchanged.

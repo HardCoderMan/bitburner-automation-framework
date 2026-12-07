@@ -48,6 +48,10 @@ export function verifyResumedServices(ns){
 import {colorize} from '../../Core/Logger/colors.js';
 import {createProgress} from '../../Core/UI/progress.js';
 import { BASE, checksum, validateManifest } from '../Installer/installer.js';
+// Avoid stale branch manifests; immutable SHA/tag downloads keep their canonical URL.
+export function updateDownloadUrl(ref,path,pid,now=Date.now()){
+ return `${BASE}/${ref}/${path}${ref==='main'&&path==='manifest.json'?'?baf='+encodeURIComponent(String(now)+'-'+String(pid)):''}`;
+}
 export const UPDATE_PREFIX = '/BAF/update-journal-';
 const managedPath = p => /^(Core|Manager|Booster|Worker|Analyzer)\//.test(p.replace(/^\//,''));
 export function assertStopped(ns) {
@@ -81,7 +85,7 @@ export async function update(ns,{ref='main',apply=false, progress=()=>{}, before
     const tmp=`/BAF/update-download-${ns.pid}.txt`;
     async function fetch(path) {
         if(ns.fileExists(tmp,'home')) ns.rm(tmp,'home');
-        if(!await ns.wget(`${BASE}/${ref}/${path}`,tmp,'home')) throw Error(`Download failed: ${path}`);
+        if(!await ns.wget(updateDownloadUrl(ref,path,ns.pid),tmp,'home')) throw Error(`Download failed: ${path}`);
         return ns.read(tmp);
     }
     try {
@@ -134,6 +138,6 @@ export async function main(ns) {
     const flags=ns.flags([['ref','main'],['apply',false],['check',false],['live',true]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
     const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply,live:flags.live});
-    let paused=false;try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report,beforeApply:()=>{p.report('Pausing managed services');paused=pauseForUpdate(ns);}}); if(paused){p.report('Restarting Supervisor');const pid=await resumeAfterUpdate(ns);verifyResumedServices(ns);ns.tprint(`BAF Supervisor resumed (PID ${pid}) with saved profile; eligible services verified`);}p.done(!r.paths.length?'Already up to date':`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
+    let paused=false;try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report,beforeApply:()=>{p.report('Pausing managed services');paused=pauseForUpdate(ns);}}); if(paused){p.report('Restarting Supervisor');const pid=await resumeAfterUpdate(ns);verifyResumedServices(ns);ns.tprint(`BAF Supervisor resumed (PID ${pid}) with saved profile; eligible services verified`);}p.done(!r.paths.length?`Already up to date (${r.version}, ref ${r.ref})`:`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
     catch(e){p.fail(e);if(paused)ns.tprint('BAF maintenance interrupted; inspect baf status and rollback history before restarting.');}
 }

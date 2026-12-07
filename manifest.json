@@ -386,7 +386,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "d5d67fb3"
+      "checksum": "70048242"
     },
     {
       "path": "Tools/Rollback/rollback.js",

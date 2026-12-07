@@ -137,3 +137,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.11 — spending coverage checkpoint
 - TOR and darkweb program purchases now use shared purchase admission and fresh quotes, retaining the existing per-pass cap and explicit authorization. Other unguarded paths and global ROI/RAM arbitration still require audit.
 - RC.10 owner screenshot: main-ref update initially returned up to date; explicit reviewed commit update succeeded and 8/8 sampled acceptance passed. Raw cache delay is suspected, not proven. Automated updater cache handling remains open; document the pinned-ref workaround.
+
+- Updater: implement cache-busting main manifest URL and explicit no-change version/ref reporting. Tool refresh and live validation pending; branch payload consistency remains checksum-guarded.
