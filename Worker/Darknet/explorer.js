@@ -5,14 +5,14 @@ export function explorationTargets(neighbors,trail){return [...new Set(neighbors
 export function rotatedTargets(neighbors,trail,round=0){const list=explorationTargets(neighbors,trail);const offset=list.length?round%list.length:0;return [...list.slice(offset),...list.slice(0,offset)];}
 export function connectedDetails(d){return d?.isConnectedToCurrentServer===true&&d.isOnline!==false;}
 export async function collectLocal(ns,host,report){let collected=0;for(const file of cacheFiles(ns.ls(host))){try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
-export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0}={},report=s=>ns.tprint(s)){
- const host=ns.getHostname();if(Date.now()>=deadline||trail.includes(host))return;
+export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0}={},report=s=>ns.tprint(s),permitted=()=>true){
+ const host=ns.getHostname();if(Date.now()>=deadline||trail.includes(host)||!permitted())return;
  const visited=[...trail,host];
  if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report);
  if(depth<=0)return;
  let launched=0;
  for(const target of rotatedTargets(ns.dnet.probe(),visited,round)){
-  if(launched>=2||Date.now()>=deadline)break;
+  if(launched>=2||Date.now()>=deadline||!permitted())break;
   try{
    const d=ns.dnet.getServerDetails(target);
    if(!connectedDetails(d))continue;
@@ -21,13 +21,14 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
     if(d.passwordLength!==0){report(`${target}: unsupported puzzle model ${d.modelId??'unknown'}; manual access needed`);continue;}
     const result=await ns.dnet.authenticate(target,'');if(result?.success!==true){report(`${target}: authentication unsuccessful`);continue;}
    }
-   if(Date.now()>=deadline)break;
+   if(Date.now()>=deadline||!permitted())break;
    if(!connectedDetails(ns.dnet.getServerDetails(target))){report(`${target}: connection changed; deferred`);continue;}
    if(!await ns.scp(EXPLORER,target,host)){report(`${target}: worker copy failed`);continue;}
+   if(Date.now()>=deadline||!permitted()||!connectedDetails(ns.dnet.getServerDetails(target)))continue;
    const child=ns.exec(EXPLORER,target,1,depth-1,JSON.stringify(visited),deadline,round);
    if(!child){report(`${target}: worker launch failed (RAM or session)`);continue;}
    launched++;report(`${target}: exploration worker started`);
-   try{while(Date.now()<deadline&&ns.isRunning(child))await ns.sleep(250);}finally{if(ns.isRunning(child)){ns.kill(child);report(`${target}: exploration worker stopped at deadline or interruption`);}}
+   try{while(Date.now()<deadline&&permitted()&&ns.isRunning(child))await ns.sleep(250);}finally{if(ns.isRunning(child)){ns.kill(child);report(`${target}: exploration worker stopped at deadline or interruption`);}}
   }catch(e){report(`${target}: exploration deferred: ${String(e)}`);}
  }
 }
