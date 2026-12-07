@@ -99,3 +99,8 @@
 - RC.1 live evidence: 8/8 sampled checks passed, 42/42 entry points, 30/30 contract registrations; rollback list/check passed. Actual fresh save, reset, unlocked APIs and rollback apply remain pending.
 - Read-only comparison of preserved and globally optimized cloud target plans under current quotas; no automatic migration or full global ROI optimization. Darknet remaining game puzzle models and advanced module strategies remain open.
 - Tag-verified GitHub draft release workflow, opt-in Pages workflow and search-friendly site, metadata and publishing guide. License pending owner approval; no registry package needed. Actual hosted workflow and indexing unverified.
+
+## RC.3 — ROI and strategy checkpoint
+- Exact discrete global wave-slot allocation for fixed unique target assignments, read-only comparison and opt-in cold-start selection at >=5% modeled gain. No proof of full joint target/quota optimum, cross-module ROI or live throughput gains. No default config change to existing profiles.
+- Optional advanced strategy: bounded corporation research chain and product creation, idle sleeve faction goals, non-destructive Stanek filling, high-chaos Bladeburner advisory. Continuous BlackOp/warfare, player-work coordination, broader corporation strategy, Darknet puzzle coverage and advanced acceptance remain open.
+- Competitor/license review and live acceptance procedure added. MIT recommended but ownership approval and provenance check remain release gates. RC.2 snapshot passed, reset/clean-save/long-run/rollback apply pending.

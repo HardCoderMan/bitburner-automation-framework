@@ -1,3 +1,4 @@
+import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
 import {timingDemand} from '../../Core/Resources/adaptive-budget.js';
@@ -49,7 +50,7 @@ export async function main(ns) {
         },0);
         return Math.max(0, ns.getServerMaxRam(host) - Math.max(0, used - ours));
     }
-    function score(target, machine, player, formulas, loopRam, batchRam, normalRam, quota) {
+    function score(target, machine, player, formulas, loopRam, batchRam, normalRam, quota, curve=false) {
         if (!(quota>0)) return 0;
         const s = ns.getServer(target);
         const cores = machine.cores;
@@ -66,6 +67,7 @@ export async function main(ns) {
         if (!(fraction > 0 && chance > 0 && wt > 0 && effect > 0 && cap > 0)) return 0;
         const window = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
         let best = 0;
+        const values=curve?Array(129).fill(0):null;
         for (const desired of [0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.7,0.8]) {
             const h = Math.max(1, Math.floor(desired/fraction));
             const stolen = h * fraction;
@@ -76,13 +78,13 @@ export async function main(ns) {
             const w2 = Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(g,undefined,cores)/effect));
             const required = h+g+w1+w2;
             if (!Number.isFinite(required) || required > cap) continue;
-            const count = waveLimit(quota,window,cap,required);
-            if (count < 1) continue;
-            const duration = wt+LEAD+(count-1)*GAP*4+3*GAP;
-            best = Math.max(best,s.moneyMax*stolen*chance*count/(duration/1000));
+            const rate=q=>{const count=waveLimit(q,window,cap,required);if(count<1)return 0;const duration=wt+LEAD+(count-1)*GAP*4+3*GAP;return s.moneyMax*stolen*chance*count/(duration/1000);};
+            if(curve){for(let q=1;q<=128;q++)values[q]=Math.max(values[q],rate(q));}
+            else best=Math.max(best,rate(quota));
         }
-        return best;
+        return curve?values:best;
     }
+    let coldPlan=null;
     while (true) {
         const formulas = ns.fileExists("Formulas.exe","home");
         const files = formulas ? [LOOP,BATCH,"Core/Resources/batch-budget.js"] : [NORMAL];
@@ -118,6 +120,14 @@ export async function main(ns) {
             return {...m,external,feasible,demand};
         }),{formulas,adaptive:policy.adaptiveQuotas});
         const quotas=cloudPlan.quotas;
+        // Keep a previously admitted cold plan only while inventory and budget agree.
+        const signature=JSON.stringify([policy.processBudget,policy.adaptiveQuotas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host),m.cores]),cloudPlan.external]);
+        if(coldPlan&&(!policy.globalQuotas||coldPlan.signature!==signature))coldPlan=null;
+        if(policy.globalQuotas&&!coldPlan&&formulas){
+            const running=new Map();for(const m of machines){const parents=managed(m.host).filter(p=>p.filename.replace(/^\//,'')===LOOP);if(parents.length===1&&parents[0].args[1]===VERSION&&Number.isSafeInteger(parents[0].args[2])&&parents[0].args[2]>=1&&parents[0].args[2]<=128)running.set(m.host,parents[0].args[2]);}
+            if(running.size===quotas.size&&[...running.keys()].every(h=>quotas.has(h))&&[...running.values()].reduce((n,q)=>n+1+4*q,0)<=cloudPlan.available)coldPlan={signature,quotas:running};
+        }
+        if(coldPlan)for(const [host,q] of coldPlan.quotas)quotas.set(host,q);
         for(const m of machines)m.quota=quotas.get(m.host)??0;
         const player = ns.getPlayer();
         const assignments = new Map(), taken = new Set();
@@ -133,10 +143,21 @@ export async function main(ns) {
         // Joint optimization for the remaining hosts/targets, without disrupting valid waves.
         const optimized=optimizeAssignments(machines.filter(m=>!assignments.has(m.host)&&m.quota>0),targets.filter(t=>!taken.has(t)),(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
         for(const [host,a] of optimized)assignments.set(host,a);
+        if(formulas&&(check||(policy.globalQuotas&&!coldPlan&&machines.every(m=>managed(m.host).length===0)))){
+            const rows=machines.filter(m=>assignments.has(m.host)).map(m=>({host:m.host,values:score(assignments.get(m.host).target,m,player,true,loopRam,batchRam,normalRam,128,true)})).filter(r=>Array.isArray(r.values));
+            const slots=rows.reduce((n,r)=>n+quotas.get(r.host),0);
+            if(rows.length&&slots>=rows.length){
+                const baseline=rows.reduce((n,r)=>n+r.values[quotas.get(r.host)],0);
+                const roi=optimizeQuotas(rows,slots), gain=quotaGain(baseline,roi.value);
+                log.info(`ROI quota model: $${fmt(baseline)}/s -> $${fmt(roi.value)}/s; gain ${gain===null?'N/A':gain.toFixed(2)+'%'}; ${roi.used}/${slots} wave slots; fixed unique targets`);
+                if(check){for(const r of rows){const old=quotas.get(r.host),next=roi.quotas.get(r.host);if(old!==next)log.info(`${r.host} quota ${old} -> ${next}`);}}
+                else if(gain!==null&&gain>=5){for(const [host,q] of roi.quotas){quotas.set(host,q);const m=machines.find(x=>x.host===host);m.quota=q;assignments.get(host).value=rows.find(r=>r.host===host).values[q];}coldPlan={signature,quotas:new Map(quotas)};log.info('Cold-start ROI quota plan selected; no active wave interrupted');}
+            }
+        }
         if(check){
             const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
             const comparison=compareAssignments(assignments,ideal);
-            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; total planned ${cloudPlan.planned}/${policy.processBudget}, external ${cloudPlan.external}`);
+            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; total planned ${cloudPlan.external+[...quotas.values()].reduce((n,q)=>n+(formulas?1+4*q:1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
             log.info(`Estimated preserved plan $${fmt(comparison.baseline)}/s; unconstrained reassignment $${fmt(comparison.candidate)}/s; delta ${comparison.gainPercent===null?'N/A':comparison.gainPercent.toFixed(2)+'%'}; ${comparison.changes.length} changed hosts`);
             for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
             log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;

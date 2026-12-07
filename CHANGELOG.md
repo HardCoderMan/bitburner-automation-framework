@@ -80,3 +80,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Add read-only global target assignment comparison, usable alongside an active batch manager.
 - Add version-checked draft release workflow, project site and publishing guide; prevent accidental npm publishing.
 - Preserve current runtime behavior and saved profiles. Live acceptance and license remain pending.
+
+## 1.0.0-rc.3
+- Fixed-target global quota model with exact discrete allocation and opt-in cold-start use.
+- Optional Corporation, Sleeve and Stanek strategy integration; Bladeburner chaos advisory.
+- Ecosystem/license review and actual acceptance checklist. No stable-release certification.

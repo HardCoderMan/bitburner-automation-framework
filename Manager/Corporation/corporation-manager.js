@@ -1,3 +1,4 @@
+import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {advancedReady} from '../../Core/Resources/advanced-guard.js';
 export function officeCare(office,funds){return {tea:office.avgEnergy<95&&funds>1e9,party:office.avgMorale<95&&office.numEmployees>0&&funds>1e9+office.numEmployees*100000};}
@@ -43,8 +44,8 @@ export function developProduct(c,log){
 }
 /** One conservative research purchase per explicit invocation; no product deletion. */
 export function researchDivision(c,log){
- for(const name of c.getCorporation().divisions){const d=c.getDivision(name),research='Hi-Tech R&D Laboratory';
-  if(c.hasResearched(name,research))continue;
+ for(const name of c.getCorporation().divisions){const d=c.getDivision(name),research=['Hi-Tech R&D Laboratory','Market-TA.I','Market-TA.II'].find(r=>!c.hasResearched(name,r));
+  if(!research)continue;
   const cost=c.getResearchCost(name,research);if(!Number.isFinite(cost)||cost<=0||!Number.isFinite(d.researchPoints)||d.researchPoints<cost*1.25)continue;
   if(c.research(name,research)===false)return false;
   const ok=c.hasResearched(name,research);if(ok)log.info(`Research acquired: ${name}/${research}`);return ok;
@@ -57,7 +58,7 @@ export async function main(ns){
  if(mode==='--research'){if(!researchDivision(c,log))log.info('No eligible research or reserve');return;}
  if(mode==='--product'){if(!developProduct(c,log))log.info('No eligible product slot or budget');return;}
  let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&corporationBudget(c.getCorporation())>=office.numEmployees*500000){c.buyTea(division,city);actions++;}if(officeCare(office,c.getCorporation().funds).party&&corporationBudget(c.getCorporation())>=office.numEmployees*100000){c.throwParty(division,city,100000);actions++;}}
- if(mode==='--manage')manageGrowth(c,log);
+ if(mode==='--manage'){manageGrowth(c,log);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log);developProduct(c,log);}}
  log.success(mode==='--check'?'Read-only check complete':`${actions} office care actions`);
  }catch(e){log.warn(String(e));}
 }

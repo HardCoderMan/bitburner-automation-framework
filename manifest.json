@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "e37cc22a"
+      "checksum": "ce5cb617"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
@@ -131,6 +131,10 @@
       "checksum": "c6825347"
     },
     {
+      "path": "Core/Resources/roi-quota.js",
+      "checksum": "394feffc"
+    },
+    {
       "path": "Core/Resources/shared-spend.js",
       "checksum": "d59ae096"
     },
@@ -204,7 +208,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "be8b92a9"
+      "checksum": "f147b86c"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -236,7 +240,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "8747eebb"
+      "checksum": "aedfc5c3"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -252,7 +256,7 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "3d50b0e0"
+      "checksum": "f88c50f4"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -268,7 +272,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "3a9a7ff7"
+      "checksum": "906cfd4d"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -332,11 +336,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "b40827bb"
+      "checksum": "c107848d"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "d2b20838"
+      "checksum": "ec21e1dc"
     },
     {
       "path": "Manager/Stock/stock-manager.js",

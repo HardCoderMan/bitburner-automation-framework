@@ -88,3 +88,6 @@ Release acceptance requires actual game evidence, not just Node mocks.
 ## RC.2
 - On current save run `baf acceptance` and `run /Manager/Hacking/cloud-batch-manager.js --check`; confirm no jobs are stopped or started by the latter, record modeled baseline/candidate and proposed changes. Do not treat model estimates as realized income.
 - Inspect draft release workflow on an authorized tag and Pages workflow only after repository settings and license review. Confirm asset checksums and live sitemap, record hosted results separately.
+
+## RC.3 acceptance
+Follow Docs/LIVE-ACCEPTANCE-RC3.md. Record both ROI estimates, keep defaults unchanged until a controlled comparative run. Verify advancedStrategy only on unlocked disposable saves; check research prerequisite ordering, occupied faction preservation, non-destructive Stanek and chaos advisory. Do not equate modeled ROI or mocked API with live acceptance.

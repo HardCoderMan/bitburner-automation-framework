@@ -64,3 +64,7 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 - Node.js 22.16.0: 311 tests passed, 0 failed. Added assignment comparison, release version gate and metadata checks.
 - RC.1 live evidence supplied by maintainer: 8 PASS, 0 FAIL, 0 WARN, 0 PENDING (sample only); rollback list and check passed. Live acceptance remains pending as explicitly stated in that report.
 - RC.2 game comparison, hosted workflows, public distribution/license, actual fresh-save/reset/rollback apply and sustained performance remain unverified.
+
+## RC.3
+- RC.2 live snapshot supplied by owner: eight PASS, zero FAIL/WARN, 42/42 entry points, 30/30 contract names; fixed-quota model showed 0% improvement. Actual rollback apply, clean save and unlocked advanced API tests remain pending.
+- Node tests cover quota optimization (256 exhaustive comparison cases), policy defaults, faction goal routing, research ordering and high-chaos advisory. 318/318 Node tests passed on Node 22.16.0; no live RC.3 execution yet.
