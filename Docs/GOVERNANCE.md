@@ -1,6 +1,6 @@
 # BAF governance, release trust and brand
 
-Public brand: **BAF by Soner Taşcı**. ASCII alternative: **BAF by Soner Tasci**. GitHub handle and canonical update URLs remain `HardCoderMan` until a separately tested migration. Do not rename the account/repo just to change the display name. The GitHub profile display name can be changed independently. MIT covers the software, not endorsement or any separately protected mark. A fork can alter code; nobody can prevent all downstream misuse under MIT.
+Public brand: **BAF by Soner Taşcı**. ASCII alternative: **BAF by Soner Tasci**. The canonical GitHub handle is `sonertasci`. The account rename requires migration of existing in-game installer URLs and local Git remotes; see the installation guide. The profile display name remains Soner Taşcı. MIT covers the software, not endorsement or any separately protected mark. A fork can alter code; nobody can prevent all downstream misuse under MIT.
 
 ## Owner settings (not applied by deployment)
 

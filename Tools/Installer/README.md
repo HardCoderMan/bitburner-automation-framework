@@ -6,7 +6,7 @@ On a disposable fresh save, execute one command at a time:
 
 ```text
 home
-wget https://raw.githubusercontent.com/HardCoderMan/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
+wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
 run /Tools/Installer/installer.js --setup --check
 run /Tools/Installer/installer.js --setup
 run /Core/Bootstrap/bootstrap.js
@@ -15,3 +15,14 @@ run /Core/Bootstrap/bootstrap.js
 Check actual RAM requirements using `mem /Tools/Installer/installer.js` and `mem /Core/Bootstrap/bootstrap.js`. Installation and bootstrap require enough free home RAM and internet access for downloads. If installer does not fit on a clean save, initial manual income/RAM upgrade or a separately validated low-RAM installer is required. Actual fresh 8 GB install and bootstrap have not been verified in-game. The direct bootstrap avoids dispatcher RAM overhead. Stop the bootstrap worker before starting Supervisor. Use `baf doctor` and `baf acceptance` when RAM permits.
 
 For an existing installation use `baf update`; do not reinstall over existing files. Separate tool refresh is needed only if tool files change. Export a save before rollback or reset tests.
+
+## Existing installations: GitHub owner migration
+
+The canonical repository owner is now `sonertasci`. Export a game save, close the BAF dashboard/shell and ensure no installer, updater or rollback operation is running. On `home`, replace the separate installer tool from the reviewed canonical repository (use a reviewed commit or release ref instead of `main` when available):
+
+```text
+wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
+baf update --check
+```
+
+Only apply `baf update` after a successful preview. The updater imports its repository URL from the installer; the framework update does not replace this separate tool. Do not reinstall or remove `/BAF` state or journals. Verify `baf acceptance` after applying. The old owner URL is not a trusted long-term update source.
