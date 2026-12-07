@@ -65,3 +65,8 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - In disposable save, use game-created dummy contracts for both new types; verify answer accepted without consuming real contract attempts. Verify blocked entries visible and malformed ledger causes no submission.
 - Duplicate managed service diagnostic: simulate in Node tests; do not deliberately start competing income services on production. Verify dashboard and shell health UI.
 - Export save before any destructive acceptance test. Test bootstrap on a separate fresh 8 GB save; check actual script RAM, starter income, transition to full supervisor after RAM upgrade, then update/rollback and resume. Do not reset current account for this test.
+
+## Beta.10 acceptance
+- Existing save: update, audit, health, `baf darknet --check`, `baf darknet --hints` (read only).
+- Disposable save: `baf darknet --watch 2 3`; verify rediscovery, changed adjacency and child cleanup.
+- On unlocked disposable saves, test each explicit advanced command in README; verify game state and no unintended mutation. Do not enable warfare or BlackOps on the current save solely for testing.

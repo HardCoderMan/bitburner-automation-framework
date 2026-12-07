@@ -41,10 +41,20 @@ export function developProduct(c,log){
   const created=c.getDivision(name).products.includes(product);if(created)log.info(`Product development started: ${name}/${product}`);return created;
  }return false;
 }
+/** One conservative research purchase per explicit invocation; no product deletion. */
+export function researchDivision(c,log){
+ for(const name of c.getCorporation().divisions){const d=c.getDivision(name),research='Hi-Tech R&D Laboratory';
+  if(c.hasResearched(name,research))continue;
+  const cost=c.getResearchCost(name,research);if(!Number.isFinite(cost)||cost<=0||!Number.isFinite(d.researchPoints)||d.researchPoints<cost*1.25)continue;
+  if(c.research(name,research)===false)return false;
+  const ok=c.hasResearched(name,research);if(ok)log.info(`Research acquired: ${name}/${research}`);return ok;
+ }return false;
+}
 export async function main(ns){
  const log=createLogger(ns,'CORPORATION',{output:'terminal'}),mode=ns.args[0]??'--check';
- if(ns.args.length>1||!['--check','--maintain','--manage','--product'].includes(mode))return log.warn('Usage: baf corporation [--check|--maintain|--manage|--product]');
+ if(ns.args.length>1||!['--check','--maintain','--manage','--product','--research'].includes(mode))return log.warn('Usage: baf corporation [--check|--maintain|--manage|--product|--research]');
  try{if(!advancedReady(ns,'corporation',log,mode!=='--check'))return;const c=ns.corporation;if(!c.hasCorporation())return log.warn('Corporation must be founded first');const company=c.getCorporation();log.info(`${company.name} · funds ${ns.format.number(company.funds)} · revenue ${ns.format.number(company.revenue)} · expenses ${ns.format.number(company.expenses)}`);
+ if(mode==='--research'){if(!researchDivision(c,log))log.info('No eligible research or reserve');return;}
  if(mode==='--product'){if(!developProduct(c,log))log.info('No eligible product slot or budget');return;}
  let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&corporationBudget(c.getCorporation())>=office.numEmployees*500000){c.buyTea(division,city);actions++;}if(officeCare(office,c.getCorporation().funds).party&&corporationBudget(c.getCorporation())>=office.numEmployees*100000){c.throwParty(division,city,100000);actions++;}}
  if(mode==='--manage')manageGrowth(c,log);

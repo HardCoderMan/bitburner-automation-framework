@@ -45,3 +45,7 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## Beta.9 local results
 - Node v22.16.0: 280/280 tests passed, 0 failed (9 new). Prime range oracle, independent SymPy boundary verification (5,000,000–6,000,000 inclusive: 64,336), exhaustive 4,096 small matrices, blocked inventory, malformed/failed ledger writes, duplicate service health and simulated 8 GB bootstrap.
 - Beta.8 user screenshots: 41/41 audit, one supervisor, health pass, progression recommendation BN4, 35/35 infiltration locations and 28/30 contract inventory. Real submissions of newly added types and unlocked/clean-save acceptance pending.
+
+## Beta.10 local results
+- Beta.9 screenshots: 41/41 audit, one Supervisor, health passed, runtime type coverage 30/30. New contract submissions still not independently accepted in-game.
+- Node v22.16.0: 290/290 tests passed (10 new simulated regressions); no actual Darknet traversal, warfare, BlackOp, research, sleeve assignment or Stanek mutation performed in this environment. Exact target runtime API acceptance pending.

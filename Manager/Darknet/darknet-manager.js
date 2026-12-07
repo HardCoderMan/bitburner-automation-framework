@@ -1,13 +1,34 @@
 import {createLogger} from '../../Core/Logger/logger.js';
+import {isLocked} from '../../Core/State/state.js';
 import {cacheFiles,collectLocal,explore} from '../../Worker/Darknet/explorer.js';
 export {cacheFiles};
+export function parseDarknetArgs(args){
+ const [mode='--check',rawDepth=2,rawRounds=3]=args,depth=Number(rawDepth),rounds=Number(rawRounds);
+ if(!['--check','--hints','--collect','--explore','--watch'].includes(mode)||args.length>(mode==='--watch'?3:mode==='--explore'?2:1)||!Number.isSafeInteger(depth)||depth<0||depth>4||!Number.isSafeInteger(rounds)||rounds<1||rounds>20)return null;
+ return {mode,depth,rounds:mode==='--watch'?rounds:1};
+}
+export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true){
+ for(let round=0;round<rounds;round++){
+  if(!permitted()){report('Exploration paused by safety lock');return;}
+  report(`Exploration pass ${round+1}/${rounds}`);
+  try{await explore(ns,{depth,round},report);}catch(e){report(`Pass deferred: ${String(e)}`);}
+  if(round+1<rounds)await ns.sleep(15000);
+ }
+}
 export async function main(ns){
- const log=createLogger(ns,'DARKNET',{output:'terminal'}),mode=ns.args[0]??'--check',depth=Number(ns.args[1]??2);
- if(!['--check','--collect','--explore'].includes(mode)||ns.args.length>(mode==='--explore'?2:1)||!Number.isSafeInteger(depth)||depth<0||depth>2)return log.warn('Usage: baf darknet [--check|--collect|--explore [depth 0-2]]; collect is local');
+ const log=createLogger(ns,'DARKNET',{output:'terminal'}),options=parseDarknetArgs(ns.args);
+ if(!options)return log.warn('Usage: baf darknet [--check|--hints|--collect|--explore [depth 0-4]|--watch [depth 0-4] [passes 1-20]]');
+ const {mode}=options;
  try{if(!ns.fileExists('DarkscapeNavigator.exe','home'))return log.warn('LOCKED: obtain DarkscapeNavigator.exe');
  const host=ns.getHostname(),neighbors=ns.dnet.probe();log.info(`Adjacent Darknet hosts from ${host}: ${neighbors.join(', ')||'none'}`);
- for(const target of neighbors){try{const d=ns.dnet.getServerDetails(target);log.info(`${target}: ${d.isOnline===false?'offline':'discovered'}, depth ${d.depth??'unknown'}, model ${d.modelId??'unknown'}`);}catch(e){log.warn(`${target}: details unavailable`);}}
- if(mode==='--explore'){if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');await explore(ns,{depth},s=>log.info(s));return log.info('Bounded exploration complete; unsupported puzzles remain manual');}
+ for(const target of neighbors){try{const d=ns.dnet.getServerDetails(target);log.info(`${target}: ${d.isOnline===false?'offline':'discovered'}, depth ${d.depth??'unknown'}, model ${d.modelId??'unknown'}`);if(mode==='--hints')log.info(`${target}: puzzle format ${d.passwordFormat??'unknown'}, length ${d.passwordLength??'unknown'}, hint ${String(d.passwordHint??'none').slice(0,300)}, data ${String(d.data??'none').slice(0,300)}`);}catch(e){log.warn(`${target}: details unavailable`);}}
+ if(mode==='--hints')return;
+ if(mode==='--explore'||mode==='--watch'){
+  if(host!=='home')return log.warn('Start exploration on home');
+  if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
+  const permitted=()=>!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+  await watchDarknet(ns,options,s=>log.info(s),permitted);return log.info('Bounded exploration ended; unsupported puzzles remain manual');
+ }
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;
  await collectLocal(ns,host,s=>log.info(s));

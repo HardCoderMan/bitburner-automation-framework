@@ -58,3 +58,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Implement last two known contract types, bringing static type coverage to 30. Inventory check never solves or submits; blocked attempts visible. Reject unknown arguments and corrupted ledger; verify ledger persistence before submitting.
 - Detect duplicate managed services in health and show details in all three UI surfaces.
 - Add nine regression tests, including simulated 8 GB bootstrap and exhaustive small binary matrix oracle. Existing profile unchanged.
+
+## 1.0.0-beta.10
+- Bounded rotating Darknet discovery/retry, topology validation and hint reporting.
+- Explicit advanced research, warfare/peace, BlackOp readiness, sleeve faction work and non-destructive Stanek fill.
+- Ten new simulated regression tests. No new automatic activation; see ROADMAP for remaining gaps.
