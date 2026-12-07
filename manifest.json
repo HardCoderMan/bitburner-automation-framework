@@ -92,7 +92,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "79c11f9b"
+      "checksum": "797ca65b"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -172,7 +172,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "29022194"
+      "checksum": "de3f12c2"
     },
     {
       "path": "Core/Terminal/terminal.js",
