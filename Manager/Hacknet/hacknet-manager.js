@@ -1,3 +1,4 @@
+import {cashCapacity} from '../../Core/Resources/resources.js';
 import {hashMode,hashCycle} from './hash-engine.js';
 import {fullSession,availableBudget} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
@@ -25,7 +26,7 @@ export async function main(ns) {
         const count = h.numNodes();
         if(fullSession(ns)){await ns.sleep(10000);continue;}
         if (hashMode(ns)) {
-            const cash=money(), reserve=Math.min(reserveCap,cash*reserveFraction);
+            const cash=money(), reserve=cashCapacity(cash,config).reserve;
             let budget=availableBudget(cash,reserve,fraction);
             if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-reserve)budget=Math.max(budget,h.getPurchaseNodeCost());
             const now=Date.now();
@@ -36,7 +37,7 @@ export async function main(ns) {
         }
         const cash = money();
         const full = cash >= fullAt;
-        const reserve = Math.min(reserveCap, cash * reserveFraction);
+        const reserve = cashCapacity(cash,config).reserve;
         const surplus = Math.max(0, cash - reserve);
         let budget = Math.min(surplus, surplus * fraction);
         if (count === 0 && fraction > 0) {
@@ -88,7 +89,7 @@ export async function main(ns) {
                 add(options,"buy",-1,cost,gain,payback);
             }
             const currentCash = money();
-            const available = Math.min(budget, Math.max(0, currentCash - Math.min(reserveCap, currentCash * reserveFraction)));
+            const available = Math.min(budget, Math.max(0, currentCash - cashCapacity(currentCash,config).reserve));
             const best = options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi)).sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
             if (!best) { reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
             let ok = false;

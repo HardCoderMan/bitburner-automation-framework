@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "aae2acd1"
+      "checksum": "4f271a22"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -144,15 +144,19 @@
     },
     {
       "path": "Core/UI/control.js",
-      "checksum": "1620dbe1"
+      "checksum": "f633ecf3"
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "3369f17c"
+      "checksum": "192c1307"
     },
     {
       "path": "Core/UI/network-status.js",
       "checksum": "ed3132c0"
+    },
+    {
+      "path": "Core/UI/presentation.js",
+      "checksum": "9948097f"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -164,7 +168,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "ff40a4fe"
+      "checksum": "1fbf537e"
     },
     {
       "path": "Core/UI/theme.js",
@@ -172,7 +176,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ecd4c0d5"
+      "checksum": "095e802e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -180,7 +184,7 @@
     },
     {
       "path": "Manager/Augmentation/purchase-manager.js",
-      "checksum": "ead91e7e"
+      "checksum": "9d5672aa"
     },
     {
       "path": "Manager/Backdoor/backdoor-check.js",
@@ -208,7 +212,7 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "21f556da"
+      "checksum": "aaee5d95"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -216,7 +220,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "5668b4ca"
+      "checksum": "b2089611"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
@@ -232,7 +236,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "989ab8c4"
+      "checksum": "50255b8a"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
@@ -292,7 +296,7 @@
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "2372a587"
+      "checksum": "3821371b"
     },
     {
       "path": "Manager/Stock/stock-manager.js",

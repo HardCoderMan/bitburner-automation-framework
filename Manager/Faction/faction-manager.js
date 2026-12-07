@@ -16,7 +16,7 @@ export async function main(ns){
    const owned=new Set(s.getOwnedAugmentations(true)),rows=[];
    for(const faction of ns.getPlayer().factions){const rep=s.getFactionRep(faction);for(const name of s.getAugmentationsFromFaction(faction)){if(name==='NeuroFlux Governor'||owned.has(name))continue;rows.push({faction,deficit:s.getAugmentationRepReq(name)-rep});}}
    const best=selectFaction(rows);if(!best)return log.info('No unmet faction reputation target');
-   return log.info(s.workForFaction(best.faction,'hacking',false)?`Working for ${best.faction}`:'Hacking work rejected');
+   for(const kind of ['hacking','field','security']){try{if(s.workForFaction(best.faction,kind,false))return log.success(`Working for ${best.faction}: ${kind}`);}catch{}}return log.warn('No supported work type accepted');
  }
  if(mode==='--join'){if(!invites.includes(target))return log.warn('No matching invitation');return log.info(s.joinFaction(target)?`Joined ${target}`:'Join rejected');}
  if(!factions.includes(target))return log.warn('Faction membership required');

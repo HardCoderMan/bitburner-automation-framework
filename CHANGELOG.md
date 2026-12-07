@@ -10,3 +10,9 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Darknet neighbor details and opt-in local cache requests; no automatic authentication/traversal.
 - Version consistency, prerelease ref validation, manifest checks, CI, project contract draft, roadmap and deployment/test instructions.
 - Existing stock, boosters, contract solvers, IPvGO, corporation and reset preparation retained. Master contract remains incomplete; see ROADMAP.
+
+## 1.0.0-beta.2 — partial candidate
+- Dashboard/Shell navigation, signed financial styling, income axes, RAM breakdown, process drilldown and shared module status colors.
+- Supervisor launch/error timestamps and periodic eligibility display (not runtime completion).
+- Shared cash reserve calculation for Hacknet and augmentation purchases; faction work fallback; Stanek charging order; explicit corporation office care.
+- Five new unit tests. No automatic reset or new default spending policy.

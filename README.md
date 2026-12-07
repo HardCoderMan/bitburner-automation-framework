@@ -47,3 +47,6 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 ## Scope
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. No license was selected in the supplied repository; do not treat a public source repository as an open-source license grant.
+
+### Beta.2 candidate
+Includes UI improvements and bounded progression/economy changes. See ROADMAP.md for unfinished features and TEST-PLAN.md for live acceptance. Corporation office maintenance is explicit (`baf corporation --maintain`); it does not found or expand a corporation. No automatic reset is enabled.

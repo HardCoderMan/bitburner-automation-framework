@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {statusTone,valueTone,moduleTiming,seriesDomain} from '../../Core/UI/presentation.js';
+import {filterProcesses} from '../../Core/UI/control.js';
+import {groupProcesses} from '../../Core/UI/console-model.js';
+import {officeCare} from '../../Manager/Corporation/corporation-manager.js';
+test('financial signs and module tones',()=>{assert.equal(valueTone('-$1.00b/s'),'error');assert.equal(valueTone('$1.00'),'success');assert.equal(statusTone('LOCKED'),'warning');assert.equal(statusTone('DISABLED'),'muted');assert.equal(statusTone('ON DEMAND'),'muted');});
+test('module timing never invents a launch or next date',()=>{const m={id:'root',intervalMs:100,status:'SCHEDULED'};assert.deepEqual(moduleTiming(m),{last:null,error:null,next:null});assert.equal(moduleTiming(m,{root:20}).next,120);assert.equal(moduleTiming(m,{root:20},{},true).next,null);});
+test('income domain uses real timestamps and includes negative values',()=>{const d=seriesDomain([{time:300,hacking:5},{time:100,hacking:-4},{time:200,hacking:null}]);assert.deepEqual([d.start,d.end,d.min,d.max],[100,300,-4,5]);assert.equal(seriesDomain([{time:1,hacking:0}]),null);});
+test('process filtering and grouping preserve actual counts',()=>{const rows=[{host:'a',filename:'/x.js',pid:2,threads:3},{host:'a',filename:'x.js',pid:1,threads:7},{host:'b',filename:'x.js',pid:3,threads:1}];assert.equal(filterProcesses(rows,'a x.js').length,2);assert.deepEqual(filterProcesses(rows,'','pid').map(r=>r.pid),[1,2,3]);assert.deepEqual(groupProcesses(filterProcesses(rows,'a x.js')),[{host:'a',filename:'x.js',count:2,threads:10}]);assert.equal(filterProcesses(rows,'undefined').length,0);});
+test('corporation care respects reserve and healthy offices',()=>{assert.deepEqual(officeCare({avgEnergy:100,avgMorale:100,numEmployees:10},1e10),{tea:false,party:false});assert.deepEqual(officeCare({avgEnergy:50,avgMorale:50,numEmployees:10},1e8),{tea:false,party:false});assert.deepEqual(officeCare({avgEnergy:50,avgMorale:50,numEmployees:10},1e10),{tea:true,party:true});});

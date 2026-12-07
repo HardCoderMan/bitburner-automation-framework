@@ -67,6 +67,8 @@ export async function main(ns) {
     const supervisor=createSupervisor(ns,registry,{initial});
     const monitor=createRecoveryPolicy();
     let lastConflict=false;
+    const previousErrors=readState(ns,'supervisor-errors');
+    const errors=previousErrors.status==='active'?{...previousErrors.data}:{};
     while(true) {
         const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
         const conflict=managed&&legacyConflict(ns);
@@ -78,6 +80,9 @@ export async function main(ns) {
         const before=JSON.stringify(supervisor.snapshot());
         const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
+        let changed=false;
+        for(const event of events) if(['failed','invalid-ram'].includes(event.status)){errors[event.id]={time:Date.now(),message:event.error??event.status};changed=true;}
+        if(changed&&!['invalid','unknown'].includes(previousErrors.status)) try{await writeState(ns,'supervisor-errors',errors);}catch(e){log.warn('Launch telemetry unavailable: '+String(e));}
         for(const event of events) (event.status==='started'?log.success:log.warn)(`${event.id} | ${event.status}`);
         if(ns.args.includes('--once')) {log.info(`Check complete: ${events.length} events`);return;}
         await ns.sleep(config.supervisor.intervalMs);

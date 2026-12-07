@@ -16,3 +16,8 @@ Date: 2026-12-07. Runtime: Node.js 22.16.0, local container. No Bitburner runtim
 11 added tests cover weighted quota, opt-in progression, faction selection, source file guidance, cache selection, BN6 access, console routes and release checksums. One existing test was deliberately changed to assert new periodic module kinds while retaining default disabled state. An intermediate test failure (capability guard order) was corrected. These tests do not prove fully autonomous gameplay or income gains. The prior full contract was not available verbatim; see contract draft and roadmap.
 
 API references consulted: official Bitburner dev documentation for Darknet, Infiltration, Singularity and v3 API. Exact target build documentation could not be retrieved; validate signatures and RAM in game.
+
+## Beta.2
+- Node 22.16.0: 218/218 unit tests passed (5 new tests).
+- Beta.1 game screenshots: update and saved-profile recovery, 40/40 audit, health, capability display, progress demonstration, income analyzer, dashboard tabs and shell reports observed. These results do not prove beta.2 live behavior.
+- Beta.2 game acceptance pending; no live GitHub push or game deployment performed by author.

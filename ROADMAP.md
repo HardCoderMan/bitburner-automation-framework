@@ -19,3 +19,11 @@
 | Dashboard/Console | Read-only progression/infiltration routes | Actual React UI and lifecycle testing |
 | Installer/Updater/Rollback | Prerelease refs accepted by new tools; consistent manifest | Real deployment/rollback and tool refresh verification |
 | CI/docs | Node CI workflow, draft contract, test plan/results, changelog | Contract approval, live evidence, license choice |
+
+## Beta.2 delta (partial candidate)
+- UI: reciprocal navigation, timestamp/value graph axes, negative monetary color, RAM used/free/total, common status tones, group drilldown and filter tests. Supervisor launch telemetry only; manager runtime completion/errors and exact next-run times remain open. React behavior requires live acceptance.
+- Economy: Hacknet and augmentation purchases use the existing shared cash reserve calculation. No global reservation/priority arbitration yet.
+- Faction: automatic work falls back to field/security when hacking is unavailable, without interrupting existing work.
+- Corporation: explicit `baf corporation --maintain` performs bounded office-care actions only. Growth/production/sales are still open. No automatic activation.
+- Stanek: least-charged fragments first; layout optimization remains open.
+- All other beta.1 roadmap gaps remain open, including adaptive throughput tuning, complete Darknet, IPvGO strategy, gang, Bladeburner, sleeves, reset, BitNode transitions, infiltration, contracts, boosters, stock allocation, fresh-save and rollback acceptance. No license choice made.

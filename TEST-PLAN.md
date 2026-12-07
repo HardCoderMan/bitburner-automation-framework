@@ -21,3 +21,10 @@
 - Interrupted update with pending journal; rollback; process conflicts; augmentation reset only on disposable save. Record evidence for all scenarios.
 
 Release acceptance requires actual game evidence, not just Node mocks.
+
+## Beta.2 acceptance additions
+- Dashboard → Shell → Dashboard; no duplicate shortcuts or lingering UI processes, adequate command RAM.
+- Income axes and actual sample times, negative stock values red, RAM totals and free values.
+- Search by host/script/PID/thread; group drilldown, pagination, sorting; protected processes remain protected.
+- Check supervisor launch/error records against terminal; never treat launch as successful completion.
+- On an unlocked corporation test save, verify read-only check and explicit office maintenance, reserve and actual API return values. Verify faction work fallback, augmentation reserve and Stanek ordering on eligible saves.
