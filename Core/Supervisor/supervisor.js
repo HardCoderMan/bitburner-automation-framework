@@ -24,7 +24,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         for (const item of plan) {
             const m = item.module;
             if (m.kind === "service") recovery.observe(m.id, activeIds.includes(m.id));
-            if (paused || !item.autoStart || (m.kind === "service" && !recovery.canStart(m.id))) continue;
+            if (paused || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
             if (processes.some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
             const last = history.get(m.id);
@@ -40,9 +40,9 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             try {
                 if(m.kind === "service") recovery.attempt(m.id);
                 const pid = ns.exec(m.script,'home',1,...m.args);
-                if (pid>0) {history.set(m.id,now);events.push({id:m.id,status:'started',pid});}
-                else events.push({id:m.id,status:'failed'});
-            } catch(error) {events.push({id:m.id,status:'failed',error:String(error)});}
+                if (pid>0) {history.set(m.id,now);if(m.kind==='periodic')recovery.clear(m.id);events.push({id:m.id,status:'started',pid});}
+                else {if(m.kind==='periodic')recovery.attempt(m.id);events.push({id:m.id,status:'failed'});}
+            } catch(error) {if(m.kind==='periodic')recovery.attempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
         }
         return events;
