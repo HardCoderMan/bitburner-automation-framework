@@ -33,3 +33,7 @@ Node 22.16.0: 242/242 tests passed (12 new). Covers dependency prioritization, d
 
 ## Beta.6 checkpoint
 Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extended with process APIs). Beta.5 screenshots show successful update, 41/41 audit, one supervisor, no legacy conflict and locked augmentation profile; actual stock error reason was not visible. New stock diagnostic preserves fail-closed reset policy. Official public dev API docs consulted for Darknet getServerDetails, authenticate, openCache and getOrders; exact 3.0.2 source docs were not accessible. No real game execution or unlocked-API acceptance in this environment.
+
+## Beta.7 local results
+- Node.js 22: 261/261 automated tests passed, including 12 new tests. Simulated APIs only for new advanced behaviors; no unlocked-node live tests performed. Beta.6 game screenshots show update/audit 41/41, health pass, locked order API exception and successful read-only Darknet/IPvGO checks.
+- Pending: real runtime RAM, advanced API and opt-in acceptance, clean-save, reset/rollback, throughput. Deploy script tested separately against a local bare Git remote.

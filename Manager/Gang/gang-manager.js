@@ -1,3 +1,7 @@
+import {createLogger} from '../../Core/Logger/logger.js';
+import {advancedReady} from '../../Core/Resources/advanced-guard.js';
+import {purchaseWithinPolicy,spendingLimit} from '../../Core/Resources/spending.js';
+import {loadConfig} from '../../Core/Config/config.js';
 /** Conservative task policy: reduce wanted penalty first, train weak members, otherwise select a productive task. */
 export function gangTaskPlan(g,member,tasks){
  const valid=tasks.filter(t=>g.isHacking?t.isHacking:t.isCombat);
@@ -8,7 +12,13 @@ export function gangTaskPlan(g,member,tasks){
  const t=valid.filter(t=>t.baseMoney>0&&t.difficulty<=Math.max(1,power/100)).sort((a,b)=>b.baseMoney-a.baseMoney)[0];
  return t?.name??(tasks.some(t=>t.name===train)?train:null);
 }
-import {createLogger} from '../../Core/Logger/logger.js';
-export async function main(ns){
- if(ns.ps(ns.getHostname()).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return;
-const log=createLogger(ns,'GANG',{output:'terminal'});const mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--recruit','--manage'].includes(mode))return log.warn('Usage: baf gang [--check|--recruit|--manage]');try{if(!ns.gang.inGang())return log.warn('Gang membership required');const g=ns.gang.getGangInformation(),members=ns.gang.getMemberNames();log.info(`${g.faction} · ${members.length} members · wanted ${g.wantedLevel} · territory ${(g.territory*100).toFixed(1)}%`);if(mode==='--recruit'||mode==='--manage'){let n=0;while(ns.gang.canRecruitMember()&&n<12){const name=Array.from({length:100},(_,i)=>`BAF-${i+1}`).find(x=>!ns.gang.getMemberNames().includes(x));if(!name||!ns.gang.recruitMember(name))break;n++;}log.success(`${n} members recruited`);if(mode==='--manage'){const tasks=ns.gang.getTaskNames().map(t=>ns.gang.getTaskStats(t));let changed=0;for(const name of ns.gang.getMemberNames()){const member=ns.gang.getMemberInformation(name),task=gangTaskPlan(ns.gang.getGangInformation(),member,tasks);if(task&&member.task!==task&&ns.gang.setMemberTask(name,task))changed++;}log.info(`${changed} tasks changed; no ascension, purchases or warfare`);}}}catch(e){log.error(String(e));}}
+export function ascensionWorthwhile(hacking,r){return !!r&&(hacking?Number.isFinite(r.hack)&&r.hack>=1.5:['str','def','dex','agi'].every(k=>Number.isFinite(r[k])&&r[k]>=1.5));}
+export function equipmentScore(hacking,stats){const keys=hacking?['hack']:['str','def','dex','agi'];return keys.reduce((sum,k)=>sum+Math.max(0,(stats[k]??1)-1),0);}
+export function developGang(ns,g,log){const api=ns.gang,cfg=loadConfig(ns);let remaining=spendingLimit(ns.getServerMoneyAvailable('home'),cfg,{fraction:.01}),bought=0,ascended=0;
+ const names=api.getMemberNames();
+ if(g.wantedPenalty>=.95&&names.length>=6){const best=names.find(n=>ascensionWorthwhile(g.isHacking,api.getAscensionResult(n)));if(best&&api.ascendMember(best))ascended++;}
+ for(const name of names){const m=api.getMemberInformation(name),owned=new Set([...(m.upgrades??[]),...(m.augmentations??[])]);const candidates=api.getEquipmentNames().filter(n=>!owned.has(n)).map(n=>({n,cost:api.getEquipmentCost(n),score:equipmentScore(g.isHacking,api.getEquipmentStats(n))})).filter(x=>x.score>0&&x.cost>0&&Number.isFinite(x.cost)).sort((a,b)=>b.score/b.cost-a.score/a.cost);
+ for(const x of candidates){const p=purchaseWithinPolicy(ns,cfg,x.cost,()=>api.purchaseEquipment(name,x.n),{remaining});if(p.ok&&p.result){remaining-=x.cost;bought++;break;}}
+ }
+ log.info(`${ascended} ascension; ${bought} equipment purchases; warfare unchanged`);return {ascended,bought};}
+export async function main(ns){const log=createLogger(ns,'GANG',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--recruit','--manage','--develop'].includes(mode))return log.warn('Usage: baf gang [--check|--recruit|--manage|--develop]');try{if(!advancedReady(ns,'gang',log,mode!=='--check'))return;const api=ns.gang;if(!api.inGang())return log.warn('Gang membership required');const g=api.getGangInformation(),members=api.getMemberNames();log.info(`${g.faction} · ${members.length} members · wanted ${g.wantedLevel} · territory ${(g.territory*100).toFixed(1)}%`);if(mode==='--check')return;let n=0;while(api.canRecruitMember()&&n<12){const name=Array.from({length:100},(_,i)=>`BAF-${i+1}`).find(x=>!api.getMemberNames().includes(x));if(!name||!api.recruitMember(name))break;n++;}log.success(`${n} members recruited`);if(mode==='--develop')developGang(ns,api.getGangInformation(),log);if(mode==='--manage'||mode==='--develop'){const tasks=api.getTaskNames().map(t=>api.getTaskStats(t));let changed=0;for(const name of api.getMemberNames()){const member=api.getMemberInformation(name),task=gangTaskPlan(api.getGangInformation(),member,tasks);if(task&&member.task!==task&&api.setMemberTask(name,task))changed++;}log.info(`${changed} tasks changed`);}}catch(e){log.warn(String(e));}}

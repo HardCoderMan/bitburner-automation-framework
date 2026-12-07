@@ -6,11 +6,14 @@ const LOCK='augmentation-stock-lock.txt',STOCK='Manager/Stock/stock-manager.js',
 const norm=p=>p.replace(/^\//,'');
 function readLock(ns){try{return JSON.parse(ns.read(LOCK)||'null');}catch{return null;}}
 function activeLock(ns){if(isLocked(ns,'augmentation-lock'))return true;if(!ns.fileExists(LOCK,'home'))return false;const l=readLock(ns);return !l||!Number.isFinite(l.lastAugReset)||l.lastAugReset>=ns.getResetInfo().lastAugReset;}
+// Limit/stop order access is separate from ordinary TIX trading. Never infer an empty book.
+export function orderAccess(ns){try{const r=ns.getResetInfo();if(r.currentNode===8)return true;const level=r.ownedSF.get(8)??0;return level>=3;}catch{return null;}}
 export function stockSnapshot(ns){
  try{
  if(!ns.stock.hasTixApiAccess())return {verified:ns.stock.hasWseAccount()===false,positions:[],orders:0,reason:'TIX unavailable; market account must be verified'};
  const positions=ns.stock.getSymbols().map(s=>{const [long,,short]=ns.stock.getPosition(s);if(![long,short].every(n=>Number.isFinite(n)&&n>=0))throw Error('Invalid position');return {s,long,short};}).filter(p=>p.long>0||p.short>0);
- // getOrders requires 4S? No assumption: refuse when the API cannot verify.
+ if(orderAccess(ns)===false)return {verified:false,positions,orders:null,reason:'orders API unavailable (LOCKED: BitNode 8 or Source-File 8 level 3)'};
+ // Unknown access may be probed read-only, but never treated as an empty book.
  const raw=ns.stock.getOrders();if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw instanceof Map||!Object.values(raw).every(Array.isArray))throw Error('Unknown orders');
  return {verified:true,positions,orders:Object.values(raw).reduce((n,a)=>n+a.length,0)};
  }catch(e){return {verified:false,positions:[],orders:0,reason:String(e)};}

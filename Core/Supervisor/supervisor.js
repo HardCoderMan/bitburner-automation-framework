@@ -49,6 +49,11 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
     }
     return Object.freeze({tick,snapshot,coordinator});
 }
+export function moduleArguments(m,profile,advanced=false){
+ if(m.id==='stock'&&profile)return profile.stockArgs;
+ const modes={gang:'--develop',corporation:'--manage',bladeburner:'--manage',sleeve:'--manage',stanek:'--manage'};
+ return advanced&&Object.hasOwn(modes,m.id)?[modes[m.id]]:m.args;
+}
 export async function main(ns) {
     if (ns.getHostname()!=='home') {ns.tprint('BAF Supervisor requires home');return;}
     if (ns.ps('home').some(p=>p.pid!==ns.pid && p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))) {ns.tprint('BAF Supervisor already running');return;}
@@ -57,7 +62,8 @@ export async function main(ns) {
     const profile=managed?readState(ns,'system-profile'):null;
     if(managed && (profile.status!=='active'||!profile.data?.enabled)) {ns.tprint('BAF: no active system profile');return;}
     if(managed && ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='startup.js')) {ns.tprint('BAF: legacy startup active');return;}
-    const registry=createRegistry(MODULES.map(m=>m.id==='stock'&&managed?{...m,args:profile.data.stockArgs}:m));
+    const advanced=managed&&loadConfig(ns).automation.advancedManagement;
+    const registry=createRegistry(MODULES.map(m=>({...m,args:moduleArguments(m,managed?profile.data:null,advanced)})));
     const pilot=ns.args.includes('--pilot');
     if(pilot && ns.ps('home').some(p=>['startup.js','root-manager.js','note-scanner.js'].includes(p.filename.replace(/^\//,'')))) {ns.tprint('BAF pilot blocked: legacy supervisors or modules still active');return;}
     const saved=readState(ns,STATE_KEY);

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.6",
+  "version": "1.0.0-beta.7",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "4cfe700b"
+      "checksum": "d8ae4d3b"
     },
     {
       "path": "Core/Diagnostics/health.js",
@@ -88,7 +88,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "ccd20fd4"
+      "checksum": "79c11f9b"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -97,6 +97,10 @@
     {
       "path": "Core/Resources/adaptive-budget.js",
       "checksum": "f8f4c56c"
+    },
+    {
+      "path": "Core/Resources/advanced-guard.js",
+      "checksum": "028f70fc"
     },
     {
       "path": "Core/Resources/batch-budget.js",
@@ -136,11 +140,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "4f271a22"
+      "checksum": "fa385ef6"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "14cd8312"
+      "checksum": "29022194"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -188,11 +192,11 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "a16cbd5a"
+      "checksum": "55733d4f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
-      "checksum": "0bee0cbe"
+      "checksum": "d62b115b"
     },
     {
       "path": "Manager/Augmentation/augmentation-policy.js",
@@ -220,7 +224,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "06de30a2"
+      "checksum": "7b441fe1"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -236,7 +240,7 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "aaee5d95"
+      "checksum": "5e5e4cb3"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -248,7 +252,7 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "fabd55e0"
+      "checksum": "f7f552ea"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
@@ -316,11 +320,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "da89c3a9"
+      "checksum": "0289c22b"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "3821371b"
+      "checksum": "3ce5d499"
     },
     {
       "path": "Manager/Stock/stock-manager.js",

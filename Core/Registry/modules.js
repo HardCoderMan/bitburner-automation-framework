@@ -1,7 +1,7 @@
 // Pilot modules are opt-in until the legacy supervisor has been retired.
 export const MODULES = Object.freeze([
   Object.freeze({id:'gang',script:'Manager/Gang/gang-manager.js',kind:'periodic',intervalMs:60000,args:['--recruit'],enabled:false,requires:['gang']}),
-  Object.freeze({id:'corporation',script:'Manager/Corporation/corporation-manager.js',kind:'manual',enabled:false,requires:['corporation']}),
+  Object.freeze({id:'corporation',script:'Manager/Corporation/corporation-manager.js',kind:'periodic',intervalMs:300000,args:['--maintain'],enabled:false,requires:['corporation']}),
   Object.freeze({id:'bladeburner',script:'Manager/Bladeburner/bladeburner-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['bladeburner']}),
   Object.freeze({id:'sleeve',script:'Manager/Sleeve/sleeve-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['sleeve']}),
   Object.freeze({id:'stanek',script:'Manager/Stanek/stanek-manager.js',kind:'periodic',intervalMs:300000,args:['--charge'],enabled:false,requires:['stanek']}),

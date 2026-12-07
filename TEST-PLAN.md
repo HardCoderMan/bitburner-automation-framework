@@ -49,3 +49,7 @@ Release acceptance requires actual game evidence, not just Node mocks.
 ## Beta.6 acceptance
 - `baf update`, `baf audit`, `baf health`, `baf status`, `baf augmentation --status`: ensure locked Singularity is explicit, stock error is actionable, and no reset/purchase occurs. Compare status reasons with Dashboard/Shell.
 - `baf darknet --check`, `baf ipvgo --check`: read-only. On a disposable save, explicitly run `baf darknet --explore 1` (may consume caches and karma); verify worker launch, timeout and unsupported model reporting. Test IPvGO `--play 10` on a disposable board and duplicate manager guard; measure wins separately.
+
+## Beta.7 acceptance
+- Locked BN1: `baf augmentation --status` must describe order-book lock without invoking `getOrders`; automatic reset remains blocked. `baf status` should identify locked advanced APIs. Existing active services remain unchanged.
+- Unlocked nodes: check each advanced command before explicit management. Verify company expense buffer, actual office/warehouse spending, product and material sales, gang purchases and ascension, Bladeburner action and skill selection, sleeve recovery/purchases, Stanek empty layout and preservation of existing fragments. Verify automatic mode requires both profile and configuration. Run against an expendable save; no claim of in-game acceptance until evidence collected.

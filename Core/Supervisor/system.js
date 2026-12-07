@@ -9,7 +9,7 @@ const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.
 const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
 const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
 const norm=s=>s.replace(/^\//,'');
-export const PROGRESSION_MODULES = ['gang','bladeburner','sleeve','stanek','faction'];
+export const PROGRESSION_MODULES = ['gang','corporation','bladeburner','sleeve','stanek','faction'];
 export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet','programs','backdoor','aug-purchase','aug-reset',...PROGRESSION_MODULES].includes(m.id)]));if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)enabled[id]=true;if(args.includes('--augmentations'))enabled['aug-purchase']=true;if(args.includes('--auto-reset'))enabled['aug-reset']=true;if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled.backdoor=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
 function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}

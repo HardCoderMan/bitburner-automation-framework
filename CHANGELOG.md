@@ -40,3 +40,9 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Unified module status reasons across terminal, Dashboard and Shell; augmentation status exposes capability/profile/config and stock errors without weakening reset safety.
 - Add explicit bounded Darknet exploration for existing sessions and empty-password in-game puzzles, remote worker deployment, confirmed cache results and command RAM reservation.
 - Improve IPvGO group connection and threat scoring; block duplicate mutating managers. Seven new regression tests; two existing mocks extended.
+
+## 1.0.0-beta.7
+- Added advanced progression management modes for Corporation, Gang, Bladeburner, Sleeve and Stanek; guarded by capability and safety locks.
+- Opt-in Corporation scheduling and `automation.advancedManagement` policy, preserving old saved profiles.
+- Avoid calling locked limit/stop order API; maintain conservative reset block.
+- Added 12 regression tests (261 total), including opt-in, budget, layout and locked-order behavior.
