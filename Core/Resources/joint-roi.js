@@ -22,3 +22,22 @@ export function jointRoi(hosts,targets,initial,slots,curve,maxPasses=2){
  }
  return {baseline,value:best,plan,used:[...plan.values()].reduce((n,x)=>n+x.quota,0)};
 }
+
+/** Admit a positive, unique and budget-bounded joint plan for a cold fleet only.
+ * The caller must independently verify that no managed workers are active. */
+export function selectColdJointPlan(hosts, targets, initial, slots, curve, minGain=5) {
+ if(!Number.isFinite(minGain)||minGain<0)throw Error('Invalid ROI threshold');
+ const cached=new Map();
+ const values=(h,t)=>{const key=JSON.stringify([h.host,t]);if(!cached.has(key))cached.set(key,curve(h,t));return cached.get(key);};
+ const result=jointRoi(hosts,targets,initial,slots,values);
+ const gain=result.baseline>0?100*(result.value-result.baseline)/result.baseline:null;
+ if(gain===null||!Number.isFinite(gain)||gain<minGain||result.value<=result.baseline||result.plan.size!==initial.size||result.used>slots)return null;
+ const plan=new Map(), seen=new Set();
+ for(const h of hosts){const p=result.plan.get(h.host);if(!p)continue;
+  const v=values(h,p.target)?.[p.quota];
+  if(!targets.includes(p.target)||seen.has(p.target)||!Number.isSafeInteger(p.quota)||p.quota<1||p.quota>128||!Number.isFinite(v)||v<=0)return null;
+  seen.add(p.target);plan.set(h.host,{target:p.target,quota:p.quota,value:v});
+ }
+ if(plan.size!==initial.size||[...plan.values()].reduce((n,p)=>n+p.quota,0)>slots)return null;
+ return {plan,gain,baseline:result.baseline,value:result.value,used:result.used};
+}

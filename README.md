@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.4 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.5 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -117,9 +117,13 @@ Before an actual rollback or reset, export a separate disposable save. Do not re
 Run `run /Manager/Hacking/cloud-batch-manager.js --check` on home to compare the preserved target plan against a globally optimized one-to-one assignment at current quotas. Model estimates do not include restart/preparation cost; this check never reassigns workers. The GitHub tag-driven draft release and optional project website workflows are documented in [Docs/PUBLISHING.md](Docs/PUBLISHING.md). `baf update` does not publish a GitHub release or registry package.
 
 ### RC.3 — quota ROI and advanced strategy checkpoint
-`run /Manager/Hacking/cloud-batch-manager.js --check` now compares an exact discrete redistribution of batch-wave slots across the currently selected unique targets. It also reports the previous fixed-quota assignment comparison. These are model estimates, not a full global optimum or measured income. The optional `batch.globalQuotas: true` uses the quota model on a cold fleet only when the estimated gain is at least 5%; it does not deliberately interrupt an active wave to optimize. Existing quota reservations are retained on an unchanged fleet; topology/budget changes can trigger ordinary reassignment. Keep the process ceiling unchanged when comparing throughput. Merge the key into existing `/BAF/State/config.txt`, never replace the whole config. `baf income 300` provides a measured comparison.
+`run /Manager/Hacking/cloud-batch-manager.js --check` now compares an exact discrete redistribution of batch-wave slots across the currently selected unique targets. It also reports the previous fixed-quota assignment comparison. These are model estimates, not a full global optimum or measured income. The optional `batch.globalQuotas: true` uses the joint target/quota model on a cold fleet only when the estimated gain is at least 5%; it does not deliberately interrupt an active wave to optimize. Existing quota reservations are retained on an unchanged fleet; topology/budget changes can trigger ordinary reassignment. Keep the process ceiling unchanged when comparing throughput. Merge the key into existing `/BAF/State/config.txt`, never replace the whole config. `baf income 300` provides a measured comparison.
 
 `automation.advancedStrategy: true` is a separate opt-in for existing advanced management modes: bounded Corporation research and product development, idle Sleeve reputation goals when Singularity is available, non-destructive Stanek filling, and a Bladeburner high-chaos advisory. No automatic BlackOp, warfare, destructive layout, reset or BitNode transition is enabled by this flag. Real unlocked API testing remains required. See Docs/COMPARISON.md and Docs/LIVE-ACCEPTANCE-RC3.md.
 
 ## RC.4 — community and ROI validation
 MIT is selected. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Governance and brand](Docs/GOVERNANCE.md) and [ROI validation](Docs/LIVE-ROI-RC4.md). The GitHub handle is unchanged. `--joint-check` is read-only and does not activate a new runtime strategy.
+
+## RC.5 joint ROI trial
+
+Existing profiles and default settings are unchanged. On a disposable save, follow [the live ROI guide](Docs/LIVE-ROI-RC4.md): set `batch.globalQuotas: true`, keep the same process budget, and explicitly run `baf restart`. Look for `Cold-start joint ROI plan selected` in batch manager logs; the candidate must show at least 5% modeled gain and fit the configured process ceiling. No live rebalancing is initiated. The estimated gain is not measured throughput. Disable the setting and restart to return to baseline.
