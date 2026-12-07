@@ -1,3 +1,6 @@
 # Managed Darknet discovery (unreleased)
 
 On a disposable game save, stop BAF and start it with `baf start --darknet` to explicitly enable the saved-profile Darknet task. Existing profiles and new default profiles leave it disabled. The Supervisor schedules bounded depth-2 passes every four minutes, subject to capability, RAM and safety-lock gates. The manager rejects duplicate home exploration. A pass has a cooperative three-minute deadline; remote descendants may outlive a stopped parent until their own deadline. Stop manual Darknet sessions and let descendants finish before package maintenance. Cache collection can affect karma. Existing sessions and empty-password puzzles are supported; additional puzzle models and complete remote process cleanup are not implemented. Live acceptance is deferred.
+
+## Persistent rotation
+Every authorized exploration pass reserves its rotation index in augmentation-scoped state before traversal. This prevents periodic Supervisor launches from always starting with index zero and preserves rotation after a process restart. Invalid state blocks the pass rather than silently overwriting it. The ledger stores no passwords and does not claim global host visitation or complete puzzle coverage.

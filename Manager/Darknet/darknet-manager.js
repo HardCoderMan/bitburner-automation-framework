@@ -1,5 +1,5 @@
 import {createLogger} from '../../Core/Logger/logger.js';
-import {isLocked} from '../../Core/State/state.js';
+import {readState,writeState,isLocked} from '../../Core/State/state.js';
 import {cacheFiles,collectLocal,explore} from '../../Worker/Darknet/explorer.js';
 export {cacheFiles};
 export function parseDarknetArgs(args){
@@ -8,12 +8,17 @@ export function parseDarknetArgs(args){
  return {mode,depth,rounds:mode==='--service'?Infinity:mode==='--watch'?rounds:1};
 }
 export function darknetRetryDelay(failures){return Math.min(300000,15000*2**Math.max(0,Math.min(5,failures)));}
-export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true){
+export function nextDarknetRound(record){
+ if(['missing','stale'].includes(record.status))return 0;
+ if(record.status!=='active'||!Number.isSafeInteger(record.data?.nextRound)||record.data.nextRound<0||record.data.nextRound>1000)throw Error('Invalid Darknet rotation state');
+ return record.data.nextRound;
+}
+export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null}={}){
  let failures=0;
  for(let round=0;round<rounds;round++) {
   if(!permitted()){report('Exploration paused by safety lock');if(rounds!==Infinity)return;await ns.sleep(15000);continue;}
   report(`Exploration pass ${round+1}/${rounds}`);
-  try{await explore(ns,{depth,round:round%1001},report,permitted);failures=0;}catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
+  try{const rotation=reserveRound?await reserveRound():round%1001;if(!permitted())continue;await explore(ns,{depth,round:rotation},report,permitted);failures=0;}catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
   if(round+1<rounds)await ns.sleep(darknetRetryDelay(failures));
  }
 }
@@ -29,7 +34,9 @@ export async function main(ns){
   if(host!=='home')return log.warn('Start exploration on home');
   if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
   const permitted=()=>!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
-  await watchDarknet(ns,options,s=>log.info(s),permitted);return log.info('Bounded exploration ended; unsupported puzzles remain manual');
+  // Reserve the next rotation before exploration so interrupted passes advance fairly.
+  const reserveRound=async()=>{const round=nextDarknetRound(readState(ns,'darknet-rotation'));await writeState(ns,'darknet-rotation',{nextRound:(round+1)%1001});return round;};
+  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound});return log.info('Bounded exploration ended; unsupported puzzles remain manual');
  }
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;
