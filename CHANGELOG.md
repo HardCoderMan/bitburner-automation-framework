@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0-beta.1 — integration candidate
+
+Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
+
+- Weighted HWGW wave quota with deterministic redistribution and hard configured wave cap. Existing worker assignment version changed to 13. Added low-level n00dles fallback with conditional target reservation.
+- New explicit progression profile: periodic gang recruitment, Bladeburner recovery, sleeve recovery, Stanek charging and faction progression (non-city invites; existing player work preserved). Existing profiles do not opt in automatically.
+- Correct BN6 Bladeburner capability; added read-only Source-File and infiltration reports and console routes.
+- Darknet neighbor details and opt-in local cache requests; no automatic authentication/traversal.
+- Version consistency, prerelease ref validation, manifest checks, CI, project contract draft, roadmap and deployment/test instructions.
+- Existing stock, boosters, contract solvers, IPvGO, corporation and reset preparation retained. Master contract remains incomplete; see ROADMAP.

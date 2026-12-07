@@ -73,7 +73,7 @@ export async function restoreEntries(ns, entries) {
     }
 }
 export async function update(ns,{ref='main',apply=false, progress=()=>{}, beforeApply=()=>{}}={}) {
-    if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$/.test(ref)) throw Error('Invalid ref');
+    if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?)$/.test(ref)) throw Error('Invalid ref');
     for(const path of ns.ls('home','update-journal-').filter(p=>p.replace(/^\//,'').startsWith('BAF/update-journal-'))) {
         let j; try {j=JSON.parse(ns.read(path));}catch {throw Error(`Unreadable journal: ${path}`);}
         if(!['committed','restored'].includes(j.status)) throw Error(`Unfinished update: ${path}`);

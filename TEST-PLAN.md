@@ -1,0 +1,23 @@
+# Beta.1 acceptance plan
+
+## Before publish
+- Node 22: `npm run manifest && npm test`; check manifest reproducibility and syntax.
+- Review changes against source commit `4720d0784a7f289e49b55393be8ac2eb0f05c777`.
+- Keep a game-save export, original ZIP and immutable original Git commit. Publish candidate to a separate branch first.
+
+## Existing account smoke test (do not reset)
+1. Record `baf version`, `baf status`, `baf health`, `baf performance`, `baf income 600`. Close active manual tools and boosters before update; wait for measurement to finish. Record the active profile.
+2. `baf update --check --ref COMMIT_SHA`, review paths/version. `baf update --ref COMMIT_SHA`, wait for final result. No second update while running.
+3. `baf version`, `baf audit`, `baf doctor`, `baf health`, `baf status`, `baf performance`. Expect beta version, valid canonical paths, one managed supervisor if previously active, unchanged profile flags and no unexpected purchases/reset.
+4. Run `baf income 600` under comparable conditions. Record income, RAM and security/preparation. Verify process counts and HWGW targets, no stale legacy workers, no repeated restarts. No performance gain guaranteed.
+5. Read-only `baf progression`, `baf infiltration`, `baf darknet --check`, `baf capabilities`. Locked capabilities must warn without mutations. Open dashboard/shell separately; verify closure and commands.
+6. Test new `--progression` group only on a suitable backed-up save after smoke pass. Check each eligible module and preserve existing work and healthy sleeves. Corporation remains check-only. Avoid live trades, city joins, cache claims or resets until explicitly selected.
+7. Test rollback on a disposable save: `baf rollback --list`, `baf rollback --check`, `baf rollback`. Verify old version, profile and health. Source rollback does not undo game mutations.
+
+## Clean-save / capability matrix
+- Separate disposable BN1 game save with 8 GB, no tools, no cloud, no unlocks: fresh installation, bootstrap, basic worker, then managed start when RAM permits. Verify actual Netscript RAM, static/dynamic RAM errors and unavailable API handling.
+- Formulas unavailable vs available; cloud empty vs heterogeneous cloud sizes; verify wave limit and target ownership.
+- Separate unlocked game saves for Singularity, gang, corporation, Bladeburner, sleeves, Stanek, IPvGO, Darknet and stock. Exercise check mode first, explicit mutation second. Verify actual API signatures for target game build.
+- Interrupted update with pending journal; rollback; process conflicts; augmentation reset only on disposable save. Record evidence for all scenarios.
+
+Release acceptance requires actual game evidence, not just Node mocks.

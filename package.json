@@ -1,11 +1,12 @@
 {
   "name": "bitburner-automation-framework",
-  "version": "0.1.0",
+  "version": "1.0.0-beta.1",
   "description": "Modular, adaptive and extensible automation framework for Bitburner.",
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "test:logger": "node --test Tests/Unit/logger.test.js"
+    "test:logger": "node --test Tests/Unit/logger.test.js",
+    "manifest": "node Tools/Installer/generate-manifest.mjs"
   },
   "engines": {
     "node": ">=22"

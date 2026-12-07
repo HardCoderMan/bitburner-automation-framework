@@ -8,14 +8,15 @@ const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.
 const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
 const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
 const norm=s=>s.replace(/^\//,'');
-export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet','programs','backdoor'].includes(m.id)]));if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled.backdoor=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
+export const PROGRESSION_MODULES = ['gang','bladeburner','sleeve','stanek','faction'];
+export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet','programs','backdoor',...PROGRESSION_MODULES].includes(m.id)]));if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)enabled[id]=true;if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled.backdoor=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
 function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
- if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--check','--dry-run','--yes','--invest','--live-stock','--advanced'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced]; stop/restart/restore [--check|--dry-run]; status');
+ if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--check','--dry-run','--yes','--invest','--live-stock','--advanced','--progression'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced] [--progression]; stop/restart/restore [--check|--dry-run]; status');
  if((args.includes('--check')||args.includes('--dry-run'))&&(args.includes('--apply')||args.includes('--yes')))return log.warn('Conflicting preview and execution options');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&norm(p.filename)===norm(ns.getScriptName())))return log.warn('System operation already running');
  const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
@@ -39,7 +40,7 @@ export async function main(ns){
  if(current.length)throw Error('BAF already running; use restart');
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  let next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
- if(args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}}
+ if(args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')||args.includes('--progression')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)next.enabled[id]=true;}
  const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
  for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');

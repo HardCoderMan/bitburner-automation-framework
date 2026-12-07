@@ -1,0 +1,3 @@
+import {createLogger} from '../../Core/Logger/logger.js';
+export function sourceFilePlan(current,owned){const levels=Object.fromEntries(owned);return [4,2,3,7,10,13,14].filter(n=>n!==current&&(levels[n]??0)===0);}
+export async function main(ns){const log=createLogger(ns,'PROGRESSION',{output:'terminal'});if(ns.args.length&&!(ns.args.length===1&&ns.args[0]==='--check'))return log.warn('Usage: baf progression [--check]');try{const r=ns.getResetInfo();log.info(`BitNode ${r.currentNode}; Source-Files: ${[...r.ownedSF].map(([n,l])=>`${n}.${l}`).join(', ')||'none'}`);log.info('Unowned automation unlock candidates: '+(sourceFilePlan(r.currentNode,r.ownedSF).join(', ')||'none'));log.info('Read-only; no BitNode change or reset');}catch(e){log.warn(String(e));}}

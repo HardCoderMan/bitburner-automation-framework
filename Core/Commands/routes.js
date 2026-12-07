@@ -1,4 +1,5 @@
 export const ROUTES = Object.freeze({
+    progression:'/Manager/Progression/progression.js', infiltration:'/Manager/Infiltration/infiltration-manager.js',
     audit: '/Core/Diagnostics/release-audit.js',
     health: '/Core/Diagnostics/health.js',
     network: '/Analyzer/Network/network-analyzer.js',

@@ -1,0 +1,21 @@
+# Beta integration status and remaining acceptance
+
+| Area | Candidate status | Remaining |
+|---|---|---|
+| Resource Engine | Existing local reservation ledger; weighted batch-wave quota | Cross-process arbitration, global cash/ROI and exclusive player work |
+| HWGW | Global configured wave-process quota distributed by available RAM; preserves existing feasible assignments | Actual throughput, dynamic global target optimization, prep/worker total process accounting |
+| Boosters | Existing adaptive/manual behavior retained | ROI and game-session checks |
+| Darknet | Neighbor details and explicit local cache collection | Password models, automatic traversal, remote deployment, mutation handling |
+| IPvGO | Existing legal-move strategy/cycle retained | Measured win rate and strategy optimization |
+| Stock | Existing opt-in paper/live mode retained | Global capital allocation, real trade tests |
+| Contracts | Existing solvers retained | Coverage of all game contract types and real contracts |
+| Faction/Singularity | Opt-in periodic non-city join and reputation selection; preserve current work | Work-type selection and safe city policy, full progression and rep scheduling |
+| Augmentations | Existing purchase and preparation; reset manual | Coordinated automatic purchase and reset/resume |
+| Gang/Bladeburner/Sleeve/Stanek | Optional periodic bounded existing actions | Strategy, equipment, tasks, unlock progression and resource coordination |
+| Corporation | Existing inspection only | Corporation growth/production/sales automation |
+| BitNode/Source-File | Read-only missing unlock suggestions | Automated strategy and safe transition |
+| Infiltration | Read-only possible locations | Automated gameplay not implemented |
+| Recovery | Existing supervisor/backoff and journal | Real clean save, reset callback, interruption/recovery tests |
+| Dashboard/Console | Read-only progression/infiltration routes | Actual React UI and lifecycle testing |
+| Installer/Updater/Rollback | Prerelease refs accepted by new tools; consistent manifest | Real deployment/rollback and tool refresh verification |
+| CI/docs | Node CI workflow, draft contract, test plan/results, changelog | Contract approval, live evidence, license choice |

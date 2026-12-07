@@ -14,7 +14,7 @@ export function validateManifest(m) {
     return m;
 }
 export async function install(ns,{ref='main',check=false,setup=false}={}) {
-    if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$/.test(ref)) throw Error('Invalid ref');
+    if(!/^(?:main|[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?)$/.test(ref)) throw Error('Invalid ref');
     const tmp=`/BAF/install-${ns.pid}.txt`, base=`${BASE}/${ref}`;
     async function fetch(path) {
         if(ns.fileExists(tmp,'home')) ns.rm(tmp,'home');

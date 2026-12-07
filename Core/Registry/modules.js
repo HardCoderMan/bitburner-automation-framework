@@ -1,10 +1,10 @@
 // Pilot modules are opt-in until the legacy supervisor has been retired.
 export const MODULES = Object.freeze([
-  Object.freeze({id:'gang',script:'Manager/Gang/gang-manager.js',kind:'manual',enabled:false,requires:['gang']}),
+  Object.freeze({id:'gang',script:'Manager/Gang/gang-manager.js',kind:'periodic',intervalMs:60000,args:['--recruit'],enabled:false,requires:['gang']}),
   Object.freeze({id:'corporation',script:'Manager/Corporation/corporation-manager.js',kind:'manual',enabled:false,requires:['corporation']}),
-  Object.freeze({id:'bladeburner',script:'Manager/Bladeburner/bladeburner-manager.js',kind:'manual',enabled:false,requires:['bladeburner']}),
-  Object.freeze({id:'sleeve',script:'Manager/Sleeve/sleeve-manager.js',kind:'manual',enabled:false,requires:['sleeve']}),
-  Object.freeze({id:'stanek',script:'Manager/Stanek/stanek-manager.js',kind:'manual',enabled:false,requires:['stanek']}),
+  Object.freeze({id:'bladeburner',script:'Manager/Bladeburner/bladeburner-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['bladeburner']}),
+  Object.freeze({id:'sleeve',script:'Manager/Sleeve/sleeve-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['sleeve']}),
+  Object.freeze({id:'stanek',script:'Manager/Stanek/stanek-manager.js',kind:'periodic',intervalMs:300000,args:['--charge'],enabled:false,requires:['stanek']}),
 
   Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:300000,enabled:false}),
   Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'service',enabled:false}),
@@ -20,7 +20,7 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'backdoor',script:'Manager/Backdoor/backdoor-manager.js',kind:'periodic',intervalMs:300000,args:['--apply','--scheduled'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'darknet',script:'Manager/Darknet/darknet-manager.js',kind:'manual',enabled:false,requires:['darknet']}),
   Object.freeze({id:'ipvgo',script:'Manager/IPvGO/ipvgo-manager.js',kind:'manual',enabled:false,requires:['ipvgo']}),
-  Object.freeze({id:'faction',script:'Manager/Faction/faction-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
+  Object.freeze({id:'faction',script:'Manager/Faction/faction-manager.js',kind:'periodic',intervalMs:300000,args:['--auto'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'aug-purchase',script:'Manager/Augmentation/purchase-manager.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'augmentation',script:'Manager/Augmentation/augmentation-manager.js',kind:'manual',enabled:false}),
   Object.freeze({id:'rep-booster',script:'Booster/Rep/rep-booster.js',kind:'manual',enabled:false}),

@@ -1,0 +1,18 @@
+# Test results — beta.1 integration candidate
+
+Date: 2026-12-07. Runtime: Node.js 22.16.0, local container. No Bitburner runtime or GitHub publication available in this test environment.
+
+| Check | Result |
+|---|---|
+| Original 0.12.1-dev Node suite | 202/202 pass |
+| Candidate Node suite | 213/213 pass |
+| JS/MJS syntax checks | Pass |
+| Manifest version and checksum test | Pass |
+| GitHub CI actual run | Not executed (workflow supplied) |
+| Bitburner 3.0.1 runtime/RAM/API | Not executed |
+| Existing save deployment and rollback | Not executed |
+| 8 GB clean save and unlocked-node matrix | Not executed |
+
+11 added tests cover weighted quota, opt-in progression, faction selection, source file guidance, cache selection, BN6 access, console routes and release checksums. One existing test was deliberately changed to assert new periodic module kinds while retaining default disabled state. An intermediate test failure (capability guard order) was corrected. These tests do not prove fully autonomous gameplay or income gains. The prior full contract was not available verbatim; see contract draft and roadmap.
+
+API references consulted: official Bitburner dev documentation for Darknet, Infiltration, Singularity and v3 API. Exact target build documentation could not be retrieved; validate signatures and RAM in game.

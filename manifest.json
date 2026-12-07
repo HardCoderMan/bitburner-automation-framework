@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.12.1-dev",
+  "version": "1.0.0-beta.1",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -32,19 +32,19 @@
     },
     {
       "path": "Core/Capabilities/advanced-access.js",
-      "checksum": "c24236ef"
+      "checksum": "f3e59f0a"
     },
     {
       "path": "Core/Capabilities/capabilities.js",
-      "checksum": "5c5a1c4e"
+      "checksum": "3710703a"
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "45734329"
+      "checksum": "01b3a115"
     },
     {
       "path": "Core/Commands/routes.js",
-      "checksum": "9dbda663"
+      "checksum": "67afb1e1"
     },
     {
       "path": "Core/Config/config.js",
@@ -88,7 +88,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "c6ff7818"
+      "checksum": "6b2d8ef4"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -96,11 +96,11 @@
     },
     {
       "path": "Core/Resources/batch-budget.js",
-      "checksum": "bf11249e"
+      "checksum": "caa2cc2f"
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "080ad192"
+      "checksum": "fc1565c4"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "7269dd16"
+      "checksum": "84bd0df5"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -140,7 +140,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "15e1b4ac"
+      "checksum": "f93fb00e"
     },
     {
       "path": "Core/UI/control.js",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "cd408a96"
+      "checksum": "ff40a4fe"
     },
     {
       "path": "Core/UI/theme.js",
@@ -172,7 +172,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "f79f15e4"
+      "checksum": "ecd4c0d5"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "62d4ee71"
+      "checksum": "06de30a2"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -212,23 +212,23 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "ede651bb"
+      "checksum": "fb157f82"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "1e68c102"
+      "checksum": "5668b4ca"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "be6b4b84"
+      "checksum": "b5e2b32b"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "1407d00e"
+      "checksum": "10b7aaff"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "89197268"
+      "checksum": "da00ce51"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
@@ -255,6 +255,10 @@
       "checksum": "a585c4c0"
     },
     {
+      "path": "Manager/Infiltration/infiltration-manager.js",
+      "checksum": "e1e6514a"
+    },
+    {
       "path": "Manager/IPvGO/ipvgo-manager.js",
       "checksum": "bb647154"
     },
@@ -271,6 +275,10 @@
       "checksum": "4cc4da3c"
     },
     {
+      "path": "Manager/Progression/progression.js",
+      "checksum": "929afd90"
+    },
+    {
       "path": "Manager/Root/root-manager.js",
       "checksum": "2ff2deaf"
     },
@@ -280,11 +288,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "7dc1e35a"
+      "checksum": "46d93ca1"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "eb06dc42"
+      "checksum": "2372a587"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
@@ -314,7 +322,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "f24c65d1"
+      "checksum": "d5d67fb3"
     },
     {
       "path": "Tools/Rollback/rollback.js",

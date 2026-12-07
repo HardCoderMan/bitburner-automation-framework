@@ -10,7 +10,7 @@ import {capabilityInfo} from './control.js';
 export const parseShell=parseConsole;
 const local=['version','status','health','performance','modules','capabilities'];
 const quick=['status','health','performance','modules','capabilities','dashboard'];
-const help='version · status · health · performance · modules · capabilities · programs · backdoor · darknet · ipvgo · update --check · rollback --list · dashboard · clear · exit';
+const help='version · status · health · performance · modules · capabilities · programs · backdoor · darknet · ipvgo · progression · infiltration · update --check · rollback --list · dashboard · clear · exit';
 const norm=s=>s.replace(/^\//,'');
 function Shell({bridge}){
  const h=React.createElement,[line,setLine]=React.useState(''),[rows,setRows]=React.useState([{kind:'info',message:'BAF control console ready. Type help.'}]);

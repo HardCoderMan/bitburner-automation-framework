@@ -1,0 +1,2 @@
+import {createLogger} from '../../Core/Logger/logger.js';
+export async function main(ns){const log=createLogger(ns,'INFILTRATION',{output:'terminal'});if(ns.args.length&&!(ns.args.length===1&&ns.args[0]==='--check'))return log.warn('Usage: baf infiltration [--check]');try{const rows=ns.infiltration.getPossibleLocations();for(const r of rows)log.info(`${r.name} · ${r.city}`);log.info(`${rows.length} possible locations; minigames remain manual`);}catch(e){log.warn(`Infiltration API unavailable: ${String(e)}`);}}

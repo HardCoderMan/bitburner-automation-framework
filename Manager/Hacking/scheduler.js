@@ -43,12 +43,14 @@ export async function main(ns) {
     function getTargets() {
         const level = ns.getHackingLevel();
 
-        return TARGET_POOL.filter(host =>
+        const eligible = TARGET_POOL.filter(host =>
             ns.serverExists(host) &&
             ns.hasRootAccess(host) &&
             ns.getServerRequiredHackingLevel(host) <= level &&
             ns.getServerMaxMoney(host) > 0
         );
+        if(eligible.length)return eligible;
+        return ["n00dles"].filter(host=>ns.serverExists(host)&&ns.hasRootAccess(host)&&ns.getServerRequiredHackingLevel(host)<=level&&ns.getServerMaxMoney(host)>0);
     }
 
     function getWorkers(servers, ramCost) {
