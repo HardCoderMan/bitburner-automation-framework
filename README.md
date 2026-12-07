@@ -151,3 +151,6 @@ TOR and darkweb program purchases now use the common cash reserve and optional s
 
 ### Updater reliability (next delivery)
 The separately distributed updater now uses a unique query for mutable main manifest requests and reports the version/ref even when no changes are found. Pinned commit updates remain preferred; payload checksum verification still rejects inconsistent branch downloads. Refresh the updater tool separately from a reviewed commit at the next consolidated deployment.
+
+### Unreleased — periodic recovery
+Failed periodic launch attempts now share persisted exponential backoff; successful launches clear their retry state and keep the normal schedule. This tracks launches, not task completion.

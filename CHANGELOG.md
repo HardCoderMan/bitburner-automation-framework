@@ -114,3 +114,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ### Unreleased — updater tool
 - Cache-bust mutable main manifest downloads and report version/ref when unchanged.
+
+### Unreleased — periodic recovery
+- Persist bounded retry backoff for failed periodic manager launches.
