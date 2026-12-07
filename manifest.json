@@ -60,7 +60,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "fe91b27a"
+      "checksum": "571471a8"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
