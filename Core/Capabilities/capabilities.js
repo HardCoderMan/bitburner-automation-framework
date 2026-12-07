@@ -1,3 +1,4 @@
+import {capabilityInfo} from '../UI/control.js';
 import { colorize } from '../Logger/colors.js';
 export const CAPABILITIES_VERSION = '1.2.0';
 // null means unknown, not denied. Never probe by performing a mutation.
@@ -45,7 +46,7 @@ export async function main(ns) {
     for (const [label, value, icon, color] of [['AVAILABLE',true,'✔','mutedGreen'],['LOCKED',false,'◷','mutedYellow'],['UNKNOWN',null,'?','mutedGray']]) {
         const keys = Object.keys(data.flags).filter(k=>data.flags[k]===value);
         ns.tprint(colorize(`${label} (${keys.length})`, color));
-        for (const key of keys) ns.tprint(colorize(`  ${icon} ${key}`,color));
+        for (const key of keys) ns.tprint(colorize(`  ${icon} ${key}${value!==true?' — '+(capabilityInfo[key]?.[1]??'verify API access'):''}`,color));
     }
     ns.tprint(colorize(`✔ Scan completed (${((Date.now()-started)/1000).toFixed(2)}s)`, 'mutedGreen'));
 }

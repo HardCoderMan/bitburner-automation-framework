@@ -1,3 +1,5 @@
+import {singularityAccess} from '../../Core/Capabilities/access.js';
+import {loadConfig} from '../../Core/Config/config.js';
 import {setLock,isLocked,readState,writeState} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 const LOCK='augmentation-stock-lock.txt',STOCK='Manager/Stock/stock-manager.js',traders=[STOCK,'stock-manager.js'];
@@ -6,12 +8,12 @@ function readLock(ns){try{return JSON.parse(ns.read(LOCK)||'null');}catch{return
 function activeLock(ns){if(isLocked(ns,'augmentation-lock'))return true;if(!ns.fileExists(LOCK,'home'))return false;const l=readLock(ns);return !l||!Number.isFinite(l.lastAugReset)||l.lastAugReset>=ns.getResetInfo().lastAugReset;}
 export function stockSnapshot(ns){
  try{
- if(!ns.stock.hasTixApiAccess())return {verified:ns.stock.hasWseAccount()===false,positions:[],orders:0};
+ if(!ns.stock.hasTixApiAccess())return {verified:ns.stock.hasWseAccount()===false,positions:[],orders:0,reason:'TIX unavailable; market account must be verified'};
  const positions=ns.stock.getSymbols().map(s=>{const [long,,short]=ns.stock.getPosition(s);if(![long,short].every(n=>Number.isFinite(n)&&n>=0))throw Error('Invalid position');return {s,long,short};}).filter(p=>p.long>0||p.short>0);
  // getOrders requires 4S? No assumption: refuse when the API cannot verify.
  const raw=ns.stock.getOrders();if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw instanceof Map||!Object.values(raw).every(Array.isArray))throw Error('Unknown orders');
  return {verified:true,positions,orders:Object.values(raw).reduce((n,a)=>n+a.length,0)};
- }catch{return {verified:false,positions:[],orders:0};}
+ }catch(e){return {verified:false,positions:[],orders:0,reason:String(e)};}
 }
 export async function prepareForReset(ns){
  const fail=message=>{ns.tprint('BLOCKED: '+message);return false;};
@@ -42,7 +44,7 @@ export async function main(ns){
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&[norm(ns.getScriptName()),'Manager/Augmentation/reset-manager.js'].includes(norm(p.filename))))return ns.tprint('BLOCKED: Another augmentation operation running');
  if(ns.args.length>1||!['--status','--prepare','--cancel'].includes(mode))return ns.tprint('Usage: --status | --prepare | --cancel | baf augmentation --install --yes');
  try{
- if(mode==='--status'){const stock=stockSnapshot(ns);ns.tprint(`AUGMENTATION | Lock: ${activeLock(ns)?'ACTIVE':'OFF'} | Cash: $${ns.format.number(ns.getServerMoneyAvailable('home'))}`);ns.tprint(stock.verified?`Open positions: ${stock.positions.length}; orders: ${stock.orders}`:'Stock state cannot be verified');return;}
+ if(mode==='--status'){const stock=stockSnapshot(ns);ns.tprint(`AUGMENTATION | Lock: ${activeLock(ns)?'ACTIVE':'OFF'} | Cash: $${ns.format.number(ns.getServerMoneyAvailable('home'))}`);const access=singularityAccess(ns),profile=readState(ns,'system-profile');const config=loadConfig(ns).automation;ns.tprint(`Singularity API: ${access===true?'AVAILABLE':access===false?'LOCKED':'UNKNOWN'}`);if(access!==true)ns.tprint('WARNING: Pending augmentations cannot be verified; automatic installation requires BitNode 4 or Source-File 4. Manual installation is available.');for(const [id,key] of [['aug-purchase','autoPurchaseAugmentations'],['aug-reset','autoInstallAugmentations']])ns.tprint(`${id}: ${profile.data?.enabled?.[id]&&config[key]?'ENABLED':'DISABLED'}${access!==true?' (API unavailable)':''}`);ns.tprint(stock.verified?`Open positions: ${stock.positions.length}; orders: ${stock.orders}`:`WARNING: Stock state cannot be verified: ${stock.reason??'unknown'}; automatic reset blocked`);return;}
  if(mode==='--cancel'){const r=readState(ns,'augmentation-resume','bitnode');if(r.status==='active'&&r.data?.pending)await writeState(ns,'augmentation-resume',{...r.data,pending:false},'bitnode');if(ns.fileExists(LOCK,'home')&&!ns.rm(LOCK,'home'))return ns.tprint('ERROR: Lock could not be removed');await setLock(ns,'augmentation-lock',false,'cancelled');return ns.tprint('CANCELLED: Supervisor may resume trading');}
  if(await prepareForReset(ns))ns.tprint('Install manually when ready, or use baf augmentation --install --yes with Singularity.');
  }catch(e){ns.tprint('BLOCKED: '+String(e));}

@@ -35,3 +35,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Add stock/order-safe reset preparation, same-BitNode resume journal and post-reset callback. Existing profile does not enable the new periodic modules.
 - Correct performance diagnostics to reflect cloud process planning and actual parent quotas.
 - Add 12 Node regression tests and update the registry-count assertion.
+
+## 1.0.0-beta.6
+- Unified module status reasons across terminal, Dashboard and Shell; augmentation status exposes capability/profile/config and stock errors without weakening reset safety.
+- Add explicit bounded Darknet exploration for existing sessions and empty-password in-game puzzles, remote worker deployment, confirmed cache results and command RAM reservation.
+- Improve IPvGO group connection and threat scoring; block duplicate mutating managers. Seven new regression tests; two existing mocks extended.

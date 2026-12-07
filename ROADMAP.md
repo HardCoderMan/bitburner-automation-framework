@@ -47,3 +47,9 @@
 - Reset: explicit `--install --yes` or separately authorized scheduled threshold, verified stock/order state, reset lock, same-BitNode callback to restore profile. Live reset/RAM acceptance and optimal reset timing remain open; BitNode transitions remain manual. Existing profiles remain unchanged.
 - Performance diagnostics: corrected stale wave-budget wording, actual running parent quotas and observed process total. No change to the batch scheduler in this release.
 - Next: Darknet and IPvGO, then advanced progression managers. Global ROI/arbitration, complete automation strategy, real unlocked-node/fresh-save/rollback acceptance and license remain open.
+
+## Beta.6 — Darknet, IPvGO and diagnostics checkpoint
+- Darknet: explicit bounded remote exploration, confirmed cache collection, per-PID session handling and safe skip of unsupported puzzle models. Full password-model coverage, continuous discovery and mutation/recovery remain open.
+- IPvGO: group-connection and threat scoring, duplicate manager guard; measurable win rate and advanced strategy remain open.
+- Unified status explanations and augmentation diagnostics. No pending count when Singularity locked; stock failure is surfaced but not assumed safe. No profile change or automatic activation.
+- Proposed remaining delivery groups: advanced progression managers (Corporation/Gang/Bladeburner/Sleeve/Stanek); BitNode/Infiltration and remaining cross-module/resource/solver/booster gaps; release acceptance (clean profile, unlocked APIs, reset/rollback, performance and licensing). The number of actual releases depends on acceptance; not all contract gaps are closed.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.5",
+  "version": "1.0.0-beta.6",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -36,7 +36,7 @@
     },
     {
       "path": "Core/Capabilities/capabilities.js",
-      "checksum": "3710703a"
+      "checksum": "dbb073ad"
     },
     {
       "path": "Core/Commands/commands.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "f0ba6b17"
+      "checksum": "0de1df9f"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -140,7 +140,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "1d7e19cb"
+      "checksum": "14cd8312"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "f93fb00e"
+      "checksum": "7f4e4780"
     },
     {
       "path": "Core/UI/control.js",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "192c1307"
+      "checksum": "2e49ca13"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -180,7 +180,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "1fbf537e"
+      "checksum": "43feeae2"
     },
     {
       "path": "Core/UI/theme.js",
@@ -188,11 +188,11 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "3fadc191"
+      "checksum": "a16cbd5a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
-      "checksum": "66ed0d41"
+      "checksum": "0bee0cbe"
     },
     {
       "path": "Manager/Augmentation/augmentation-policy.js",
@@ -240,7 +240,7 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "fb157f82"
+      "checksum": "a9ce4461"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "6c98b27d"
+      "checksum": "0a423100"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -333,6 +333,10 @@
     {
       "path": "Worker/Batch/batch-worker.js",
       "checksum": "1a9a4474"
+    },
+    {
+      "path": "Worker/Darknet/explorer.js",
+      "checksum": "6e850b0a"
     },
     {
       "path": "Worker/Hacking/worker.js",

@@ -1,13 +1,15 @@
 import {createLogger} from '../../Core/Logger/logger.js';
-export function cacheFiles(files){return [...new Set(files.filter(f=>typeof f==='string'&&f.endsWith('.cache')))].sort();}
+import {cacheFiles,collectLocal,explore} from '../../Worker/Darknet/explorer.js';
+export {cacheFiles};
 export async function main(ns){
- const log=createLogger(ns,'DARKNET',{output:'terminal'}),mode=ns.args[0]??'--check';
- if(ns.args.length>1||!['--check','--collect'].includes(mode))return log.warn('Usage: baf darknet [--check|--collect]; run locally on a Darknet server to collect');
- try{if(!ns.fileExists('DarkscapeNavigator.exe','home'))return log.warn('DarkscapeNavigator.exe required');
+ const log=createLogger(ns,'DARKNET',{output:'terminal'}),mode=ns.args[0]??'--check',depth=Number(ns.args[1]??2);
+ if(!['--check','--collect','--explore'].includes(mode)||ns.args.length>(mode==='--explore'?2:1)||!Number.isSafeInteger(depth)||depth<0||depth>2)return log.warn('Usage: baf darknet [--check|--collect|--explore [depth 0-2]]; collect is local');
+ try{if(!ns.fileExists('DarkscapeNavigator.exe','home'))return log.warn('LOCKED: obtain DarkscapeNavigator.exe');
  const host=ns.getHostname(),neighbors=ns.dnet.probe();log.info(`Adjacent Darknet hosts from ${host}: ${neighbors.join(', ')||'none'}`);
- for(const target of neighbors){try{const d=ns.dnet.getServerDetails(target);log.info(`${target}: ${d.isOnline===false?'offline':'discovered'}, depth ${ns.dnet.getDepth(target)}`);}catch(e){log.warn(`${target}: details unavailable`);}}
+ for(const target of neighbors){try{const d=ns.dnet.getServerDetails(target);log.info(`${target}: ${d.isOnline===false?'offline':'discovered'}, depth ${d.depth??'unknown'}, model ${d.modelId??'unknown'}`);}catch(e){log.warn(`${target}: details unavailable`);}}
+ if(mode==='--explore'){if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');await explore(ns,{depth},s=>log.info(s));return log.info('Bounded exploration complete; unsupported puzzles remain manual');}
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;
- for(const file of files){try{await ns.dnet.openCache(file);log.info(`Cache request completed: ${file}`);}catch(e){log.warn(`${file}: ${String(e)}`);}}
+ await collectLocal(ns,host,s=>log.info(s));
  }catch(e){log.warn(`Darknet API unavailable: ${String(e)}`);}
 }

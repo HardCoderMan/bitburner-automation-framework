@@ -45,3 +45,7 @@ Release acceptance requires actual game evidence, not just Node mocks.
 3. Test purchases with missing prerequisites, duplicate faction offers, price increases, insufficient funds and NFG opt-in. Check both profile and config gates for scheduled purchase/reset.
 4. Test reset preparation with existing stock positions, pending orders, unavailable TIX and no WSE account. Orders/unknown state must block; no reset without explicit `--yes` or enabled config+profile+threshold.
 5. Only on the separate save, install queued augmentations with confirmation and verify the callback restores profile in the new augmentation epoch. Validate low RAM fallback, stale/cross-BitNode records, repeated callback, cancellation, and interrupted preparation. Restore original save afterward. Do not enable auto reset on production before these checks.
+
+## Beta.6 acceptance
+- `baf update`, `baf audit`, `baf health`, `baf status`, `baf augmentation --status`: ensure locked Singularity is explicit, stock error is actionable, and no reset/purchase occurs. Compare status reasons with Dashboard/Shell.
+- `baf darknet --check`, `baf ipvgo --check`: read-only. On a disposable save, explicitly run `baf darknet --explore 1` (may consume caches and karma); verify worker launch, timeout and unsupported model reporting. Test IPvGO `--play 10` on a disposable board and duplicate manager guard; measure wins separately.
