@@ -2,7 +2,7 @@ import { DEFAULTS, CONFIG_VERSION } from './defaults.js';
 export const CONFIG_PATH = '/BAF/State/config.txt';
 const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 const plain = o => o !== null && typeof o === 'object' && !Array.isArray(o) && (Object.getPrototypeOf(o) === Object.prototype || Object.getPrototypeOf(o) === null);
-const enums = { 'logger.level': ['DEBUG','INFO','SUCCESS','WARNING','ERROR'], 'logger.output': ['log','terminal','both'] };
+const enums = { 'logger.level': ['DEBUG','INFO','SUCCESS','WARNING','ERROR'], 'logger.output': ['log','terminal','both'], 'automation.cityFactionGroup': ['none','west','east','volhaven'] };
 function merge(base, patch, path = '') {
   if (!plain(patch)) throw new Error(`Expected object: ${path || 'config'}`);
   for (const key of Object.keys(patch)) if (!own(base,key)) throw new Error(`Unknown setting: ${path}${key}`);
@@ -23,9 +23,10 @@ function merge(base, patch, path = '') {
 export function resolveConfig(overrides = {}) {
   const c = merge(DEFAULTS,overrides);
   if (c.version !== CONFIG_VERSION) throw new Error('Unsupported config version');
-  for (const n of [c.resources.cashReserveFraction,c.stock.capitalFraction]) if (n > 1) throw new Error('Fraction must be between 0 and 1');
+  for (const n of [c.resources.cashReserveFraction,c.stock.capitalFraction,c.automation.augmentationBudgetFraction]) if (n > 1) throw new Error('Fraction must be between 0 and 1');
   for (const n of [c.supervisor.intervalMs,c.supervisor.rootIntervalMs,c.booster.trialMs]) if (!Number.isSafeInteger(n) || n < 1000) throw new Error('Interval must be an integer >= 1000 ms');
   if (!Number.isSafeInteger(c.batch.processBudget) || c.batch.processBudget < 100 || c.batch.processBudget > 12800) throw new Error('Batch process budget must be an integer from 100 to 12800');
+  for (const n of [c.automation.augmentationMaxPurchases,c.automation.augmentationResetMinimum]) if (!Number.isSafeInteger(n)||n<1||n>50) throw new Error('Augmentation limits must be integers from 1 to 50');
   if (c.booster.minGainPercent > 100) throw new Error('Invalid booster threshold');
   return c;
 }

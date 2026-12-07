@@ -1,89 +1,49 @@
-import {setLock,isLocked} from '../../Core/State/state.js';
-/** Bitburner 3.x | Augmentation Manager v1 | safe manual reset preparation. @param {NS} ns */
-export async function main(ns) {
-    const LOCK = "augmentation-stock-lock.txt";
-    const STOCK = "Manager/Stock/stock-manager.js";
-    const traders = [STOCK,"stock-manager.js"];
-    const mode = String(ns.args[0] ?? "--status").replace("--check","--status");
-    ns.disableLog("ALL");
-    if (ns.getHostname() !== "home") { ns.tprint("ERROR: Run on home"); return; }
-    if (ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) {
-        ns.tprint("BLOCKED: Another augmentation manager is running"); return;
-    }
-    if (!["--status", "--prepare", "--cancel"].includes(mode)) {
-        ns.tprint("Usage: --status | --prepare | --cancel"); return;
-    }
-    const epoch = ns.getResetInfo().lastAugReset;
-    function readLock() {
-        try { return JSON.parse(ns.read(LOCK) || "null"); } catch { return null; }
-    }
-    function activeLock() {
-        if (isLocked(ns,"augmentation-lock")) return true;
-        if (!ns.fileExists(LOCK,"home")) return false;
-        const l = readLock();
-        return !l || !Number.isFinite(l.lastAugReset) || l.lastAugReset >= epoch;
-    }
-    if (mode === "--cancel") {
-        if (ns.fileExists(LOCK,"home") && !ns.rm(LOCK,"home")) {
-            ns.tprint("ERROR: Lock could not be removed"); return;
-        }
-        await setLock(ns,"augmentation-lock",false,"cancelled");
-        ns.tprint("CANCELLED: Trading unlocked. Restart stock-manager.js in live mode if not running.");
-        return;
-    }
-    function positions() {
-        return ns.stock.getSymbols().map(s => {
-            const [long,,short] = ns.stock.getPosition(s);
-            return {s,long,short};
-        }).filter(p => p.long > 0 || p.short > 0);
-    }
-    if (mode === "--status") {
-        ns.tprint(`AUGMENTATION | Lock: ${activeLock()?"ACTIVE":"OFF"} | Cash: $${ns.format.number(ns.getServerMoneyAvailable("home"))}`);
-        if (!ns.stock.hasTixApiAccess()) { ns.tprint("TIX unavailable: positions cannot be verified"); return; }
-        const open = positions();
-        ns.tprint(`Open positions: ${open.length}`);
-        for (const p of open) ns.tprint(`${p.s} | Long ${p.long} | Short ${p.short}`);
-        return;
-    }
-    // Verify the installed source understands the persistent lock before selling.
-    if (traders.some(path=>ns.fileExists(path,"home") && !ns.read(path).includes("augmentation-stock-lock.txt")) || !ns.fileExists(STOCK,"home")) {
-        ns.tprint("BLOCKED: Install Stock Manager v2.2 first"); return;
-    }
-    if (!ns.stock.hasTixApiAccess()) { ns.tprint("BLOCKED: TIX required to verify liquidation"); return; }
-    await setLock(ns,"augmentation-lock",true,"liquidation");
-    await ns.write(LOCK, JSON.stringify({lastAugReset:epoch, phase:"preparing", started:Date.now()}), "w");
-    if (!activeLock() || !ns.fileExists(LOCK,"home") || readLock()?.lastAugReset!==epoch) { ns.tprint("BLOCKED: Could not verify lock"); return; }
-    // All instances of the known stock manager on home, regardless of arguments.
-    for (const p of ns.ps("home")) if (traders.includes(p.filename.replace(/^\//,""))) ns.kill(p.pid);
-    await ns.sleep(100);
-    try {
-        for (let attempt=0; attempt<3; attempt++) {
-            const open = positions();
-            if (!open.length) break;
-            for (const p of open) {
-                if (p.long>0) {
-                    const price=ns.stock.sellStock(p.s,p.long);
-                    ns.tprint(`${price>0?"SOLD":"FAILED"} LONG ${p.s} | ${p.long}`);
-                }
-                if (p.short>0) {
-                    const price=ns.stock.sellShort(p.s,p.short);
-                    ns.tprint(`${price>0?"CLOSED":"FAILED"} SHORT ${p.s} | ${p.short}`);
-                }
-            }
-            if (positions().length) await ns.sleep(500);
-        }
-        const remaining=positions();
-        if (remaining.length) {
-            ns.tprint("BLOCKED: Positions remain: "+remaining.map(p=>p.s).join(", "));
-            ns.tprint("Do NOT install augmentations. Lock remains active; retry --prepare."); return;
-        }
-        await ns.write(LOCK,JSON.stringify({lastAugReset:epoch,phase:"ready",verified:Date.now()}),"w");
-        if (!activeLock() || positions().length) { ns.tprint("BLOCKED: Final verification failed"); return; }
-        ns.tprint("READY FOR AUGMENTATION | All positions closed | New manager purchases locked");
-        ns.tprint("Cash: $"+ns.format.number(ns.getServerMoneyAvailable("home")));
-        ns.tprint("Install purchased augmentations manually when ready. Do not buy stocks manually or claim stock caches before reset.");
-    } catch(e) {
-        ns.tprint("BLOCKED: Liquidation error: "+String(e));
-        ns.tprint("Do NOT install augmentations. Lock remains active.");
-    }
+import {setLock,isLocked,readState,writeState} from '../../Core/State/state.js';
+import {fullSession} from '../../Core/Resources/engine.js';
+const LOCK='augmentation-stock-lock.txt',STOCK='Manager/Stock/stock-manager.js',traders=[STOCK,'stock-manager.js'];
+const norm=p=>p.replace(/^\//,'');
+function readLock(ns){try{return JSON.parse(ns.read(LOCK)||'null');}catch{return null;}}
+function activeLock(ns){if(isLocked(ns,'augmentation-lock'))return true;if(!ns.fileExists(LOCK,'home'))return false;const l=readLock(ns);return !l||!Number.isFinite(l.lastAugReset)||l.lastAugReset>=ns.getResetInfo().lastAugReset;}
+export function stockSnapshot(ns){
+ try{
+ if(!ns.stock.hasTixApiAccess())return {verified:ns.stock.hasWseAccount()===false,positions:[],orders:0};
+ const positions=ns.stock.getSymbols().map(s=>{const [long,,short]=ns.stock.getPosition(s);if(![long,short].every(n=>Number.isFinite(n)&&n>=0))throw Error('Invalid position');return {s,long,short};}).filter(p=>p.long>0||p.short>0);
+ // getOrders requires 4S? No assumption: refuse when the API cannot verify.
+ const raw=ns.stock.getOrders();if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw instanceof Map||!Object.values(raw).every(Array.isArray))throw Error('Unknown orders');
+ return {verified:true,positions,orders:Object.values(raw).reduce((n,a)=>n+a.length,0)};
+ }catch{return {verified:false,positions:[],orders:0};}
+}
+export async function prepareForReset(ns){
+ const fail=message=>{ns.tprint('BLOCKED: '+message);return false;};
+ if(fullSession(ns)||['rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return fail('Booster safety lock active');
+ const epoch=ns.getResetInfo().lastAugReset;
+ if(traders.some(path=>ns.fileExists(path,'home')&&!ns.read(path).includes(LOCK))||!ns.fileExists(STOCK,'home'))return fail('Install compatible Stock Manager first');
+ const first=stockSnapshot(ns);if(!first.verified||first.orders)return fail('Stock state unknown or open orders exist; cancel orders manually first');
+ await setLock(ns,'augmentation-lock',true,'liquidation');
+ await ns.write(LOCK,JSON.stringify({lastAugReset:epoch,phase:'preparing',started:Date.now()}),'w');
+ if(!activeLock(ns)||readLock(ns)?.lastAugReset!==epoch)return fail('Could not verify lock');
+ for(const p of ns.ps('home'))if(traders.includes(norm(p.filename))&&!ns.kill(p.pid))return fail('Cannot stop stock manager');
+ await ns.sleep(100);
+ try{
+ for(let i=0;i<3;i++){
+ const open=stockSnapshot(ns);if(!open.verified||open.orders)return fail('Stock state changed or unverified');if(!open.positions.length)break;
+ for(const p of open.positions){if(p.long>0)ns.stock.sellStock(p.s,p.long);if(p.short>0)ns.stock.sellShort(p.s,p.short);}
+ await ns.sleep(500);
+ }
+ const final=stockSnapshot(ns);if(!final.verified||final.positions.length||final.orders)return fail('Liquidation incomplete; lock remains active');
+ await ns.write(LOCK,JSON.stringify({lastAugReset:epoch,phase:'ready',verified:Date.now()}),'w');
+ const verify=stockSnapshot(ns);if(!activeLock(ns)||readLock(ns)?.phase!=='ready'||!verify.verified||verify.positions.length||verify.orders)return fail('Final verification failed');
+ ns.tprint('READY FOR AUGMENTATION | Positions and orders clear | Manager purchases locked');return true;
+ }catch(e){return fail('Liquidation error: '+String(e)+'; lock remains active');}
+}
+export async function main(ns){
+ const mode=String(ns.args[0]??'--status').replace('--check','--status');
+ if(ns.getHostname()!=='home')return ns.tprint('ERROR: Run on home');
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&[norm(ns.getScriptName()),'Manager/Augmentation/reset-manager.js'].includes(norm(p.filename))))return ns.tprint('BLOCKED: Another augmentation operation running');
+ if(ns.args.length>1||!['--status','--prepare','--cancel'].includes(mode))return ns.tprint('Usage: --status | --prepare | --cancel | baf augmentation --install --yes');
+ try{
+ if(mode==='--status'){const stock=stockSnapshot(ns);ns.tprint(`AUGMENTATION | Lock: ${activeLock(ns)?'ACTIVE':'OFF'} | Cash: $${ns.format.number(ns.getServerMoneyAvailable('home'))}`);ns.tprint(stock.verified?`Open positions: ${stock.positions.length}; orders: ${stock.orders}`:'Stock state cannot be verified');return;}
+ if(mode==='--cancel'){const r=readState(ns,'augmentation-resume','bitnode');if(r.status==='active'&&r.data?.pending)await writeState(ns,'augmentation-resume',{...r.data,pending:false},'bitnode');if(ns.fileExists(LOCK,'home')&&!ns.rm(LOCK,'home'))return ns.tprint('ERROR: Lock could not be removed');await setLock(ns,'augmentation-lock',false,'cancelled');return ns.tprint('CANCELLED: Supervisor may resume trading');}
+ if(await prepareForReset(ns))ns.tprint('Install manually when ready, or use baf augmentation --install --yes with Singularity.');
+ }catch(e){ns.tprint('BLOCKED: '+String(e));}
 }

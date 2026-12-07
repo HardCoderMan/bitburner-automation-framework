@@ -1,8 +1,8 @@
 # Bitburner Automation Framework (BAF)
 
-**1.0.0-beta.1 — integration candidate; not a completed master contract.**
+**1.0.0-beta.5 — faction and augmentation checkpoint; not a completed master contract.**
 
-Modular automation for Bitburner 3.x. Target game build: 3.0.1 (3162fd2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
+Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
 ## Developer checks
 
@@ -40,7 +40,7 @@ After publication, download installer from the reviewed commit rather than a mov
 
 ## Progression controls
 
-`baf start` preserves the stored profile. Spending and live trading remain opt-in (`--invest`, `--live-stock`); `--advanced` enables scheduled programs/backdoors. New `--progression` enables the bounded periodic gang recruitment, Bladeburner recovery, sleeve recovery, Stanek charge and faction join/work tasks, subject to capabilities and RAM. Do not enable these on the initial smoke test. If BAF is already running, `baf stop` then `baf start --progression` explicitly enables this group while preserving other saved flags. This may change in-game membership, work and tasks; use only when desired. No automatic augmentation or BitNode reset is included.
+`baf start` preserves the stored profile. Spending and live trading remain opt-in (`--invest`, `--live-stock`); `--advanced` enables scheduled programs/backdoors. New `--progression` enables the bounded periodic gang recruitment, Bladeburner recovery, sleeve recovery, Stanek charge and faction join/work tasks, subject to capabilities and RAM. Do not enable these on the initial smoke test. If BAF is already running, `baf stop` then `baf start --progression` explicitly enables this group while preserving other saved flags. This may change in-game membership, work and tasks; use only when desired. Automatic augmentation reset is separately opt-in in beta.5; no automatic BitNode reset is included.
 
 Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`, `baf audit`, `baf capabilities`, `baf doctor`. Darknet cache collection is explicit and local to a Darknet host; it is not a password solver, network traversal or deployment system.
 
@@ -56,3 +56,13 @@ Existing profiles unchanged. Optional `batch.adaptiveQuotas: true` in `/BAF/Stat
 
 ### Beta.4 — core resource and spending checkpoint
 The cloud process plan counts parent processes and observed non-BAF cloud processes in the configured ceiling. Existing assignments may restart once after upgrading. Shared synchronous purchase guards protect the current reserve and safety locks for cloud, Hacknet (including hash investment), live stock, augmentation and home upgrades. Existing opt-in settings are unchanged. The ceiling is a snapshot, not a guarantee against external jobs launched later. `baf update` defaults to `main`; pinned refs remain optional. See ROADMAP.md for remaining work.
+
+### Beta.5 — faction and augmentation progression
+
+Existing saved profiles are not changed. `baf faction --check` reports invitations and a reachable reputation target. `--auto` joins non-city factions by default; city joining is opt-in via `automation.cityFactionGroup` (`none`, `west`, `east`, `volhaven`). Existing player work is preserved by default; `autoSwitchFactionWork` only allows switching matching previously recorded BAF faction work after its reachable targets are satisfied. It cannot distinguish a manual restart of exactly the same work. Donations are explicit and reserve-guarded. `baf aug-purchase --check` is read-only; `--apply N` explicitly buys up to N items (1–50), recalculating prices and prerequisites. The planner prioritizes expensive reachable dependency chains heuristically; The Red Pill remains manual.
+
+To schedule automatic purchases, both the saved profile (`baf stop`, then `baf start --augmentations`) and `automation.autoPurchaseAugmentations: true` are required. Automatic NFG purchases default off. Optional JSON config keys (merge into `/BAF/State/config.txt`, do not overwrite other settings): `augmentationBudgetFraction` (default 0.05 per pass), `augmentationMaxPurchases` (default 5), `augmentationResetMinimum` (default 10), `autoNeuroFlux`, `autoSwitchFactionWork`, `cityFactionGroup`.
+
+`baf augmentation --status` is read-only, `--prepare` acquires safety locks and liquidates positions; outstanding stock orders or unknown stock access block preparation. `--cancel` clears the lock and disarms any pending resume record. **Do not test a reset on a valuable save without an export.** `baf augmentation --install --yes` requires Singularity and a managed profile, performs preparation, persists a same-BitNode profile recovery record and requests installation with a home callback. Automatic installation additionally requires `baf start --auto-reset` and `automation.autoInstallAugmentations: true`; it is disabled by default. Reset and resume have mock coverage but no live reset acceptance yet. Recovery can be deferred by insufficient RAM; the saved profile is restored and `baf start` can resume later. `--install` without `--yes` cannot reset. Disable auto reset in config before retrying or cancelling a failed reset if you do not intend another attempt. No automatic BitNode transition.
+
+The performance analyzer reports the actual configured cloud process ceiling and observed parent wave quotas instead of the old equal-share estimate.

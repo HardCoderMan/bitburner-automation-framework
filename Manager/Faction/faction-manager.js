@@ -1,26 +1,42 @@
 import {createLogger} from '../../Core/Logger/logger.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
-export const CITY_FACTIONS = new Set(['Sector-12','Aevum','Volhaven','Chongqing','New Tokyo','Ishima']);
+import {loadConfig} from '../../Core/Config/config.js';
+import {cashCapacity} from '../../Core/Resources/resources.js';
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
+import {isLocked,readState,writeState} from '../../Core/State/state.js';
+import {fullSession} from '../../Core/Resources/engine.js';
+import {collectOffers,factionTargets} from '../Augmentation/augmentation-policy.js';
+export const CITY_GROUPS={west:['Sector-12','Aevum'],east:['Chongqing','New Tokyo','Ishima'],volhaven:['Volhaven']};
+export const CITY_FACTIONS=new Set(Object.values(CITY_GROUPS).flat());
 export function selectFaction(rows){return rows.filter(r=>Number.isFinite(r.deficit)&&r.deficit>0).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;}
+export function joinCandidates(invites,members,group='none'){const allowed=CITY_GROUPS[group]??[];const conflict=members.some(f=>CITY_FACTIONS.has(f)&&!allowed.includes(f));return [...new Set(invites)].filter(f=>!members.includes(f)&&(!CITY_FACTIONS.has(f)||(!conflict&&allowed.includes(f))));}
+export function workTypes(s,faction){try{const types=s.getFactionWorkTypes(faction);if(Array.isArray(types))return ['hacking','field','security'].filter(k=>types.some(t=>String(t).toLowerCase()===k));}catch{}return ['hacking','field','security'];}
+export function ownsWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
+function startWork(s,faction){for(const kind of workTypes(s,faction)){try{if(s.workForFaction(faction,kind,false))return kind;}catch{}}return null;}
 export async function main(ns){
-
- const log=createLogger(ns,'FACTION',{output:'terminal'}), [mode='--check',target,amount]=ns.args;
- if(singularityAccess(ns)!==true)return log.warn('Singularity LOCKED or unknown');
- if(ns.ps(ns.getHostname()).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return;
+ const log=createLogger(ns,'FACTION',{output:'terminal'}),[mode='--check',target,amount]=ns.args;
+ if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return;
  if(!['--check','--join','--work','--donate','--auto'].includes(mode)||ns.args.length>(mode==='--donate'?3:['--check','--auto'].includes(mode)?1:2))return log.warn('Usage: --check | --join FACTION | --work FACTION | --donate FACTION AMOUNT | --auto');
- try{const s=ns.singularity, invites=s.checkFactionInvitations(), factions=ns.getPlayer().factions;
- if(mode==='--check'){log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);return;}
+ try{const s=ns.singularity,invites=s.checkFactionInvitations(),factions=ns.getPlayer().factions,cfg=loadConfig(ns);
+ if(mode==='--check'){log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);const targets=factionTargets(collectOffers(s,factions),s.getOwnedAugmentations(true));const best=selectFaction(targets);if(best)log.info(`Next reachable rep target: ${best.name} @ ${best.faction} (${best.deficit.toFixed(2)} rep)`);return;}
+ if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
  if(mode==='--auto'){
-   for(const f of invites.filter(f=>!CITY_FACTIONS.has(f)))if(s.joinFaction(f))log.success(`Joined ${f}`);
-   if(s.getCurrentWork())return log.info('Existing work preserved');
-   const owned=new Set(s.getOwnedAugmentations(true)),rows=[];
-   for(const faction of ns.getPlayer().factions){const rep=s.getFactionRep(faction);for(const name of s.getAugmentationsFromFaction(faction)){if(name==='NeuroFlux Governor'||owned.has(name))continue;rows.push({faction,deficit:s.getAugmentationRepReq(name)-rep});}}
-   const best=selectFaction(rows);if(!best)return log.info('No unmet faction reputation target');
-   for(const kind of ['hacking','field','security']){try{if(s.workForFaction(best.faction,kind,false))return log.success(`Working for ${best.faction}: ${kind}`);}catch{}}return log.warn('No supported work type accepted');
+   for(const f of joinCandidates(invites,factions,cfg.automation.cityFactionGroup))if(s.checkFactionInvitations().includes(f)&&s.joinFaction(f))log.success(`Joined ${f}`);
+   const current=s.getCurrentWork(),record=readState(ns,'faction-work');
+   if(current&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(current,record)))return log.info('Existing work preserved');
+   if(['unknown','invalid'].includes(record.status))return log.warn('Faction work tracking unavailable');
+   const owned=s.getOwnedAugmentations(true),rows=collectOffers(s,ns.getPlayer().factions);
+   const available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available;
+   const targets=factionTargets(rows,owned),affordable=targets.filter(r=>r.price<=available),best=selectFaction(affordable.length?affordable:targets);
+   if(current&&targets.some(r=>r.faction===current.factionName))return log.info('Existing managed faction still has unmet reputation targets');
+   if(!best)return log.info('No reachable unmet faction reputation target');
+   const kind=startWork(s,best.faction);if(kind){await writeState(ns,'faction-work',{faction:best.faction,kind});return log.success(`Working for ${best.faction}: ${kind} (${best.name})`);}
+   return log.warn('No supported work type accepted');
  }
  if(mode==='--join'){if(!invites.includes(target))return log.warn('No matching invitation');return log.info(s.joinFaction(target)?`Joined ${target}`:'Join rejected');}
  if(!factions.includes(target))return log.warn('Faction membership required');
- if(mode==='--work'){if(s.getCurrentWork())return log.warn('Existing player work preserved; stop it manually first');return log.info(s.workForFaction(target,'hacking',false)?`Working for ${target}`:'Hacking work rejected');}
- const n=Number(amount);if(!Number.isFinite(n)||n<=0||n>ns.getServerMoneyAvailable('home')*.05)return log.warn('Donation must be positive and at most 5% of current cash');if(s.getFactionFavor(target)<ns.getFavorToDonate())return log.warn('Insufficient favor');log.info(s.donateToFaction(target,n)?'Donation completed':'Donation rejected');
+ if(mode==='--work'){if(s.getCurrentWork())return log.warn('Existing player work preserved; stop it manually first');const kind=startWork(s,target);return log.info(kind?`Working for ${target}: ${kind}`:'Work rejected');}
+ const n=Number(amount),cash=ns.getServerMoneyAvailable('home');if(!Number.isFinite(n)||n<=0||n>cash*.05)return log.warn('Donation must be positive and at most 5% of current cash');if(s.getFactionFavor(target)<ns.getFavorToDonate())return log.warn('Insufficient favor');const result=purchaseWithinPolicy(ns,cfg,n,()=>s.donateToFaction(target,n));log.info(result.ok&&result.result?'Donation completed':`Donation rejected: ${result.reason??'API'}`);
  }catch(e){log.warn(String(e));}
 }

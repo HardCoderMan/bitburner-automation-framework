@@ -45,10 +45,11 @@ export {ROUTES};
 function dispatch(ns, log, command, args) {
     let path = ROUTES[command];
     if(ADVANCED.includes(command)&&advancedAccess(ns,command)!==true)return log.warn(`${command}: LOCKED or access unknown; see baf capabilities`);
-    if (['faction','aug-purchase'].includes(command)||command==='home-upgrade'||command==='programs'||(command==='backdoor'&&args.includes('--apply'))) {
+    if (['faction','aug-purchase'].includes(command)||command==='home-upgrade'||command==='programs'||(command==='augmentation'&&args[0]==='--install')||(command==='backdoor'&&args.includes('--apply'))) {
         const access=singularityAccess(ns);
         if(access!==true){log.warn(access===false?'Singularity LOCKED: BitNode 4 / Source-File 4 required':'Singularity access could not be verified');return;}
     }
+    if(command==='augmentation'&&args[0]==='--install')path='/Manager/Augmentation/reset-manager.js';
     if(command==='home-upgrade'){if(args.some(a=>!['--check','--apply','--cores'].includes(a))||(args.includes('--check')&&args.includes('--apply'))){log.warn('Usage: baf home-upgrade [--check|--apply] [--cores]');return;}path=args.includes('--cores')?'/Manager/Home/core-upgrade.js':'/Manager/Home/ram-upgrade.js';}
     if(command==='backdoor'&&!args.includes('--apply'))path='/Manager/Backdoor/backdoor-check.js';
     if(command==='network' && args.length) return log.warn('Usage: baf network');

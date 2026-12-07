@@ -3,5 +3,24 @@ import {cashCapacity} from '../../Core/Resources/resources.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
-export function eligible(rows,owned,budget){return rows.filter(r=>r.price<=budget&&r.rep>=r.required&&r.prereqs.every(p=>owned.includes(p))&&(r.name==='NeuroFlux Governor'||!owned.includes(r.name))).sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||b.price-a.price||a.name.localeCompare(b.name));}
-export async function main(ns){const log=createLogger(ns,'AUG-PURCHASE',{output:'terminal'}),[mode='--check',limit=1]=ns.args;if(singularityAccess(ns)!==true)return log.warn('Singularity LOCKED or unknown');if(!['--check','--apply'].includes(mode)||ns.args.length>2||!Number.isInteger(Number(limit))||Number(limit)<1||Number(limit)>50)return log.warn('Usage: --check | --apply [1-50 purchases]');try{const s=ns.singularity;const cfg=loadConfig(ns);let budget=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available*.05;for(let i=0;i<Number(limit);i++){const owned=s.getOwnedAugmentations(true),rows=[];for(const faction of ns.getPlayer().factions){const rep=s.getFactionRep(faction);for(const name of s.getAugmentationsFromFaction(faction)){if(name==='The Red Pill')continue;rows.push({faction,name,rep,required:s.getAugmentationRepReq(name),price:s.getAugmentationPrice(name),prereqs:s.getAugmentationPrereq(name)});}}const candidates=eligible(rows,owned,Math.min(budget,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available));if(mode==='--check'){for(const r of candidates)log.info(`${r.name} @ ${r.faction}: $${ns.format.number(r.price)}`);return log.info(`${candidates.length} eligible offers; no purchases`);}const r=candidates[0];if(!r)return log.info('No eligible purchase within remaining budget');const purchase=purchaseWithinPolicy(ns,cfg,r.price,()=>s.purchaseAugmentation(r.faction,r.name),{remaining:budget});if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);budget-=r.price;log.success(`Purchased ${r.name} from ${r.faction}`);} }catch(e){log.warn(String(e));}}
+import {collectOffers,eligible} from './augmentation-policy.js';
+export {eligible};
+export async function main(ns){
+ const log=createLogger(ns,'AUG-PURCHASE',{output:'terminal'}),[mode='--check',limit=1]=ns.args;
+ if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
+ if(!['--check','--apply','--auto'].includes(mode)||ns.args.length>2||!Number.isSafeInteger(Number(limit))||Number(limit)<1||Number(limit)>50||(mode==='--auto'&&ns.args.length!==1))return log.warn('Usage: --check | --apply [1-50 purchases]');
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Purchase manager already running');
+ try{const s=ns.singularity,cfg=loadConfig(ns),policy=cfg.automation;let budget=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available*policy.augmentationBudgetFraction;
+ if(mode==='--auto'&&!policy.autoPurchaseAugmentations)return;
+ const max=mode==='--auto'?policy.augmentationMaxPurchases:Number(limit);
+ for(let i=0;i<max;i++){
+ const owned=s.getOwnedAugmentations(true),rows=collectOffers(s,ns.getPlayer().factions);
+ const candidates=eligible(rows,owned,Math.min(budget,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),{allowNeuroFlux:mode!=='--auto'||policy.autoNeuroFlux});
+ if(mode==='--check'){for(const r of candidates)log.info(`${r.name} @ ${r.faction}: $${ns.format.number(r.price)}`);return log.info(`${candidates.length} eligible unique offers; no purchases`);}
+ const r=candidates[0];if(!r)return log.info('No eligible purchase within remaining budget');
+ const purchase=purchaseWithinPolicy(ns,cfg,r.price,()=>s.purchaseAugmentation(r.faction,r.name),{remaining:budget});
+ if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);
+ budget-=r.price;log.success(`Purchased ${r.name} from ${r.faction}`);
+ }
+ }catch(e){log.warn(String(e));}
+}

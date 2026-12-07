@@ -38,3 +38,10 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - Existing profile: `baf update --check`, `baf update`, `baf version`, `baf audit`, `baf health`, `baf status`, `baf performance`. Verify managed services resume; batch worker protocol changes from 13 to 14, allowing one reassignment cycle.
 - Compare planned and actual cloud process counts after workers settle; verify external scripts are preserved and that their presence reduces new allocations. Check normal-worker fallback on a clean profile without Formulas.exe.
 - Verify purchase reserve and lock behavior for opted-in investment managers; test live stock and augmentation/home upgrade only when authorized. Do not reset the save for this checkpoint.
+
+## Beta.5 live acceptance
+1. On the current BN1 save, deploy via `baf update`, then `baf version`, `baf audit`, `baf health`, `baf status`, `baf performance`, `baf augmentation --status`. Confirm the two new scheduled modules remain disabled and stock state is unchanged by status.
+2. On a separate exported test save with Singularity: verify `baf faction --check` and `baf aug-purchase --check` do not mutate state. Exercise city policy with competing invitations; default none must preserve city choice. Confirm existing non-BAF work survives an auto faction pass.
+3. Test purchases with missing prerequisites, duplicate faction offers, price increases, insufficient funds and NFG opt-in. Check both profile and config gates for scheduled purchase/reset.
+4. Test reset preparation with existing stock positions, pending orders, unavailable TIX and no WSE account. Orders/unknown state must block; no reset without explicit `--yes` or enabled config+profile+threshold.
+5. Only on the separate save, install queued augmentations with confirmation and verify the callback restores profile in the new augmentation epoch. Validate low RAM fallback, stale/cross-BitNode records, repeated callback, cancellation, and interrupted preparation. Restore original save afterward. Do not enable auto reset on production before these checks.

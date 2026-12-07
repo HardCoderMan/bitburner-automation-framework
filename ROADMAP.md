@@ -40,3 +40,10 @@
 - Shared immediate purchase guard checks fresh cash, remaining budget, configured reserves and reset/booster locks for cloud, Hacknet nodes/hash servers, live stock, augmentation purchases and home upgrades. Global ROI prioritization and other spending paths remain open.
 - Standard main-branch deployment requires no manual commit SHA in the game. Existing pinned-reference support remains available.
 - All other previously open contract requirements remain open. This is a deployable checkpoint, not a release candidate or complete contract implementation.
+
+## Beta.5 — faction and augmentation checkpoint
+- Faction: configurable mutually exclusive city group (default none), reachable prerequisite/reputation targets, supported work-type selection, opt-in switching of matching tracked work, donation reserve checks. Full invitation acquisition and optimal reputation/time scheduling remain open.
+- Augmentation: deduplicated faction offers, prerequisite-aware purchase priority, per-pass limits and explicit scheduled purchase opt-in. The Red Pill remains manual. Automatic purchase and NFG are off by default.
+- Reset: explicit `--install --yes` or separately authorized scheduled threshold, verified stock/order state, reset lock, same-BitNode callback to restore profile. Live reset/RAM acceptance and optimal reset timing remain open; BitNode transitions remain manual. Existing profiles remain unchanged.
+- Performance diagnostics: corrected stale wave-budget wording, actual running parent quotas and observed process total. No change to the batch scheduler in this release.
+- Next: Darknet and IPvGO, then advanced progression managers. Global ROI/arbitration, complete automation strategy, real unlocked-node/fresh-save/rollback acceptance and license remain open.

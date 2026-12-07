@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -12,7 +12,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "26fe4657"
+      "checksum": "843a2795"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -40,7 +40,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "01b3a115"
+      "checksum": "b064cd8b"
     },
     {
       "path": "Core/Commands/routes.js",
@@ -48,11 +48,11 @@
     },
     {
       "path": "Core/Config/config.js",
-      "checksum": "6931ef11"
+      "checksum": "45848a8d"
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "4f399bbb"
+      "checksum": "4cfe700b"
     },
     {
       "path": "Core/Diagnostics/health.js",
@@ -88,7 +88,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "6b2d8ef4"
+      "checksum": "ccd20fd4"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "fc1565c4"
+      "checksum": "f0ba6b17"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -140,7 +140,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "84bd0df5"
+      "checksum": "1d7e19cb"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -188,15 +188,27 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ff1041d4"
+      "checksum": "3fadc191"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
-      "checksum": "8414f8b8"
+      "checksum": "66ed0d41"
+    },
+    {
+      "path": "Manager/Augmentation/augmentation-policy.js",
+      "checksum": "1748d5cf"
     },
     {
       "path": "Manager/Augmentation/purchase-manager.js",
-      "checksum": "d3a81d3f"
+      "checksum": "f4cb98c5"
+    },
+    {
+      "path": "Manager/Augmentation/reset-manager.js",
+      "checksum": "30835201"
+    },
+    {
+      "path": "Manager/Augmentation/reset-resume.js",
+      "checksum": "fc14e312"
     },
     {
       "path": "Manager/Backdoor/backdoor-check.js",
@@ -232,7 +244,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "b2089611"
+      "checksum": "2edabc45"
     },
     {
       "path": "Manager/Gang/gang-manager.js",

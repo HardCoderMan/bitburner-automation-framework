@@ -28,3 +28,10 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Account for cloud parent and external processes in the batch process allocation; reject invalid quotas and skip infeasible hosts.
 - Share immediate reserve and safety-lock checks among cloud, Hacknet (including hash investment), stock, augmentation and home-upgrade purchases.
 - Document normal `baf update` without a manual SHA. Add seven resource and spending regression tests.
+
+## 1.0.0-beta.5
+- Add prerequisite-aware augmentation offer planning, explicit scheduled purchasing and separate reset authorization.
+- Add city-faction policies, reachable reputation targets, supported faction work and optional tracked-work switching; enforce cash reserve on donations.
+- Add stock/order-safe reset preparation, same-BitNode resume journal and post-reset callback. Existing profile does not enable the new periodic modules.
+- Correct performance diagnostics to reflect cloud process planning and actual parent quotas.
+- Add 12 Node regression tests and update the registry-count assertion.
