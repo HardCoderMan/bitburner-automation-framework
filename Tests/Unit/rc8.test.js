@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyMarketPricing} from '../../Manager/Corporation/corporation-manager.js';
+test('market pricing requires research and completed products',()=>{const calls=[];const c={getCorporation:()=>({divisions:['A','B']}),hasResearched:n=>n==='A',getDivision:()=>({type:'x',cities:['C','D'],products:['P','Q']}),getIndustryData:()=>({producedMaterials:['M']}),hasWarehouse:(n,city)=>city==='C',getProduct:(n,c,p)=>({developmentProgress:p==='P'?100:80}),setMaterialMarketTA2:(...a)=>calls.push(a),setProductMarketTA2:(...a)=>calls.push(a)};assert.equal(applyMarketPricing(c,{info(){}}),2);assert.deepEqual(calls,[['A','C','M',true],['A','P',true]]);});
+test('market pricing isolates failed settings',()=>{const c={getCorporation:()=>({divisions:['A']}),hasResearched:()=>true,getDivision:()=>({type:'x',cities:['C'],products:[]}),getIndustryData:()=>({producedMaterials:['M','N']}),hasWarehouse:()=>true,setMaterialMarketTA2:(n,c,m)=>{if(m==='M')throw Error('unavailable');return true;}};assert.equal(applyMarketPricing(c,{info(){}}),1);});

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.7",
+  "version": "1.0.0-rc.8",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "681ba3a0"
+      "checksum": "bf384c4f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "aedfc5c3"
+      "checksum": "c4d7820b"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -264,7 +264,7 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "f88c50f4"
+      "checksum": "7bb00c9f"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -276,7 +276,7 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "2b79a0be"
+      "checksum": "969e6f01"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",

@@ -99,3 +99,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.7 — Darknet recovery checkpoint
 - Explicit continuous Darknet service with safety-gate checks, capped backoff and refreshed adjacency before worker launch. Existing default and bounded modes preserved. No new puzzle solvers or automatic startup.
+
+## 1.0.0-rc.8 — advanced strategy increment
+- Opt-in unsafe Gang warfare disengagement, Bladeburner Diplomacy and researched Corporation pricing. Existing defaults retained.
