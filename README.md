@@ -148,3 +148,6 @@ Validate the saved resume profile before reset and recheck the authorized queued
 
 ### RC.11 — spending coverage
 TOR and darkweb program purchases now use the common cash reserve and optional shared spending window; program prices are refreshed immediately before purchase. Existing explicit/scheduled authorization is unchanged. If `baf update` says up to date immediately after a merge, check `baf version` and use `baf update --ref FULL_REVIEWED_COMMIT_SHA` with the actual reviewed 40-character SHA. Raw branch cache can lag; this workaround is not an automatic cache fix.
+
+### Updater reliability (next delivery)
+The separately distributed updater now uses a unique query for mutable main manifest requests and reports the version/ref even when no changes are found. Pinned commit updates remain preferred; payload checksum verification still rejects inconsistent branch downloads. Refresh the updater tool separately from a reviewed commit at the next consolidated deployment.
