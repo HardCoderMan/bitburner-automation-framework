@@ -74,3 +74,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.5
 - Added automated regression cases for joint admission, unique targets, budget, threshold, invalid curves and unchanged input. Hosted CI must pass before merging; actual game throughput, cold fleet deployment and unlocked-feature acceptance remain pending. No new in-game measurements are claimed.
+
+## RC.6
+- Added marginal spending planner tests and a regression for falling surplus in an active shared budget window. Hosted CI and in-game acceptance must be checked separately. No live investment performance is claimed.

@@ -1,3 +1,4 @@
+import {planSpending} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {hashMode,hashCycle} from './hash-engine.js';
@@ -91,7 +92,17 @@ export async function main(ns) {
             }
             const currentCash = money();
             const available = Math.min(budget, Math.max(0, currentCash - cashCapacity(currentCash,config).reserve));
-            const best = options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi)).sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
+            // Preserve bootstrap/full-mode policy; use the common marginal planner for ordinary ROI choices.
+            const eligible=options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi));
+            let best;
+            if(nodes===0||full){
+                best=eligible.sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
+            }else if(roi>0){
+                const now=Date.now();
+                const offers=eligible.map((o,i)=>({id:String(i),module:'hacknet',cost:o.cost,gainPerSecond:o.gain,sampledAt:now}));
+                const plan=planSpending(offers,{cash:currentCash,reserve:cashCapacity(currentCash,config).reserve,budget:available,horizonSeconds:roi,now,maxActions:1});
+                if(plan.selected.length)best=eligible[Number(plan.selected[0].id)];
+            }
             if (!best) { reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
             const attempt=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {

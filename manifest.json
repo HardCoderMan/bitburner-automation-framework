@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -140,7 +140,7 @@
     },
     {
       "path": "Core/Resources/shared-spend.js",
-      "checksum": "d59ae096"
+      "checksum": "14e6d9ae"
     },
     {
       "path": "Core/Resources/spending-roi.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "883c5146"
+      "checksum": "455f970d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "7a17facc"
+      "checksum": "e9eba1bc"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",

@@ -127,3 +127,6 @@ MIT is selected. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [
 ## RC.5 joint ROI trial
 
 Existing profiles and default settings are unchanged. On a disposable save, follow [the live ROI guide](Docs/LIVE-ROI-RC4.md): set `batch.globalQuotas: true`, keep the same process budget, and explicitly run `baf restart`. Look for `Cold-start joint ROI plan selected` in batch manager logs; the candidate must show at least 5% modeled gain and fit the configured process ceiling. No live rebalancing is initiated. The estimated gain is not measured throughput. Disable the setting and restart to return to baseline.
+
+### RC.6 resource planning
+Ordinary money-mode Hacknet investments now use the common marginal cash ROI planner. First-node bootstrap, full mode and hash mode retain their existing policy. The shared spending port remains opt-in. Global cross-module priority execution remains future work.
