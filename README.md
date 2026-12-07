@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.9 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.10 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -142,3 +142,6 @@ Supervisor retry backoff is saved separately in `/BAF/State/supervisor-retries.t
 
 ## Remaining live acceptance
 Development and hosted CI are separate from gameplay acceptance. Complete clean 8 GB installation, actual rollback, augmentation reset/resume, unlocked advanced modules, sustained HWGW/ROI benchmarks, Darknet continuous exploration, IPvGO strategy and recovery/stability testing on disposable saves before a stable release. See [ROADMAP.md](ROADMAP.md) and [TEST-PLAN.md](TEST-PLAN.md). Each release candidate must keep README, version, manifest, changelog, roadmap and test results consistent.
+
+### RC.10 — reset readiness
+Validate the saved resume profile before reset and recheck the authorized queued augmentation threshold immediately before installation. `baf progression --check` remains read-only; BitNode transitions remain manual. No reset or spending policy is enabled by this update. Live reset and recovery tests remain deferred.

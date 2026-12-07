@@ -105,3 +105,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.9 — recovery and work coordination
 - Persist supervisor retry backoff, require continuous observed uptime to clear it, and guard cooperating Faction/Bladeburner work where APIs are accessible.
+
+## 1.0.0-rc.10 — reset readiness
+- Validate resume profile before preparation and revalidate queued augmentation authorization before reset. Add manual BitNode preflight advisory and regression tests.
