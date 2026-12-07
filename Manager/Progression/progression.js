@@ -28,5 +28,6 @@ export async function main(ns){
  const daemon=ns.serverExists('w0r1d_d43m0n')?ns.getServer('w0r1d_d43m0n'):null;
  const status=daemonReadiness(daemon,ns.getHackingLevel());(status.ready?log.info:log.warn)(status.reason);
  log.info('Read-only plan; no reset, transition or player work started.');
+ if(status.ready)log.info('Before transition: export save, verify destination BitNode and stop or reconcile active automation and stock positions. BAF does not invoke a BitNode reset.');
  }catch(e){log.warn(`Progression data unavailable: ${String(e)}`);}
 }

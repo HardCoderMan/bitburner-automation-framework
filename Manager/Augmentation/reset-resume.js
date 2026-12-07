@@ -1,6 +1,7 @@
 import {readState,writeState} from '../../Core/State/state.js';
 const SUP='Core/Supervisor/supervisor.js';
-export function resumeProfile(record,epoch){const d=record?.data;if(record?.status!=='active'||d?.pending!==true||!Number.isFinite(d.from)||!(epoch.lastAugReset>d.from)||!d.profile?.enabled||typeof d.profile.enabled!=='object'||Array.isArray(d.profile.enabled)||!Object.values(d.profile.enabled).every(v=>typeof v==='boolean')||!Array.isArray(d.profile.stockArgs))return null;return d.profile;}
+export function validResumeProfile(p){return !!p&&!!p.enabled&&typeof p.enabled==='object'&&!Array.isArray(p.enabled)&&Object.values(p.enabled).every(v=>typeof v==='boolean')&&Object.values(p.enabled).some(Boolean)&&Array.isArray(p.stockArgs)&&p.stockArgs.every(a=>typeof a==='string');}
+export function resumeProfile(record,epoch){const d=record?.data;if(record?.status!=='active'||d?.pending!==true||!Number.isFinite(d.from)||!(epoch.lastAugReset>d.from)||!validResumeProfile(d.profile))return null;return d.profile;}
 export async function main(ns){
  if(ns.getHostname()!=='home')return;
  try{const r=readState(ns,'augmentation-resume','bitnode'),p=resumeProfile(r,ns.getResetInfo());if(!p)return ns.tprint('BAF resume: no authorized post-reset profile');
