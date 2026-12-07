@@ -1,0 +1,2 @@
+# Darknet worker lifecycle
+New workers carry their immediate parent PID and check parent liveness, deadline and cancellation before further actions. Cache collection checks between items. Descendants cooperatively stop as their parent exits; an already pending API call cannot be cancelled by these checks. Old workers without the optional PID remain deadline-bound. Live game validation remains pending.
