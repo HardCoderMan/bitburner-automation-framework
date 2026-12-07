@@ -42,6 +42,8 @@ export function developProduct(c,log){
   const created=c.getDivision(name).products.includes(product);if(created)log.info(`Product development started: ${name}/${product}`);return created;
  }return false;
 }
+/** Enable automatic market pricing only on existing completed products/materials with researched Market-TA.II. */
+export function applyMarketPricing(c,log){let n=0;for(const name of c.getCorporation().divisions){if(!c.hasResearched(name,'Market-TA.II'))continue;const d=c.getDivision(name),industry=c.getIndustryData(d.type);for(const city of d.cities){if(!c.hasWarehouse(name,city))continue;for(const material of industry.producedMaterials??[]){try{if(c.setMaterialMarketTA2(name,city,material,true)!==false)n++;}catch{}}}for(const product of d.products??[]){const city=d.cities.find(x=>c.hasWarehouse(name,x));if(!city)continue;try{if(c.getProduct(name,city,product).developmentProgress>=100&&c.setProductMarketTA2(name,product,true)!==false)n++;}catch{}}}log.info(`${n} Market-TA.II pricing settings applied`);return n;}
 /** One conservative research purchase per explicit invocation; no product deletion. */
 export function researchDivision(c,log){
  for(const name of c.getCorporation().divisions){const d=c.getDivision(name),research=['Hi-Tech R&D Laboratory','Market-TA.I','Market-TA.II'].find(r=>!c.hasResearched(name,r));
@@ -58,7 +60,7 @@ export async function main(ns){
  if(mode==='--research'){if(!researchDivision(c,log))log.info('No eligible research or reserve');return;}
  if(mode==='--product'){if(!developProduct(c,log))log.info('No eligible product slot or budget');return;}
  let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&corporationBudget(c.getCorporation())>=office.numEmployees*500000){c.buyTea(division,city);actions++;}if(officeCare(office,c.getCorporation().funds).party&&corporationBudget(c.getCorporation())>=office.numEmployees*100000){c.throwParty(division,city,100000);actions++;}}
- if(mode==='--manage'){manageGrowth(c,log);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log);developProduct(c,log);}}
+ if(mode==='--manage'){manageGrowth(c,log);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log);developProduct(c,log);applyMarketPricing(c,log);}}
  log.success(mode==='--check'?'Read-only check complete':`${actions} office care actions`);
  }catch(e){log.warn(String(e));}
 }

@@ -80,3 +80,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.7
 - Added tests for continuous-mode validation, capped backoff, safety-lock exit and explorer gating. Live Darknet execution remains pending.
+
+## RC.8
+- Added Market-TA.II selection and per-setting failure tests. Actual unlocked API and gameplay acceptance remain pending.

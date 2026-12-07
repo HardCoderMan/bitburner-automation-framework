@@ -120,3 +120,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.7 — Darknet continuous exploration checkpoint
 - Explicit opt-in `baf darknet --service [depth 0-4]` supports repeated exploration, bounded retry delays, rotating traversal, home-side safety-lock pause and immediate connection revalidation before worker launch. Existing bounded modes remain. No new default service or saved-profile mutation. Descendants retain independent deadlines; no guaranteed immediate cancellation of an entire remote subtree.
 - Password-model support remains limited to existing sessions and explicitly empty passwords; other game models require verified puzzle semantics. Persistent visit ledger, supervisor-managed offline resume and full Darknet acceptance remain open. RC.6 owner screenshot showed 8/8 snapshot checks and 42/42 entry points.
+
+## RC.8 — advanced strategy increment
+- Opt-in advanced strategy adds conservative Gang warfare disengagement during management, Bladeburner Diplomacy with chaos hysteresis (50/25), and Corporation Market-TA.II configuration for researched divisions. Defaults remain unchanged. No automatic BlackOps, new industries, warfare activation, or destructive Stanek layout changes. Advanced runtime acceptance and remaining strategies stay open.
+- RC.7 owner screenshot: successful update, 8/8 acceptance, Darknet discovery check; continuous service not exercised.
