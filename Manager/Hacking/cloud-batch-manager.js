@@ -9,7 +9,7 @@ export async function main(ns) {
     const check = ns.args.includes('--check');
     if (ns.getHostname() !== 'home') return;
     const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
-    const VERSION = 11;
+    const VERSION = 12;
     const INTERVAL = 30000;
     const LOOP = "Worker/Batch/batch-loop.js";
     const BATCH = "Worker/Batch/batch-worker.js";
@@ -73,6 +73,7 @@ export async function main(ns) {
             const required = h+g+w1+w2;
             if (!Number.isFinite(required) || required > cap) continue;
             const count = waveLimit(quota,window,cap,required);
+            if (count < 1) continue;
             const duration = wt+LEAD+(count-1)*GAP*4+3*GAP;
             best = Math.max(best,s.moneyMax*stolen*chance*count/(duration/1000));
         }
@@ -144,11 +145,11 @@ export async function main(ns) {
             const pid = ns.exec(expected,m.host,threads,a.target,VERSION,...(formulas?[quota]:[]));
             if (!pid) { failed++; continue; }
             active++; estimate+=a.value;
-            moduleOutput(ns,'HACKING','log')("DEPLOY v11 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
+            moduleOutput(ns,'HACKING','log')("DEPLOY v12 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
         }
         const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
-        moduleOutput(ns,'HACKING','log')("CLOUD v11 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        moduleOutput(ns,'HACKING','log')("CLOUD v12 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }

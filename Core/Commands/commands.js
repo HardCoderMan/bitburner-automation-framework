@@ -40,22 +40,8 @@ export function removeAliases(ns) {
     return results;
 }
 
-export const ROUTES = Object.freeze({
-    health: '/Core/Diagnostics/health.js',
-    network: '/Analyzer/Network/network-analyzer.js',
-    income: '/Analyzer/Income/income-analyzer.js',
-    performance: "/Analyzer/Performance/performance-analyzer.js",
-    gang:"/Manager/Gang/gang-manager.js", corporation:"/Manager/Corporation/corporation-manager.js", bladeburner:"/Manager/Bladeburner/bladeburner-manager.js", sleeve:"/Manager/Sleeve/sleeve-manager.js", stanek:"/Manager/Stanek/stanek-manager.js",
-    faction: "/Manager/Faction/faction-manager.js", "aug-purchase": "/Manager/Augmentation/purchase-manager.js", augmentation: "/Manager/Augmentation/augmentation-manager.js",
-    "progress-test": "/Core/UI/progress-test.js",
-    "home-upgrade": "/Manager/Home/home-manager.js",
-    programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
-    start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
-    bootstrap:'/Core/Bootstrap/bootstrap.js', doctor: '/Core/Diagnostics/readiness.js', dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
-    update: '/Tools/Updater/updater.js',
-    rollback: '/Tools/Rollback/rollback.js',
-    capabilities: '/Core/Capabilities/capabilities.js',
-});
+export {ROUTES} from './routes.js';
+import {ROUTES} from './routes.js';
 function dispatch(ns, log, command, args) {
     let path = ROUTES[command];
     if(ADVANCED.includes(command)&&advancedAccess(ns,command)!==true)return log.warn(`${command}: LOCKED or access unknown; see baf capabilities`);
@@ -103,9 +89,9 @@ export async function main(ns) {
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'faction': case 'aug-purchase': case 'augmentation': case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'gang': case 'corporation': case 'bladeburner': case 'sleeve': case 'stanek':
-        case 'network': case 'income': case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'audit': case 'network': case 'income': case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, health, network, income, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, audit, health, network, income, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

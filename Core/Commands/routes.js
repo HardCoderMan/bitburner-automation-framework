@@ -1,0 +1,17 @@
+export const ROUTES = Object.freeze({
+    audit: '/Core/Diagnostics/release-audit.js',
+    health: '/Core/Diagnostics/health.js',
+    network: '/Analyzer/Network/network-analyzer.js',
+    income: '/Analyzer/Income/income-analyzer.js',
+    performance: "/Analyzer/Performance/performance-analyzer.js",
+    gang:"/Manager/Gang/gang-manager.js", corporation:"/Manager/Corporation/corporation-manager.js", bladeburner:"/Manager/Bladeburner/bladeburner-manager.js", sleeve:"/Manager/Sleeve/sleeve-manager.js", stanek:"/Manager/Stanek/stanek-manager.js",
+    faction: "/Manager/Faction/faction-manager.js", "aug-purchase": "/Manager/Augmentation/purchase-manager.js", augmentation: "/Manager/Augmentation/augmentation-manager.js",
+    "progress-test": "/Core/UI/progress-test.js",
+    "home-upgrade": "/Manager/Home/home-manager.js",
+    programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
+    start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
+    bootstrap:'/Core/Bootstrap/bootstrap.js', doctor: '/Core/Diagnostics/readiness.js', dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
+    update: '/Tools/Updater/updater.js',
+    rollback: '/Tools/Rollback/rollback.js',
+    capabilities: '/Core/Capabilities/capabilities.js',
+});

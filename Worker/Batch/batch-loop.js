@@ -81,6 +81,7 @@ export async function main(ns) {
             const required = h + g + w1 + w2;
             if (!Number.isFinite(required) || required > capacity) continue;
             const count = waveLimit(MAX_BATCHES, launchWindow, capacity, required);
+            if (count < 1) continue;
             const duration = wt + LEAD + (count - 1) * GAP * 4 + 3 * GAP;
             const score = ns.getServerMaxMoney(target) * stolen * chance * count / (duration / 1000);
             if (!best || score > best.score) best = { h,g,w1,w2,count,required,stolen,score,ht,gt,wt };
