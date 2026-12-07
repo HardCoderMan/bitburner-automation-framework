@@ -1,11 +1,14 @@
 // Bounded restart attempts and income monitoring; no reset or stock actions.
 export function retryDelay(failures, interval=15000){return Math.min(300000, interval*2**Math.min(8,Math.max(0,failures-1)));}
-export function createRecoveryPolicy({clock=Date.now,interval=15000,stallMs=600000}={}){
- const retries=new Map();let income=null,changedAt=0,reported=false;
+export function createRecoveryPolicy({clock=Date.now,interval=15000,stallMs=600000,initial={}}={}){
+ const retries=new Map();
+ if(!initial||typeof initial!=='object'||Array.isArray(initial))throw Error('Invalid retry history');
+ for(const [id,r] of Object.entries(initial)){if(!r||!Number.isSafeInteger(r.count)||r.count<1||r.count>100||!Number.isFinite(r.since)||r.since<0||r.since>clock()||!Number.isFinite(r.next)||r.next<r.since||r.next>r.since+300000||!(r.runningSince===undefined||(Number.isFinite(r.runningSince)&&r.runningSince>=r.since&&r.runningSince<=clock())))throw Error('Invalid retry history');retries.set(id,{...r,runningSince:undefined});}let income=null,changedAt=0,reported=false;
  return {
   canStart(id){return clock()>=(retries.get(id)?.next??0);},
-  attempt(id){const count=(retries.get(id)?.count??0)+1;retries.set(id,{count,next:clock()+retryDelay(count,interval),since:clock()});},
-  observe(id,running){const r=retries.get(id);if(r&&running&&clock()-r.since>=300000)retries.delete(id);},
+  attempt(id){const count=Math.min(100,(retries.get(id)?.count??0)+1);retries.set(id,{count,next:clock()+retryDelay(count,interval),since:clock()});},
+  observe(id,running){const r=retries.get(id);if(!r)return;if(!running){delete r.runningSince;return;}if(r.runningSince===undefined)r.runningSince=clock();if(clock()-r.runningSince>=300000)retries.delete(id);},
+  snapshot(){return Object.fromEntries([...retries].map(([id,r])=>[id,{count:r.count,next:r.next,since:r.since}]));},
   income(value,eligible){const now=clock();if(!eligible||!Number.isFinite(value)||income===null||value!==income){income=Number.isFinite(value)?value:null;changedAt=now;reported=false;return false;}if(!reported&&now-changedAt>=stallMs){reported=true;return true;}return false;}
  };
 }

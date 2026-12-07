@@ -10,9 +10,9 @@ import { readState, writeState, isLocked } from '../State/state.js';
 export const SUPERVISOR_VERSION = '1.0.0';
 export const STATE_KEY = 'supervisor';
 const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
-export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}} = {}) {
+export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));
-    const recovery=createRecoveryPolicy({clock});
+    const recovery=createRecoveryPolicy({clock,initial:retryInitial});
     function snapshot() { return Object.fromEntries(history); }
     function tick(config, capabilities, {paused = false, enabled = {}} = {}) {
         const events = [], now = clock(), modules = registry.list();
@@ -47,7 +47,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         }
         return events;
     }
-    return Object.freeze({tick,snapshot,coordinator});
+    return Object.freeze({tick,snapshot,coordinator,retrySnapshot:()=>recovery.snapshot()});
 }
 export function moduleArguments(m,profile,advanced=false){
  if(m.id==='stock'&&profile)return profile.stockArgs;
@@ -70,7 +70,9 @@ export async function main(ns) {
     if (!['missing','stale','active'].includes(saved.status)) {ns.tprint('BAF Supervisor: unsafe state; recovery required');return;}
     const initial=saved.status==='active'?saved.data:{};
     if (!initial || typeof initial!=='object' || Array.isArray(initial) || Object.values(initial).some(v=>!Number.isFinite(v)||v<0||v>Date.now())) {ns.tprint('BAF Supervisor: invalid schedule history');return;}
-    const supervisor=createSupervisor(ns,registry,{initial});
+    const savedRetries=readState(ns,'supervisor-retries');
+    if(!['missing','stale','active'].includes(savedRetries.status)){ns.tprint('BAF Supervisor: unsafe retry state; recovery required');return;}
+    let supervisor;try{supervisor=createSupervisor(ns,registry,{initial,retryInitial:savedRetries.status==='active'?savedRetries.data:{}});}catch(e){ns.tprint('BAF Supervisor: invalid retry history: '+String(e));return;}
     const monitor=createRecoveryPolicy();
     let lastConflict=false;
     const previousErrors=readState(ns,'supervisor-errors');
@@ -83,9 +85,10 @@ export async function main(ns) {
         lastConflict=conflict;
         const paused=conflict||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
-        const before=JSON.stringify(supervisor.snapshot());
+        const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
         const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
+        if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)await writeState(ns,'supervisor-retries',supervisor.retrySnapshot());
         let changed=false;
         for(const event of events) if(['failed','invalid-ram'].includes(event.status)){errors[event.id]={time:Date.now(),message:event.error??event.status};changed=true;}
         if(changed&&!['invalid','unknown'].includes(previousErrors.status)) try{await writeState(ns,'supervisor-errors',errors);}catch(e){log.warn('Launch telemetry unavailable: '+String(e));}

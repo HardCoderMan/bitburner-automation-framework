@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.5 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.9 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -25,7 +25,7 @@ npm test
 
 ## Existing installation (recommended beta test)
 
-For the standard deployment, use the supplied release script on a clean, synchronized `main` branch of `sonertasci/bitburner-automation-framework`. The script verifies the base and package, regenerates the manifest, tests, commits and pushes. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
+For standard deployment, use the reviewed `main` branch of `sonertasci/bitburner-automation-framework` after required GitHub Actions and CodeQL checks pass and the pull request is merged. Existing players do not need to run a local release script. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
 
 In the game terminal (after the deployment succeeds):
 
@@ -122,7 +122,7 @@ Run `run /Manager/Hacking/cloud-batch-manager.js --check` on home to compare the
 `automation.advancedStrategy: true` is a separate opt-in for existing advanced management modes: bounded Corporation research and product development, idle Sleeve reputation goals when Singularity is available, non-destructive Stanek filling, and a Bladeburner high-chaos advisory. No automatic BlackOp, warfare, destructive layout, reset or BitNode transition is enabled by this flag. Real unlocked API testing remains required. See Docs/COMPARISON.md and Docs/LIVE-ACCEPTANCE-RC3.md.
 
 ## RC.4 — community and ROI validation
-MIT is selected. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Governance and brand](Docs/GOVERNANCE.md) and [ROI validation](Docs/LIVE-ROI-RC4.md). The GitHub handle is unchanged. `--joint-check` is read-only and does not activate a new runtime strategy.
+MIT is selected. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Governance and brand](Docs/GOVERNANCE.md) and [ROI validation](Docs/LIVE-ROI-RC4.md). The canonical GitHub owner is `sonertasci`. `--joint-check` is read-only and does not activate a new runtime strategy.
 
 ## RC.5 joint ROI trial
 
@@ -130,3 +130,15 @@ Existing profiles and default settings are unchanged. On a disposable save, foll
 
 ### RC.6 resource planning
 Ordinary money-mode Hacknet investments now use the common marginal cash ROI planner. First-node bootstrap, full mode and hash mode retain their existing policy. The shared spending port remains opt-in. Global cross-module priority execution remains future work.
+
+### RC.7 — Darknet recovery
+`baf darknet --service 2` explicitly starts continuous in-game exploration with bounded retries; stop this manual service before updating or resetting. Default behavior is unchanged. Existing sessions and empty-password puzzles are supported; other puzzle models and persistent supervisor recovery remain open.
+
+### RC.8 — advanced strategy
+The optional `automation.advancedStrategy` policy adds unsafe Gang warfare disengagement during management, Bladeburner Diplomacy with 50/25 chaos thresholds, and Market-TA.II pricing for researched Corporation divisions. Requires unlocked APIs and relevant management modes; no automatic BlackOps or warfare activation.
+
+### RC.9 — recovery and work coordination
+Supervisor retry backoff is saved separately in `/BAF/State/supervisor-retries.txt`, scoped to the current augmentation epoch. Backoff is cleared after five minutes of continuously observed running; unknown or invalid state blocks startup rather than being silently deleted. Faction and Bladeburner actions check for conflicting work where APIs permit, with installed Blade's Simulacrum exception. This does not automatically start a stopped supervisor or run while the game is closed. Full cross-module ROI/RAM arbitration remains unfinished.
+
+## Remaining live acceptance
+Development and hosted CI are separate from gameplay acceptance. Complete clean 8 GB installation, actual rollback, augmentation reset/resume, unlocked advanced modules, sustained HWGW/ROI benchmarks, Darknet continuous exploration, IPvGO strategy and recovery/stability testing on disposable saves before a stable release. See [ROADMAP.md](ROADMAP.md) and [TEST-PLAN.md](TEST-PLAN.md). Each release candidate must keep README, version, manifest, changelog, roadmap and test results consistent.

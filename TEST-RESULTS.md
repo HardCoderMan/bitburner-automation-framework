@@ -83,3 +83,8 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.8
 - Added Market-TA.II selection and per-setting failure tests. Actual unlocked API and gameplay acceptance remain pending.
+
+## RC.9
+- Added persistent retry, continuous uptime and player work guard regressions. In-game restart and unlocked API tests remain deferred.
+
+- RC.9 initial hosted run: 338 passed, 1 failed (legacy retry test assumed elapsed time since launch was sufficient). Updated the existing test to observe the service running before requiring five minutes of observed uptime; the new interrupted-uptime regression is retained. Re-run CI before merge.

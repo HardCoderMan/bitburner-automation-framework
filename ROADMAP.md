@@ -124,3 +124,8 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.8 — advanced strategy increment
 - Opt-in advanced strategy adds conservative Gang warfare disengagement during management, Bladeburner Diplomacy with chaos hysteresis (50/25), and Corporation Market-TA.II configuration for researched divisions. Defaults remain unchanged. No automatic BlackOps, new industries, warfare activation, or destructive Stanek layout changes. Advanced runtime acceptance and remaining strategies stay open.
 - RC.7 owner screenshot: successful update, 8/8 acceptance, Darknet discovery check; continuous service not exercised.
+
+## RC.9 — recovery and cooperating work coordination
+- Persist reset-scoped service retry state separately from schedule history, restore backoff after supervisor restart, and clear retry history only after continuous observed running. Unsafe state fails closed. This does not launch scripts while the game is closed or auto-launch a stopped supervisor.
+- Faction and Bladeburner guard against conflicting observed player work where APIs are available, with installed Simulacrum exception. No forced stop of manual work. Other work paths, full global RAM/cash/ROI arbitration and offline startup remain open.
+- RC.8 owner screenshot: 8/8 acceptance, 42/42 entry points, 30/30 contract registrations. Defer live unlocked API, reset, clean-save, rollback and throughput/stability tests to development completion; no claim of full acceptance.
