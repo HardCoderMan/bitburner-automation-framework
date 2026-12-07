@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.8",
+  "version": "1.0.0-rc.9",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -131,6 +131,10 @@
       "checksum": "5d82e042"
     },
     {
+      "path": "Core/Resources/player-work.js",
+      "checksum": "876d01cc"
+    },
+    {
       "path": "Core/Resources/resources.js",
       "checksum": "c6825347"
     },
@@ -160,11 +164,11 @@
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
-      "checksum": "7d6fa710"
+      "checksum": "025dc60c"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "fa385ef6"
+      "checksum": "ba4925b5"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -216,7 +220,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "bf384c4f"
+      "checksum": "0b31cc5a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -248,7 +252,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "c4d7820b"
+      "checksum": "3c433c8f"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -272,7 +276,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "2edabc45"
+      "checksum": "6e9044b3"
     },
     {
       "path": "Manager/Gang/gang-manager.js",

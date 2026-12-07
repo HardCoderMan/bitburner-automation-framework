@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRecoveryPolicy} from '../../Core/Supervisor/recovery-policy.js';
+import {playerWorkAvailable} from '../../Core/Resources/player-work.js';
+test('restart preserves retry backoff and validates persisted history',()=>{let t=1000;let p=createRecoveryPolicy({clock:()=>t});p.attempt('batch');p.attempt('batch');const initial=p.snapshot();p=createRecoveryPolicy({clock:()=>t,initial});assert.equal(p.canStart('batch'),false);t=31000;assert.equal(p.canStart('batch'),true);assert.throws(()=>createRecoveryPolicy({clock:()=>t,initial:{x:{count:1,since:0,next:999999}}}));});
+test('retry history clears only after continuous observed running time',()=>{let t=1000;const p=createRecoveryPolicy({clock:()=>t});p.attempt('batch');p.observe('batch',true);t=200000;p.observe('batch',false);t=301000;p.observe('batch',true);assert.ok(p.snapshot().batch);t=601000;p.observe('batch',true);assert.equal(p.snapshot().batch,undefined);});
+test('player work guard preserves existing actions and fails closed on unknown',()=>{assert.equal(playerWorkAvailable({forBladeburner:true,work:{type:'FACTION'}}),false);assert.equal(playerWorkAvailable({forBladeburner:true,work:null}),true);assert.equal(playerWorkAvailable({bladeAction:{type:'Operation'}}),false);assert.equal(playerWorkAvailable({bladeAction:{type:'Idle'}}),true);assert.equal(playerWorkAvailable({}),false);assert.equal(playerWorkAvailable({simulacrum:true}),true);});

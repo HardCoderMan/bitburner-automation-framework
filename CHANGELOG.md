@@ -102,3 +102,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.8 — advanced strategy increment
 - Opt-in unsafe Gang warfare disengagement, Bladeburner Diplomacy and researched Corporation pricing. Existing defaults retained.
+
+## 1.0.0-rc.9 — recovery and work coordination
+- Persist supervisor retry backoff, require continuous observed uptime to clear it, and guard cooperating Faction/Bladeburner work where APIs are accessible.

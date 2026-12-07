@@ -1,3 +1,5 @@
+import {playerWorkAvailable} from '../../Core/Resources/player-work.js';
+import {advancedAccess} from '../../Core/Capabilities/advanced-access.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
@@ -13,6 +15,7 @@ export function joinCandidates(invites,members,group='none'){const allowed=CITY_
 export function workTypes(s,faction){try{const types=s.getFactionWorkTypes(faction);if(Array.isArray(types))return ['hacking','field','security'].filter(k=>types.some(t=>String(t).toLowerCase()===k));}catch{}return ['hacking','field','security'];}
 export function ownsWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
 function startWork(s,faction){for(const kind of workTypes(s,faction)){try{if(s.workForFaction(faction,kind,false))return kind;}catch{}}return null;}
+function canFactionWork(ns,s){try{const access=advancedAccess(ns,'bladeburner');if(access===false)return true;if(access!==true)return false;const b=ns.bladeburner;if(!b.inBladeburner())return true;return playerWorkAvailable({bladeAction:b.getCurrentAction(),simulacrum:s.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});}catch{return false;}}
 export async function main(ns){
  const log=createLogger(ns,'FACTION',{output:'terminal'}),[mode='--check',target,amount]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
@@ -31,12 +34,13 @@ export async function main(ns){
    const targets=factionTargets(rows,owned),affordable=targets.filter(r=>r.price<=available),best=selectFaction(affordable.length?affordable:targets);
    if(current&&targets.some(r=>r.faction===current.factionName))return log.info('Existing managed faction still has unmet reputation targets');
    if(!best)return log.info('No reachable unmet faction reputation target');
+   if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');
    const kind=startWork(s,best.faction);if(kind){await writeState(ns,'faction-work',{faction:best.faction,kind});return log.success(`Working for ${best.faction}: ${kind} (${best.name})`);}
    return log.warn('No supported work type accepted');
  }
  if(mode==='--join'){if(!invites.includes(target))return log.warn('No matching invitation');return log.info(s.joinFaction(target)?`Joined ${target}`:'Join rejected');}
  if(!factions.includes(target))return log.warn('Faction membership required');
- if(mode==='--work'){if(s.getCurrentWork())return log.warn('Existing player work preserved; stop it manually first');const kind=startWork(s,target);return log.info(kind?`Working for ${target}: ${kind}`:'Work rejected');}
+ if(mode==='--work'){if(s.getCurrentWork())return log.warn('Existing player work preserved; stop it manually first');if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');const kind=startWork(s,target);return log.info(kind?`Working for ${target}: ${kind}`:'Work rejected');}
  const n=Number(amount),cash=ns.getServerMoneyAvailable('home');if(!Number.isFinite(n)||n<=0||n>cash*.05)return log.warn('Donation must be positive and at most 5% of current cash');if(s.getFactionFavor(target)<ns.getFavorToDonate())return log.warn('Insufficient favor');const result=purchaseWithinPolicy(ns,cfg,n,()=>s.donateToFaction(target,n));log.info(result.ok&&result.result?'Donation completed':`Donation rejected: ${result.reason??'API'}`);
  }catch(e){log.warn(String(e));}
 }
