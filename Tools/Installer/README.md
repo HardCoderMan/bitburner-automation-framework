@@ -1,4 +1,17 @@
-# BAF Installer v1.0.0
-Run `node Tools/Installer/generate-manifest.mjs` from the repository root before publishing Core changes. Commit the resulting manifest. The installer downloads only manifest-listed runtime JS, stages and checks all content before adding missing files. Existing differing files are refused, not replaced. No services or aliases are started. FNV-1a checks accidental corruption, not authenticity; trust the repository and prefer a commit SHA for reproducibility. Main is mutable. Interrupted installations can be rerun; partial files may require manual inspection. Updater and rollback are separate future tools.
+# BAF Installer
 
-In Bitburner: `home`, then `wget https://raw.githubusercontent.com/HardCoderMan/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js`, then `run /Tools/Installer/installer.js --check` and `run /Tools/Installer/installer.js`. Requires enough free home RAM and internet access. Only Core is currently in the manifest; no managers are migrated.
+Run `npm run manifest` and `npm test` before publishing. The installer downloads and verifies all manifest-listed runtime scripts; `--setup` also installs the updater and rollback tools and registers missing aliases without replacing user aliases. Existing differing files are refused. FNV-1a checks accidental corruption, not authenticity; trust the repository. Main is mutable; a reviewed commit can optionally be pinned with `--ref`.
+
+On a disposable fresh save, execute one command at a time:
+
+```text
+home
+wget https://raw.githubusercontent.com/HardCoderMan/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
+run /Tools/Installer/installer.js --setup --check
+run /Tools/Installer/installer.js --setup
+run /Core/Bootstrap/bootstrap.js
+```
+
+Check actual RAM requirements using `mem /Tools/Installer/installer.js` and `mem /Core/Bootstrap/bootstrap.js`. Installation and bootstrap require enough free home RAM and internet access for downloads. If installer does not fit on a clean save, initial manual income/RAM upgrade or a separately validated low-RAM installer is required. Actual fresh 8 GB install and bootstrap have not been verified in-game. The direct bootstrap avoids dispatcher RAM overhead. Stop the bootstrap worker before starting Supervisor. Use `baf doctor` and `baf acceptance` when RAM permits.
+
+For an existing installation use `baf update`; do not reinstall over existing files. Separate tool refresh is needed only if tool files change. Export a save before rollback or reset tests.

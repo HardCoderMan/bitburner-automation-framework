@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.11",
+  "version": "1.0.0-rc.1",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -40,11 +40,11 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "b064cd8b"
+      "checksum": "8b947683"
     },
     {
       "path": "Core/Commands/routes.js",
-      "checksum": "67afb1e1"
+      "checksum": "2b7a463c"
     },
     {
       "path": "Core/Config/config.js",
@@ -55,8 +55,12 @@
       "checksum": "e37cc22a"
     },
     {
+      "path": "Core/Diagnostics/acceptance.js",
+      "checksum": "aad4dc01"
+    },
+    {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "8b20c12d"
+      "checksum": "fe91b27a"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -112,7 +116,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "0de1df9f"
+      "checksum": "2022ff1e"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -200,7 +204,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "f73d9f9e"
+      "checksum": "d8ba2cb2"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

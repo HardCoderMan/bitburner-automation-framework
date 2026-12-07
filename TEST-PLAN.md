@@ -76,3 +76,11 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - Run `baf income 300`, then `cat /BAF/income-report.txt` after completion. Compare only equal measurement windows and comparable character/workload conditions. No guaranteed improvement.
 - Shared spending budget is opt-in. Test separately on a backed-up game with a dedicated unused port and consistent service configuration. Verify current reserve, cap exhaustion, rejection of foreign port data and recovery after window expiry. Do not enable during a production-profile smoke test.
 - Verify real unlocked APIs and runtime RAM; continue clean-save and reset/rollback acceptance separately.
+
+## RC.1 gated acceptance
+1. Existing save (non-destructive apart from normal update): `baf update`, `baf acceptance`, `baf rollback --list`, `baf rollback --check`. Review all FAIL/WARN/PENDING entries; do not apply rollback on this save just to test.
+2. Disposable fresh save: follow installer README; record actual RAM of installer, bootstrap, command dispatcher and Supervisor; test starter income and transition after enough RAM. PASS only when actually observed.
+3. Disposable copy of existing save: close manual tools; `baf stop`, `baf rollback --check`, `baf rollback` (confirm), `baf version`, `baf start`, `baf health`, `baf update`, `baf acceptance`. Check the original version, restored profile and files before updating again. Rollback only restores journaled source, not game actions.
+4. Disposable copy on eligible nodes: test augmentation reset and its callback with explicit authorization and verified stock state; each unlocked manager in check mode before action; verify API calls, resources and outcomes.
+5. Sustained throughput: run 300-second windows after warmup with identical profile/character and comparable targets; record process ceiling, income and UI responsiveness. Do not infer speedup from unequal windows.
+6. Stable release gate: no unresolved agreed feature blocker, no unexplained health/acceptance failures, recorded actual clean-save and recovery evidence, license chosen by owner. Mock PASS does not replace these gates.

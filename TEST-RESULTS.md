@@ -53,3 +53,9 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## Beta.11 local results
 - Beta.10 user screenshots: update, 41/41 audit, one managed Supervisor, no legacy conflict, Darknet read-only check and hint for ZeroLogon. No evidence of full Darknet traversal.
 - Node v22.16.0: 298/298 automated tests passed (8 new); matching counterexample and exhaustive oracle for 256 small cases, invalid/duplicate inputs, shared spend window, reset epoch, malformed data, shared admission and configuration checks. The actual game process/port APIs and measured throughput were not tested in this environment. Public dev port docs checked, not exact 3.0.2 runtime.
+
+## RC.1 acceptance checkpoint — local automated evidence
+- Node 22.16.0: 307/307 tests passed (298 existing + 9 new); all JS/MJS source syntax checks passed.
+- Full current manifest: 91 runtime scripts plus 2 separately delivered tools. Mock tests use the actual manifest and published script bytes for clean install, no-op reinstall, update preview, applied update, rollback and retry, failed download and interrupted update. They do not emulate Netscript RAM accounting or game behavior.
+- Beta.11 in-game evidence (user): update, audit 41/41, health and status passed; 300-second hacking income $393.043t ($1.310t/s); cloud sample 4,967/6,400 processes and 6.42% RAM. No controlled comparison or stability certification.
+- RC.1 live tests pending: acceptance diagnostic, fresh install/bootstrap, actual rollback/reset, unlocked modules and sustained performance. No license choice or completed original contract is asserted.

@@ -69,3 +69,9 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Opt-in shared fixed-window spending admission for existing common purchase helper; dedicated port required, off by default.
 - Additional process allocation and free RAM diagnostics.
 - Eight new automated tests including exhaustive oracle comparisons across 256 small allocation scenarios.
+
+## 1.0.0-rc.1 — acceptance checkpoint
+- Consolidated diagnostic with source entry, config, profile, health, update journals, process budget, RAM and contract type coverage checks.
+- Health detects duplicate Supervisor processes even if one is unmanaged.
+- Full-manifest mocked installation, update, rollback, retry and failure tests; corrected clean install and release gate documentation.
+- No profile changes or new automatic game actions. Remaining contractual and live acceptance gaps are listed in ROADMAP.md.

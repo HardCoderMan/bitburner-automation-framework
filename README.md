@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**1.0.0-beta.10 — Darknet recovery and advanced commands checkpoint; not a completed master contract.**
+**1.0.0-rc.1 — acceptance checkpoint for the implemented scope; not a stable release or completed master contract.**
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -36,7 +36,7 @@ The updater stages and checks the source manifest, journals changes, and attempt
 
 ## Fresh install
 
-After publication, download installer from the reviewed commit rather than a moving branch. See [Tools/Installer/README.md](Tools/Installer/README.md). Start with `baf bootstrap` if RAM prevents full supervision; stop the starter worker before `baf start`. Full 8 GB clean-profile compatibility is not yet verified.
+After publication, download installer from the reviewed commit rather than a moving branch. See [Tools/Installer/README.md](Tools/Installer/README.md). On a low-RAM home, use `run /Core/Bootstrap/bootstrap.js` directly (the `baf` dispatcher itself may not fit). Stop the starter worker before `baf start`. Full 8 GB clean-profile compatibility is not yet verified.
 
 ## Progression controls
 
@@ -95,3 +95,9 @@ Opt-in actions (never enabled by this update): `baf corporation --research`, `ba
 
 ### Beta.11 resource policy
 New cloud assignments are optimized jointly while valid running assignments remain unchanged. `baf performance` reports configured process budget, parent wave allocation, observed processes and free RAM. Optional shared cash-window settings are documented in `Core/Resources/README.md`; disabled by default. For real throughput use `baf income 300` and `cat /BAF/income-report.txt` after completion.
+
+## RC.1 acceptance checkpoint
+
+On the current working save: `baf update`, `baf acceptance`, `baf rollback --list`, `baf rollback --check`. These are diagnostics except for the explicit update. Acceptance writes `/BAF/acceptance-report.txt`; it does not buy, reset, stop, or restore anything. PASS refers to the sampled check only. Contract registration does not prove each answer is accepted. A fresh save with insufficient RAM is PENDING, not a failed install.
+
+Before an actual rollback or reset, export a separate disposable save. Do not reset your working account just to validate BAF. See TEST-PLAN.md for the gated sequence. The original master contract was reconstructed, and unresolved functional items remain in ROADMAP.md. No license has been chosen; public source availability alone is not permission to redistribute.

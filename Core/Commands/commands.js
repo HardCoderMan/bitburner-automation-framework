@@ -52,7 +52,7 @@ function dispatch(ns, log, command, args) {
     if(command==='augmentation'&&args[0]==='--install')path='/Manager/Augmentation/reset-manager.js';
     if(command==='home-upgrade'){if(args.some(a=>!['--check','--apply','--cores'].includes(a))||(args.includes('--check')&&args.includes('--apply'))){log.warn('Usage: baf home-upgrade [--check|--apply] [--cores]');return;}path=args.includes('--cores')?'/Manager/Home/core-upgrade.js':'/Manager/Home/ram-upgrade.js';}
     if(command==='backdoor'&&!args.includes('--apply'))path='/Manager/Backdoor/backdoor-check.js';
-    if(command==='network' && args.length) return log.warn('Usage: baf network');
+    if(['network','acceptance'].includes(command) && args.length) return log.warn('Usage: baf '+command);
     if(command==='income' && (args.length>1 || (args.length===1 && (!Number.isSafeInteger(Number(args[0])) || Number(args[0])<1)))) return log.warn('Usage: baf income [seconds]');
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
@@ -90,9 +90,9 @@ export async function main(ns) {
         case 'start': case 'stop': case 'status': case 'restart': case 'restore':
         case 'faction': case 'aug-purchase': case 'augmentation': case 'home-upgrade': case 'programs': case 'backdoor': case 'darknet': case 'ipvgo':
         case 'gang': case 'corporation': case 'bladeburner': case 'sleeve': case 'stanek':
-        case 'progression': case 'infiltration': case 'audit': case 'network': case 'income': case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
+        case 'progression': case 'infiltration': case 'audit': case 'acceptance': case 'network': case 'income': case 'health': case 'performance': case 'progress-test': case 'bootstrap': case 'doctor': case 'shell': case 'dashboard': case 'rollback': case 'capabilities': return dispatch(ns, log, command, args);
         case 'help':
-            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, audit, health, network, income, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek, progression, infiltration');
+            log.info('BAF Commands: help, version, capabilities, update, rollback, aliases, find-server, dashboard, shell, doctor, audit, acceptance, health, network, income, performance, progress-test, bootstrap, start, stop, status, restart, restore, home-upgrade, programs, backdoor, darknet, ipvgo, faction, aug-purchase, augmentation, gang, corporation, bladeburner, sleeve, stanek, progression, infiltration');
             return;
         case 'version': log.info(`BAF v${VERSION} (Commands v${COMMANDS_VERSION})`); return;
         case 'find-server': {

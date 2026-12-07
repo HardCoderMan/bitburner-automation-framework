@@ -12,6 +12,7 @@ export function inspectHealth(processes,profile,caps,paused=false){
  const enabled=profile.status==='active'?profile.data?.enabled??{}:{};
  const missing=MODULES.filter(m=>m.kind==='service'&&enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&!processes.some(p=>p.host==='home'&&p.filename===m.script)).map(m=>m.id);
  const duplicates=MODULES.filter(m=>m.kind==='service'&&processes.filter(p=>p.host==='home'&&p.filename===m.script).length>1).map(m=>m.id);
+ if(processes.filter(p=>p.filename===SUP).length>1)duplicates.unshift('supervisor');
  const conflict=old.length>0&&processes.some(p=>/^(Core\/Supervisor\/supervisor|Manager\/|Worker\/)/.test(p.filename));
  return {supervisors:supervisors.length,legacy:old.length,conflict,missing,duplicates,paused,healthy:profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0&&(paused||missing.length===0)};
 }
