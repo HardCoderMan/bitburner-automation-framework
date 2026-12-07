@@ -71,3 +71,6 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 
 ## RC.4 governance and joint ROI diagnostic
 Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input preservation and no-improvement cases, plus MIT metadata and CODEOWNERS checks. RC.3 user screenshots: 8/8 snapshot checks; 42/42 entry points, 30/30 contract registrations, 5633/6400 cloud processes. Fixed-target quota model $1.381t/s -> $2.157t/s (+56.20%), 1593 wave slots; not measured or applied. Hosted CI, branch/tag protection, Pages, provenance and real gameplay remain unverified. MIT approved by owner. No existing profile changes. Joint diagnostic is read-only.
+
+## RC.5
+- Added automated regression cases for joint admission, unique targets, budget, threshold, invalid curves and unchanged input. Hosted CI must pass before merging; actual game throughput, cold fleet deployment and unlocked-feature acceptance remain pending. No new in-game measurements are claimed.

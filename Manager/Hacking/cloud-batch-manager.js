@@ -1,4 +1,4 @@
-import {jointRoi} from '../../Core/Resources/joint-roi.js';
+import {jointRoi,selectColdJointPlan} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
@@ -153,7 +153,24 @@ export async function main(ns) {
                 const roi=optimizeQuotas(rows,slots), gain=quotaGain(baseline,roi.value);
                 log.info(`ROI quota model: $${fmt(baseline)}/s -> $${fmt(roi.value)}/s; gain ${gain===null?'N/A':gain.toFixed(2)+'%'}; ${roi.used}/${slots} wave slots; fixed unique targets`);
                 if(check){for(const r of rows){const old=quotas.get(r.host),next=roi.quotas.get(r.host);if(old!==next)log.info(`${r.host} quota ${old} -> ${next}`);}}
-                else if(gain!==null&&gain>=5){for(const [host,q] of roi.quotas){quotas.set(host,q);const m=machines.find(x=>x.host===host);m.quota=q;assignments.get(host).value=rows.find(r=>r.host===host).values[q];}coldPlan={signature,quotas:new Map(quotas)};log.info('Cold-start ROI quota plan selected; no active wave interrupted');}
+                else {
+                    // Optimize targets AND quotas together, but only on an empty managed fleet.
+                    // Validate the whole candidate before mutating the local deployment plan.
+                    try {
+                        const candidate=selectColdJointPlan(machines,targets,assignments,slots,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,128,true));
+                        if(candidate&&machines.every(m=>managed(m.host).length===0)){
+                            const planned=cloudPlan.external+[...quotas].reduce((n,[host,q])=>n+1+4*(candidate.plan.get(host)?.quota??q),0);
+                            if(planned<=policy.processBudget){
+                                for(const [host,p] of candidate.plan){
+                                    quotas.set(host,p.quota);machines.find(m=>m.host===host).quota=p.quota;
+                                    assignments.set(host,{target:p.target,value:p.value});
+                                }
+                                coldPlan={signature,quotas:new Map(quotas)};
+                                log.info(`Cold-start joint ROI plan selected | ${fmt(candidate.baseline)}/s -> ${fmt(candidate.value)}/s | modeled gain ${candidate.gain.toFixed(2)}% | planned ${planned}/${policy.processBudget} processes; no active wave interrupted`);
+                            }else log.warn('Joint ROI candidate exceeds process budget; baseline retained');
+                        }
+                    } catch(e){log.warn('Joint ROI candidate rejected; baseline retained: '+String(e));}
+                }
             }
         }
         if(check){

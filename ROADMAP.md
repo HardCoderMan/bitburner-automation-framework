@@ -107,3 +107,8 @@
 
 ## RC.4 — community readiness
 MIT owner-approved; provenance review still open. Contribution and security policies, CODEOWNERS, issue/PR templates, brand metadata and CI hardening added. GitHub settings, Pages and actual release publication not applied. Joint target/quota read-only coordinate search added; complete cross-module ROI, exclusive work, continuous HWGW, offline recovery, Darknet puzzle coverage, advanced strategies, API typing, mutation tests, Remote API and live acceptance remain open.
+
+## RC.5 — controlled joint ROI deployment
+- The existing opt-in globalQuotas policy now admits the bounded joint target/quota plan on an empty managed cloud fleet only, after a positive minimum 5% modeled improvement, unique targets and total planned process-budget checks. Read-only checks remain read-only; existing profiles and defaults are unchanged. Not an exact joint optimum or cross-module ROI solution. Measured A/B throughput and game acceptance remain pending.
+- Still open: cross-module cash/RAM ROI and exclusive player work, remaining Darknet game puzzle models and recovery, advanced manager strategies, fresh-save/reset/rollback/unlocked API/stability acceptance.
+- Publication backlog (deferred, not completed): verify canonical Pages and sitemap indexing/Search Console, finalize release assets and official prerelease/stable tags after acceptance, review GitHub settings and supply-chain controls, provenance check, community/discovery launch (GitHub Discussions, Steam/Discord/Reddit as appropriate), and later redesign the BAF website. Packages registry remains optional; do not publish a package without a distribution need.
