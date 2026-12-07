@@ -34,3 +34,9 @@
 - IPvGO scores rescuing endangered friendly groups and penalizes self-atari; win-rate validation remains open.
 - Gang `--manage` adds conservative task selection; equipment, ascension and warfare remain open. Sleeve `--train-idle` assigns Shoplift only to fully recovered idle sleeves; no augmentation strategy.
 - All other open beta.2 requirements remain open. No claim of completed contract or clean-save acceptance.
+
+## Beta.4 — core resource checkpoint
+- Cloud planning now accounts for managed parents and observed external cloud processes, excludes infeasible hosts, and rejects invalid worker quotas. This does not constrain external jobs started after planning; global cross-module arbitration, optimal target assignment and throughput tuning remain open.
+- Shared immediate purchase guard checks fresh cash, remaining budget, configured reserves and reset/booster locks for cloud, Hacknet nodes/hash servers, live stock, augmentation purchases and home upgrades. Global ROI prioritization and other spending paths remain open.
+- Standard main-branch deployment requires no manual commit SHA in the game. Existing pinned-reference support remains available.
+- All other previously open contract requirements remain open. This is a deployable checkpoint, not a release candidate or complete contract implementation.

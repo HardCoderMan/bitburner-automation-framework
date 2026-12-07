@@ -13,11 +13,11 @@ export function hashOptions(h,budget,maxNodes=Infinity){
  }
  return options.sort((a,b)=>Number(b.type==='cache')-Number(a.type==='cache')||a.cost-b.cost);
 }
-export function hashCycle(h,budget,maxNodes=Infinity){
+export function hashCycle(h,budget,maxNodes=Infinity,authorize=(_cost,action)=>action()){
  let sold=0,spent=0;
  const cost=h.hashCost('Sell for Money');
  if(Number.isFinite(cost)&&cost>0){const n=Math.min(100000,Math.floor(h.numHashes()/cost));if(n>0&&h.spendHashes('Sell for Money',undefined,n))sold=n;}
  const a=hashOptions(h,budget,maxNodes)[0];
- if(a){const ok=a.type==='buy'?h.purchaseNode()>=0:a.type==='level'?h.upgradeLevel(a.index,1):a.type==='ram'?h.upgradeRam(a.index,1):a.type==='core'?h.upgradeCore(a.index,1):h.upgradeCache(a.index,1);if(ok)spent=a.cost;}
+ if(a){const ok=authorize(a.cost,()=>a.type==='buy'?h.purchaseNode()>=0:a.type==='level'?h.upgradeLevel(a.index,1):a.type==='ram'?h.upgradeRam(a.index,1):a.type==='core'?h.upgradeCore(a.index,1):h.upgradeCache(a.index,1));if(ok)spent=a.cost;}
  return {sold,spent};
 }

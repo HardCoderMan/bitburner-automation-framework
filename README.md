@@ -15,16 +15,16 @@ npm test
 
 ## Existing installation (recommended beta test)
 
-Commit the package to a separate branch of `HardCoderMan/bitburner-automation-framework`. Copy the full 40-character Git commit SHA. Do not overwrite the live `main` branch just for a test. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
+For the standard deployment, use the supplied release script on a clean, synchronized `main` branch of `HardCoderMan/bitburner-automation-framework`. The script verifies the base and package, regenerates the manifest, tests, commits and pushes. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
 
-In the game terminal (replace `COMMIT_SHA` with the actual full commit SHA):
+In the game terminal (after the deployment succeeds):
 
 ```text
 home
 baf version
 baf health
-baf update --check --ref COMMIT_SHA
-baf update --ref COMMIT_SHA
+baf update --check
+baf update
 baf version
 baf audit
 baf health
@@ -53,3 +53,6 @@ Includes UI improvements and bounded progression/economy changes. See ROADMAP.md
 
 ### Beta.3 partial candidate
 Existing profiles unchanged. Optional `batch.adaptiveQuotas: true` in `/BAF/State/config.txt` enables experimental timing-demand allocation (merge into existing JSON; do not replace other settings). It can change quotas and restart affected batch assignments; benchmark before/after, revert to false if throughput falls. `baf gang --manage` and `baf sleeve --train-idle` are explicit one-shot actions, not enabled by default. Gang task selection is heuristic; no equipment purchase, ascension or warfare. See roadmap for remaining work.
+
+### Beta.4 — core resource and spending checkpoint
+The cloud process plan counts parent processes and observed non-BAF cloud processes in the configured ceiling. Existing assignments may restart once after upgrading. Shared synchronous purchase guards protect the current reserve and safety locks for cloud, Hacknet (including hash investment), live stock, augmentation and home upgrades. Existing opt-in settings are unchanged. The ceiling is a snapshot, not a guarantee against external jobs launched later. `baf update` defaults to `main`; pinned refs remain optional. See ROADMAP.md for remaining work.

@@ -33,3 +33,8 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - Update by commit SHA, verify version, audit, health and saved profile recovery. Compare `baf income 300` and `baf performance` after warmup with default and optional adaptive quotas under identical conditions; inspect quota churn, timing and failed launches. Restore default if unstable.
 - In eligible saves only: check Gang and Sleeve read-only modes before explicitly applying new modes. Verify no purchases, ascensions, warfare or changes to productive sleeves.
 - Verify IPvGO legal moves and compare win rates across equal opponents/board sizes; verify stock reserve under live trading only with authorization.
+
+## Beta.4 checkpoint
+- Existing profile: `baf update --check`, `baf update`, `baf version`, `baf audit`, `baf health`, `baf status`, `baf performance`. Verify managed services resume; batch worker protocol changes from 13 to 14, allowing one reassignment cycle.
+- Compare planned and actual cloud process counts after workers settle; verify external scripts are preserved and that their presence reduces new allocations. Check normal-worker fallback on a clean profile without Formulas.exe.
+- Verify purchase reserve and lock behavior for opted-in investment managers; test live stock and augmentation/home upgrade only when authorized. Do not reset the save for this checkpoint.

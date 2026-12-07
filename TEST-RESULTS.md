@@ -24,3 +24,6 @@ API references consulted: official Bitburner dev documentation for Darknet, Infi
 
 ## Beta.3 partial candidate
 Node 22.16.0: 223/223 tests passed, including five new policy tests. Exact Bitburner 3.0.2 runtime, locked modules, clean-save, rollback and throughput tests remain outstanding. New Gang and Sleeve methods checked against public dev API documentation, not the exact installed game build. Beta.2 user screenshots confirm update/recovery, audit, health, contract reward and several dashboard views; not all UI behavior tested.
+
+## Beta.4 core checkpoint
+Node 22.16.0: 230/230 tests passed (7 new). Covers capacity across inventory sizes and formulas/adaptive modes, exhausted budget, invalid inputs, reserve/remaining caps, repeated purchases, safety locks and hash investment authorization. Manifest checks passed. Real Bitburner runtime, RAM accounting, throughput and unlocked feature acceptance remain outstanding; the complete project contract is not closed.

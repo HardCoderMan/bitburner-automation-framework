@@ -6,7 +6,8 @@ export async function main(ns) {
     const host = ns.getHostname();
     const GAP = 200;
     const configured = Number(ns.args[2] ?? 128);
-    const MAX_BATCHES = Number.isSafeInteger(configured) && configured >= 1 && configured <= 128 ? configured : 128;
+    if (!Number.isSafeInteger(configured) || configured < 1 || configured > 128) { ns.tprint('BATCH: invalid or zero quota'); return; }
+    const MAX_BATCHES = configured;
     const LEAD = 1000;
     const RAM_RESERVE = 0;
     const ram = ns.getScriptRam(worker, host);

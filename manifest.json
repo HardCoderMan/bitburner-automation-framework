@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -103,6 +103,10 @@
       "checksum": "caa2cc2f"
     },
     {
+      "path": "Core/Resources/cloud-capacity.js",
+      "checksum": "ce91d13d"
+    },
+    {
       "path": "Core/Resources/command-reserve.js",
       "checksum": "fc1565c4"
     },
@@ -117,6 +121,10 @@
     {
       "path": "Core/Resources/resources.js",
       "checksum": "c6825347"
+    },
+    {
+      "path": "Core/Resources/spending.js",
+      "checksum": "a3d55dbf"
     },
     {
       "path": "Core/State/state.js",
@@ -180,7 +188,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "6c1f81f3"
+      "checksum": "ff1041d4"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -188,7 +196,7 @@
     },
     {
       "path": "Manager/Augmentation/purchase-manager.js",
-      "checksum": "9d5672aa"
+      "checksum": "d3a81d3f"
     },
     {
       "path": "Manager/Backdoor/backdoor-check.js",
@@ -204,7 +212,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "beabced7"
+      "checksum": "e958cf83"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -232,7 +240,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "70a56bea"
+      "checksum": "3dcbadd2"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -240,11 +248,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "50255b8a"
+      "checksum": "7a17facc"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
-      "checksum": "d0730c48"
+      "checksum": "16a7c441"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
@@ -260,7 +268,7 @@
     },
     {
       "path": "Manager/Home/upgrade-policy.js",
-      "checksum": "a585c4c0"
+      "checksum": "ed7dc8b3"
     },
     {
       "path": "Manager/Infiltration/infiltration-manager.js",
@@ -304,11 +312,11 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "3f6d032f"
+      "checksum": "79e8f445"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
-      "checksum": "fb079d0d"
+      "checksum": "97ae2fa1"
     },
     {
       "path": "Worker/Batch/batch-worker.js",

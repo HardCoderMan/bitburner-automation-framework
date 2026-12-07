@@ -1,3 +1,4 @@
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -14,6 +15,6 @@ export function executeUpgrade(ns,label,costFn,applyFn){
  if(!ns.args.includes('--apply'))return;
  if(fullSession(ns)||isLocked(ns,'augmentation-lock'))return log.warn('Safety lock active');
  if(!Number.isFinite(cost)||cost<=0||cost>available)return log.warn('Upgrade outside budget or unavailable');
- if(applyFn())log.success(`${label} upgraded`);else log.warn('Upgrade rejected');
+ const result=purchaseWithinPolicy(ns,loadConfig(ns),cost,applyFn,{remaining:available});if(result.ok&&result.result)log.success(`${label} upgraded`);else log.warn('Upgrade rejected');
  }catch(e){log.error(String(e));}
 }

@@ -23,3 +23,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Improve IPvGO defensive move scoring.
 - Add explicit gang task management and idle sleeve crime modes.
 - Add five policy tests; remaining roadmap gaps are not closed.
+
+## 1.0.0-beta.4
+- Account for cloud parent and external processes in the batch process allocation; reject invalid quotas and skip infeasible hosts.
+- Share immediate reserve and safety-lock checks among cloud, Hacknet (including hash investment), stock, augmentation and home-upgrade purchases.
+- Document normal `baf update` without a manual SHA. Add seven resource and spending regression tests.

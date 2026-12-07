@@ -1,5 +1,6 @@
-import {allocateDemandQuotas,timingDemand} from '../../Core/Resources/adaptive-budget.js';
-import {allocateBatchQuotas,waveLimit} from '../../Core/Resources/batch-budget.js';
+import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
+import {timingDemand} from '../../Core/Resources/adaptive-budget.js';
+import {waveLimit} from '../../Core/Resources/batch-budget.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -10,7 +11,7 @@ export async function main(ns) {
     const check = ns.args.includes('--check');
     if (ns.getHostname() !== 'home') return;
     const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
-    const VERSION = 13;
+    const VERSION = 14;
     const INTERVAL = 30000;
     const LOOP = "Worker/Batch/batch-loop.js";
     const BATCH = "Worker/Batch/batch-worker.js";
@@ -48,6 +49,7 @@ export async function main(ns) {
         return Math.max(0, ns.getServerMaxRam(host) - Math.max(0, used - ours));
     }
     function score(target, machine, player, formulas, loopRam, batchRam, normalRam, quota) {
+        if (!(quota>0)) return 0;
         const s = ns.getServer(target);
         const cores = machine.cores;
         if (!formulas) {
@@ -101,15 +103,20 @@ export async function main(ns) {
         const targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
         const machines = cloudNames.filter(h=>ns.hasRootAccess(h)).map(host=>({host,ram:capacity(host),cores:ns.getServer(host).cpuCores})).sort((a,b)=>b.ram-a.ram || a.host.localeCompare(b.host,undefined,{numeric:true}));
         const policy=loadConfig(ns).batch;
-        const quotas = policy.adaptiveQuotas && formulas ? allocateDemandQuotas(policy.processBudget,machines.map(m=>{
+        const cloudPlan = planCloudCapacity(policy.processBudget,machines.map(m=>{
+            const external=ns.ps(m.host).filter(p=>!MANAGED.has(p.filename.replace(/^\//,''))).length;
+            const feasible=formulas?m.ram>=loopRam+4*batchRam:m.ram>=normalRam;
             const p=managed(m.host).find(p=>p.filename.replace(/^\//,'')===LOOP && targets.includes(p.args[0]));
-            // Stable upper estimate at minimum security. Unassigned hosts retain room for discovery.
             const target=p?.args[0];
-            if(!target)return {host:m.host,demand:128};
-            const server=ns.getServer(target);server.hackDifficulty=server.minDifficulty;
-            const demand=timingDemand(ns.formulas.hacking.weakenTime(server,ns.getPlayer()));
-            return {host:m.host,demand:Math.min(128,Math.max(16,Math.ceil(demand/16)*16))};
-        })) : allocateBatchQuotas(policy.processBudget,machines);
+            let demand=128;
+            if(policy.adaptiveQuotas&&formulas&&target){
+                const server=ns.getServer(target);server.hackDifficulty=server.minDifficulty;
+                demand=timingDemand(ns.formulas.hacking.weakenTime(server,ns.getPlayer()));
+                demand=Math.min(128,Math.max(16,Math.ceil(demand/16)*16));
+            }
+            return {...m,external,feasible,demand};
+        }),{formulas,adaptive:policy.adaptiveQuotas});
+        const quotas=cloudPlan.quotas;
         for(const m of machines)m.quota=quotas.get(m.host)??0;
         const player = ns.getPlayer();
         const assignments = new Map(), taken = new Set();
@@ -132,7 +139,7 @@ export async function main(ns) {
             }
             if (best) { assignments.set(m.host,best); taken.add(best.target); }
         }
-        if(check){log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; ${[...quotas.values()].reduce((a,b)=>a+b,0)} allocated waves; no changes`);return;}
+        if(check){log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; ${[...quotas.values()].reduce((a,b)=>a+b,0)} allocated slots; total planned ${cloudPlan.planned}/${policy.processBudget}, external ${cloudPlan.external}; no changes`);return;}
         if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
         // Stop stale assignments across ALL clouds before starting any new ones.
@@ -157,11 +164,11 @@ export async function main(ns) {
             const pid = ns.exec(expected,m.host,threads,a.target,VERSION,...(formulas?[m.quota]:[]));
             if (!pid) { failed++; continue; }
             active++; estimate+=a.value;
-            moduleOutput(ns,'HACKING','log')("DEPLOY v13 | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
+            moduleOutput(ns,'HACKING','log')("DEPLOY v"+VERSION+" | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
         }
         const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
-        moduleOutput(ns,'HACKING','log')("CLOUD v12 | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        moduleOutput(ns,'HACKING','log')("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }

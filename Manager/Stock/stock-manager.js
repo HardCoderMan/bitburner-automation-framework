@@ -1,3 +1,4 @@
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
@@ -69,9 +70,10 @@ export async function main(ns) {
         return;
     }
     function exposure() { return symbols.reduce((sum,s) => sum+position(s)[0]*ns.stock.getBidPrice(s),0); }
-    function buy(p,shares) {
+    function buy(p,shares,cost,budget) {
         const [old,entry] = position(p.s);
-        const price = live ? ns.stock.buyStock(p.s,shares) : p.ask;
+        const attempt=live?purchaseWithinPolicy(ns,config,cost,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
+        const price = live ? (attempt.ok?attempt.result:0) : p.ask;
         if (!(price > 0)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
         state.trades++;
@@ -101,7 +103,7 @@ export async function main(ns) {
                 const cost = live ? ns.stock.getPurchaseCost(p.s,shares,"L") : shares*p.ask+fee;
                 if (!Number.isFinite(cost) || cost>budget || cost>cash()-currentKeep) continue;
                 if (live && locked()) return;
-                buy(p,shares);
+                buy(p,shares,cost,budget);
             }
         }
         state.ticks++;

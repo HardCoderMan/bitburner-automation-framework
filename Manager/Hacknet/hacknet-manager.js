@@ -1,3 +1,4 @@
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {hashMode,hashCycle} from './hash-engine.js';
 import {fullSession,availableBudget} from '../../Core/Resources/engine.js';
@@ -30,7 +31,7 @@ export async function main(ns) {
             let budget=availableBudget(cash,reserve,fraction);
             if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-reserve)budget=Math.max(budget,h.getPurchaseNodeCost());
             const now=Date.now();
-            const result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity);
+            const result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity,(cost,action)=>{const r=purchaseWithinPolicy(ns,config,cost,action,{remaining:budget});return r.ok&&r.result;});
             if(now>=nextHashInvestment)nextHashInvestment=now+30000;
             moduleOutput(ns,'HACKNET','log')(`HASH | sold ${result.sold} lots | spent $${fmt(result.spent)} | balance ${fmt(h.numHashes())}`);
             await ns.sleep(1000);continue;
@@ -92,14 +93,15 @@ export async function main(ns) {
             const available = Math.min(budget, Math.max(0, currentCash - cashCapacity(currentCash,config).reserve));
             const best = options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi)).sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
             if (!best) { reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
-            let ok = false;
+            const attempt=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {
                 case "buy": ok = h.purchaseNode() >= 0; break;
                 case "level": ok = h.upgradeLevel(best.index,best.n); break;
                 case "ram": ok = h.upgradeRam(best.index,best.n); break;
                 case "core": ok = h.upgradeCore(best.index,best.n); break;
             }
-            if (!ok) { reason = "purchase rejected; retry next cycle"; break; }
+            return ok;},{remaining:budget});
+            if (!attempt.ok||!attempt.result) { reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }

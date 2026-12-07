@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
+import {purchaseWithinPolicy,spendingLimit} from '../../Core/Resources/spending.js';
+import {resolveConfig} from '../../Core/Config/config.js';
+import {hashCycle} from '../../Manager/Hacknet/hash-engine.js';
+const cfg=resolveConfig({resources:{cashReserveFraction:.2,cashReserveCap:1000}});
+const machines=n=>Array.from({length:n},(_,i)=>({host:`h${i}`,ram:128+i,external:i%3,demand:16}));
+test('cloud allocation accounts for parents and external processes across inventories',()=>{for(const budget of [100,400,6400,12800])for(const n of [0,1,25,100])for(const formulas of [true,false])for(const adaptive of [true,false]){const rows=machines(n),r=planCloudCapacity(budget,rows,{formulas,adaptive});assert.ok(r.planned<=Math.max(budget,r.external));assert.equal(r.planned,r.external+[...r.quotas.values()].reduce((s,q)=>s+(formulas?1+4*q:1),0));assert.ok([...r.quotas.values()].every(q=>q>=1&&q<=(formulas?(adaptive?16:128):1)));}});
+test('no process capacity leaves all machines unassigned',()=>{const r=planCloudCapacity(100,[{host:'x',ram:1024,external:100,demand:128}]);assert.equal(r.quotas.size,0);assert.equal(r.planned,100);});
+test('cloud planner ignores infeasible and invalid demand and rejects duplicate hosts',()=>{const rows=[{host:'a',ram:100,external:0,feasible:false},{host:'b',ram:100,external:0,demand:NaN},{host:'c',ram:100,external:0,demand:1}];assert.deepEqual([...planCloudCapacity(100,rows,{adaptive:true}).quotas],[['c',1]]);assert.throws(()=>planCloudCapacity(100,[rows[0],rows[0]]));});
+test('spending uses tightest current reserve and remaining cap',()=>{assert.equal(spendingLimit(1000,cfg),800);assert.equal(spendingLimit(1000,cfg,{remaining:100,extraReserve:500}),100);assert.equal(spendingLimit(1000,cfg,{extraReserve:500,fraction:.5}),250);assert.equal(spendingLimit(NaN,cfg),0);});
+function mock(){let cash=1000,locked=false;return {getHostname:()=> 'home',getResetInfo:()=>({currentNode:1,lastNodeReset:1,lastAugReset:1}),fileExists:()=>locked,read:()=>JSON.stringify({version:'1.0.0',scope:'augmentation',epoch:{currentNode:1,lastNodeReset:1,lastAugReset:1},data:{locked:true}}),getServerMoneyAvailable:()=>cash,spend:n=>{cash-=n;return true;},lock:()=>{locked=true;}};}
+test('successive purchases use fresh cash and never call rejected action',()=>{const ns=mock();assert.equal(purchaseWithinPolicy(ns,cfg,700,()=>ns.spend(700)).ok,true);assert.equal(purchaseWithinPolicy(ns,cfg,250,()=>{throw Error('must not execute');}).ok,false);assert.equal(ns.getServerMoneyAvailable(),300);});
+test('safety lock blocks purchases',()=>{const ns=mock();ns.lock();assert.equal(purchaseWithinPolicy(ns,cfg,1,()=>{throw Error('must not execute');}).reason,'safety lock');});
+test('hash investment honors purchase authorization while selling hashes',()=>{let purchased=0;const h={numNodes:()=>0,maxNumNodes:()=>1,getPurchaseNodeCost:()=>10,hashCost:()=>4,numHashes:()=>8,spendHashes:()=>true,purchaseNode:()=>{purchased++;return 0;}};assert.deepEqual(hashCycle(h,100,1,()=>false),{sold:2,spent:0});assert.equal(purchased,0);assert.deepEqual(hashCycle(h,100,1,(_cost,action)=>action()),{sold:2,spent:10});assert.equal(purchased,1);});
