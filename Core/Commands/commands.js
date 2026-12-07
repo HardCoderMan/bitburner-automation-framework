@@ -1,9 +1,10 @@
+import {ROUTES} from './routes.js';
 import {advancedAccess,ADVANCED} from '../Capabilities/advanced-access.js';
 import {singularityAccess} from '../Capabilities/access.js';
 import { VERSION } from '../Version/version.js';
 import { createLogger } from '../Logger/logger.js';
 import { printServerLink } from '../Terminal/terminal.js';
-export const COMMANDS_VERSION = '1.8.0';
+export const COMMANDS_VERSION = '1.8.1';
 export const ENTRY = '/Core/Commands/commands.js';
 export const ALIASES = Object.freeze({baf: `home; run ${ENTRY}`, 'find-server': `home; run ${ENTRY} find-server`});
 
@@ -40,8 +41,7 @@ export function removeAliases(ns) {
     return results;
 }
 
-export {ROUTES} from './routes.js';
-import {ROUTES} from './routes.js';
+export {ROUTES};
 function dispatch(ns, log, command, args) {
     let path = ROUTES[command];
     if(ADVANCED.includes(command)&&advancedAccess(ns,command)!==true)return log.warn(`${command}: LOCKED or access unknown; see baf capabilities`);
