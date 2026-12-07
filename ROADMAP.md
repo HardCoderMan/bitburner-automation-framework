@@ -141,3 +141,6 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Updater: implement cache-busting main manifest URL and explicit no-change version/ref reporting. Tool refresh and live validation pending; branch payload consistency remains checksum-guarded.
 
 - Periodic manager launch failures now use reset-scoped persisted retry backoff; successful launches clear the retry record. Runtime completion reporting remains separate.
+
+## RC.12 — consolidated recovery
+- Implemented scheduled opt-in Darknet passes, persisted rotation, cooperative orphan cancellation, persisted periodic launch retry and health retry diagnostics, updater cache mitigation. Remaining: unsupported puzzle models, global visit ledger, in-flight API cancellation limitations, full resource arbitration, advanced strategies and runtime acceptance. No automatic offline execution or stable release claim.

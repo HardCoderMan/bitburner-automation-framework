@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.11",
+  "version": "1.0.0-rc.12",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -220,7 +220,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0bd3feeb"
+      "checksum": "f59877a0"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
