@@ -28,3 +28,8 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - Search by host/script/PID/thread; group drilldown, pagination, sorting; protected processes remain protected.
 - Check supervisor launch/error records against terminal; never treat launch as successful completion.
 - On an unlocked corporation test save, verify read-only check and explicit office maintenance, reserve and actual API return values. Verify faction work fallback, augmentation reserve and Stanek ordering on eligible saves.
+
+## Beta.3 additions
+- Update by commit SHA, verify version, audit, health and saved profile recovery. Compare `baf income 300` and `baf performance` after warmup with default and optional adaptive quotas under identical conditions; inspect quota churn, timing and failed launches. Restore default if unstable.
+- In eligible saves only: check Gang and Sleeve read-only modes before explicitly applying new modes. Verify no purchases, ascensions, warfare or changes to productive sleeves.
+- Verify IPvGO legal moves and compare win rates across equal opponents/board sizes; verify stock reserve under live trading only with authorization.

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {allocateDemandQuotas,timingDemand} from '../../Core/Resources/adaptive-budget.js';
+import {resolveConfig} from '../../Core/Config/config.js';
+test('demand quotas reallocate unused slots and respect ceiling',()=>{const q=allocateDemandQuotas(400,[{host:'a',demand:5},{host:'b',demand:128}]);assert.equal(q.get('a'),5);assert.equal(q.get('b'),95);});
+test('demand quotas cap hosts and ignore invalid demand',()=>{const q=allocateDemandQuotas(12800,[{host:'a',demand:300},{host:'b',demand:NaN}]);assert.equal(q.get('a'),128);assert.equal(q.has('b'),false);});
+test('timing demand bounded and invalid values rejected',()=>{assert.equal(timingDemand(8000),11);assert.equal(timingDemand(1e9),128);assert.equal(timingDemand(NaN),0);});
+test('adaptive quota policy explicitly opt-in',()=>{assert.equal(resolveConfig().batch.adaptiveQuotas,false);assert.equal(resolveConfig({batch:{adaptiveQuotas:true}}).batch.adaptiveQuotas,true);});
+import {gangTaskPlan} from '../../Manager/Gang/gang-manager.js';
+const tasks=[{name:'Train Hacking',isHacking:true},{name:'Vigilante',isHacking:true,baseWanted:-1},{name:'Money',isHacking:true,baseMoney:10,difficulty:1}];
+test('gang task policy prioritizes wanted penalty and training',()=>{assert.equal(gangTaskPlan({isHacking:true,wantedPenalty:.8,wantedLevel:3},{hack:100},tasks),'Vigilante');assert.equal(gangTaskPlan({isHacking:true,wantedPenalty:1,wantedLevel:1},{hack:20},tasks),'Train Hacking');assert.equal(gangTaskPlan({isHacking:true,wantedPenalty:1,wantedLevel:1},{hack:200},tasks),'Money');});

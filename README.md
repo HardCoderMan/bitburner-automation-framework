@@ -50,3 +50,6 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ### Beta.2 candidate
 Includes UI improvements and bounded progression/economy changes. See ROADMAP.md for unfinished features and TEST-PLAN.md for live acceptance. Corporation office maintenance is explicit (`baf corporation --maintain`); it does not found or expand a corporation. No automatic reset is enabled.
+
+### Beta.3 partial candidate
+Existing profiles unchanged. Optional `batch.adaptiveQuotas: true` in `/BAF/State/config.txt` enables experimental timing-demand allocation (merge into existing JSON; do not replace other settings). It can change quotas and restart affected batch assignments; benchmark before/after, revert to false if throughput falls. `baf gang --manage` and `baf sleeve --train-idle` are explicit one-shot actions, not enabled by default. Gang task selection is heuristic; no equipment purchase, ascension or warfare. See roadmap for remaining work.

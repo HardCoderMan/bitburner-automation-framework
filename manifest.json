@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "b50270e9"
+      "checksum": "4f399bbb"
     },
     {
       "path": "Core/Diagnostics/health.js",
@@ -93,6 +93,10 @@
     {
       "path": "Core/Registry/registry.js",
       "checksum": "4da8ddde"
+    },
+    {
+      "path": "Core/Resources/adaptive-budget.js",
+      "checksum": "f8f4c56c"
     },
     {
       "path": "Core/Resources/batch-budget.js",
@@ -176,7 +180,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "095e802e"
+      "checksum": "6c1f81f3"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -224,11 +228,11 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "b5e2b32b"
+      "checksum": "fabd55e0"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "10b7aaff"
+      "checksum": "70a56bea"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -264,7 +268,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "bb647154"
+      "checksum": "6c98b27d"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -292,7 +296,7 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "46d93ca1"
+      "checksum": "da89c3a9"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
@@ -300,7 +304,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "d3b32822"
+      "checksum": "3f6d032f"
     },
     {
       "path": "Worker/Batch/batch-loop.js",

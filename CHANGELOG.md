@@ -16,3 +16,10 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Supervisor launch/error timestamps and periodic eligibility display (not runtime completion).
 - Shared cash reserve calculation for Hacknet and augmentation purchases; faction work fallback; Stanek charging order; explicit corporation office care.
 - Five new unit tests. No automatic reset or new default spending policy.
+
+## 1.0.0-beta.3 (partial candidate)
+- Add opt-in timing-demand quota allocator; preserve default behavior.
+- Recheck live stock cash reserve before each purchase.
+- Improve IPvGO defensive move scoring.
+- Add explicit gang task management and idle sleeve crime modes.
+- Add five policy tests; remaining roadmap gaps are not closed.

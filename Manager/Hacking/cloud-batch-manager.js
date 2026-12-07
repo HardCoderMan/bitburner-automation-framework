@@ -1,3 +1,4 @@
+import {allocateDemandQuotas,timingDemand} from '../../Core/Resources/adaptive-budget.js';
 import {allocateBatchQuotas,waveLimit} from '../../Core/Resources/batch-budget.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
@@ -99,7 +100,16 @@ export async function main(ns) {
         }
         const targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
         const machines = cloudNames.filter(h=>ns.hasRootAccess(h)).map(host=>({host,ram:capacity(host),cores:ns.getServer(host).cpuCores})).sort((a,b)=>b.ram-a.ram || a.host.localeCompare(b.host,undefined,{numeric:true}));
-        const quotas = allocateBatchQuotas(loadConfig(ns).batch.processBudget,machines);
+        const policy=loadConfig(ns).batch;
+        const quotas = policy.adaptiveQuotas && formulas ? allocateDemandQuotas(policy.processBudget,machines.map(m=>{
+            const p=managed(m.host).find(p=>p.filename.replace(/^\//,'')===LOOP && targets.includes(p.args[0]));
+            // Stable upper estimate at minimum security. Unassigned hosts retain room for discovery.
+            const target=p?.args[0];
+            if(!target)return {host:m.host,demand:128};
+            const server=ns.getServer(target);server.hackDifficulty=server.minDifficulty;
+            const demand=timingDemand(ns.formulas.hacking.weakenTime(server,ns.getPlayer()));
+            return {host:m.host,demand:Math.min(128,Math.max(16,Math.ceil(demand/16)*16))};
+        })) : allocateBatchQuotas(policy.processBudget,machines);
         for(const m of machines)m.quota=quotas.get(m.host)??0;
         const player = ns.getPlayer();
         const assignments = new Map(), taken = new Set();

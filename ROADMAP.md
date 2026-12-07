@@ -27,3 +27,10 @@
 - Corporation: explicit `baf corporation --maintain` performs bounded office-care actions only. Growth/production/sales are still open. No automatic activation.
 - Stanek: least-charged fragments first; layout optimization remains open.
 - All other beta.1 roadmap gaps remain open, including adaptive throughput tuning, complete Darknet, IPvGO strategy, gang, Bladeburner, sleeves, reset, BitNode transitions, infiltration, contracts, boosters, stock allocation, fresh-save and rollback acceptance. No license choice made.
+
+## Beta.3 partial delta
+- Opt-in `batch.adaptiveQuotas`: demand estimates from existing target minimum-security weaken time, quantized in 16-wave bands; redistributes unused wave quotas under existing process ceiling. Changes can restart assignments; not enabled by default. No total-process arbitration or measured-throughput feedback yet.
+- Stock rechecks current reserve per buy; no global cross-process cash arbiter.
+- IPvGO scores rescuing endangered friendly groups and penalizes self-atari; win-rate validation remains open.
+- Gang `--manage` adds conservative task selection; equipment, ascension and warfare remain open. Sleeve `--train-idle` assigns Shoplift only to fully recovered idle sleeves; no augmentation strategy.
+- All other open beta.2 requirements remain open. No claim of completed contract or clean-save acceptance.

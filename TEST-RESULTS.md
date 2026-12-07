@@ -21,3 +21,6 @@ API references consulted: official Bitburner dev documentation for Darknet, Infi
 - Node 22.16.0: 218/218 unit tests passed (5 new tests).
 - Beta.1 game screenshots: update and saved-profile recovery, 40/40 audit, health, capability display, progress demonstration, income analyzer, dashboard tabs and shell reports observed. These results do not prove beta.2 live behavior.
 - Beta.2 game acceptance pending; no live GitHub push or game deployment performed by author.
+
+## Beta.3 partial candidate
+Node 22.16.0: 223/223 tests passed, including five new policy tests. Exact Bitburner 3.0.2 runtime, locked modules, clean-save, rollback and throughput tests remain outstanding. New Gang and Sleeve methods checked against public dev API documentation, not the exact installed game build. Beta.2 user screenshots confirm update/recovery, audit, health, contract reward and several dashboard views; not all UI behavior tested.

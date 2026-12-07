@@ -93,12 +93,13 @@ export async function main(ns) {
                 const owned = position(p.s)[0];
                 if (!owned && symbols.filter(s => position(s)[0]>0).length >= maxPositions) continue;
                 const remaining = Math.max(0,limit-exposure());
-                const budget = Math.min(cash()-keep,remaining,Math.max(0,limit*perStock-owned*p.bid));
+                const currentKeep = live ? Math.max(reserve,cashCapacity(cash(),config).reserve) : 0;
+                const budget = Math.min(cash()-currentKeep,remaining,Math.max(0,limit*perStock-owned*p.bid));
                 if (budget < fee*100) continue;
                 const shares = Math.min(ns.stock.getMaxShares(p.s)-owned,Math.floor((budget-fee)/p.ask));
                 if (shares<1) continue;
                 const cost = live ? ns.stock.getPurchaseCost(p.s,shares,"L") : shares*p.ask+fee;
-                if (!Number.isFinite(cost) || cost>budget || cost>cash()-keep) continue;
+                if (!Number.isFinite(cost) || cost>budget || cost>cash()-currentKeep) continue;
                 if (live && locked()) return;
                 buy(p,shares);
             }
