@@ -98,3 +98,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - Added updater URL regressions; live cache behavior and separate tool refresh pending.
 
 - Added periodic failure/restart/backoff/success regression; live recovery validation pending.
+
+## RC.12
+- PR #20 integrated head 75a92212ffb17cf0c548211f9d5c3e10d825e9c0: 354/354 Node tests passed, all five checks successful. Final version-only packaging requires its own CI. Live tests and separate updater refresh remain pending.

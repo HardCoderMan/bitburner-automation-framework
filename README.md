@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.11 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.12 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -154,3 +154,6 @@ The separately distributed updater now uses a unique query for mutable main mani
 
 ### Unreleased — periodic recovery
 Failed periodic launch attempts now share persisted exponential backoff; successful launches clear their retry state and keep the normal schedule. This tracks launches, not task completion.
+
+### RC.12 — consolidated recovery and updater improvements
+PRs #15–#20: updater cache mitigation, optional scheduled Darknet exploration, recovery diagnostics, periodic launch backoff, persistent exploration rotation and cooperative worker cancellation. See [Darknet supervision](Docs/DARKNET-SUPERVISION.md) and [worker lifecycle](Docs/DARKNET-WORKER-LIFECYCLE.md). Existing profiles are preserved. The updater is a separately refreshed tool; a normal runtime update does not replace it. Live acceptance remains pending.
