@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.10",
+  "version": "1.0.0-beta.11",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -12,7 +12,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "843a2795"
+      "checksum": "a3376505"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -48,11 +48,11 @@
     },
     {
       "path": "Core/Config/config.js",
-      "checksum": "45848a8d"
+      "checksum": "808470ea"
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "d8ae4d3b"
+      "checksum": "e37cc22a"
     },
     {
       "path": "Core/Diagnostics/health.js",
@@ -127,8 +127,16 @@
       "checksum": "c6825347"
     },
     {
+      "path": "Core/Resources/shared-spend.js",
+      "checksum": "d59ae096"
+    },
+    {
       "path": "Core/Resources/spending.js",
-      "checksum": "a3d55dbf"
+      "checksum": "dd5bc37f"
+    },
+    {
+      "path": "Core/Resources/target-assignment.js",
+      "checksum": "405bec47"
     },
     {
       "path": "Core/State/state.js",
@@ -192,7 +200,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ce957b63"
+      "checksum": "f73d9f9e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -256,7 +264,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "3dcbadd2"
+      "checksum": "3c048649"
     },
     {
       "path": "Manager/Hacking/scheduler.js",

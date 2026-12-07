@@ -1,3 +1,4 @@
+import {optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
 import {timingDemand} from '../../Core/Resources/adaptive-budget.js';
 import {waveLimit} from '../../Core/Resources/batch-budget.js';
@@ -129,16 +130,9 @@ export async function main(ns) {
             if (!(value>0)) continue;
             assignments.set(m.host,{target:p.args[0],value}); taken.add(p.args[0]);
         }
-        for (const m of machines) {
-            if (assignments.has(m.host)) continue;
-            let best = null;
-            for (const t of targets) {
-                if (taken.has(t)) continue;
-                const value = score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota);
-                if (value>0 && (!best || value>best.value)) best={target:t,value};
-            }
-            if (best) { assignments.set(m.host,best); taken.add(best.target); }
-        }
+        // Joint optimization for the remaining hosts/targets, without disrupting valid waves.
+        const optimized=optimizeAssignments(machines.filter(m=>!assignments.has(m.host)&&m.quota>0),targets.filter(t=>!taken.has(t)),(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
+        for(const [host,a] of optimized)assignments.set(host,a);
         if(check){log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; ${[...quotas.values()].reduce((a,b)=>a+b,0)} allocated slots; total planned ${cloudPlan.planned}/${policy.processBudget}, external ${cloudPlan.external}; no changes`);return;}
         if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}

@@ -49,3 +49,7 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## Beta.10 local results
 - Beta.9 screenshots: 41/41 audit, one Supervisor, health passed, runtime type coverage 30/30. New contract submissions still not independently accepted in-game.
 - Node v22.16.0: 290/290 tests passed (10 new simulated regressions); no actual Darknet traversal, warfare, BlackOp, research, sleeve assignment or Stanek mutation performed in this environment. Exact target runtime API acceptance pending.
+
+## Beta.11 local results
+- Beta.10 user screenshots: update, 41/41 audit, one managed Supervisor, no legacy conflict, Darknet read-only check and hint for ZeroLogon. No evidence of full Darknet traversal.
+- Node v22.16.0: 298/298 automated tests passed (8 new); matching counterexample and exhaustive oracle for 256 small cases, invalid/duplicate inputs, shared spend window, reset epoch, malformed data, shared admission and configuration checks. The actual game process/port APIs and measured throughput were not tested in this environment. Public dev port docs checked, not exact 3.0.2 runtime.

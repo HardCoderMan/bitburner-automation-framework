@@ -63,3 +63,9 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Bounded rotating Darknet discovery/retry, topology validation and hint reporting.
 - Explicit advanced research, warfare/peace, BlackOp readiness, sleeve faction work and non-destructive Stanek fill.
 - Ten new simulated regression tests. No new automatic activation; see ROADMAP for remaining gaps.
+
+## 1.0.0-beta.11
+- Joint matching of unused cloud targets to available hosts; existing valid assignments preserved.
+- Opt-in shared fixed-window spending admission for existing common purchase helper; dedicated port required, off by default.
+- Additional process allocation and free RAM diagnostics.
+- Eight new automated tests including exhaustive oracle comparisons across 256 small allocation scenarios.

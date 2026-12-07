@@ -70,3 +70,9 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - Existing save: update, audit, health, `baf darknet --check`, `baf darknet --hints` (read only).
 - Disposable save: `baf darknet --watch 2 3`; verify rediscovery, changed adjacency and child cleanup.
 - On unlocked disposable saves, test each explicit advanced command in README; verify game state and no unintended mutation. Do not enable warfare or BlackOps on the current save solely for testing.
+
+## Beta.11 game checks
+- Apply update, verify version, audit, health, status and performance report; inspect allocation and free RAM fields.
+- Run `baf income 300`, then `cat /BAF/income-report.txt` after completion. Compare only equal measurement windows and comparable character/workload conditions. No guaranteed improvement.
+- Shared spending budget is opt-in. Test separately on a backed-up game with a dedicated unused port and consistent service configuration. Verify current reserve, cap exhaustion, rejection of foreign port data and recovery after window expiry. Do not enable during a production-profile smoke test.
+- Verify real unlocked APIs and runtime RAM; continue clean-save and reset/rollback acceptance separately.

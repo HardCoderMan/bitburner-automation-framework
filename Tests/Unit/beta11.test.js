@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {optimizeAssignments} from '../../Core/Resources/target-assignment.js';
+import {nextSpend,admitSpend} from '../../Core/Resources/shared-spend.js';
+import {resolveConfig} from '../../Core/Config/config.js';
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
+const hosts=['a','b'].map(host=>({host}));
+test('global assignment beats greedy counterexample',()=>{const scores={a:{x:10,y:9},b:{x:8,y:0}};const r=optimizeAssignments(hosts,['x','y'],(h,t)=>scores[h.host][t]);assert.equal(r.get('a').target,'y');assert.equal(r.get('b').target,'x');assert.equal([...r.values()].reduce((n,a)=>n+a.value,0),17);});
+test('matching agrees with exhaustive oracle on 256 deterministic matrices',()=>{let seed=9;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%17;};for(let k=0;k<256;k++){const n=1+k%4,m=1+(k>>2)%5;const hs=Array.from({length:n},(_,i)=>({host:String(i)})),ts=Array.from({length:m},(_,i)=>String(i)),w=hs.map(()=>ts.map(()=>rand()));const brute=(i,used)=>i===n?0:Math.max(brute(i+1,used),...ts.filter(t=>!used.has(t)).map(t=>w[i][+t]+brute(i+1,new Set([...used,t]))));const r=optimizeAssignments(hs,ts,(h,t)=>w[+h.host][+t]);assert.equal([...r.values()].reduce((n,a)=>n+a.value,0),brute(0,new Set()));assert.equal(new Set([...r.values()].map(a=>a.target)).size,r.size);}});
+test('invalid scores and insufficient targets leave hosts idle',()=>{assert.equal(optimizeAssignments(hosts,['x'],()=>NaN).size,0);assert.equal(optimizeAssignments(hosts,['x'],()=>1).size,1);assert.throws(()=>optimizeAssignments(hosts,['x','x'],()=>1));});
+const opts={epoch:'1:1:1',now:1000,surplus:1000,cost:40,fraction:.1,windowMs:60000};
+test('shared budget is fixed until expiry and fresh after reset',()=>{const r=nextSpend(null,opts);assert.equal(r.record.limit,100);const s=nextSpend(r.record,{...opts,now:2000,surplus:2000,cost:60});assert.equal(s.record.spent,100);assert.equal(nextSpend(s.record,opts).ok,false);assert.equal(nextSpend(s.record,{...opts,now:61000}).ok,true);assert.equal(nextSpend(s.record,{...opts,epoch:'1:1:2'}).ok,true);});
+test('malformed port data and reversed clock fail closed',()=>{assert.equal(nextSpend('other script',opts).ok,false);const r=nextSpend(null,opts);assert.equal(nextSpend(r.record,{...opts,now:999}).ok,false);});
+function mock(){const q=[];let cash=1000;const handle={empty:()=>!q.length,peek:()=>q[0],read:()=>q.shift(),tryWrite:r=>{q.push(r);return true;}};return {q,getPortHandle:()=>handle,getHostname:()=> 'home',getResetInfo:()=>({currentNode:1,lastNodeReset:1,lastAugReset:1}),fileExists:()=>false,getServerMoneyAvailable:()=>cash,spend:n=>{cash-=n;return true;}};}
+const cfg=resolveConfig({resources:{cashReserveFraction:0,sharedSpendPort:20,sharedSpendFraction:.1}});
+test('separate purchase calls share one port budget and failed actions are charged',()=>{const ns=mock();assert.equal(purchaseWithinPolicy(ns,cfg,40,()=>ns.spend(40)).ok,true);assert.equal(purchaseWithinPolicy(ns,cfg,30,()=>false).ok,true);assert.equal(purchaseWithinPolicy(ns,cfg,31,()=>{throw Error('must not run');}).ok,false);assert.equal(ns.q[0].spent,70);assert.equal(ns.getServerMoneyAvailable(),960);});
+test('foreign port messages are preserved and no spending allowed',()=>{const ns=mock();ns.q.push('foreign');assert.equal(admitSpend(ns,cfg,1,1000).ok,false);assert.deepEqual(ns.q,['foreign']);});
+test('ledger opt-in and configuration validation',()=>{assert.equal(resolveConfig().resources.sharedSpendPort,0);for(const p of [{sharedSpendPort:21},{sharedSpendPort:1.5},{sharedSpendFraction:1.1},{sharedSpendWindowMs:999}])assert.throws(()=>resolveConfig({resources:p}));});

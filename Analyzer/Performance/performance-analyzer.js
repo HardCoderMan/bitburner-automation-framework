@@ -13,9 +13,11 @@ export async function main(ns){
  log.info(`Cloud ${hosts.length} hosts; ${s.processes} processes; ${s.batch} batch workers; RAM ${s.utilization.toFixed(2)}%`);
  log.info(`Configured cloud process budget ${budget}; observed ${s.processes}/${budget}; running parent wave slots ${quota}; external jobs counted at planning time`);
  for(const r of rows.sort((a,b)=>b.batch-a.batch||a.host.localeCompare(b.host)))log.info(`${r.host}: ${r.batch} batch workers / ${r.processes} processes; RAM ${r.max?(100*r.used/r.max).toFixed(2):'0'}%`);
+ const planned=rows.reduce((n,r)=>n+(r.quota>0?1+4*r.quota:0),0);
+ log.info(`Parent wave allocation ${planned}; unallocated slots vs configured ceiling ${Math.max(0,budget-planned)} (excludes other processes); free RAM ${ns.format.number(Math.max(0,s.max-s.used))} GB`);
  const saturated=rows.filter(r=>r.quota>0 && r.batch>=4*r.quota && r.max>0 && r.used/r.max<0.5);
  if(saturated.length)log.info(`${saturated.length} hosts at nominal wave-worker count with RAM below 50%; inspect timing and wave limits before increasing budget`);
- const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, 'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.'];
+ const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, 'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.'];
  await ns.write('/BAF/performance-report.txt',report.join('\n'),'w');
  log.success('Read-only snapshot complete; no processes modified | /BAF/performance-report.txt');
 }

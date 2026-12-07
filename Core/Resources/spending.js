@@ -1,3 +1,4 @@
+import {admitSpend} from './shared-spend.js';
 import {cashCapacity} from './resources.js';
 import {isLocked} from '../State/state.js';
 /** Fresh balance immediately before synchronous purchases. No await between check and mutation.
@@ -9,8 +10,12 @@ export function spendingLimit(cash,config,{remaining=Infinity,extraReserve=0,fra
 export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
  if(ns.getHostname()!=='home'||!Number.isFinite(cost)||cost<=0)return {ok:false,reason:'invalid purchase'};
  if(isLocked(ns,'augmentation-lock')||isLocked(ns,'rep-booster-lock')||isLocked(ns,'xp-booster-lock'))return {ok:false,reason:'safety lock'};
- const available=spendingLimit(ns.getServerMoneyAvailable('home'),config,options);
+ const cash=ns.getServerMoneyAvailable('home');
+ const available=spendingLimit(cash,config,options);
  if(cost>available)return {ok:false,reason:'budget',available};
+ const admission=admitSpend(ns,config,cost,cashCapacity(cash,config).available);
+ if(!admission.ok)return admission;
+ // Charge attempted purchases conservatively, even if the API rejects them.
  const result=action();
  if(result&&typeof result.then==='function')throw Error('Asynchronous purchases not supported');
  return {ok:true,result,available};

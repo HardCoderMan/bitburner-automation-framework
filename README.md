@@ -92,3 +92,6 @@ The performance analyzer reports the actual configured cloud process ceiling and
 Read-only: `baf darknet --hints`. On an expendable save, `baf darknet --watch 2 3` runs three bounded passes with topology refresh and rotation. `--explore 4` permits deeper bounded traversal. Only existing sessions and empty-password game models are supported.
 
 Opt-in actions (never enabled by this update): `baf corporation --research`, `baf gang --warfare` (one-pass risk decision, can lose members; `--peace` disables it), `baf bladeburner --blackop` (explicit, may advance the game), `baf sleeve --faction CyberSec hacking`, `baf stanek --fill` (adds fragments, preserves existing ones). Test on a disposable save with unlocked APIs.
+
+### Beta.11 resource policy
+New cloud assignments are optimized jointly while valid running assignments remain unchanged. `baf performance` reports configured process budget, parent wave allocation, observed processes and free RAM. Optional shared cash-window settings are documented in `Core/Resources/README.md`; disabled by default. For real throughput use `baf income 300` and `cat /BAF/income-report.txt` after completion.
