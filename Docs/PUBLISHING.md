@@ -4,15 +4,15 @@ Repository: HardCoderMan/bitburner-automation-framework. The URLs in this guide 
 
 ## License gate
 
-Recommendation: MIT, if the copyright owner agrees and all third-party contributions are compatible. No license has been granted by this change. Do not publish a public distribution until ownership and third-party notices have been reviewed and the owner has chosen a license. `package.json` is private to prevent accidental npm publish.
+MIT approved by Soner Taşcı in RC.4; see root LICENSE. Review third-party provenance and notices before publication. `package.json` is private to prevent accidental npm publish.
 
 ## Releases and tags
 
 After pushing and testing a candidate, an authorized maintainer may create a signed or annotated tag matching package.json, manifest and runtime version. Example for this candidate (after license review and authorization):
 
 ```
-git tag -a v1.0.0-rc.2 -m 'BAF v1.0.0-rc.2'
-git push origin v1.0.0-rc.2
+git tag -a v1.0.0-rc.4 -m 'BAF v1.0.0-rc.4'
+git push origin v1.0.0-rc.4
 ```
 
 The tag workflow validates version, manifest and unit tests, then creates a **draft** with an archive and SHA256SUMS.txt. Prerelease tags are marked prerelease. Review the generated notes and evidence, then publish manually. Never move an existing tag or overwrite release assets. A stable draft additionally requires LICENSE and Docs/RELEASE-ACCEPTANCE.md; their presence does not prove acceptance. GitHub Packages is unnecessary for the in-game installer; use Releases, not npm. Do not use `npm publish` for this project.

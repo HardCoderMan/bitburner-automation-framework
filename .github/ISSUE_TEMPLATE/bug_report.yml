@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible BAF issue
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: BAF version and Bitburner build
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps, expected and actual behavior
+      description: Do not attach private saves or secrets. Use private vulnerability reporting for security issues.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized output or screenshots

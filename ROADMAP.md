@@ -104,3 +104,6 @@
 - Exact discrete global wave-slot allocation for fixed unique target assignments, read-only comparison and opt-in cold-start selection at >=5% modeled gain. No proof of full joint target/quota optimum, cross-module ROI or live throughput gains. No default config change to existing profiles.
 - Optional advanced strategy: bounded corporation research chain and product creation, idle sleeve faction goals, non-destructive Stanek filling, high-chaos Bladeburner advisory. Continuous BlackOp/warfare, player-work coordination, broader corporation strategy, Darknet puzzle coverage and advanced acceptance remain open.
 - Competitor/license review and live acceptance procedure added. MIT recommended but ownership approval and provenance check remain release gates. RC.2 snapshot passed, reset/clean-save/long-run/rollback apply pending.
+
+## RC.4 — community readiness
+MIT owner-approved; provenance review still open. Contribution and security policies, CODEOWNERS, issue/PR templates, brand metadata and CI hardening added. GitHub settings, Pages and actual release publication not applied. Joint target/quota read-only coordinate search added; complete cross-module ROI, exclusive work, continuous HWGW, offline recovery, Darknet puzzle coverage, advanced strategies, API typing, mutation tests, Remote API and live acceptance remain open.

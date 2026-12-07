@@ -91,3 +91,7 @@ Release acceptance requires actual game evidence, not just Node mocks.
 
 ## RC.3 acceptance
 Follow Docs/LIVE-ACCEPTANCE-RC3.md. Record both ROI estimates, keep defaults unchanged until a controlled comparative run. Verify advancedStrategy only on unlocked disposable saves; check research prerequisite ordering, occupied faction preservation, non-destructive Stanek and chaos advisory. Do not equate modeled ROI or mocked API with live acceptance.
+
+## RC.4 gates
+- See Docs/LIVE-ROI-RC4.md for baseline, cold-start quota opt-in and manual reset on an expendable save. Compare identical process budgets; record warm-up and lag.
+- Test branch-only deploy and PR workflow before requiring protected main. External fork runs must use read-only permissions. Verify CODEOWNERS, templates and release/tag authorization in actual GitHub settings. See Docs/GOVERNANCE.md. No unreviewed PR execution in game.

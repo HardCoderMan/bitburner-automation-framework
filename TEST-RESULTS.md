@@ -68,3 +68,6 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## RC.3
 - RC.2 live snapshot supplied by owner: eight PASS, zero FAIL/WARN, 42/42 entry points, 30/30 contract names; fixed-quota model showed 0% improvement. Actual rollback apply, clean save and unlocked advanced API tests remain pending.
 - Node tests cover quota optimization (256 exhaustive comparison cases), policy defaults, faction goal routing, research ordering and high-chaos advisory. 318/318 Node tests passed on Node 22.16.0; no live RC.3 execution yet.
+
+## RC.4 governance and joint ROI diagnostic
+Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input preservation and no-improvement cases, plus MIT metadata and CODEOWNERS checks. RC.3 user screenshots: 8/8 snapshot checks; 42/42 entry points, 30/30 contract registrations, 5633/6400 cloud processes. Fixed-target quota model $1.381t/s -> $2.157t/s (+56.20%), 1593 wave slots; not measured or applied. Hosted CI, branch/tag protection, Pages, provenance and real gameplay remain unverified. MIT approved by owner. No existing profile changes. Joint diagnostic is read-only.

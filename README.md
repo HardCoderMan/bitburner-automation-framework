@@ -1,6 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**1.0.0-rc.2 — acceptance checkpoint for the implemented scope; not a stable release or completed master contract.**
+**BAF by Soner Taşcı — v1.0.0-rc.4 (release candidate)**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/HardCoderMan/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Independent community software. Live acceptance and advanced automation remain incomplete.
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -52,7 +56,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Scope
 
-`Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. No license was selected in the supplied repository; do not treat a public source repository as an open-source license grant.
+`Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
 ### Beta.2 candidate
 Includes UI improvements and bounded progression/economy changes. See ROADMAP.md for unfinished features and TEST-PLAN.md for live acceptance. Corporation office maintenance is explicit (`baf corporation --maintain`); it does not found or expand a corporation. No automatic reset is enabled.
@@ -106,13 +110,16 @@ New cloud assignments are optimized jointly while valid running assignments rema
 
 On the current working save: `baf update`, `baf acceptance`, `baf rollback --list`, `baf rollback --check`. These are diagnostics except for the explicit update. Acceptance writes `/BAF/acceptance-report.txt`; it does not buy, reset, stop, or restore anything. PASS refers to the sampled check only. Contract registration does not prove each answer is accepted. A fresh save with insufficient RAM is PENDING, not a failed install.
 
-Before an actual rollback or reset, export a separate disposable save. Do not reset your working account just to validate BAF. See TEST-PLAN.md for the gated sequence. The original master contract was reconstructed, and unresolved functional items remain in ROADMAP.md. No license has been chosen; public source availability alone is not permission to redistribute.
+Before an actual rollback or reset, export a separate disposable save. Do not reset your working account just to validate BAF. See TEST-PLAN.md for the gated sequence. The original master contract was reconstructed, and unresolved functional items remain in ROADMAP.md. MIT was approved for BAF in RC.4; third-party provenance still requires review.
 
 ## RC.2 publication and optimization diagnostics
 
-Run `run /Manager/Hacking/cloud-batch-manager.js --check` on home to compare the preserved target plan against a globally optimized one-to-one assignment at current quotas. Model estimates do not include restart/preparation cost; this check never reassigns workers. The GitHub tag-driven draft release and optional project website workflows are documented in [Docs/PUBLISHING.md](Docs/PUBLISHING.md). No public release, registry package or license is created by `baf update`.
+Run `run /Manager/Hacking/cloud-batch-manager.js --check` on home to compare the preserved target plan against a globally optimized one-to-one assignment at current quotas. Model estimates do not include restart/preparation cost; this check never reassigns workers. The GitHub tag-driven draft release and optional project website workflows are documented in [Docs/PUBLISHING.md](Docs/PUBLISHING.md). `baf update` does not publish a GitHub release or registry package.
 
 ### RC.3 — quota ROI and advanced strategy checkpoint
 `run /Manager/Hacking/cloud-batch-manager.js --check` now compares an exact discrete redistribution of batch-wave slots across the currently selected unique targets. It also reports the previous fixed-quota assignment comparison. These are model estimates, not a full global optimum or measured income. The optional `batch.globalQuotas: true` uses the quota model on a cold fleet only when the estimated gain is at least 5%; it does not deliberately interrupt an active wave to optimize. Existing quota reservations are retained on an unchanged fleet; topology/budget changes can trigger ordinary reassignment. Keep the process ceiling unchanged when comparing throughput. Merge the key into existing `/BAF/State/config.txt`, never replace the whole config. `baf income 300` provides a measured comparison.
 
 `automation.advancedStrategy: true` is a separate opt-in for existing advanced management modes: bounded Corporation research and product development, idle Sleeve reputation goals when Singularity is available, non-destructive Stanek filling, and a Bladeburner high-chaos advisory. No automatic BlackOp, warfare, destructive layout, reset or BitNode transition is enabled by this flag. Real unlocked API testing remains required. See Docs/COMPARISON.md and Docs/LIVE-ACCEPTANCE-RC3.md.
+
+## RC.4 — community and ROI validation
+MIT is selected. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Governance and brand](Docs/GOVERNANCE.md) and [ROI validation](Docs/LIVE-ROI-RC4.md). The GitHub handle is unchanged. `--joint-check` is read-only and does not activate a new runtime strategy.

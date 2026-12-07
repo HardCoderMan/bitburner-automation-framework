@@ -1,6 +1,6 @@
 {
   "name": "bitburner-automation-framework",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "description": "Modular, adaptive and extensible automation framework for Bitburner.",
   "type": "module",
   "scripts": {
@@ -27,5 +27,7 @@
     "hwgw",
     "coding-contracts",
     "javascript"
-  ]
+  ],
+  "license": "MIT",
+  "author": "Soner Taşcı"
 }

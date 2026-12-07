@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -127,6 +127,10 @@
       "checksum": "3980e1f5"
     },
     {
+      "path": "Core/Resources/joint-roi.js",
+      "checksum": "861d0540"
+    },
+    {
       "path": "Core/Resources/resources.js",
       "checksum": "c6825347"
     },
@@ -208,7 +212,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "f147b86c"
+      "checksum": "7e572aeb"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -272,7 +276,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "906cfd4d"
+      "checksum": "10367b50"
     },
     {
       "path": "Manager/Hacking/scheduler.js",

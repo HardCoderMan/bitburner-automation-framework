@@ -1,3 +1,4 @@
+import {jointRoi} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
@@ -10,7 +11,8 @@ import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
 /** @param {NS} ns */
 export async function main(ns) {
-    const check = ns.args.includes('--check');
+    const jointCheck = ns.args.includes('--joint-check');
+    const check = jointCheck || ns.args.includes('--check');
     if (ns.getHostname() !== 'home') return;
     const log = createLogger(ns, 'BATCH', {...loadConfig(ns).logger,output:'terminal'});
     const VERSION = 14;
@@ -155,6 +157,13 @@ export async function main(ns) {
             }
         }
         if(check){
+            if(jointCheck&&formulas&&assignments.size){
+                const slots=machines.filter(m=>assignments.has(m.host)).reduce((n,m)=>n+m.quota,0);
+                const joint=jointRoi(machines,targets,assignments,slots,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,128,true));
+                const gain=quotaGain(joint.baseline,joint.value);
+                log.info(`Joint ROI model (bounded search): $${fmt(joint.baseline)}/s -> $${fmt(joint.value)}/s; gain ${gain===null?'N/A':gain.toFixed(2)+'%'}; ${joint.used}/${slots} wave slots; not applied`);
+                for(const [host,p] of joint.plan){const old=assignments.get(host);if(old.target!==p.target||quotas.get(host)!==p.quota)log.info(`${host}: ${old.target} / ${quotas.get(host)} -> ${p.target} / ${p.quota}`);}
+            }else if(jointCheck)log.warn('Joint ROI requires formulas and eligible assignments');
             const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
             const comparison=compareAssignments(assignments,ideal);
             log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; total planned ${cloudPlan.external+[...quotas.values()].reduce((n,q)=>n+(formulas?1+4*q:1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);

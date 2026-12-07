@@ -85,3 +85,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Fixed-target global quota model with exact discrete allocation and opt-in cold-start use.
 - Optional Corporation, Sleeve and Stanek strategy integration; Bladeburner chaos advisory.
 - Ecosystem/license review and actual acceptance checklist. No stable-release certification.
+
+## 1.0.0-rc.4
+- MIT license and Soner Taşcı author/brand; canonical repository unchanged.
+- Community/security policy, contribution templates, CODEOWNERS, CI hardening and publication instructions.
+- Read-only joint target/quota coordinate-search diagnostic and measured ROI test protocol. Existing profile and runtime optimization defaults unchanged.

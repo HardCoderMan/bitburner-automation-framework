@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a BAF improvement
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Problem, proposed solution, and alternatives
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact on game progression, RAM, compatibility, or safety
