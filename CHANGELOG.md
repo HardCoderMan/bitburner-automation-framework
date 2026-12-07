@@ -53,3 +53,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Corporation: use v3 `setJobAssignment`; explicit bounded `--product` mode creates one product in an existing profitable division without discontinuing anything.
 - Contract Solver v2.2 adds both HammingCodes contracts and BigInt Square Root; read-only inventory reports actual supported/unsupported game type names.
 - Existing profiles and defaults preserved. Ten new regression tests. Remaining requirements documented in ROADMAP.
+
+## 1.0.0-beta.9
+- Implement last two known contract types, bringing static type coverage to 30. Inventory check never solves or submits; blocked attempts visible. Reject unknown arguments and corrupted ledger; verify ledger persistence before submitting.
+- Detect duplicate managed services in health and show details in all three UI surfaces.
+- Add nine regression tests, including simulated 8 GB bootstrap and exhaustive small binary matrix oracle. Existing profile unchanged.

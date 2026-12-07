@@ -1,9 +1,9 @@
 import {solveExtra} from './extra-solvers.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {pilotAllowed} from '../pilot-guard.js';
-export const SUPPORTED_TYPES=Object.freeze(["Compression I: RLE Compression", "Compression II: LZ Decompression", "Algorithmic Stock Trader I", "Algorithmic Stock Trader II", "Algorithmic Stock Trader III", "Algorithmic Stock Trader IV", "Find Largest Prime Factor", "Total Ways to Sum", "Total Ways to Sum II", "Subarray with Maximum Sum", "Encryption I: Caesar Cipher", "Encryption II: Vigen\u00e8re Cipher", "Array Jumping Game", "Array Jumping Game II", "Merge Overlapping Intervals", "Generate IP Addresses", "Spiralize Matrix", "Minimum Path Sum in a Triangle", "Unique Paths in a Grid I", "Unique Paths in a Grid II", "Proper 2-Coloring of a Graph", "HammingCodes: Integer to Encoded Binary", "HammingCodes: Encoded Binary to Integer", "Square Root", "Sanitize Parentheses in Expression", "Find All Valid Math Expressions", "Shortest Path in a Grid", "Compression III: LZ Compression"]);
+export const SUPPORTED_TYPES=Object.freeze(["Compression I: RLE Compression", "Compression II: LZ Decompression", "Algorithmic Stock Trader I", "Algorithmic Stock Trader II", "Algorithmic Stock Trader III", "Algorithmic Stock Trader IV", "Find Largest Prime Factor", "Total Ways to Sum", "Total Ways to Sum II", "Subarray with Maximum Sum", "Encryption I: Caesar Cipher", "Encryption II: Vigen\u00e8re Cipher", "Array Jumping Game", "Array Jumping Game II", "Merge Overlapping Intervals", "Generate IP Addresses", "Spiralize Matrix", "Minimum Path Sum in a Triangle", "Unique Paths in a Grid I", "Unique Paths in a Grid II", "Proper 2-Coloring of a Graph", "HammingCodes: Integer to Encoded Binary", "HammingCodes: Encoded Binary to Integer", "Square Root", "Sanitize Parentheses in Expression", "Find All Valid Math Expressions", "Shortest Path in a Grid", "Compression III: LZ Compression", "Total Number of Primes", "Largest Rectangle in a Matrix"]);
 export function contractCoverage(types){return {supported:types.filter(t=>SUPPORTED_TYPES.includes(t)),unsupported:types.filter(t=>!SUPPORTED_TYPES.includes(t))};}
-/** Bitburner 3.x - Contract Solver v2.2 */
+/** Bitburner 3.x - Contract Solver v2.3 */
 export function solve(type, data) {
     switch (type) {
         case 'Compression I: RLE Compression': {
@@ -73,13 +73,16 @@ function paths(grid){const dp=Array(grid[0].length).fill(0);dp[0]=1;for(const ro
 export async function main(ns){
     ns.disableLog('ALL');
     const log=createLogger(ns,'CONTRACT',{output:'terminal'});
+    if(ns.args.length && !(ns.args.length===1 && ns.args[0]==='--check')){log.warn('Usage: contract-solver.js [--check]');return;}
     const check=ns.args.includes('--check');
     if(!check && !pilotAllowed(ns,['contract-solver.js'])) {ns.tprint('BAF CONTRACT: legacy or duplicate process active');return;}
     if(check){ns.tprint('BAF CONTRACT: read-only inventory');}
     const file='contract-solver-v2-failed.txt';
-    let failed={};try{failed=JSON.parse(ns.read(file)||'{}')||{};}catch{}
+    let failed={};
+    try{failed=JSON.parse(ns.read(file)||'{}');if(!failed||typeof failed!=='object'||Array.isArray(failed)||Object.values(failed).some(v=>v!==true))throw Error('invalid ledger');}
+    catch{log.warn('Failed-attempt ledger invalid; automatic attempts blocked until reviewed.');if(!check)return;failed={};}
     const watch=new Set();
-    log.info(`CONTRACT SOLVER v2.2 | safe mode | ${SUPPORTED_TYPES.length} types`);
+    log.info(`CONTRACT SOLVER v2.3 | safe mode | ${SUPPORTED_TYPES.length} types`);
     if(check){try{const coverage=contractCoverage(ns.codingcontract.getContractTypes());log.info(`Runtime type coverage: ${coverage.supported.length}/${coverage.supported.length+coverage.unsupported.length}; missing: ${coverage.unsupported.join(', ')||'none'}`);}catch(e){log.warn('Runtime type list unavailable: '+String(e));}}
     while(true){
         const queue=['home'],visited=new Set(queue);let solved=0,unsupported=0,blocked=0,errors=0;
@@ -90,13 +93,14 @@ export async function main(ns){
                 try{
                     const type=ns.codingcontract.getContractType(name,host),data=ns.codingcontract.getData(name,host);
                     const key=JSON.stringify([host,name,type,data],(_,v)=>typeof v==='bigint'?v.toString():v);
+                    if(check){const known=SUPPORTED_TYPES.includes(type);ns.tprint(`${host}: ${type} — ${known?'supported':'unsupported'}${failed[key]?' (previous attempt blocked)':''}`);continue;}
                     if(failed[key]){blocked++;continue;}
                     const answer=solve(type,data);
-                    if(check){ns.tprint(`${host}: ${type} — ${answer===null?'unsupported':'supported'}`);continue;}
                     if(answer===null){unsupported++;if(!watch.has(key)){watch.add(key);log.warn(`UNSUPPORTED: ${host} | ${type}`);}continue;}
                     if(ns.codingcontract.getNumTriesRemaining(name,host)<=1){blocked++;continue;}
                     // Save before submitting so an interrupted or failed attempt is not repeated.
                     failed[key]=true;await ns.write(file,JSON.stringify(failed),'w');
+                    if(ns.read(file)!==JSON.stringify(failed))throw Error('Failed-attempt ledger write not verified; no submission');
                     const reward=ns.codingcontract.attempt(answer,name,host);
                     if(reward){delete failed[key];await ns.write(file,JSON.stringify(failed),'w');solved++;log.success(`${host} | ${type} | ${reward}`);}
                     else{errors++;log.error(`FAILED (blocked): ${host} | ${type}`);}

@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**1.0.0-beta.6 — Darknet, IPvGO and diagnostics checkpoint; not a completed master contract.**
+**1.0.0-beta.9 — contract coverage and acceptance checkpoint; not a completed master contract.**
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -83,3 +83,6 @@ The performance analyzer reports the actual configured cloud process ceiling and
 - `baf infiltration --check`, `baf infiltration --cash 1`, `baf infiltration --rep 1`: read-only difficulty-filtered reward-per-clearance estimates, not actual success rates.
 - `run /Manager/Contract/contract-solver.js --check`: read-only live type coverage.
 - `baf corporation --product`: explicit opt-in, bounded product creation only for existing profitable corporations. Requires Corporation access. Never removes existing products.
+
+### Beta.9 contracts and health
+`run /Manager/Contract/contract-solver.js --check` reports runtime names without solving or submitting contracts, including previously blocked entries. All 30 known 3.0.2 contract names now have implementations; actual game acceptance remains pending for the new types. Invalid failed-attempt ledgers stop automatic submissions; investigate the file rather than deleting it blindly. Health, Dashboard and Shell flag duplicate managed services. See TEST-PLAN for remaining acceptance. Existing saved profiles and spending/reset defaults are unchanged.

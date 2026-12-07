@@ -41,3 +41,7 @@ Node 22.16.0: 249/249 unit tests passed (7 new; two existing IPvGO mocks extende
 ## Beta.8 automated checkpoint
 - Node v22.16.0: 271 passed, 0 failed (10 new regression cases). Coverage includes progression read-only guards, infiltration ranking and invalid data, corporation product budget and capacity, Hamming single-bit error correction, nearest-square BigInt precision, unsupported contract reporting.
 - Live game acceptance: pending. No real API access, reset, contract submission or corporate product purchase was performed in the development environment.
+
+## Beta.9 local results
+- Node v22.16.0: 280/280 tests passed, 0 failed (9 new). Prime range oracle, independent SymPy boundary verification (5,000,000–6,000,000 inclusive: 64,336), exhaustive 4,096 small matrices, blocked inventory, malformed/failed ledger writes, duplicate service health and simulated 8 GB bootstrap.
+- Beta.8 user screenshots: 41/41 audit, one supervisor, health pass, progression recommendation BN4, 35/35 infiltration locations and 28/30 contract inventory. Real submissions of newly added types and unlocked/clean-save acceptance pending.

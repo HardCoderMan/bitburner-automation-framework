@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0-beta.9",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "f35d1871"
+      "checksum": "8b20c12d"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "2e49ca13"
+      "checksum": "f510d025"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -184,7 +184,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "43feeae2"
+      "checksum": "9d427e03"
     },
     {
       "path": "Core/UI/theme.js",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "fe5694a0"
+      "checksum": "db9a880d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -232,11 +232,11 @@
     },
     {
       "path": "Manager/Contract/contract-solver.js",
-      "checksum": "b4d759bf"
+      "checksum": "dc1790f7"
     },
     {
       "path": "Manager/Contract/extra-solvers.js",
-      "checksum": "dec70a2a"
+      "checksum": "08a9af1e"
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",

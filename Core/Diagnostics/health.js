@@ -11,8 +11,9 @@ export function inspectHealth(processes,profile,caps,paused=false){
  const old=processes.filter(p=>legacy.test(p.filename));
  const enabled=profile.status==='active'?profile.data?.enabled??{}:{};
  const missing=MODULES.filter(m=>m.kind==='service'&&enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&!processes.some(p=>p.host==='home'&&p.filename===m.script)).map(m=>m.id);
+ const duplicates=MODULES.filter(m=>m.kind==='service'&&processes.filter(p=>p.host==='home'&&p.filename===m.script).length>1).map(m=>m.id);
  const conflict=old.length>0&&processes.some(p=>/^(Core\/Supervisor\/supervisor|Manager\/|Worker\/)/.test(p.filename));
- return {supervisors:supervisors.length,legacy:old.length,conflict,missing,paused,healthy:profile.status==='active'&&supervisors.length===1&&!conflict&&(paused||missing.length===0)};
+ return {supervisors:supervisors.length,legacy:old.length,conflict,missing,duplicates,paused,healthy:profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0&&(paused||missing.length===0)};
 }
 export async function main(ns){
  const log=createLogger(ns,'HEALTH',{output:'terminal'});
@@ -22,6 +23,7 @@ export async function main(ns){
  (r.supervisors===1?log.success:log.warn)(`Managed Supervisor: ${r.supervisors}`);
  (r.conflict?log.error:log.info)(`Legacy processes: ${r.legacy}; conflict: ${r.conflict?'YES':'NO'}`);
  if(r.paused)log.warn('Safety lock active; services may be intentionally paused');
+ if(r.duplicates.length)log.error('Duplicate managed services: '+r.duplicates.join(', '));
  if(r.missing.length)log.warn('Missing eligible services: '+r.missing.join(', '));
  (r.healthy?log.success:log.warn)(r.healthy?'Process health check passed':'System requires inspection; use baf status / baf doctor');
  log.info('Read-only process snapshot; income throughput is not verified.');

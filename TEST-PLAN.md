@@ -59,3 +59,9 @@ Release acceptance requires actual game evidence, not just Node mocks.
 - `baf infiltration --check` and `baf infiltration --rep 1`: evaluate game fields, ranking and locked/unavailable behavior; no travel or reward claim.
 - `run /Manager/Contract/contract-solver.js --check`: confirm runtime type coverage, no attempts consumed. Test new solver types on dummy contracts in a separate save before declaring full acceptance.
 - With Corporation unlocked, confirm `setJobAssignment` and `baf corporation --product` on a disposable save, checking funds, existing products, capacity and no unexpected purchase. Do not run `--product` on a production save unless desired.
+
+## Beta.9 acceptance
+- On existing save: `baf update`, `baf audit`, `baf health`, `run /Manager/Contract/contract-solver.js --check`. Expect 30/30 with no missing names. This proves registration only, not actual submission correctness.
+- In disposable save, use game-created dummy contracts for both new types; verify answer accepted without consuming real contract attempts. Verify blocked entries visible and malformed ledger causes no submission.
+- Duplicate managed service diagnostic: simulate in Node tests; do not deliberately start competing income services on production. Verify dashboard and shell health UI.
+- Export save before any destructive acceptance test. Test bootstrap on a separate fresh 8 GB save; check actual script RAM, starter income, transition to full supervisor after RAM upgrade, then update/rollback and resume. Do not reset current account for this test.
