@@ -3,7 +3,7 @@
 Fresh installation (home, sufficient RAM):
 
 ```
-wget https://raw.githubusercontent.com/HardCoderMan/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
+wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/main/Tools/Installer/installer.js /Tools/Installer/installer.js
 run /Tools/Installer/installer.js --setup
 ```
 

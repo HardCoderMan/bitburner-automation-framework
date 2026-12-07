@@ -2,17 +2,17 @@
 
 **BAF by Soner Taşcı — v1.0.0-rc.4 (release candidate)**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/HardCoderMan/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Independent community software. Live acceptance and advanced automation remain incomplete.
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
-[![CI](https://github.com/HardCoderMan/bitburner-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/HardCoderMan/bitburner-automation-framework/actions/workflows/ci.yml)
+[![CI](https://github.com/sonertasci/bitburner-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/sonertasci/bitburner-automation-framework/actions/workflows/ci.yml)
 
 BAF is a JavaScript/Netscript automation framework for the Bitburner programming game. It includes adaptive HWGW batching, cloud server management, coding contract solvers, stock and Hacknet management, a dashboard and a terminal console. Advanced modules are gated by game capabilities and opt-in policies. Not affiliated with the Bitburner developers.
 
-[Installation](Tools/Installer/README.md) · [Releases](https://github.com/HardCoderMan/bitburner-automation-framework/releases) · [Issues](https://github.com/HardCoderMan/bitburner-automation-framework/issues) · [Release and discovery guide](Docs/PUBLISHING.md)
+[Installation](Tools/Installer/README.md) · [Releases](https://github.com/sonertasci/bitburner-automation-framework/releases) · [Issues](https://github.com/sonertasci/bitburner-automation-framework/issues) · [Release and discovery guide](Docs/PUBLISHING.md)
 
 ## Developer checks
 
@@ -25,7 +25,7 @@ npm test
 
 ## Existing installation (recommended beta test)
 
-For the standard deployment, use the supplied release script on a clean, synchronized `main` branch of `HardCoderMan/bitburner-automation-framework`. The script verifies the base and package, regenerates the manifest, tests, commits and pushes. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
+For the standard deployment, use the supplied release script on a clean, synchronized `main` branch of `sonertasci/bitburner-automation-framework`. The script verifies the base and package, regenerates the manifest, tests, commits and pushes. Close BAF dashboard, shell and manual jobs/boosters. Preserve the game save before testing. Do not delete `/BAF/State` or journals.
 
 In the game terminal (after the deployment succeeds):
 

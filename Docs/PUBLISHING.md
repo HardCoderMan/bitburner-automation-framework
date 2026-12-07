@@ -1,6 +1,6 @@
 # Publishing and discovery
 
-Repository: HardCoderMan/bitburner-automation-framework. The URLs in this guide assume the existing repository owner/name remains unchanged. No external setting is changed by the normal deploy script.
+Repository: sonertasci/bitburner-automation-framework. The URLs in this guide assume the existing repository owner/name remains unchanged. No external setting is changed by the normal deploy script.
 
 ## License gate
 
