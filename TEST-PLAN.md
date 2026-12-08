@@ -130,3 +130,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - RC.18 revision: artwork-specific visual check deferred because both previews were rejected. Test functional About, links, help, layout and focus independently. Do not record portrait acceptance.
 
 - RC.19: follow Docs/BOOSTER-ACCEPTANCE.md for graceful reports and backed-up disposable-save interruption tests. Do not repeat prior normal-mode snapshots without need. UI pending refinements and evidence remain tracked under item 20.
+
+- RC.19 Booster operational scenarios completed; see Docs/BOOSTER-ACCEPTANCE.md and TEST-RESULTS.md. Do not repeat the normal modes or exact-PID full-mode interruption tests unless relevant code changes. Comparative opportunity cost remains in resource/economy validation; fresh-save and other recovery gates remain pending.

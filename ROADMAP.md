@@ -212,3 +212,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.18 visual checkpoint passed for Shell height, input focus, Help/ About rendering. Low-priority Help refinement: distinct command/description/parameter colors, parameter-specific explanation, defaults and examples. No new contract heading. RC.19 focuses on remaining Booster recovery and measurement gates.
 
 - RC.19 deployed; adaptive REP measurement, below-threshold auto-stop and graceful recovery verified. Next measured XP and full REP benefit, then interrupted recovery on disposable save. No new numbered requirement.
+
+- RC.19 live Booster operational acceptance CLOSED (item 5): four normal modes, observed XP/share reports, adaptive cutoff, graceful and full-mode interruption recovery verified in current managed BN1. Global comparative ROI and other recovery scope remain open under existing headings 2/4/18. Owner-facing status: 7 complete / 17 partial / 2 open, 26 unchanged. Next UI remaining acceptance and resource/economy work.
