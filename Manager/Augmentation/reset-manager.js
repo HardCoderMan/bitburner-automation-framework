@@ -9,6 +9,12 @@ const CALLBACK='Manager/Augmentation/reset-resume.js';
 const SUP='Core/Supervisor/supervisor.js';
 const norm=p=>p.replace(/^\//,'');
 export function resetAuthorized(mode,yes,policy,queued){return queued>0&&(mode==='--install'&&yes||mode==='--auto'&&policy.autoInstallAugmentations&&queued>=policy.augmentationResetMinimum);}
+export function finalResetProfile({original,current,epoch,now,mode,policy}){
+ if(current?.status!=='active'||!validResumeProfile(current.data)||JSON.stringify(original)!==JSON.stringify(current.data))return false;
+ if(!epoch||!now||![epoch.lastAugReset,epoch.lastNodeReset,epoch.currentNode].every(Number.isFinite)||
+    epoch.lastAugReset!==now.lastAugReset||epoch.lastNodeReset!==now.lastNodeReset||epoch.currentNode!==now.currentNode)return false;
+ return mode!=='--auto'||(policy.autoInstallAugmentations===true&&current.data.enabled['aug-reset']===true);
+}
 export async function main(ns){
  const say=s=>ns.tprint('AUG-RESET | '+s),[mode='--check',confirm]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return say('BLOCKED: Singularity required');
@@ -30,8 +36,13 @@ export async function main(ns){
  await writeState(ns,'augmentation-resume',{profile:profile.data,from:epoch.lastAugReset,pending:true},'bitnode');
  const stock=stockSnapshot(ns);
  if(!stock.verified||stock.positions.length||stock.orders||!isLocked(ns,'augmentation-lock')||ns.getResetInfo().lastAugReset!==epoch.lastAugReset)return say('BLOCKED: final reset verification failed');
+ const latestPolicy=loadConfig(ns).automation;
+ if(!finalResetProfile({original:profile.data,current:readState(ns,'system-profile'),epoch,now:ns.getResetInfo(),mode,policy:latestPolicy})||
+    fullSession(ns)||['rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))||
+    ns.ps('home').some(p=>/^(Tools\\/|Booster\\/|Core\\/Supervisor\\/system\\.js|Manager\\/Backdoor\\/|Manager\\/Augmentation\\/purchase-manager\\.js)/.test(norm(p.filename))))
+    return say('BLOCKED: profile, epoch, policy or exclusive operation changed');
  const finalQueued=queuedAugmentations(s.getOwnedAugmentations(true),s.getOwnedAugmentations(false));
- if(!resetAuthorized(mode,confirm==='--yes',policy,finalQueued.length))return say('BLOCKED: final queued count does not satisfy reset policy');
+ if(!resetAuthorized(mode,confirm==='--yes',latestPolicy,finalQueued.length))return say('BLOCKED: final queued count does not satisfy reset policy');
  say(`Installing ${finalQueued.length} queued augmentations; resume callback registered`);
  s.installAugmentations(CALLBACK);
  // On success the game terminates this script. If execution continues, retain the lock.

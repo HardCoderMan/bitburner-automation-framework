@@ -236,7 +236,7 @@
     },
     {
       "path": "Manager/Augmentation/reset-manager.js",
-      "checksum": "93a85221"
+      "checksum": "23c32c06"
     },
     {
       "path": "Manager/Augmentation/reset-resume.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "e7213a62"
+      "checksum": "d4444259"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
@@ -276,7 +276,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "6e9044b3"
+      "checksum": "aafd41cd"
     },
     {
       "path": "Manager/Gang/gang-manager.js",

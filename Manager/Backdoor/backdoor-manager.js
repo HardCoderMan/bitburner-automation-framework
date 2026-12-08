@@ -1,10 +1,41 @@
 import {createLogger} from '../../Core/Logger/logger.js';
+import {fullSession} from '../../Core/Resources/engine.js';
 import {isLocked} from '../../Core/State/state.js';
 import {candidates as eligible} from './backdoor-check.js';
 export function pathTo(ns,from,to){const q=[[from]],seen=new Set([from]);for(let i=0;i<q.length;i++){const p=q[i],h=p.at(-1);if(h===to)return p;for(const n of ns.scan(h))if(!seen.has(n)){seen.add(n);q.push([...p,n]);}}return null;}
+
+// Backdoor work and terminal travel are exclusive. Unknown work state is not idle.
+export function backdoorWorkReady({work,bladeAccess,bladeMember,bladeAction,simulacrum=false}){
+ if(work!==null)return false;
+ if(bladeAccess===false)return true;
+ if(bladeAccess!==true)return false;
+ return bladeMember===false||(bladeMember===true&&(simulacrum===true||bladeAction===null||bladeAction?.type==='Idle'));
+}
+export function canRestoreTerminal(current,expected){return typeof current==='string'&&current===expected;}
+function workReady(ns){
+ try{
+  const r=ns.getResetInfo(),bladeAccess=r.currentNode===7||(r.ownedSF.get(7)??0)>0;
+  const work=ns.singularity.getCurrentWork();
+  if(!bladeAccess)return backdoorWorkReady({work,bladeAccess:false});
+  const bladeMember=ns.bladeburner.inBladeburner();
+  return backdoorWorkReady({work,bladeAccess,bladeMember,
+   bladeAction:bladeMember?ns.bladeburner.getCurrentAction():null,
+   simulacrum:ns.singularity.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});
+ }catch{return false;}
+}
 export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'terminal'});const apply=ns.args.includes('--apply');if(ns.getHostname()!=='home'||ns.args.length>2||ns.args.some(a=>!['--check','--apply','--scheduled'].includes(a))||(apply&&ns.args.includes('--check')))return log.warn('Usage: baf backdoor [--check|--apply]');
  try{const candidates=eligible(ns);if(!ns.args.includes('--scheduled')||candidates.length)log.info(`${candidates.length} eligible faction servers: ${candidates.join(', ')||'none'}`);if(!apply||!candidates.length)return;
- const r=ns.getResetInfo();if(r.currentNode!==4&&!(r.ownedSF.get(4)>0))return log.warn('Singularity locked');if(['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
- const origin=ns.singularity.getCurrentServer();const travel=to=>{const p=pathTo(ns,ns.singularity.getCurrentServer(),to);if(!p)throw Error('No route');for(const h of p.slice(1))if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);};
- try{for(const h of candidates){travel(h);log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();if(ns.getServer(h).backdoorInstalled)log.success(h);else log.warn(`Not installed: ${h}`);}}finally{travel(origin);}
+ const r=ns.getResetInfo();if(r.currentNode!==4&&!(r.ownedSF.get(4)>0))return log.warn('Singularity locked');if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
+ const origin=ns.singularity.getCurrentServer();let expected=origin;
+ const permitted=()=>!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+ const travel=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
+ if(!workReady(ns))return log.warn('Existing or unknown player work; backdoor deferred');
+ try{
+  for(const h of candidates){
+   if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))break;
+   if(!eligible(ns).includes(h))continue;
+   travel(h);log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
+   if(ns.getServer(h).backdoorInstalled)log.success(h);else log.warn(`Not installed: ${h}`);
+  }
+ }finally{if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected))travel(origin);else log.warn('Terminal changed externally; current connection preserved');}
  }catch(e){log.error(String(e));}}
