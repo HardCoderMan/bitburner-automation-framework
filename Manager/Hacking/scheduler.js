@@ -1,4 +1,4 @@
-import {fullSession} from '../../Core/Resources/engine.js';
+import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -58,11 +58,7 @@ export async function main(ns) {
 
     // Küçük network sunucuları bu hedeflerde çalışacak.
     // Cloud yöneticisi bu hedefleri kullanmayacak.
-    const TARGET_POOL = [
-        "joesguns",
-        "sigma-cosmetics",
-        "foodnstuff"
-    ];
+    const TARGET_POOL = SCHEDULER_TARGETS.slice(0,3);
 
     ns.disableLog("ALL");
 
@@ -88,13 +84,14 @@ export async function main(ns) {
         const level = ns.getHackingLevel();
 
         const eligible = TARGET_POOL.filter(host =>
+            incomeTargetAllowed(ns,host) &&
             ns.serverExists(host) &&
             ns.hasRootAccess(host) &&
             ns.getServerRequiredHackingLevel(host) <= level &&
             ns.getServerMaxMoney(host) > 0
         );
         if(eligible.length)return eligible;
-        return ["n00dles"].filter(host=>ns.serverExists(host)&&ns.hasRootAccess(host)&&ns.getServerRequiredHackingLevel(host)<=level&&ns.getServerMaxMoney(host)>0);
+        return ["n00dles"].filter(host=>incomeTargetAllowed(ns,host)&&ns.serverExists(host)&&ns.hasRootAccess(host)&&ns.getServerRequiredHackingLevel(host)<=level&&ns.getServerMaxMoney(host)>0);
     }
 
     function getWorkers(servers, ramCost) {
@@ -149,6 +146,7 @@ export async function main(ns) {
                 ramCost,reserve:host==="home"?HOME_RESERVE:0,
                 allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
                     !ns.cloud.getServerNames().includes(h)&&
+                    xpTargetReservation(ns).ok&&targets.every(t=>incomeTargetAllowed(ns,t))&&
                     pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
                     !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
             });

@@ -83,3 +83,6 @@ RC.16 passed all 30 game-generated dummy types on 2026-12-08T11:49:03.658Z. The 
 ### Closed gate: Source rollback and reapply
 
 Owner screenshots show actual three-file rollback from RC.16 to RC.15, managed restart with saved profile, and reapplication of RC.16 with healthy automatic resume and 8/8 acceptance. See TEST-RESULTS.md. Augmentation reset/resume and legacy migration recovery remain separate open criteria. Before fresh-save tests, independently verify an external export of the original game save; screenshots do not establish that backup exists.
+
+## Resource Engine integration — target ownership
+Adaptive XP previously chose from all rooted money targets, including active income targets. It now excludes reserved scheduler targets and observed income targets across rooted hosts, persists its chosen target before worker launch, verifies ownership after reservation and stops on detected conflicts. Scheduler and cloud planning exclude the reservation and revalidate after awaited staging; corrupt/unscoped active XP records block new deployment. Full mode still requires managed takeover. This is a cooperating-script reservation, not a global lock against arbitrary scripts or proof of measured gain. Live adaptive/full booster and target-conflict tests remain required. No new configuration defaults or scope items.

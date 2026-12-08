@@ -111,3 +111,5 @@ The existing account passed deployment, 42/42 audit, 8/8 acceptance snapshot, he
 Contract catalog acceptance completed: 30/30 on the actual game. Next perform disposable-save source rollback and reapply; then clean 8 GB installation. Do not repeat completed gates unnecessarily.
 
 - RC.16 source rollback/reapply completed. Next: export and verify independent original save, then clean BN1 8 GB installer/bootstrap test. No fresh-game reset of the only save. Other recovery scenarios remain pending.
+
+- Resource target ownership: on disposable BN1 with active cloud income, record target assignments; run adaptive XP with a reachable goal above current skill, confirm reserved target is distinct from scheduler and cloud targets and stop/restore succeeds. Confirm no unrelated workers killed. Repeat full mode separately with explicit approval and compare health and income after stop. Do not change production profile for this test.

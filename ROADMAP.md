@@ -178,3 +178,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - **CLOSED — Contract Solver catalog acceptance:** RC.16 game report 30/30 types accepted, zero failures. See TEST-RESULTS.md. Do not repeat the full catalog unless solver behavior or the game catalog changes.
 
 - **CLOSED — Source rollback/reapply acceptance:** Actual RC.16 → RC.15 → RC.16 cycle passed, including saved-profile restart, automatic update resume and 8/8 snapshot. Augmentation reset and legacy restoration remain separate gates.
+
+- Resource coordination integration: shared XP target reservation and scheduler/cloud admission; no intentional adaptive XP overlap with active income targets. Live ownership/booster validation and remaining RAM/cash arbitration are open.

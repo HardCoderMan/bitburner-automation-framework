@@ -1,7 +1,7 @@
 import {availableWorkerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,adaptiveXpTargets,incomeTargets,xpTargetReservation} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 
@@ -53,7 +53,8 @@ export async function main(ns) {
     if(ns.getHackingLevel()>=goal){moduleOutput(ns,'HACKER')('Goal already reached.');return;}
     const config=loadConfig(ns);
     const ram=ns.getScriptRam(WORKER,'home');if(!(ram>0)){moduleOutput(ns,'HACKER')('Missing xp-worker.js');return;}
-    function bestTarget(){let best=null, score=-1;const player=ns.getPlayer(), formulas=ns.fileExists('Formulas.exe','home');for(const h of discover()){
+    function bestTarget(){let best=null, score=-1;const player=ns.getPlayer(), formulas=ns.fileExists('Formulas.exe','home');const network=discover(),excluded=mode==='adaptive'?adaptiveXpTargets(ns,network):new Set();for(const h of network){
+        if(excluded.has(h))continue;
         if(h==='home'||!ns.hasRootAccess(h)||ns.getServerMaxMoney(h)<=0||ns.getServerRequiredHackingLevel(h)>ns.getHackingLevel())continue;
         const s=ns.getServer(h);if(!(s.baseDifficulty>0))continue;
         let exp=3+0.3*s.baseDifficulty, time=ns.getWeakenTime(h);
@@ -63,21 +64,25 @@ export async function main(ns) {
     let target=bestTarget();if(!target){moduleOutput(ns,'HACKER')('No eligible XP target.');return;}
     const processes=[];
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
-    ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,started:Date.now()});
+    ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,target,started:Date.now()});
     try{
         if(ns.fileExists(STOP,'home')||isLocked(ns,'augmentation-lock'))return;
         if(mode==='full'){
             suspendIncome(ns,hosts());
+        }else if(incomeTargets(ns,discover()).has(target)){
+            moduleOutput(ns,'HACKER')('BLOCKED: income target changed during reservation');return;
         }
         let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();
         moduleOutput(ns,'HACKER')(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
         while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock')){
+            const reservation=xpTargetReservation(ns);
+            if(!reservation.ok||reservation.target!==target||(mode==='adaptive'&&incomeTargets(ns,discover()).has(target))){moduleOutput(ns,'HACKER')('STOP: target reservation changed or income conflict');break;}
             let total=0, machines=0;
             for(const h of hosts()){
                 const reserve=h==='home'?commandReserve(ns,config.resources.homeReserveGb):0;
                 await launchXpHost(ns,{host:h,script:WORKER,ram,reserve,args:[target,TAG,ns.pid,++serial],
                     allowed:host=>boosterHostEligible(ns,host,mode)&&!ns.fileExists(STOP,'home')&&
-                        !isLocked(ns,'augmentation-lock')&&ns.getHackingLevel()<goal});
+                        !isLocked(ns,'augmentation-lock')&&xpTargetReservation(ns).target===target&&ns.getHackingLevel()<goal});
                 if(!ns.serverExists(h)||!ns.hasRootAccess(h))continue;
                 const count=ns.ps(h).filter(boost).reduce((sum,p)=>sum+p.threads,0);if(count){machines++;total+=count;}
             }

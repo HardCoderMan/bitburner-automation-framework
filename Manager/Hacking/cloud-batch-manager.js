@@ -1,4 +1,4 @@
-import {fullSession} from '../../Core/Resources/engine.js';
+import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {measuredRatio,migrationFeedbackReady} from '../../Core/Resources/spending-roi.js';
 import {writeState,readState} from '../../Core/State/state.js';
@@ -63,7 +63,7 @@ export async function main(ns) {
     const NORMAL = "Worker/Hacking/worker.js";
     const MANAGED = new Set([LOOP, BATCH, NORMAL]);
     // Keep the scheduler's existing target pool separate.
-    const RESERVED = new Set(["joesguns", "sigma-cosmetics", "foodnstuff"]);
+    const RESERVED = new Set(SCHEDULER_TARGETS.slice(0,3));
     const GAP = 200, LEAD = 1000;
     ns.disableLog("ALL");
     if (ns.getHostname() !== "home") return;
@@ -141,6 +141,9 @@ export async function main(ns) {
         }
         const network = discover();
         const excluded = new Set(RESERVED);
+        const reservation=xpTargetReservation(ns);
+        if(!reservation.ok){log.warn('Invalid XP target reservation; fleet unchanged');if(check)return;await ns.sleep(INTERVAL);continue;}
+        if(reservation.target)excluded.add(reservation.target);
         if (![...RESERVED].some(h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.getServerRequiredHackingLevel(h)<=ns.getHackingLevel()&&ns.getServerMaxMoney(h)>0)) excluded.add("n00dles");
         for (const host of network) {
             if (cloudSet.has(host) || !ns.hasRootAccess(host)) continue;
@@ -270,7 +273,7 @@ export async function main(ns) {
                 if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
                 const assigned=new Set([...assignments.values()].map(a=>a.target));
                 if([...assigned].some(t=>!ns.serverExists(t)||!ns.hasRootAccess(t)||
-                    ns.getServerRequiredHackingLevel(t)>ns.getHackingLevel()||ns.getServerMaxMoney(t)<=0))return false;
+                    ns.getServerRequiredHackingLevel(t)>ns.getHackingLevel()||ns.getServerMaxMoney(t)<=0||!incomeTargetAllowed(ns,t)))return false;
                 return !discover().some(h=>!cloudSet.has(h)&&ns.hasRootAccess(h)&&ns.ps(h).some(p=>
                     (MANAGED.has(cloudName(p))||['worker.js','batch-loop.js','batch-worker.js'].includes(cloudName(p)))&&assigned.has(p.args?.[0])));
             }
@@ -281,7 +284,7 @@ export async function main(ns) {
             const a = assignments.get(m.host);
             if (!a) { idle++; continue; }
             if (keep.has(m.host)) { active++; estimate+=a.value; continue; }
-            if (!allowed(m.host)||managed(m.host).length) { failed++; continue; }
+            if (!allowed(m.host)||!incomeTargetAllowed(ns,a.target)||managed(m.host).length) { failed++; continue; }
             const free = ns.getServerMaxRam(m.host)-ns.getServerUsedRam(m.host);
             const threads = formulas ? (free>=loopRam+batchRam*4 ? 1 : 0) : Math.floor(free/normalRam);
             if (threads<1) { failed++; continue; }

@@ -61,3 +61,34 @@ export function incomeWorkerPresent(processes){
  const names=new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js']);
  return processes.some(p=>names.has(norm(p.filename)));
 }
+
+// Adaptive XP and income share one target ownership convention. The persistent
+// reservation is published before XP workers launch, and income planners
+// recheck it after yielding. Legacy/invalid active records fail closed.
+export const SCHEDULER_TARGETS=Object.freeze(['joesguns','sigma-cosmetics','foodnstuff','n00dles']);
+export function xpTargetReservation(ns){
+ const path='/BAF/xp-booster-state.txt';
+ if(!ns.fileExists(path,'home'))return {ok:true,target:null};
+ try{
+  const state=JSON.parse(ns.read(path));
+  if(!state||!['adaptive','full'].includes(state.mode)||typeof state.target!=='string'||!state.target.length)return {ok:false,target:null};
+  return {ok:true,target:state.target};
+ }catch{return {ok:false,target:null};}
+}
+export function incomeTargets(ns,hosts){
+ const result=new Set();
+ for(const host of new Set(hosts)){
+  if(!ns.serverExists(host)||!ns.hasRootAccess(host))continue;
+  for(const p of ns.ps(host)){
+   if(incomeWorkerPresent([p])&&typeof p.args?.[0]==='string'&&p.args[0].length)result.add(p.args[0]);
+  }
+ }
+ return result;
+}
+export function adaptiveXpTargets(ns,hosts){
+ return new Set([...SCHEDULER_TARGETS,...incomeTargets(ns,hosts)]);
+}
+export function incomeTargetAllowed(ns,target){
+ const reservation=xpTargetReservation(ns);
+ return reservation.ok&&reservation.target!==target;
+}
