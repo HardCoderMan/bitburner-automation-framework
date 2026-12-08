@@ -28,7 +28,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "2727c4b8"
+      "checksum": "714b86c0"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",
-      "checksum": "14c3020c"
+      "checksum": "6826ddf6"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Manager/Home/home-growth.js",
-      "checksum": "0504e30f"
+      "checksum": "b826c75e"
     },
     {
       "path": "Manager/Home/home-manager.js",

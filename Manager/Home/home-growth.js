@@ -1,4 +1,4 @@
-import {estimateHomeUpgrade,homeUpgradeOpportunity} from '../../Core/Resources/growth-policy.js';
+import {homeUpgradeOpportunity} from '../../Core/Resources/growth-policy.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -18,7 +18,9 @@ export async function main(ns){
  const profile=readState(ns,'system-profile');
  const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true;
  const cost=ns.getScriptRam(BUY,'home'),free=ram-ns.getServerUsedRam('home');
- if(auto&&singularityAccess(ns)===true&&cost>0&&free-controlPlaneReserve(ns,cfg.resources.homeReserveGb)>=cost&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY)){
+ const attempt=readState(ns,'home-growth-attempt');
+ const retry=attempt.status==='missing'||attempt.status==='stale'||(attempt.status==='active'&&(attempt.data?.ram!==ram||Date.now()-attempt.data?.time>=300000));
+ if(auto&&retry&&singularityAccess(ns)===true&&cost>0&&free-controlPlaneReserve(ns,cfg.resources.homeReserveGb)>=cost&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY)){
   if(ns.exec(BUY,'home',1,'--once'))return;
  }
  const notice=readState(ns,KEY);

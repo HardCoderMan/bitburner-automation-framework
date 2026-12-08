@@ -50,20 +50,7 @@ export async function main(ns){
   const cost=p=>ns.getScriptRam(p,'home');
   const max=ns.getServerMaxRam('home'),free=max-ns.getServerUsedRam('home');
   let reserve;try{const cfg=loadConfig(ns);reserve=Math.min(cfg.resources.homeReserveGb,max*.1);
-   // Optional API guards also preserve compatibility with minimal test mocks.
-   if(typeof ns.getServerMoneyAvailable==='function'&&typeof ns.alert==='function'&&notifiedRam!==max){const cash=ns.getServerMoneyAvailable('home'),r=homeUpgradeOpportunity(max,cash,cashCapacity(cash,cfg).reserve,ns.getResetInfo().currentNode);if(r?.affordable){const old=readState(ns,'home-growth-notice');if(['missing','stale'].includes(old.status)||(old.status==='active'&&old.data?.ram!==max)){await writeState(ns,'home-growth-notice',{ram:max,estimatedCost:r.cost});ns.alert('BAF: Enough cash for estimated Home RAM '+max+' -> '+r.next+' GB upgrade (catch{ns.tprint('BAF bootstrap: invalid configuration; handoff paused');await ns.sleep(15000);continue;}
-  if(Date.now()>=retryAt&&allowed()&&canHandoff({max,free,bootstrap:cost(BOOT),system:cost(SYSTEM),supervisor:cost(SUP),scheduler:cost('Manager/Hacking/scheduler.js'),root:cost('Manager/Root/root-manager.js'),commands:Math.max(cost('Core/Commands/commands.js'),cost('Core/Diagnostics/health.js'),cost(SYSTEM),reserve)})){
-   retryAt=Date.now()+60000;
-   const pid=ns.exec(SYSTEM,'home',1,'start','--bootstrap-handoff');
-   if(pid){
-    while(ns.isRunning(pid))await ns.sleep(1000);
-    if(ns.ps('home').some(p=>norm(p.filename)===SUP&&p.args?.includes('--managed')))return ns.tprint('BAF bootstrap handed off to managed Supervisor');
-   }
-  }
-  await ns.sleep(15000);
- }
-}
-+Math.ceil(r.cost)+'). City > technology vendor; verify actual quote. Bootstrap will detect the upgrade.');}notifiedRam=max;}}
+   if(typeof ns.getServerMoneyAvailable==='function'&&typeof ns.alert==='function'&&notifiedRam!==max){const cash=ns.getServerMoneyAvailable('home'),r=homeUpgradeOpportunity(max,cash,cashCapacity(cash,cfg).reserve,ns.getResetInfo().currentNode);if(r?.affordable){const old=readState(ns,'home-growth-notice');if(['missing','stale'].includes(old.status)||(old.status==='active'&&old.data?.ram!==max)){await writeState(ns,'home-growth-notice',{ram:max,estimatedCost:r.cost});ns.alert(`BAF: Enough cash for estimated Home RAM ${max} -> ${r.next} GB upgrade ($${Math.ceil(r.cost)}). City > technology vendor; verify actual quote. Bootstrap will detect the upgrade.`);}notifiedRam=max;}}
   }catch{ns.tprint('BAF bootstrap: invalid configuration; handoff paused');await ns.sleep(15000);continue;}
   if(Date.now()>=retryAt&&allowed()&&canHandoff({max,free,bootstrap:cost(BOOT),system:cost(SYSTEM),supervisor:cost(SUP),scheduler:cost('Manager/Hacking/scheduler.js'),root:cost('Manager/Root/root-manager.js'),commands:Math.max(cost('Core/Commands/commands.js'),cost('Core/Diagnostics/health.js'),cost(SYSTEM),reserve)})){
    retryAt=Date.now()+60000;
