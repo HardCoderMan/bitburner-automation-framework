@@ -1,3 +1,5 @@
+import {measuredRatio} from '../../Core/Resources/spending-roi.js';
+import {writeState} from '../../Core/State/state.js';
 import {jointRoi,selectColdJointPlan,selectLiveMove} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
@@ -86,7 +88,8 @@ export async function main(ns) {
         }
         return curve?values:best;
     }
-    let coldPlan=null, nextMigration=Date.now()+300000;
+    let coldPlan=null, nextMigration=Date.now()+300000, measurement=null;
+    const seen=new Map();
     while (true) {
         const formulas = ns.fileExists("Formulas.exe","home");
         const files = formulas ? [LOOP,BATCH,"Core/Resources/batch-budget.js"] : [NORMAL];
@@ -222,6 +225,21 @@ export async function main(ns) {
             moduleOutput(ns,'HACKING','log')("DEPLOY v"+VERSION+" | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
         }
         const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
+        if(loadConfig(ns).resources.coordinatedRoi||policy.liveRebalance){
+            try{
+                const now=Date.now(), signature=JSON.stringify([...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort());
+                const rows=new Map();
+                for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
+                let delta=0;for(const [pid,amount] of rows){delta+=Math.max(0,amount-(seen.get(pid)??0));seen.set(pid,amount);}
+                for(const pid of seen.keys())if(!rows.has(pid))seen.delete(pid);
+                if(measurement&&measurement.signature===signature&&now-measurement.at>=20000&&now-measurement.at<=90000&&active===machines.length&&failed===0){
+                    const rate=delta*1000/(now-measurement.at);const sample={at:now,rate,model:estimate,ram:total,signature};
+                    await writeState(ns,'cloud-income-sample',sample);
+                    log.info(`Sampled cloud ${fmt(rate)}/s; model ratio ${measuredRatio(sample,now)??'N/A'}`);
+                }
+                measurement={at:now,signature};
+            }catch(e){log.warn('Cloud income sample unavailable: '+String(e));measurement=null;seen.clear();}
+        }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
         moduleOutput(ns,'HACKING','log')("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);

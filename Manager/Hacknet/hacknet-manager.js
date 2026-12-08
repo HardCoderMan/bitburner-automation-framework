@@ -1,4 +1,4 @@
-import {planSpending} from '../../Core/Resources/spending-roi.js';
+import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {hashMode,hashCycle} from './hash-engine.js';
@@ -104,6 +104,7 @@ export async function main(ns) {
                 if(plan.selected.length)best=eligible[Number(plan.selected[0].id)];
             }
             if (!best) { reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
+            if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
             const attempt=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {
                 case "buy": ok = h.purchaseNode() >= 0; break;
@@ -114,6 +115,7 @@ export async function main(ns) {
             return ok;},{remaining:budget});
             if (!attempt.ok||!attempt.result) { reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
+            if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }
         let production = 0, finished = 0;
