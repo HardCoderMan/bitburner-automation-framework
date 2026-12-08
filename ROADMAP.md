@@ -194,3 +194,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.17 live deployment passed: 42/42 entry points, 8/8 acceptance and resource ownership PASS on 96 hosts / 28 targets. First post-update hacking window -3.82% vs RC.16; repeat after stabilization. No new scope or runtime change in this evidence update.
 
 - RC.17 stabilized income checkpoint passed (-0.56% vs RC.16, all 25 hosts active). Next live booster coordination tests; no repeat baseline needed unless conditions or code change.
+
+- RC.17 adaptive XP live target isolation and graceful stop passed. Next REP adaptive and full takeover tests; no runtime change.
