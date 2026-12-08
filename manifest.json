@@ -1,10 +1,14 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.28",
+  "version": "1.0.0-rc.29",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
       "checksum": "0788a10a"
+    },
+    {
+      "path": "Analyzer/Income/starter-income.js",
+      "checksum": "f75392b3"
     },
     {
       "path": "Analyzer/Network/network-analyzer.js",
@@ -128,7 +132,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "d034e146"
+      "checksum": "356909d3"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -149,6 +153,10 @@
     {
       "path": "Core/Resources/roi-quota.js",
       "checksum": "394feffc"
+    },
+    {
+      "path": "Core/Resources/scheduler-targets.js",
+      "checksum": "0fee125b"
     },
     {
       "path": "Core/Resources/shared-spend.js",
@@ -236,7 +244,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "582341e7"
+      "checksum": "c9328852"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -304,7 +312,7 @@
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "82f06f72"
+      "checksum": "b9382260"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
@@ -388,7 +396,7 @@
     },
     {
       "path": "Worker/Hacking/worker.js",
-      "checksum": "6f68c6e5"
+      "checksum": "93d57b24"
     },
     {
       "path": "Worker/Share/share-ram.js",

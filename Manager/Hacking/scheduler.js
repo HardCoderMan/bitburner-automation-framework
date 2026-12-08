@@ -60,7 +60,7 @@ export async function main(ns) {
 
     // Küçük network sunucuları bu hedeflerde çalışacak.
     // Cloud yöneticisi bu hedefleri kullanmayacak.
-    const TARGET_POOL = SCHEDULER_TARGETS.slice(0,3);
+    const TARGET_POOL = SCHEDULER_TARGETS;
 
     ns.disableLog("ALL");
 
