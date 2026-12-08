@@ -13,12 +13,12 @@ export function inspectHealth(processes,profile,caps,paused=false,waiting=[]){
  const old=processes.filter(p=>legacy.test(p.filename));
  const enabled=profile.status==='active'?profile.data?.enabled??{}:{};
  const missing=MODULES.filter(m=>m.kind==='service'&&enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&!processes.some(p=>p.host==='home'&&p.filename===m.script)).map(m=>m.id);
- const duplicates=MODULES.filter(m=>m.kind==='service'&&processes.filter(p=>p.host==='home'&&p.filename===m.script).length>1).map(m=>m.id);
+ const duplicates=MODULES.filter(m=>m.kind!=='manual'&&processes.filter(p=>p.host==='home'&&p.filename===m.script).length>1).map(m=>m.id);
  if(processes.filter(p=>p.filename===SUP).length>1)duplicates.unshift('supervisor');
  const conflict=old.length>0&&processes.some(p=>/^(Core\/Supervisor\/supervisor|Manager\/|Worker\/)/.test(p.filename));
- const deferred=missing.filter(id=>waiting.includes(id)),unexpected=missing.filter(id=>!deferred.includes(id));
+ const deferred=MODULES.filter(m=>m.kind!=='manual'&&enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&waiting.includes(m.id)&&!processes.some(p=>p.host==='home'&&p.filename===m.script)).map(m=>m.id),unexpected=missing.filter(id=>!deferred.includes(id));
  const base=profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0;
- const healthy=base&&(paused||missing.length===0);
+ const healthy=base&&(paused||(missing.length===0&&deferred.length===0));
  const capacityLimited=base&&!paused&&deferred.length>0&&unexpected.length===0&&!deferred.includes('hacking');
  return {supervisors:supervisors.length,legacy:old.length,conflict,missing,deferred,unexpected,duplicates,paused,healthy,capacityLimited};
 }

@@ -22,9 +22,11 @@ test('log only transitions into RAM waiting; retries and actual failures remain 
 });
 test('capacity-limited health is not full health; missing core or unreported service is not excused',()=>{
  const r=inspectHealth([sup,hack],profile,caps,false,['contracts','share']);
- assert.equal(r.healthy,false);assert.equal(r.capacityLimited,true);assert.deepEqual(r.deferred,['contracts','share']);assert.deepEqual(r.unexpected,[]);
+ assert.equal(r.healthy,false);assert.equal(r.capacityLimited,true);assert.deepEqual(r.deferred,['contracts','share']);assert.deepEqual(r.missing,['share']);assert.deepEqual(r.unexpected,[]);
  assert.equal(inspectHealth([sup],profile,caps,false,['contracts','share','hacking']).capacityLimited,false);
- assert.equal(inspectHealth([sup,hack],profile,caps,false,['share']).capacityLimited,false);
+ assert.equal(inspectHealth([sup,hack],profile,caps,false,['share']).capacityLimited,true); // periodic contracts need not be continuously active
+ assert.equal(inspectHealth([sup,hack],profile,caps,false,['contracts']).capacityLimited,false); // missing share has no deferral
+ assert.equal(inspectHealth([sup,hack,{host:'home',filename:'Manager/Share/home-share-manager.js'}],profile,caps,false,['contracts']).capacityLimited,true);
  const rows=moduleRows([sup,hack],profile,caps,['contracts','share']);
  assert.equal(rows.find(m=>m.id==='contracts').status,'WAITING RAM');
  assert.equal(rows.find(m=>m.id==='hacking').status,'ACTIVE');

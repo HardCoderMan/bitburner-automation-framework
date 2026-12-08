@@ -1,6 +1,6 @@
-# Current roadmap — RC.27 candidate
+# Current roadmap — RC.28 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc27-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc28-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -251,3 +251,9 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - RC.26 live update and terminal status/health passed on 32 GB; contracts/batch/share WAITING RAM, capacity-limited health, 18.75 GB used / 13.25 GB free.
 - Common dispatcher retains canonical entry and aliases, argument checks, capability gates and sequential spawn. Alias management and server finder execute as isolated tools, removing their UI API references from common main. Actual RAM cost and live alias/link acceptance are pending. Core reserve still includes system and health costs.
 - Bootstrap leaves only 1.55 GB on an 8 GB home at the measured 6.45 GB cost; concurrent ordinary CLI availability on that configuration is not established. General remote manager placement remains open.
+
+## RC.28 — reclaim sleeping maintenance RAM
+
+- RC.27 live: CLI 5.25 GB vs 10.45 GB, system 7 GB and health 5 GB; status/health accessible, steady home use 18.75 GB. No additional manager started. Alias/find-server runtime not exercised in this sample.
+- Notes (120 seconds) and contracts (600 seconds) run one pass under Supervisor and exit; preserve manual continuous mode and existing home ledgers. Prioritize contract admission over notes, preserve safe contract submission checks. RAM waits for periodic jobs remain visible and keep full acceptance pending.
+- Actual live memory savings, periodic task completion, fresh 8 GB and general distributed manager migration remain open. No change to spending permissions.

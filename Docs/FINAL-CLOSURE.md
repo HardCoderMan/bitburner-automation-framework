@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.27 candidate
+## Current owner-facing status — RC.28 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -192,3 +192,5 @@ The RAM calculator in upstream build 5b36fe2 (`src/Script/RamCalculations.ts`) r
 RC.25 owner evidence: 32 GB automatic bootstrap-to-managed handoff passed; Scheduler 7/7, 0 failures; 18.75 GB used, 13.25 GB free. Bootstrap measured 6.45 GB. Contracts, batch and share explicitly deferred by RAM. Fresh 8 GB and full distributed manager migration remain open. RC.26 admission telemetry requires live verification; no gates closed solely by this evidence.
 
 RC.26 owner evidence: terminal WAITING RAM for contracts, batch and share; capacity-limited health, 1 managed Supervisor, no legacy conflict; 13.25 GB free. Dashboard, shell and log deduplication not yet demonstrated live. RC.27 CLI separation is a candidate, not a measured RAM reduction or complete remote-manager architecture.
+
+RC.27 live CLI memory measurement: 5.25 GB vs 10.45 GB; system 7 GB, health 5 GB. 13.25 GB free on 32 GB with hacking/notes active. RC.28 time-slices notes/contracts on home; distributed manager placement and actual clean 8 GB acceptance remain open.

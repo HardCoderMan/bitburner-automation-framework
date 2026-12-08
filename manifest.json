@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.27",
+  "version": "1.0.0-rc.28",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -64,7 +64,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "5c44a327"
+      "checksum": "6444951d"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -96,7 +96,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "faeec9b5"
+      "checksum": "c01c366c"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -236,7 +236,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "423e08a8"
+      "checksum": "582341e7"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -276,7 +276,7 @@
     },
     {
       "path": "Manager/Contract/contract-solver.js",
-      "checksum": "dc1790f7"
+      "checksum": "823abe13"
     },
     {
       "path": "Manager/Contract/extra-solvers.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Manager/Notes/note-scanner.js",
-      "checksum": "590fb645"
+      "checksum": "8e0dbeae"
     },
     {
       "path": "Manager/pilot-guard.js",
