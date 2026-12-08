@@ -1,6 +1,6 @@
-# Current roadmap — RC.23 candidate
+# Current roadmap — RC.25 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc23-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc25-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -233,3 +233,9 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.23 candidate
 Owner BN4.1 RC.22 live scheduler: seven of seven remote worker hosts, 25 threads, zero failed launches, foodnstuff target, hacking level 4. Home 32 GB; scheduler 7.20 GB. This confirms manual early-node distribution only, not a clean 8 GB installation or automatic managed transition.
 Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and excluding the manual IPvGO board probe from automatic admission. Actual RAM and automated handoff pending; no new gate closed.
+
+## RC.25 — distributed bootstrap foundation
+
+- Pure per-host placement and measured admission; persistent low-RAM bootstrap roots accessible servers, deploys tagged income workers to remote RAM, retries missing capacity and hands off to the existing managed Supervisor when home capacity permits.
+- Managed handoff validates bootstrap ownership and keeps ordinary remote income workers alive until managed Scheduler adopts their exact tag. Home/purchased-host bootstrap workers are stopped after successful Supervisor launch. No automatic purchases or profile privilege expansion. Direct fresh-start entry: `run /Core/Bootstrap/bootstrap.js`.
+- Still open: measured RAM cost on the actual game build, 8/16 GB live acceptance, lightweight CLI and bootstrap-aware package lifecycle, general remote Manager execution, migration of stateful modules, telemetry and network-wide recovery. Do not mark gates closed on unit tests alone.

@@ -7,15 +7,17 @@ import {loadConfig} from '../../Core/Config/config.js';
 import {workerThreads,replacementCapacity} from '../../Core/Resources/resources.js';
 
 // Existing scheduler ownership convention: exactly [target, version 7].
+// Only the exact bootstrap protocol may additionally be adopted during managed handoff.
 // Other invocations of the same script are not safe to reclaim.
 const isSchedulerWorker=(p,script,version)=>p.filename.replace(/^\//,'')===script &&
-    p.args.length===2 && typeof p.args[0]==='string' && p.args[1]===version;
+    p.args?.length===2 && typeof p.args[0]==='string' && p.args[1]===version;
+const isBootstrapWorker=(p,script)=>script==='Worker/Hacking/worker.js'&&p.filename.replace(/^\//,'')===script&&p.args?.length===2&&p.args[0]==='n00dles'&&p.args[1]==='bootstrap';
 
-export async function reconcileSchedulerHost(ns,{host,script,version,targets,preferredTarget,ramCost,reserve=0,allowed}){
+export async function reconcileSchedulerHost(ns,{host,script,version,targets,preferredTarget,ramCost,reserve=0,allowed,adoptBootstrap=false}){
     const inspect=()=>{
         if(!allowed(host))return {status:'blocked'};
         const workers=ns.ps(host).filter(p=>p.filename.replace(/^\//,'')===script);
-        if(workers.some(p=>!isSchedulerWorker(p,script,version)))return {status:'foreign-worker'};
+        if(workers.some(p=>!isSchedulerWorker(p,script,version)&&!(adoptBootstrap&&isBootstrapWorker(p,script))))return {status:'foreign-worker'};
         const own=workers;
         const target=own.find(p=>targets.includes(p.args[0]))?.args[0]??preferredTarget;
         if(!targets.includes(target))return {status:'blocked'};
@@ -24,7 +26,7 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
         const capacity=replacementCapacity(max,used,ownRam,reserve);
         if(capacity===null||!Number.isFinite(ramCost)||ramCost<=0)return {status:'invalid-ram'};
         const desired=Math.floor(capacity/ramCost);
-        if(own.length===1&&own[0].args[0]===target&&own[0].threads===desired)return {status:'running'};
+        if(own.length===1&&isSchedulerWorker(own[0],script,version)&&own[0].args[0]===target&&own[0].threads===desired)return {status:'running'};
         if(desired<1)return {status:'no-capacity'};
         return {status:'replace',own,target};
     };
@@ -143,6 +145,7 @@ export async function main(ns) {
 
             const result = await reconcileSchedulerHost(ns,{
                 host,script:WORKER,version:VERSION,targets,preferredTarget:targets[i % targets.length],
+                adoptBootstrap:ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'))&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Bootstrap/bootstrap.js'),
                 ramCost,reserve:host==="home"?HOME_RESERVE:0,
                 allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
                     !ns.cloud.getServerNames().includes(h)&&

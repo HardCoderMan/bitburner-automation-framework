@@ -30,8 +30,10 @@ test('contract manager does not submit when ledger write cannot be verified',asy
 test('health catches duplicate managed services even while paused',()=>{const sup={host:'home',filename:SUP,args:['--managed']};const batch={host:'home',filename:'Manager/Hacking/cloud-batch-manager.js'};const profile={status:'active',data:{enabled:{batch:true}}};const caps={flags:{cloud:true}};for(const paused of [false,true]){const r=inspectHealth([sup,batch,batch],profile,caps,paused);assert.deepEqual(r.duplicates,['batch']);assert.equal(r.healthy,false);}assert.equal(inspectHealth([sup,batch],profile,caps).healthy,true);});
 
 import {main as bootstrap} from '../../Core/Bootstrap/bootstrap.js';
-test('8 GB starter mode needs no advanced APIs and launches affordable worker',async()=>{
- let rooted=false;const calls=[];const ns={pid:1,getHostname:()=> 'home',getScriptName:()=> 'Core/Bootstrap/bootstrap.js',ps:()=>[],fileExists:()=>true,hasRootAccess:()=>rooted,nuke:h=>{calls.push(['nuke',h]);rooted=true;},getScriptRam:()=>2.4,getRunningScript:()=>({ramUsage:3.5,threads:1}),getServerMaxRam:()=>8,getServerUsedRam:()=>3.5,tprint:()=>{},spawn:(...args)=>calls.push(args)};
- await bootstrap(ns);assert.deepEqual(calls,[['nuke','n00dles'],['Worker/Hacking/worker.js',{threads:2,spawnDelay:0},'n00dles','bootstrap']]);
- ns.ps=()=>[{pid:2,filename:'Core/Supervisor/supervisor.js'}];calls.length=0;await bootstrap(ns);assert.deepEqual(calls,[]);
+test('8 GB starter discovers and roots remote hosts, launches affordable workers without advanced APIs',async()=>{
+ const rooted=new Set(['home']),calls=[],processes=[],network={home:['n00dles','foodnstuff'],n00dles:['home'],foodnstuff:['home']};
+ const ns={args:[],pid:1,getHostname:()=> 'home',ps:h=>processes.filter(p=>p.host===h),fileExists:p=>p==='Worker/Hacking/worker.js',hasRootAccess:h=>rooted.has(h),nuke:h=>{calls.push(['nuke',h]);rooted.add(h);},scan:h=>network[h],getServerNumPortsRequired:()=>0,getScriptRam:p=>p==='Worker/Hacking/worker.js'?2.4:8,getServerMaxRam:h=>h==='home'?8:h==='foodnstuff'?16:4,getServerUsedRam:h=>h==='home'?6:0,getResetInfo:()=>({currentNode:1,lastNodeReset:0,lastAugReset:0}),getHackingLevel:()=>1,getServerRequiredHackingLevel:()=>1,tprint:()=>{},disableLog:()=>{},scp:async()=>true,exec:(...args)=>{calls.push(args);processes.push({host:args[1],filename:args[0],args:args.slice(3),pid:100+calls.length});return 100+calls.length;},sleep:async()=>{throw Error('stop loop');}};
+ await assert.rejects(bootstrap(ns),/stop loop/);
+ assert.deepEqual(calls,[['nuke','n00dles'],['nuke','foodnstuff'],['Worker/Hacking/worker.js','foodnstuff',6,'n00dles','bootstrap'],['Worker/Hacking/worker.js','n00dles',1,'n00dles','bootstrap']]);
+ processes.push({host:'home',pid:2,filename:'Core/Supervisor/supervisor.js'});calls.length=0;await bootstrap(ns);assert.deepEqual(calls,[]);
 });
