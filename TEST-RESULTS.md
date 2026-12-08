@@ -221,3 +221,7 @@ Owner screenshots confirm applied update (9 changed, 1 added), start and version
 ## RC.27 — live CLI memory measurement
 
 Owner screenshots confirm applied update (2 changed, 1 added), BAF RC.27 Commands 1.9.0; commands.js 5.25 GB, system.js 7.00 GB, health.js 5.00 GB. Status and health execute; 18.75 GB used / 13.25 GB free, contracts/batch/share waiting RAM. Alias/link behavior and sustained income were not measured.
+
+## RC.28 — live periodic maintenance and income blocker
+
+Owner screenshots/logs: RC.28 installed, Home 15.20 GB used / 16.80 GB free, only Supervisor PID 121 and Scheduler PID 123 at idle sample. Notes launched at 120s cadence. Contracts, batch, share WAITING RAM. Contract solver 24.25 GB, batch manager 40.05 GB, income analyzer 10.85 GB. Supervisor emitted no hacking income for 10 minutes at 01:20:24; player cash $8.665k at hacking 113. joesguns, sigma-cosmetics, foodnstuff and n00dles had positive money and displayed 100% hack chance; minimum security and maximum money were not in screenshots. No claimed definitive cause or recovery.

@@ -1,3 +1,4 @@
+import {SCHEDULER_TARGETS} from './scheduler-targets.js';
 import {resetEpoch} from '../State/state.js';
 // Shared game-process coordination. Only the managed Supervisor restarts services.
 export const FULL_SERVICES = ['Manager/Hacking/scheduler.js','Manager/Hacking/cloud-batch-manager.js','Manager/Share/home-share-manager.js'];
@@ -66,7 +67,7 @@ export function incomeWorkerPresent(processes){
 // Adaptive XP and income share one target ownership convention. The persistent
 // reservation is published before XP workers launch, and income planners
 // recheck it after yielding. Legacy/invalid active records fail closed.
-export const SCHEDULER_TARGETS=Object.freeze(['joesguns','sigma-cosmetics','foodnstuff','n00dles']);
+export {SCHEDULER_TARGETS};
 export function xpTargetReservation(ns){
  const path='/BAF/xp-booster-state.txt';
  if(!ns.fileExists(path,'home'))return {ok:true,target:null};

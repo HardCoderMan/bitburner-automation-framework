@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.28 candidate
+## Current owner-facing status — RC.29 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -194,3 +194,5 @@ RC.25 owner evidence: 32 GB automatic bootstrap-to-managed handoff passed; Sched
 RC.26 owner evidence: terminal WAITING RAM for contracts, batch and share; capacity-limited health, 1 managed Supervisor, no legacy conflict; 13.25 GB free. Dashboard, shell and log deduplication not yet demonstrated live. RC.27 CLI separation is a candidate, not a measured RAM reduction or complete remote-manager architecture.
 
 RC.27 live CLI memory measurement: 5.25 GB vs 10.45 GB; system 7 GB, health 5 GB. 13.25 GB free on 32 GB with hacking/notes active. RC.28 time-slices notes/contracts on home; distributed manager placement and actual clean 8 GB acceptance remain open.
+
+RC.28 live idle RAM and periodic notes launches verified; contracts 24.25 GB, batch manager 40.05 GB (including 25 GB window), income analyzer 10.85 GB measured. Ten-minute hacking income stall is an open critical blocker. RC.29 candidate changes starter action policy and adds diagnostics; live income recovery not yet established.
