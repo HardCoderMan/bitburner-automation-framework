@@ -8,10 +8,9 @@ import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {isLocked,readState,writeState} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {collectOffers,factionTargets} from '../Augmentation/augmentation-policy.js';
-export const CITY_GROUPS={west:['Sector-12','Aevum'],east:['Chongqing','New Tokyo','Ishima'],volhaven:['Volhaven']};
-export const CITY_FACTIONS=new Set(Object.values(CITY_GROUPS).flat());
+import {joinCandidates} from '../../Core/Resources/faction-join.js';
+export {joinCandidates,CITY_GROUPS,CITY_FACTIONS} from '../../Core/Resources/faction-join.js';
 export function selectFaction(rows){return rows.filter(r=>Number.isFinite(r.deficit)&&r.deficit>0).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;}
-export function joinCandidates(invites,members,group='none'){const allowed=CITY_GROUPS[group]??[];const conflict=members.some(f=>CITY_FACTIONS.has(f)&&!allowed.includes(f));return [...new Set(invites)].filter(f=>!members.includes(f)&&(!CITY_FACTIONS.has(f)||(!conflict&&allowed.includes(f))));}
 export function workTypes(s,faction){try{const types=s.getFactionWorkTypes(faction);if(Array.isArray(types))return ['hacking','field','security'].filter(k=>types.some(t=>String(t).toLowerCase()===k));}catch{}return ['hacking','field','security'];}
 export function ownsWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
 function startWork(s,faction){for(const kind of workTypes(s,faction)){try{if(s.workForFaction(faction,kind,false))return kind;}catch{}}return null;}
@@ -26,6 +25,7 @@ export async function main(ns){
  if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
  if(mode==='--auto'){
    for(const f of joinCandidates(invites,factions,cfg.automation.cityFactionGroup))if(s.checkFactionInvitations().includes(f)&&s.joinFaction(f))log.success(`Joined ${f}`);
+   if(ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Manager/Backdoor/backdoor-manager.js'))return log.info('Backdoor running; faction work deferred');
    const current=s.getCurrentWork(),record=readState(ns,'faction-work');
    if(current&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(current,record)))return log.info('Existing work preserved');
    if(['unknown','invalid'].includes(record.status))return log.warn('Faction work tracking unavailable');

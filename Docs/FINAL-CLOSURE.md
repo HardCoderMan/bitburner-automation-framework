@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.34 candidate
+## Current owner-facing status — RC.35 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -210,3 +210,5 @@ RC.31 owner live sample: successful TOR, BruteSSH, FTPCrack and first Hacknet no
 RC.33 adds read-only faction progression and bounded bootstrap advice, Dashboard tab and explicit advanced faction enablement. Real memory costs, invitations, work, UI and notifications remain unverified. No gate count changes.
 
 RC.34: RC.33 live mem confirmed Bootstrap 8.00 GB, faction phase 7.75 GB, Home advisor 4.55 GB, 12 newly rooted hosts, CyberSec recommendation and 15.20 GB idle Home. Prioritize Scheduler, independently schedule Home buyer, add first-cloud fallback under existing investment permission and protect program reserve, rename Hacknet local attempt identifier. Actual clean 8 GB start, purchases and income remain open.
+
+RC.35 candidate: managed program passes acquire up to six affordable port steps with fresh quotes and report budget blockers. Managed Cloud fallback buys one largest affordable host per pass only when previous hosts have starter workers and no whole-thread idle capacity; coordinated ROI and batch remain full-manager responsibility. Ordinary Hacknet fallback makes up to twelve positive 24h ROI upgrades, not hash server upgrades. Early full manager fractions 15% Hacknet / 35% Cloud; near-term port program savings protected. Faction join split from work/donation, backdoor ordered before faction work and manual guidance kept even if script RAM appears sufficient. Existing city/work/reset safeguards retained. Actual RAM, spending rate, backdoor and faction acceptance pending; no gate count changes.

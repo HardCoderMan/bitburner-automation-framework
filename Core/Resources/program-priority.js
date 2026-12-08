@@ -30,3 +30,10 @@ export function portNotice(step,available,level){
  if(level>=step.program.level)return {id:step.program.id,mode:'create',message:'Create Program > '+step.program.id+' (free; base hacking requirement '+step.program.level+').'};
  return null;
 }
+
+// Preserve a fixed halfway milestone; distant unlocks still permit growth.
+export function growthProgramReserve(step,available){
+ const base=programEarmark(step,available);
+ if(!step||!Number.isFinite(available)||available<0)return base;
+ return Math.max(base,available>=step.cost*.5?Math.min(available,step.cost*.5):0);
+}

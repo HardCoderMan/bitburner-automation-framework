@@ -12,7 +12,7 @@ export function homeUpgradeOpportunity(ram,cash,reserve,node){
  return {ram,next:ram*2,cost,affordable:cash-reserve>=cost};
 }
 export function growthFraction(ram,kind){
- if(kind==='hacknet')return ram<128?.10:ram<512?.05:.01;
- if(kind==='cloud')return ram<128?.25:ram<512?.10:.05;
+ if(kind==='hacknet')return ram<128?.15:ram<512?.05:.01;
+ if(kind==='cloud')return ram<128?.35:ram<512?.10:.05;
  return 0;
 }
