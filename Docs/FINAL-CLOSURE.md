@@ -36,16 +36,20 @@ All incomplete items remain open until implementation and corresponding test evi
 | --- | --- | --- |
 | Fresh account | Capability gates and bootstrap implementation | Actual disposable 8 GB save, runtime RAM and no Formulas |
 | RAM/cash/processes | Admission, staged replacement, exact protocol checks, shared optional cash budget | Global atomic arbitration, ownership proof, manual invocations, actual contention |
-| HWGW/ROI | Measured sample gate and staged fleet changes | Actual comparable sustained income, wave stability and risk-adjusted investment validation |
+| HWGW/ROI | Measured sample gate, staged fleet changes, positive 300-second current-account income | Comparable before/after income, wave stability and risk-adjusted investment validation |
 | REP/XP | Verified recovery writes and guarded takeover | Live stop/restore, partial failure recovery, measured benefit |
 | Darknet | Bounded retry ledger for home neighbors | Other puzzle models, whole-network ledger, cancellation limits |
 | IPvGO/Stock | Tactical heuristic and risk/cost guard | Actual benchmark, risk model validation |
 | Faction/Singularity/Augmentation | Guarded work and final reset authorization | Real unlocked API and disposable reset |
 | BitNode/Infiltration | Read-only advice | Unsupported/manual actions; no newly authorized destructive automation |
 | Corporation/Gang/Bladeburner/Sleeve/Stanek | Bounded opt-in management and guards | Full strategies and live unlocked APIs |
-| Recovery/UI/contracts/package | Existing snapshot evidence; expanded mocked regression | Real rollback, reset resume, live UI, dummy contract submissions, sustained stability |
+| Recovery/UI/contracts/package | Current RC.15 update, 8/8 snapshot, 300-second income, rollback preview, two real contract successes | Real rollback, reset resume, detailed live UI, full dummy contract matrix, sustained comparative stability |
 | Stable release | Not approved | Actual acceptance and owner decision on remaining scope |
 
 The owner should update only after the candidate PR is merged and CI/security checks are verified. Do not enable new optional policies or reset the current save for the initial smoke test. Use version, audit, health, status, acceptance, performance, and read-only rollback check; verify the actual game report and stop on failures. Test destructive flows only in disposable saves. The contract remains a reconstructed working draft, not an approved exact transcription. No stable publication is justified by passing Node tests alone.
 
 - Commit 10: package version 1.0.0-rc.15 consistently in runtime, package metadata and manifest. Pre-packaging CI on a162faaf525fbdfd9b73c91bf157b21c8b4dc767: 433/433 PASS. Verify the exact final head's CI/security and merge before game update. This concludes the planned ten-commit candidate cycle, not the full contract. Stable remains blocked on the above exit matrix and owner review.
+
+## RC.15 acceptance checkpoint — 2026-12-08
+
+PR #34 merged as 05aa9d4c7144b39a91fd09fe1710cf252227853e after 433/433 Node tests and CodeQL passed; main CI passed. The owner confirmed the live update, saved profile resumption, 42/42 audit, 8/8 acceptance, 30/30 registration, positive 300-second income and 24-file rollback preview. Two real contracts succeeded. Full catalog submissions, actual recovery, clean 8 GB, unlocked APIs and remaining functional scope are still open. PR #35 adds the standalone test harness; no runtime update is needed for documentation or test-only changes. Follow the remaining sequence in TEST-PLAN.md; do not reset the original account.

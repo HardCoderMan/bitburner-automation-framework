@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. Live acceptance and advanced automation remain incomplete. See [RC.15 closure matrix](Docs/FINAL-CLOSURE.md) for remaining requirements.
+Independent community software. RC.15 passed the existing-account smoke test, a 300-second income measurement and rollback preview; clean-save, actual recovery and advanced automation acceptance remain incomplete. See [RC.15 closure matrix](Docs/FINAL-CLOSURE.md) for remaining requirements.
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -43,6 +43,10 @@ baf performance
 ```
 
 The updater stages and checks the source manifest, journals changes, and attempts to resume the saved managed profile. If update/resume fails, stop and inspect output; do not blindly restart or reset. Use `baf rollback --list`, `baf rollback --check`, then `baf rollback` (confirmation required) when appropriate. Rollback covers framework source changes, not game actions. The old updater can fetch this candidate by commit SHA; it cannot parse beta tags. Installer/updater/rollback tooling is distributed separately from the framework payload; do not assume `baf update` refreshes the tools themselves. See the manifest `tools` section. Only refresh tools from the same reviewed commit after core smoke tests.
+
+## Live acceptance
+
+See [test results](TEST-RESULTS.md) for recorded evidence and [live test tools](Tests/Live/README.md) for the separate dummy-contract acceptance harness. The harness requires a disposable save, explicit confirmation and stopped BAF services. It is not distributed by the runtime updater. A successful snapshot or income window does not certify the complete contract.
 
 ## Fresh install
 

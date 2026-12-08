@@ -95,3 +95,13 @@ Follow Docs/LIVE-ACCEPTANCE-RC3.md. Record both ROI estimates, keep defaults unc
 ## RC.4 gates
 - See Docs/LIVE-ROI-RC4.md for baseline, cold-start quota opt-in and manual reset on an expendable save. Compare identical process budgets; record warm-up and lag.
 - Test branch-only deploy and PR workflow before requiring protected main. External fork runs must use read-only permissions. Verify CODEOWNERS, templates and release/tag authorization in actual GitHub settings. See Docs/GOVERNANCE.md. No unreviewed PR execution in game.
+
+## RC.15 remaining live acceptance — consolidated order
+
+The existing account passed deployment, 42/42 audit, 8/8 acceptance snapshot, health, a 300-second income measurement, and rollback preview. See TEST-RESULTS.md. Do not repeat these unless a runtime change or failure warrants it.
+
+1. Export the current game save and preserve an independent original. Use a disposable copy for mutation tests. Stop BAF and confirm no Supervisor, solver, or boosters remain; run the standalone [dummy-contract harness](Tests/Live/README.md). Record actual PASS/FAIL by type; all 30 runtime types must be tested. One sample per type is not exhaustive.
+2. In the disposable RC.15 copy, check rollback journal, apply rollback with confirmation, verify old version, start saved profile, verify health, then reapply RC.15 and verify health and acceptance. Do not apply rollback on the original save.
+3. In a separate fresh BN1 save, record installer/bootstrap actual RAM on 8 GB before starting. If a required script does not fit, record a failure of the 8 GB gate, not a pass after upgrading. Verify no Formulas requirement, starter income, and managed transition once sufficient RAM is available. Restore the original save afterward.
+4. On suitable disposable unlocked saves, verify capability checks before authorized mutation, including reset/resume and advanced managers. Record actual API/RAM/behavior evidence. No new optional settings on the original account merely to test.
+5. Record comparable performance windows, detailed UI evidence and outstanding functional scope from Docs/FINAL-CLOSURE.md. Stable remains blocked until agreed scope and actual acceptance criteria are satisfied.
