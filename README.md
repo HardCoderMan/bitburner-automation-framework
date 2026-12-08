@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.12 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.14 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -158,19 +158,22 @@ Failed periodic launch attempts now share persisted exponential backoff; success
 ### RC.12 — consolidated recovery and updater improvements
 PRs #15–#20: updater cache mitigation, optional scheduled Darknet exploration, recovery diagnostics, periodic launch backoff, persistent exploration rotation and cooperative worker cancellation. See [Darknet supervision](Docs/DARKNET-SUPERVISION.md) and [worker lifecycle](Docs/DARKNET-WORKER-LIFECYCLE.md). Existing profiles are preserved. The updater is a separately refreshed tool; a normal runtime update does not replace it. Live acceptance remains pending.
 
-### Unreleased — resource policy integration
+## RC.14 — coordinated resource policy integration
 Shared cash admission now respects extra reserves and a reduced fresh-surplus fraction. Stock uses the configured capital ceiling and fresh purchase quote; cloud purchases refresh prices. REP/XP use common worker RAM admission and command reserve; XP rechecks after copying. No new automatic investment or booster activation. Comparable cross-module ROI ranking remains open.
 
-### Unreleased — live HWGW rebalancing
+### RC.14 — live HWGW rebalancing
 Optional `batch.liveRebalance` selects one idle-wave host every five minutes for a currently unassigned target, requiring >=10% modeled gain and positive 30-minute net return after a conservative preparation allowance. Defaults remain off. Actual realized return and wave-boundary availability require game testing.
 
-### Unreleased — coordinated investment feedback
+### RC.14 — coordinated investment feedback
 Opt-in `resources.coordinatedRoi` compares fresh money-mode Hacknet and Cloud offers by modeled payback. Cloud uses sampled direct hack revenue and a conservative 25% RAM scaling assumption; bounded recent history can miss jobs. No stock forecast is treated as guaranteed cash flow. Samples and offers are reset scoped, not a transactional global auction. Existing defaults unchanged.
 
-- RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.
+- RC.14: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.
 
-- RC.14 development: coordinated hash production investments use observed cash conversion and calibrated Formulas.exe marginal output; unknown models defer production purchases while bootstrap and essential cache remain guarded. Live stock purchases reserve the best fresh affordable productive offer rather than treating forecast returns as guaranteed income. Paper trading and exits unchanged. Full transactional arbitration and live acceptance remain open.
+- RC.14: coordinated hash production investments use observed cash conversion and calibrated Formulas.exe marginal output; unknown models defer production purchases while bootstrap and essential cache remain guarded. Live stock purchases reserve the best fresh affordable productive offer rather than treating forecast returns as guaranteed income. Paper trading and exits unchanged. Full transactional arbitration and live acceptance remain open.
 
-- RC.14 development: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
+- RC.14: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
 
-- RC.14 development: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
+- RC.14: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
+
+### RC.14 acceptance and opt-in policies
+This candidate consolidates PRs #22–#28 without a separate RC.13 deployment. Existing saved profiles and default settings remain unchanged. First validate the ordinary update, audit, health and acceptance snapshot. To test coordinated investment or home RAM separately, merge `resources.coordinatedRoi: true` or `resources.coordinatedRam: true` into the existing configuration, preserving all other values; restart managed services for settings read at startup. Optional `batch.liveRebalance` remains off by default. Use an exported save and observe each policy separately before combining them. Network-wide RAM arbitration, complete cross-process priority arbitration and actual game acceptance remain open. No stable release claim.

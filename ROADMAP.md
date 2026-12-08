@@ -158,3 +158,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.14 development: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
 
 - RC.14 development: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
+
+## RC.14 — consolidated resource coordination checkpoint
+- PRs #22–#28 integrated; RC.13 changes included without a separate deployment. Shared cash priority, productive offers and measured-feedback migration plus opt-in home share reclamation are implemented within their documented limits.
+- Remaining: network-wide RAM arbitration, complete cross-process/worker and exclusive work coordination, actual performance, unsupported Darknet puzzles, advanced strategy and live acceptance (clean 8 GB, unlocked APIs, reset, rollback). Stock capital reservation is not a risk-adjusted return model. Do not treat this candidate as final contract completion.

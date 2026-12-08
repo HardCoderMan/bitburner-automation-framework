@@ -121,17 +121,17 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 ## 1.0.0-rc.12 — consolidated recovery
 - Integrate PRs #15–#20: cache mitigation, Darknet scheduling and persistent rotation, worker lifecycle, retry diagnostics and periodic launch backoff.
 
-### Unreleased — resource policy
+## 1.0.0-rc.14 — coordinated resource policy
 - Strengthen shared spending, stock/cloud quotes and booster RAM admission.
 
 - Add optional bounded live HWGW target rebalancing.
 
 - Add opt-in measured cloud revenue feedback and comparable Hacknet/Cloud investment offers.
 
-- RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.
+- RC.14: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.
 
-- RC.14 development: coordinated hash production investments use observed cash conversion and calibrated Formulas.exe marginal output; unknown models defer production purchases while bootstrap and essential cache remain guarded. Live stock purchases reserve the best fresh affordable productive offer rather than treating forecast returns as guaranteed income. Paper trading and exits unchanged. Full transactional arbitration and live acceptance remain open.
+- RC.14: coordinated hash production investments use observed cash conversion and calibrated Formulas.exe marginal output; unknown models defer production purchases while bootstrap and essential cache remain guarded. Live stock purchases reserve the best fresh affordable productive offer rather than treating forecast returns as guaranteed income. Paper trading and exits unchanged. Full transactional arbitration and live acceptance remain open.
 
-- RC.14 development: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
+- RC.14: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
 
-- RC.14 development: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
+- RC.14: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
