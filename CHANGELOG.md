@@ -172,3 +172,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Cloud summary severity is explicit; zero failed deployments are informational. Ignore the exact historical false-positive summary in Dashboard runtime errors, not genuine positive failure counts. Structured Shell Help uses distinct command, description, parameter and example colors with default flags. No new allowed commands or automation policy. Live validation pending.
 
 - Unreleased: simplify Shell Help headings to command names and omit the decorative dash preceding parameter labels; retain color, indentation, descriptions, defaults, examples and existing read-only command admission.
+
+## 1.0.0-rc.21 — Resource admission safeguards
+- Revalidate Hacknet and cloud purchase quotes after ROI publication; refuse changed quotes and full Booster sessions. Validate Share RAM ownership accounting and identity before reclamation. Include simplified Shell Help labels and RC.20 live evidence. No policy default changes.

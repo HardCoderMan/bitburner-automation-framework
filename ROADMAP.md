@@ -218,3 +218,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.20 UI candidate addresses observed cloud zero-failure false alarm and requested Help coloring/parameter details. Existing item 20 only; final live verification required. Booster operational acceptance remains closed.
 
 - RC.20 live zero-failure false-positive fix and colored Help accepted at displayed state. Owner refinement: command title only (e.g. rollback), parameter labels without decorative prefix (e.g. --list (default)). Included in next integration candidate; no separate immediate runtime release or new heading.
+
+- RC.21 candidate consolidates Help labels and resource admission fixes for existing items 1/2/3. Global resource allocation and comparative ROI remain partial. No new numbered scope.

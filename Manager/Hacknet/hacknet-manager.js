@@ -1,7 +1,7 @@
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
-import {hashMode,hashCycle,hashOptions,hashRoiOptions,sellHashes,applyHashUpgrade} from './hash-engine.js';
+import {hashMode,hashCycle,hashOptions,hashRoiOptions,sellHashes,applyHashUpgrade,freshHacknetQuote} from './hash-engine.js';
 import {fullSession,availableBudget} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
@@ -48,13 +48,13 @@ export async function main(ns) {
                             best=hashRoiOptions(h,budget,userMax||Infinity,rate,hashConversion.unit).find(o=>o.cost/o.gainPerSecond<=roi)??null;
                         }catch{best=null;}
                     }
-                    if(bootstrap){await publishOffer(ns,'hacknet',null);if(authorize(bootstrap.cost,()=>applyHashUpgrade(h,bootstrap)))result.spent=bootstrap.cost;}
+                    if(bootstrap){await publishOffer(ns,'hacknet',null);if(!fullSession(ns)&&freshHacknetQuote(h,bootstrap,userMax||Infinity)!==null&&authorize(bootstrap.cost,()=>applyHashUpgrade(h,bootstrap)))result.spent=bootstrap.cost;}
                     else if(best){
                         const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gainPerSecond,sampledAt:Date.now()};
                         await publishOffer(ns,'hacknet',offer);
                         const fresh=money();
                         if(competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){
-                            if(authorize(best.cost,()=>applyHashUpgrade(h,best),offer))result.spent=best.cost;
+                            if(!fullSession(ns)&&freshHacknetQuote(h,best,userMax||Infinity)!==null&&authorize(best.cost,()=>applyHashUpgrade(h,best),offer))result.spent=best.cost;
                             await publishOffer(ns,'hacknet',null);
                         }
                     }else await publishOffer(ns,'hacknet',null);
@@ -132,6 +132,7 @@ export async function main(ns) {
             }
             if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
             let roiOffer=null;if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};roiOffer=offer;await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
+            if(fullSession(ns)||freshHacknetQuote(h,best,maxNodes)===null){if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason='stale quote or paused';break;}
             const attempt=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {
                 case "buy": ok = h.purchaseNode() >= 0; break;
