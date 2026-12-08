@@ -6,6 +6,24 @@ import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
+
+export function stockRiskQuote({forecast,vol,ask,bid,shares,fee=100000}){
+ if(![forecast,vol,ask,bid,shares,fee].every(Number.isFinite)||forecast<0||forecast>1||
+    vol<0||vol>1||ask<=0||bid<=0||bid>ask||!Number.isSafeInteger(shares)||shares<1||fee<0)return null;
+ // A conservative heuristic: 20 ticks of directional edge, minus spread and
+ // both commissions, and one tick of volatility as a risk buffer.
+ const edge=(2*forecast-1)*vol;
+ const friction=(ask-bid)/ask+2*fee/(shares*ask);
+ const net=20*edge-friction-vol;
+ return {edge,friction,net,score:net/Math.max(vol,0.000001)};
+}
+export function validPaperState(s,symbols){
+ if(!s||typeof s!=='object'||!Number.isFinite(s.cash)||s.cash<0||!Number.isFinite(s.realized)||
+    !Number.isSafeInteger(s.trades)||s.trades<0||!Number.isSafeInteger(s.ticks)||s.ticks<0||
+    !s.positions||typeof s.positions!=='object'||Array.isArray(s.positions))return false;
+ return Object.entries(s.positions).every(([symbol,p])=>symbols.includes(symbol)&&p&&
+   Number.isSafeInteger(p.shares)&&p.shares>0&&Number.isFinite(p.price)&&p.price>0);
+}
 /** Bitburner Stock Manager v2.2 - 4S, long only. @param {NS} ns */
 export async function main(ns) {
     const f = ns.flags([["check",false],["mode","paper"],["confirm-live",false],["reserve",100e9],["capital-fraction",0.85],["per-stock-fraction",0.25],["max-positions",8],["paper-cash",5e9],["reset-paper",false],["liquidate",false]]);
@@ -42,7 +60,7 @@ export async function main(ns) {
     const money = n => "$" + ns.format.number(n);
     let state = {cash:Number(f["paper-cash"]),positions:{},realized:0,trades:0,ticks:0};
     if (paper && !f["reset-paper"]) {
-        try { const saved = JSON.parse(ns.read(file) || "null"); if (saved) state = saved; } catch { moduleOutput(ns,'STOCK')("WARNING: Paper state reset"); }
+        try { const raw=ns.read(file); if(raw){const saved=JSON.parse(raw);if(!validPaperState(saved,symbols))throw Error("invalid paper state");state=saved;} } catch { moduleOutput(ns,'STOCK')("BLOCKED: Invalid paper state; inspect or explicitly use --reset-paper");return; }
     }
     // LIVE deliberately manages ALL existing long positions, including cache rewards.
     // Short positions are never opened or closed by this script.
@@ -77,9 +95,12 @@ export async function main(ns) {
     }
     function buy(p,shares,cost,budget) {
         const [old,entry] = position(p.s);
-        const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):cost;
+        const fresh=market(p.s),risk=stockRiskQuote({...fresh,shares,fee});
+        if(!risk||fresh.forecast<0.60||risk.net<=0)return;
+        const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):shares*fresh.ask+fee;
+        if(!Number.isFinite(quote)||quote<=0||quote>budget)return;
         const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
-        const price = live ? (attempt.ok?attempt.result:0) : p.ask;
+        const price = live ? (attempt.ok?attempt.result:0) : fresh.ask;
         if (!(price > 0)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
         state.trades++;
@@ -90,7 +111,7 @@ export async function main(ns) {
     while (true) {
         if (!pilotAllowed(ns,["stock-manager.js"])) return;
         if (live && locked()) { moduleOutput(ns,'STOCK')("STOCK PAUSED: Augmentation lock"); return; }
-        const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && p.ask>0).sort((a,b)=>b.score-a.score);
+        const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && Number.isFinite(p.forecast) && p.forecast>=0 && p.forecast<=1 && Number.isFinite(p.vol) && p.vol>=0 && p.vol<=1 && p.ask>0 && p.bid>0 && p.bid<=p.ask).sort((a,b)=>b.score-a.score);
         if (live || paper) {
             for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
             const keep = live ? investmentReserve() : 0;

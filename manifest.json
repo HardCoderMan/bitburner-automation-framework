@@ -272,7 +272,7 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "cf896256"
+      "checksum": "d0466d4b"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "0a423100"
+      "checksum": "e4fe5fa9"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "90d241ba"
+      "checksum": "de41a23e"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
@@ -368,7 +368,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "adbe9baf"
+      "checksum": "f543ad20"
     },
     {
       "path": "Worker/Hacking/worker.js",
