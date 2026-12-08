@@ -178,3 +178,15 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - **CLOSED — Contract Solver catalog acceptance:** RC.16 game report 30/30 types accepted, zero failures. See TEST-RESULTS.md. Do not repeat the full catalog unless solver behavior or the game catalog changes.
 
 - **CLOSED — Source rollback/reapply acceptance:** Actual RC.16 → RC.15 → RC.16 cycle passed, including saved-profile restart, automatic update resume and 8/8 snapshot. Augmentation reset and legacy restoration remain separate gates.
+
+- Resource coordination integration: shared XP target reservation and scheduler/cloud admission; no intentional adaptive XP overlap with active income targets. Live ownership/booster validation and remaining RAM/cash arbitration are open.
+
+- Resource/HWGW: unified replacement-capacity validation, reserved scheduler fallback and post-copy idle-wave verification. Defaults retained; no measured gain claimed.
+
+- Resource/Booster: recovery plan preflight and spending input validation implemented. Live stop/restore, measured booster benefit and remaining global cash/RAM policy validation still open.
+
+- Resource acceptance: existing performance analyzer now reports network-wide observed ownership, target conflict, RAM validity and cloud process-budget checks. Live evidence pending; no new feature scope or config defaults.
+
+## RC.17 — resource acceptance candidate
+- PR #38 consolidates the four resource/HWGW commits and version packaging. Pre-packaging CI 457/457 passed. Stop adding speculative changes before live acceptance; evaluate actual failures and remaining functional gaps against the existing contract, not new scope.
+- Preserve the fixed owner-facing 26-heading list (6 complete, 18 partial, 2 open). No additional heading or scope reduction. Test BN1 resource ownership, comparable income windows, booster stop/restore and existing UI before choosing a BitNode transition. Existing RC.16 contract catalog and source rollback evidence remain valid unless changes affect their behavior.

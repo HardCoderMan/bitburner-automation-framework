@@ -146,3 +146,10 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 ## 1.0.0-rc.16 — contract acceptance hotfix
 - Fix Hamming decoding of full power-of-two blocks with leading zero data padding and the game-generated Number domain up to 2**57; compact encoder also handles this domain. Preserve single-error correction and double-error rejection. Add three regression tests. Live revalidation pending.
 - Validate complete legacy recovery snapshots and local script availability before stopping the managed system. Stop batch parents before remaining workers. No new recovery authorization or automatic reset.
+
+## 1.0.0-rc.17 — resource and HWGW acceptance candidate
+- Reserve adaptive XP targets away from scheduler and observed income targets; revalidate after staging and protect the n00dles fallback.
+- Share replacement RAM accounting across Scheduler, Cloud and REP; voluntary live migration must still be at an idle wave boundary after staging.
+- Preflight booster recovery plans and reject malformed spending constraints before purchase admission.
+- Extend `baf performance` with sampled network ownership, target conflict, RAM and cloud process-budget validation.
+- Pre-packaging CI: 457/457 tests passed; exact final head CI and security checks required. Existing settings, permissions and scope unchanged. Live resource and booster acceptance and remaining functional arbitration are not closed.

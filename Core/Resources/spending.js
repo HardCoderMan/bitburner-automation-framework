@@ -12,6 +12,11 @@ export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
  if(ns.getHostname()!=='home'||!Number.isFinite(cost)||cost<=0)return {ok:false,reason:'invalid purchase'};
  if(isLocked(ns,'augmentation-lock')||isLocked(ns,'rep-booster-lock')||isLocked(ns,'xp-booster-lock'))return {ok:false,reason:'safety lock'};
  const cash=ns.getServerMoneyAvailable('home');
+ // Validate the caller policy before ROI can replace its reserve. Unknown
+ // cash or malformed constraints never reach the port or purchase callback.
+ if(!options||typeof options!=='object'||Array.isArray(options)||typeof action!=='function')return {ok:false,reason:'invalid purchase policy'};
+ const {remaining=Infinity,extraReserve=0,fraction=1}=options;
+ if(!Number.isFinite(cash)||cash<0||typeof remaining!=='number'||!(remaining>=0)||!Number.isFinite(extraReserve)||extraReserve<0||!Number.isFinite(fraction)||fraction<0||fraction>1)return {ok:false,reason:'invalid purchase policy'};
  let effective=options;
  if(config.resources.coordinatedRoi){
   try{

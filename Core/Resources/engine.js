@@ -61,3 +61,62 @@ export function incomeWorkerPresent(processes){
  const names=new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js']);
  return processes.some(p=>names.has(norm(p.filename)));
 }
+
+// Adaptive XP and income share one target ownership convention. The persistent
+// reservation is published before XP workers launch, and income planners
+// recheck it after yielding. Legacy/invalid active records fail closed.
+export const SCHEDULER_TARGETS=Object.freeze(['joesguns','sigma-cosmetics','foodnstuff','n00dles']);
+export function xpTargetReservation(ns){
+ const path='/BAF/xp-booster-state.txt';
+ if(!ns.fileExists(path,'home'))return {ok:true,target:null};
+ try{
+  const state=JSON.parse(ns.read(path));
+  if(!state||!['adaptive','full'].includes(state.mode)||typeof state.target!=='string'||!state.target.length)return {ok:false,target:null};
+  return {ok:true,target:state.target};
+ }catch{return {ok:false,target:null};}
+}
+export function incomeTargets(ns,hosts){
+ const result=new Set();
+ for(const host of new Set(hosts)){
+  if(!ns.serverExists(host)||!ns.hasRootAccess(host))continue;
+  for(const p of ns.ps(host)){
+   if(incomeWorkerPresent([p])&&typeof p.args?.[0]==='string'&&p.args[0].length)result.add(p.args[0]);
+  }
+ }
+ return result;
+}
+export function adaptiveXpTargets(ns,hosts){
+ return new Set([...SCHEDULER_TARGETS,...incomeTargets(ns,hosts)]);
+}
+export function incomeTargetAllowed(ns,target){
+ const reservation=xpTargetReservation(ns);
+ return reservation.ok&&reservation.target!==target;
+}
+
+// Recovery records are data, never arbitrary executable instructions.
+// Existing managed sessions have empty legacy arrays; older compatible
+// records can restore only the explicitly supported home managers.
+export function boosterRecoveryPlan(state,kind){
+ const allowed=kind==='rep'?['scheduler.js','cloud-batch-manager.js','startup.js']:
+  kind==='xp'?['scheduler.js','cloud-batch-manager.js','startup.js','home-share-manager.js']:null;
+ if(!allowed||!state||!['adaptive','full'].includes(state.mode))throw Error('Invalid booster recovery record');
+ const rows=kind==='rep'?state.managers:state.processes;
+ if(!Array.isArray(rows)||rows.length>64||(state.mode==='adaptive'&&rows.length))throw Error('Invalid booster recovery list');
+ const seen=new Set();
+ for(const p of rows){
+  if(!p||!allowed.includes(p.filename)||(kind==='xp'?p.host!=='home':p.host!==undefined&&p.host!=='home')||
+   !Number.isSafeInteger(p.threads)||p.threads<1||!Array.isArray(p.args)||
+   p.args.some(a=>!(typeof a==='string'||typeof a==='boolean'||typeof a==='number'&&Number.isFinite(a))))throw Error('Invalid booster recovery entry');
+  const key=JSON.stringify([p.filename,p.args]);if(seen.has(key))throw Error('Duplicate booster recovery entry');seen.add(key);
+ }
+ return rows.map(p=>({...p,host:'home'})).sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'));
+}
+export function preflightBoosterRecovery(ns,state,kind){
+ const plan=boosterRecoveryPlan(state,kind);
+ if(plan.length&&ns.ps('home').some(p=>norm(p.filename)==='Core/Supervisor/supervisor.js'))throw Error('Legacy booster restore conflicts with BAF Supervisor');
+ for(const p of plan){
+  const ram=ns.getScriptRam(p.filename,'home');
+  if(!ns.fileExists(p.filename,'home')||!Number.isFinite(ram)||ram<=0)throw Error('Missing recovery script: '+p.filename);
+ }
+ return plan;
+}

@@ -111,3 +111,12 @@ The existing account passed deployment, 42/42 audit, 8/8 acceptance snapshot, he
 Contract catalog acceptance completed: 30/30 on the actual game. Next perform disposable-save source rollback and reapply; then clean 8 GB installation. Do not repeat completed gates unnecessarily.
 
 - RC.16 source rollback/reapply completed. Next: export and verify independent original save, then clean BN1 8 GB installer/bootstrap test. No fresh-game reset of the only save. Other recovery scenarios remain pending.
+
+- Resource target ownership: on disposable BN1 with active cloud income, record target assignments; run adaptive XP with a reachable goal above current skill, confirm reserved target is distinct from scheduler and cloud targets and stop/restore succeeds. Confirm no unrelated workers killed. Repeat full mode separately with explicit approval and compare health and income after stop. Do not change production profile for this test.
+
+- PR #38 live resource gate: after the integrated candidate is reviewed and installed, run baf performance and record RESOURCE OWNERSHIP status; verify no target overlap, invalid RAM or cloud budget violation. Repeat during adaptive XP and after stop/restore. Compare equal-duration income windows under comparable conditions; snapshot PASS alone does not certify global resource coordination.
+
+### RC.17 consolidated BN1 acceptance
+- Before update, on the unchanged RC.16 profile with no active booster/manual test, capture `baf performance` and `baf income 300`. Preserve an external save export. Note cloud inventory and any purchases, skill or settings changes that make income windows incomparable.
+- Only after PR #38 final CI/security and merge: `baf update`, `baf version`, `baf health`, `baf acceptance`, `baf performance`; expect RC.17, healthy saved profile, 8/8 snapshot and RESOURCE OWNERSHIP PASS. If a failure is observed, preserve report and investigate before further mutation.
+- After preparation stabilizes, `baf income 300` under comparable conditions. Compare measured hacking income, not portfolio valuation. Then exercise adaptive and full boosters separately on a disposable save with explicit test authorization; verify distinct targets, actual benefit, graceful stop and resumed income. No reset, live trading authorization, or default setting change during this gate.

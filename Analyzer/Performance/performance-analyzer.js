@@ -1,9 +1,63 @@
+import {xpTargetReservation} from '../../Core/Resources/engine.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
 export function summarize(rows){
  const total=rows.reduce((a,r)=>({max:a.max+r.max,used:a.used+r.used,processes:a.processes+r.processes,batch:a.batch+r.batch}),{max:0,used:0,processes:0,batch:0});
  return {...total,utilization:total.max?100*total.used/total.max:0};
 }
+
+// Snapshot audit of cooperating BAF process protocols. Foreign scripts are
+// reported separately; this does not claim control of arbitrary manual jobs.
+export function inspectResourceOwnership(rows,cloudHosts,budget,reservation){
+ const cloud=new Set(cloudHosts),issues=[],targets=new Map(),parents=new Map(),seen=new Set();
+ let observed=0,planned=0,foreign=0;
+ const norm=name=>name.startsWith('/')?name.slice(1):name;
+ const own=(host,p,domain)=>{
+  const t=p.args[0];if(!targets.has(t))targets.set(t,new Set());
+  targets.get(t).add(domain==='cloud'?'cloud:'+host:domain);
+ };
+ if(!reservation?.ok)issues.push('Invalid XP target reservation');
+ for(const r of rows){
+  if(![r.max,r.used].every(Number.isFinite)||r.max<0||r.used<0||r.used>r.max+0.001)issues.push('Invalid RAM: '+r.host);
+  if(seen.has(r.host))issues.push('Duplicate host: '+r.host);seen.add(r.host);
+  if(cloud.has(r.host))observed+=r.processes.length;
+  for(const p of r.processes){
+   const name=norm(p.filename),a=p.args??[];
+   if(name==='Worker/Batch/batch-loop.js'&&cloud.has(r.host)&&a.length===3&&typeof a[0]==='string'&&a[1]===14&&Number.isSafeInteger(a[2])&&a[2]>=1&&a[2]<=128){
+    const key=r.host+':'+p.pid;parents.set(key,{target:a[0],quota:a[2],children:0});own(r.host,p,'cloud');planned+=1+4*a[2];
+   }
+  }
+ }
+ for(const r of rows)for(const p of r.processes){
+  const name=norm(p.filename),a=p.args??[],isCloud=cloud.has(r.host);
+  if(name==='Worker/Batch/batch-loop.js'){
+   if(!parents.has(r.host+':'+p.pid))issues.push('Unverified batch parent: '+r.host+' PID '+p.pid);
+  }else if(name==='Worker/Batch/batch-worker.js'){
+   const parent=typeof a[3]==='string'?parents.get(r.host+':'+a[3].split(':')[0]):null;
+   if(!parent||a.length!==5||a[0]!==parent.target||!['hack','grow','weaken'].includes(a[1]))issues.push('Unverified batch child: '+r.host+' PID '+p.pid);
+   else parent.children++;
+  }else if(name==='Worker/Hacking/worker.js'){
+   const valid=a.length===2&&typeof a[0]==='string'&&a[1]===(isCloud?14:7);
+   if(valid){own(r.host,p,isCloud?'cloud':'scheduler');if(isCloud)planned++;}
+   else if(a.length===2&&a[1]==='bootstrap'&&r.host==='home'){own(r.host,p,'bootstrap');}
+   else issues.push('Unverified income worker: '+r.host+' PID '+p.pid);
+  }else if(name==='Worker/XP/xp-worker.js'){
+   if(a.length!==4||a[1]!=='XPBOOST-V3'||!reservation?.ok||a[0]!==reservation.target)issues.push('Unverified XP worker: '+r.host+' PID '+p.pid);
+   else own(r.host,p,'xp');
+   if(isCloud)planned++;
+  }else{
+   if(isCloud)planned++;
+   if(!name.startsWith('Core/')&&!name.startsWith('Manager/')&&!name.startsWith('Worker/')&&!name.startsWith('Booster/')&&!name.startsWith('Analyzer/'))foreign++;
+  }
+ }
+ for(const [key,p] of parents)if(p.children>4*p.quota)issues.push('Wave quota exceeded: '+key);
+ for(const [t,domains] of targets)if(domains.size>1)issues.push('Target conflict: '+t+' ('+[...domains].sort().join(', ')+')');
+ if(reservation?.ok&&reservation.target&&[...(targets.get(reservation.target)??[])].some(d=>d!=='xp'))issues.push('Reserved XP target used by income: '+reservation.target);
+ if(!Number.isSafeInteger(budget)||budget<100||observed>budget||planned>budget)issues.push('Cloud process budget exceeded or invalid: '+observed+'/'+planned+'/'+budget);
+ if([...cloud].some(h=>!seen.has(h)))issues.push('Incomplete cloud inventory');
+ return {status:issues.length?'FAIL':'PASS',issues,observed,planned,foreign,hosts:seen.size,targets:targets.size};
+}
+
 export async function main(ns){
  const log=createLogger(ns,'PERFORMANCE',{output:'terminal'});
  if(ns.args.length)return log.warn('Usage: baf performance');
@@ -17,7 +71,13 @@ export async function main(ns){
  log.info(`Parent wave allocation ${planned}; unallocated slots vs configured ceiling ${Math.max(0,budget-planned)} (excludes other processes); free RAM ${ns.format.number(Math.max(0,s.max-s.used))} GB`);
  const saturated=rows.filter(r=>r.quota>0 && r.batch>=4*r.quota && r.max>0 && r.used/r.max<0.5);
  if(saturated.length)log.info(`${saturated.length} hosts at nominal wave-worker count with RAM below 50%; inspect timing and wave limits before increasing budget`);
- const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, 'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.'];
+ const discovered=new Set(['home',...hosts]),queue=['home'];
+ for(let i=0;i<queue.length;i++)for(const h of ns.scan(queue[i]))if(!discovered.has(h)){discovered.add(h);queue.push(h);}
+ const network=[...discovered].filter(h=>ns.hasRootAccess(h)).map(host=>({host,max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),processes:ns.ps(host)}));
+ const audit=inspectResourceOwnership(network,hosts,budget,xpTargetReservation(ns));
+ const auditLine='RESOURCE OWNERSHIP | '+audit.status+' | '+audit.hosts+' rooted hosts | '+audit.targets+' targets | cloud observed/planned '+audit.observed+'/'+audit.planned+' | other scripts '+audit.foreign;
+ (audit.status==='PASS'?log.success:log.warn)(auditLine);for(const issue of audit.issues)log.warn(issue);
+ const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, 'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.',auditLine,...audit.issues,'Ownership is a sampled cooperating-script protocol check, not proof of global atomicity.'];
  await ns.write('/BAF/performance-report.txt',report.join('\n'),'w');
  log.success('Read-only snapshot complete; no processes modified | /BAF/performance-report.txt');
 }

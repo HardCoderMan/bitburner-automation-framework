@@ -1,7 +1,7 @@
-import {availableWorkerThreads,workerThreads} from '../../Core/Resources/resources.js';
+import {availableWorkerThreads,replacementCapacity} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,incomeWorkerPresent} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,incomeWorkerPresent,preflightBoosterRecovery} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -14,9 +14,9 @@ export async function reconcileRepHost(ns,{host,script,tag,mode,ram,reserve,allo
   const ps=ns.ps(host),own=ps.filter(owns),old=own.reduce((n,p)=>n+p.threads,0);
   const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
   const oldRam=own.reduce((n,p)=>n+p.threads*ns.getScriptRam(p.filename,host),0);
-  if(![max,used,oldRam,ram,reserve].every(Number.isFinite)||used<0||max<used-0.001||oldRam<0||oldRam>used+0.001||ram<=0||reserve<0)
-   return {status:'invalid-ram',threads:old};
-  const desired=mode==='adaptive'&&incomeWorkerPresent(ps)?0:workerThreads(max,Math.max(0,used-oldRam),ram,reserve);
+  const capacity=replacementCapacity(max,used,oldRam,reserve);
+  if(capacity===null||!Number.isFinite(ram)||ram<=0)return {status:'invalid-ram',threads:old};
+  const desired=mode==='adaptive'&&incomeWorkerPresent(ps)?0:Math.floor(capacity/ram);
   return {status:own.length===1&&old===desired?'running':'adjust',threads:old,own,desired};
  };
  let plan=inspect();
@@ -42,7 +42,7 @@ export async function main(ns) {
     const SHARE = 'Worker/Share/share-ram.js', TAG = 'rep-booster';
     const STATE = '/BAF/rep-booster-state.txt', STOP = '/BAF/rep-booster-stop.txt';
     const MANAGERS = ['scheduler.js','cloud-batch-manager.js','startup.js'];
-    const active = () => ns.ps('home').some(p => p.filename === SELF && p.pid !== ns.pid);
+    const active = () => ns.ps('home').some(p => p.filename.replace(/^\//,'') === SELF.replace(/^\//,'') && p.pid !== ns.pid && !p.args.some(a=>['--stop','--restore','--check'].includes(a)));
     if (ns.getHostname() !== 'home') { moduleOutput(ns,'REP')('ERROR: Run on home.'); return; }
     if (flags.stop) {
         if (active()) { await ns.write(STOP,'stop','w'); moduleOutput(ns,'REP')('Graceful stop requested.'); }
@@ -65,13 +65,20 @@ export async function main(ns) {
         catch { moduleOutput(ns,'REP')('ERROR: Invalid recovery file. Inspect '+STATE); return; }
     }
     async function restore() {
-        let failed = false;
-        for (const host of discover()) for (const p of ownShares(host)) if(ns.isRunning(p.pid)&&!ns.kill(p.pid))failed=true;
-        for (const name of MANAGERS) for (const p of (saved?.managers ?? []).filter(p => p.filename === name)) {
-            if (ns.ps('home').some(x => x.filename === name && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
-            const pid = ns.exec(name,'home',p.threads,...p.args);
-            if (!pid) { failed = true; moduleOutput(ns,'REP')('RESTORE FAILED: '+name); }
-            else moduleOutput(ns,'REP')('RESTORED: '+name);
+        let plan=[];
+        if(ns.fileExists(STATE,'home')){
+            try{plan=preflightBoosterRecovery(ns,JSON.parse(ns.read(STATE)),'rep');}
+            catch(e){moduleOutput(ns,'REP')('ERROR: Recovery retained: '+String(e));return;}
+        }
+        for (const host of discover()) for (const p of ownShares(host)) if(ns.isRunning(p.pid)&&!ns.kill(p.pid)){
+            moduleOutput(ns,'REP')('Recovery retained: worker stop failed');return;
+        }
+        let failed=false;
+        for (const p of plan) {
+            if (ns.ps('home').some(x => (x.filename.startsWith('/')?x.filename.slice(1):x.filename) === p.filename && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
+            const pid = ns.exec(p.filename,'home',p.threads,...p.args);
+            if (!pid) { failed = true; moduleOutput(ns,'REP')('RESTORE FAILED: '+p.filename); }
+            else moduleOutput(ns,'REP')('RESTORED: '+p.filename);
         }
         if (!failed) { ns.rm(STATE,'home'); ns.rm(STOP,'home'); }
         else moduleOutput(ns,'REP')('Recovery file retained. Retry --restore.');

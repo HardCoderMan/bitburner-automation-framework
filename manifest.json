@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -12,15 +12,15 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "a3376505"
+      "checksum": "1ee9897b"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "93739c87"
+      "checksum": "af6d3928"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "539250da"
+      "checksum": "a96f5543"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "dee54e81"
+      "checksum": "df917bbe"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -136,7 +136,7 @@
     },
     {
       "path": "Core/Resources/resources.js",
-      "checksum": "2c421834"
+      "checksum": "5e71f644"
     },
     {
       "path": "Core/Resources/roi-quota.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "a493d8c4"
+      "checksum": "22746529"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -220,7 +220,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "7ec48c6c"
+      "checksum": "4c0866a9"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -284,11 +284,11 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "7e738628"
+      "checksum": "d4367bef"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "c8ff0720"
+      "checksum": "a184be66"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",

@@ -41,3 +41,13 @@ test('fresh capacity or target validation can reject whole fleet',async()=>{
 test('failed kill stops fleet and does not continue stopping other hosts',async()=>{
  const {state,ns,opts}=fixture();state.kill=false;assert.equal((await stageCloudFleet(ns,opts)).reason,'stop-failed');assert.deepEqual(state.calls,['copy:a','copy:b','kill:1']);
 });
+
+test('live migration cannot interrupt a wave started while copies yield',async()=>{
+ const {state,ns,opts}=fixture();state.a=[parent];state.hook=h=>{if(h==='b')state.a.push(child);};
+ assert.equal((await stageCloudFleet(ns,{...opts,idleRequired:['a']})).reason,'active-wave');
+ assert.deepEqual(state.calls,['copy:a','copy:b']);assert.equal(state.a.length,2);
+});
+test('live migration blocks an already active wave before staging',async()=>{
+ const {state,ns,opts}=fixture();state.a=[parent,child];
+ assert.equal((await stageCloudFleet(ns,{...opts,idleRequired:['a']})).reason,'active-wave');assert.deepEqual(state.calls,[]);
+});

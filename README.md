@@ -1,10 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.16 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.17 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. RC.15 passed the existing-account smoke test, a 300-second income measurement and rollback preview; clean-save, actual recovery and advanced automation acceptance remain incomplete. See [RC.15 closure matrix](Docs/FINAL-CLOSURE.md) for remaining requirements.
+Independent community software. RC.16 passed 30/30 actual game-generated contract types and the actual RC.16 → RC.15 → RC.16 source rollback/reapply cycle. RC.17 consolidates resource ownership, RAM admission, HWGW migration and booster recovery changes for live acceptance. Clean-save, reset, advanced automation and comparative performance acceptance remain incomplete. See [closure matrix](Docs/FINAL-CLOSURE.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
