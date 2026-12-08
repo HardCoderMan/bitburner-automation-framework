@@ -1,6 +1,7 @@
 name: BAF checks
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
