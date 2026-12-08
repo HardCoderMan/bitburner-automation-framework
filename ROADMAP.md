@@ -162,3 +162,6 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.14 — consolidated resource coordination checkpoint
 - PRs #22–#28 integrated; RC.13 changes included without a separate deployment. Shared cash priority, productive offers and measured-feedback migration plus opt-in home share reclamation are implemented within their documented limits.
 - Remaining: network-wide RAM arbitration, complete cross-process/worker and exclusive work coordination, actual performance, unsupported Darknet puzzles, advanced strategy and live acceptance (clean 8 GB, unlocked APIs, reset, rollback). Stock capital reservation is not a risk-adjusted return model. Do not treat this candidate as final contract completion.
+
+## R15 development — scheduler lifecycle
+- Stage worker copy before stopping existing scheduler-owned workers; recheck host ownership, safety locks and RAM after copy. Preserve foreign invocations, report stop/launch failures, and retain the existing target when valid. Legacy ownership is recognized by the existing exact [target, 7] argument convention; it is not proof of origin. Network-wide arbitration and live acceptance remain open. Version packaging follows integrated R15 validation.

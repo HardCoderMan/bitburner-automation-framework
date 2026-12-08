@@ -1,10 +1,38 @@
-import {availableWorkerThreads} from '../../Core/Resources/resources.js';
+import {availableWorkerThreads,workerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,boosterHostEligible,incomeWorkerPresent} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
+
+// Keep current REP workers until a replacement has been staged and revalidated.
+export async function reconcileRepHost(ns,{host,script,tag,mode,ram,reserve,allowed}){
+ const owns=p=>p.filename.replace(/^\//,'')===script&&p.args.length===1&&p.args[0]===tag;
+ const inspect=()=>{
+  if(!allowed(host))return {status:'blocked',threads:0};
+  const ps=ns.ps(host),own=ps.filter(owns),old=own.reduce((n,p)=>n+p.threads,0);
+  const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
+  const oldRam=own.reduce((n,p)=>n+p.threads*ns.getScriptRam(p.filename,host),0);
+  if(![max,used,oldRam,ram,reserve].every(Number.isFinite)||used<0||max<used-0.001||oldRam<0||oldRam>used+0.001||ram<=0||reserve<0)
+   return {status:'invalid-ram',threads:old};
+  const desired=mode==='adaptive'&&incomeWorkerPresent(ps)?0:workerThreads(max,Math.max(0,used-oldRam),ram,reserve);
+  return {status:own.length===1&&old===desired?'running':'adjust',threads:old,own,desired};
+ };
+ let plan=inspect();
+ if(plan.status!=='adjust')return plan;
+ if(plan.desired>0&&host!=='home'){
+  if(!await ns.scp(script,host,'home'))return {status:'copy-failed',threads:plan.threads};
+  plan=inspect();
+  if(plan.status!=='adjust')return plan;
+ }
+ if(plan.desired>0&&ns.getScriptRam(script,host)!==ram)return {status:'invalid-ram',threads:plan.threads};
+ for(const p of plan.own)if(!ns.kill(p.pid))return {status:'stop-failed',threads:ns.ps(host).filter(owns).reduce((n,p)=>n+p.threads,0)};
+ if(!plan.desired)return {status:'idle',threads:0};
+ const n=Math.min(plan.desired,availableWorkerThreads(ns,host,ram,reserve));
+ if(n<1)return {status:'no-capacity',threads:0};
+ return ns.exec(script,host,n,tag)>0?{status:'started',threads:n}:{status:'launch-failed',threads:0};
+}
 /** REP Booster v2.1 | Bitburner 3.0.2 | @param {NS} ns */
 export async function main(ns) {
     if(ns.args.includes('--check')) {moduleOutput(ns,'REP')('BAF BOOSTER CHECK: adaptive pilot; no workers started');return;}
@@ -14,7 +42,6 @@ export async function main(ns) {
     const SHARE = 'Worker/Share/share-ram.js', TAG = 'rep-booster';
     const STATE = '/BAF/rep-booster-state.txt', STOP = '/BAF/rep-booster-stop.txt';
     const MANAGERS = ['scheduler.js','cloud-batch-manager.js','startup.js'];
-    const WORKERS = new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js']);
     const active = () => ns.ps('home').some(p => p.filename === SELF && p.pid !== ns.pid);
     if (ns.getHostname() !== 'home') { moduleOutput(ns,'REP')('ERROR: Run on home.'); return; }
     if (flags.stop) {
@@ -31,7 +58,7 @@ export async function main(ns) {
         for (const host of ns.cloud.getServerNames()) found.add(host);
         return [...found].filter(h => ns.hasRootAccess(h));
     };
-    const ownShares = host => ns.ps(host).filter(p => p.filename.replace(/^\//,'') === SHARE && p.args[0] === TAG);
+    const ownShares = host => ns.ps(host).filter(p => p.filename.replace(/^\//,'') === SHARE && p.args.length===1 && p.args[0] === TAG);
     let saved = null;
     if (ns.fileExists(STATE,'home')) {
         try { saved = JSON.parse(ns.read(STATE)); if (!Array.isArray(saved.managers)) throw Error('invalid state'); }
@@ -72,7 +99,7 @@ export async function main(ns) {
     async function samplePower(seconds) {
         const values = [];
         for (let i=0;i<seconds/2;i++) {
-            if (ns.fileExists(STOP,'home')) return null;
+            if (ns.fileExists(STOP,'home') || isLocked(ns,'augmentation-lock')) return null;
             values.push(ns.getSharePower());
             await ns.sleep(2000);
         }
@@ -85,7 +112,7 @@ export async function main(ns) {
     try {
         // Measure existing share (including home-share) before changing resources.
         const baseline = await samplePower(20);
-        if (!(baseline > 0) || ns.fileExists(STOP,'home')) return;
+        if (!(baseline > 0) || ns.fileExists(STOP,'home') || isLocked(ns,'augmentation-lock')) return;
         const started = Date.now();
         const deadline = started+minutes*60000;
         let samples = [], nextReview = started + trialSeconds*1000;
@@ -94,23 +121,15 @@ export async function main(ns) {
             suspendIncome(ns,discover());
         }
         moduleOutput(ns,'REP')(`REP BOOSTER v2.1 | ${mode.toUpperCase()} | ${timing(started,minutes*60000)}`);
-        while (Date.now()<deadline && !ns.fileExists(STOP,'home')) {
+        while (Date.now()<deadline && !ns.fileExists(STOP,'home') && !isLocked(ns,'augmentation-lock')) {
             let total=0, usedHosts=0;
             for (const host of discover()) {
-                if(mode==='adaptive'&&ns.cloud.getServerNames().includes(host))continue;
-                
-                // Adaptive deliberately avoids hosts with active money workers or loops.
-                const processes = ns.ps(host), existing = ownShares(host);
-                const old = existing.reduce((n,p)=>n+p.threads,0);
-                const homeReserve = host === 'home' ? Math.max(reserve,commandReserve(ns,config.resources.homeReserveGb)) : 0;
-                const busy = mode === 'adaptive' && processes.some(p=>WORKERS.has(p.filename));
-                const desired = busy ? 0 : Math.max(0,Math.floor((ns.getServerMaxRam(host)-ns.getServerUsedRam(host)+old*ram-homeReserve)/ram));
-                if (existing.length===1 && old===desired) { total+=old; usedHosts++; continue; }
-                for (const p of existing) ns.kill(p.pid);
-                if (!desired) continue;
-                if (host!=='home' && !(await ns.scp(SHARE,host,'home'))) continue;
-                const threads=Math.min(desired,availableWorkerThreads(ns,host,ram,homeReserve));
-                if (threads>0 && ns.exec(SHARE,host,threads,TAG)>0) { total+=threads; usedHosts++; }
+                const homeReserve=host==='home'?Math.max(reserve,commandReserve(ns,config.resources.homeReserveGb)):0;
+                const result=await reconcileRepHost(ns,{host,script:SHARE,tag:TAG,mode,ram,reserve:homeReserve,
+                    allowed:h=>boosterHostEligible(ns,h,mode)&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock')});
+                if(result.threads>0){total+=result.threads;usedHosts++;}
+                if(['copy-failed','stop-failed','launch-failed','invalid-ram'].includes(result.status))
+                    moduleOutput(ns,'REP','log')('Worker '+host+': '+result.status);
             }
             const power = ns.getSharePower();
             const gain = 100*(power/baseline-1);

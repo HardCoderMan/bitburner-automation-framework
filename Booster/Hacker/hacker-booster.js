@@ -1,9 +1,19 @@
 import {availableWorkerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,boosterHostEligible} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
+
+// Copy may yield to another manager; no launch based on pre-copy capacity.
+export async function launchXpHost(ns,{host,script,ram,reserve,args,allowed}){
+ if(!allowed(host)||availableWorkerThreads(ns,host,ram,reserve)<1)return 0;
+ if(host!=='home'&&!await ns.scp(script,host,'home'))return 0;
+ if(!allowed(host)||ns.getScriptRam(script,host)!==ram)return 0;
+ const threads=availableWorkerThreads(ns,host,ram,reserve);
+ if(threads<1)return 0;
+ return ns.exec(script,host,threads,...args)>0?threads:0;
+}
 /** @param {NS} ns */
 export async function main(ns) {
     const WORKER='Worker/XP/xp-worker.js', STATE='/BAF/xp-booster-state.txt', STOP='/BAF/xp-booster-stop.txt';
@@ -55,20 +65,20 @@ export async function main(ns) {
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
     ns.rm(STOP,'home');await ns.write(STATE,JSON.stringify({processes,mode,goal,started:Date.now()}),'w');
     try{
+        if(ns.fileExists(STOP,'home')||isLocked(ns,'augmentation-lock'))return;
         if(mode==='full'){
             suspendIncome(ns,hosts());
         }
         let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();
         moduleOutput(ns,'HACKER')(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
-        while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')){
+        while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock')){
             let total=0, machines=0;
             for(const h of hosts()){
-                if(mode==='adaptive'&&ns.cloud.getServerNames().includes(h))continue;
                 const reserve=h==='home'?commandReserve(ns,config.resources.homeReserveGb):0;
-                if(availableWorkerThreads(ns,h,ram,reserve)>0&&(h==='home'||await ns.scp(WORKER,h,'home'))){
-                    const n=availableWorkerThreads(ns,h,ram,reserve);
-                    if(n>0&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock'))ns.exec(WORKER,h,n,target,TAG,ns.pid,++serial);
-                }
+                await launchXpHost(ns,{host:h,script:WORKER,ram,reserve,args:[target,TAG,ns.pid,++serial],
+                    allowed:host=>boosterHostEligible(ns,host,mode)&&!ns.fileExists(STOP,'home')&&
+                        !isLocked(ns,'augmentation-lock')&&ns.getHackingLevel()<goal});
+                if(!ns.serverExists(h)||!ns.hasRootAccess(h))continue;
                 const count=ns.ps(h).filter(boost).reduce((sum,p)=>sum+p.threads,0);if(count){machines++;total+=count;}
             }
             const now=Date.now(),xp=ns.getPlayer().exp.hacking;

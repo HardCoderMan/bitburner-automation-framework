@@ -2,6 +2,48 @@ import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
+import {workerThreads} from '../../Core/Resources/resources.js';
+
+// Existing scheduler ownership convention: exactly [target, version 7].
+// Other invocations of the same script are not safe to reclaim.
+const isSchedulerWorker=(p,script,version)=>p.filename.replace(/^\//,'')===script &&
+    p.args.length===2 && typeof p.args[0]==='string' && p.args[1]===version;
+
+export async function reconcileSchedulerHost(ns,{host,script,version,targets,preferredTarget,ramCost,reserve=0,allowed}){
+    const inspect=()=>{
+        if(!allowed(host))return {status:'blocked'};
+        const workers=ns.ps(host).filter(p=>p.filename.replace(/^\//,'')===script);
+        if(workers.some(p=>!isSchedulerWorker(p,script,version)))return {status:'foreign-worker'};
+        const own=workers;
+        const target=own.find(p=>targets.includes(p.args[0]))?.args[0]??preferredTarget;
+        if(!targets.includes(target))return {status:'blocked'};
+        const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
+        const ownRam=own.reduce((sum,p)=>sum+p.threads*ns.getScriptRam(p.filename,host),0);
+        if(![max,used,ownRam,ramCost,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||ownRam<0||
+            ownRam>used+0.001||ramCost<=0||reserve<0)return {status:'invalid-ram'};
+        const desired=workerThreads(max,Math.max(0,used-ownRam),ramCost,reserve);
+        if(own.length===1&&own[0].args[0]===target&&own[0].threads===desired)return {status:'running'};
+        if(desired<1)return {status:'no-capacity'};
+        return {status:'replace',own,target};
+    };
+    let plan=inspect();
+    if(plan.status!=='replace')return plan;
+    // Stage the worker before touching running processes. A failed copy must
+    // not create a needless income outage.
+    if(host!=='home'&&!await ns.scp(script,host,'home'))return {status:'copy-failed'};
+    plan=inspect(); // ownership, safety locks, target and capacity can change while copying
+    if(plan.status!=='replace')return plan;
+    const remoteRam=ns.getScriptRam(script,host);
+    if(!Number.isFinite(remoteRam)||remoteRam<=0||remoteRam!==ramCost)return {status:'invalid-ram'};
+    for(const p of plan.own){
+        if(!ns.kill(p.pid))return {status:'stop-failed'};
+    }
+    const threads=workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),remoteRam,reserve);
+    if(threads<1)return {status:'no-capacity'};
+    const pid=ns.exec(script,host,threads,plan.target,version);
+    return pid>0?{status:'started',pid,threads,target:plan.target}:{status:'launch-failed'};
+}
+
 /** @param {NS} ns */
 export async function main(ns) {
     const check = ns.args.includes('--check');
@@ -100,110 +142,20 @@ export async function main(ns) {
         for (let i = 0; i < workers.length; i++) {
             const host = workers[i];
 
-            const processes = ns.ps(host);
-            const managed = processes.filter(p =>
-                p.filename.replace(/^\//,'') === WORKER
-            );
-
-            const existing = managed.find(p =>
-                targets.includes(String(p.args[0]))
-            );
-
-            const target = existing
-                ? String(existing.args[0])
-                : targets[i % targets.length];
-
-            const reserve = host === "home"
-                ? HOME_RESERVE
-                : 0;
-
-            const managedRam = managed.reduce(
-                (sum, p) =>
-                    sum + p.threads * ns.getScriptRam(
-                        p.filename,
-                        host
-                    ),
-                0
-            );
-
-            const otherRam = Math.max(
-                0,
-                ns.getServerUsedRam(host) - managedRam
-            );
-
-            const maxThreads = Math.max(
-                0,
-                Math.floor(
-                    (
-                        ns.getServerMaxRam(host) -
-                        otherRam -
-                        reserve
-                    ) / ramCost
-                )
-            );
-
-            const correct =
-                managed.length === 1 &&
-                managed[0].args[0] === target &&
-                managed[0].args[1] === VERSION &&
-                managed[0].threads === maxThreads;
-
-            if (correct) {
+            const result = await reconcileSchedulerHost(ns,{
+                host,script:WORKER,version:VERSION,targets,preferredTarget:targets[i % targets.length],
+                ramCost,reserve:host==="home"?HOME_RESERVE:0,
+                allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
+                    !ns.cloud.getServerNames().includes(h)&&
+                    pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
+                    !['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
+            });
+            if(result.status==='running'||result.status==='started'){
                 running++;
-                continue;
-            }
-
-            for (const p of managed) {
-                ns.kill(p.pid);
-            }
-
-            if (host !== "home") {
-                const copied = await ns.scp(
-                    WORKER,
-                    host,
-                    "home"
-                );
-
-                if (!copied) {
-                    failed++;
-                    continue;
-                }
-            }
-
-            const freeRam = Math.max(
-                0,
-                ns.getServerMaxRam(host) -
-                ns.getServerUsedRam(host) -
-                reserve
-            );
-
-            const threads = Math.floor(
-                freeRam / ramCost
-            );
-
-            if (threads < 1) continue;
-
-            const pid = ns.exec(
-                WORKER,
-                host,
-                threads,
-                target,
-                VERSION
-            );
-
-            if (pid > 0) {
-                running++;
-
-                ns.print(
-                    `WORKER: ${host} -> ${target} | ` +
-                    `${threads} threads`
-                );
-            } else {
+                if(result.status==='started')ns.print(`WORKER: ${host} -> ${result.target} | ${result.threads} threads`);
+            }else if(!['blocked','no-capacity','foreign-worker'].includes(result.status)){
                 failed++;
-
-                ns.print(
-                    `FAILED: ${host} -> ${target}`
-                );
+                ns.print(`FAILED: ${host} | ${result.status}`);
             }
         }
 

@@ -110,3 +110,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.14
 - Hosted CI on PR #28 head 58a5ebd22de8802d653bc47b426fd7f4e771abb4: 368/368 Node tests passed, zero failures. Manifest check successful. Version-only packaging requires its own CI. No CodeQL result was available on this PR; the BAF checks workflow runs Node tests and manifest validation only. Real gameplay and opt-in policy acceptance remain pending.
+
+- PR #29 packaging CI: 368/368 tests passed; manifest regenerated without changes. Merged main commit 46ba3a9007742ee46cb71dde37905ae402915c7f.
+- Owner screenshots, 2026-12-08, Bitburner 3.0.2 (5b36fe2): RC.14 update applied 15 changed files, 0 added; managed supervisor resumed with saved profile. Version RC.14 confirmed; audit 42/42 entry points; health showed one supervisor, zero legacy processes and no conflict. Acceptance snapshot: 8 PASS, 0 FAIL, 0 WARN, 0 PENDING; 30/30 contract registrations. Cloud snapshot: 25 hosts, 4,368/6,400 processes, 4,343 batch workers, 5.58% RAM utilization; parent wave allocation 6,397. Home free RAM 133.85 GB. These are point-in-time observations, not sustained throughput or full contract acceptance. Actual opt-in ROI/RAM behavior, clean-save startup, rollback/reset, and unlocked API acceptance remain unverified. CodeQL result not independently retrieved.

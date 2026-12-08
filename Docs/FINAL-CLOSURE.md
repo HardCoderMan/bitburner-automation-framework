@@ -1,0 +1,14 @@
+# Integrated closure branch
+
+Use one integrated candidate and one final acceptance pass rather than separately releasing each increment. This branch consolidates the changes of PRs #30, #32 and #33. Original PRs remain open until the integrated changes are reviewed and merged. No existing feature is removed or declared complete by this consolidation.
+
+## Work groups and exit criteria
+
+- Resource and hacking: audit cooperating worker ownership, RAM and cash admission, full booster recovery, target migration and measured ROI feedback. No claims of global atomic arbitration without implementation and test evidence.
+- Darknet, IPvGO and stock: handle verified game models, bounded recovery, strategy and conservative risk policies; do not invent unavailable API behavior.
+- Progression: verify faction and Singularity coordination, augmentation and BitNode transition authorization, safe state recovery and capability gating.
+- Advanced managers: corporation, gang, Bladeburner, sleeve and Stanek strategy under explicit existing authorization; preserve user work and funds.
+- Integration: fresh-save 8 GB bootstrap, locked and unlocked APIs, actual rollback and reset recovery, contract answer acceptance, UI and sustained performance.
+- Infiltration: keep unsupported gameplay manual unless a supported API is verified.
+
+All incomplete items remain open until implementation and corresponding test evidence or explicit owner-approved scope adjustment. Node mocks are not game acceptance. Keep stable publication blocked until the documented gates are met. Preserve existing default profiles, branch rules and security checks. No paid AI API or autonomous merge is enabled. Version packaging follows integration; no version change in this commit.
