@@ -167,4 +167,6 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Stage worker copy before stopping existing scheduler-owned workers; recheck host ownership, safety locks and RAM after copy. Preserve foreign invocations, report stop/launch failures, and retain the existing target when valid. Legacy ownership is recognized by the existing exact [target, 7] argument convention; it is not proof of origin. Network-wide arbitration and live acceptance remain open. Version packaging follows integrated R15 validation.
 
 ## RC.15 integrated acceptance candidate
-- Consolidated lifecycle, strategy guards and recovery across the existing modules in PR #34. Pre-packaging CI passed 433 tests. See Docs/FINAL-CLOSURE.md for the detailed exit matrix; all outstanding functional requirements and actual game acceptance gates remain open. No claim of Stable or full contract closure.
+- Consolidated lifecycle, strategy guards and recovery across the existing modules in PR #34. Final packaging CI and CodeQL passed; RC.15 is merged and deployed on the owner's current account. Existing-account smoke test (8/8), 300-second income measurement and read-only rollback preview passed. See Docs/FINAL-CLOSURE.md for the remaining functional and live acceptance gates. No claim of Stable or full contract closure.
+
+- PR #35 adds an isolated dummy-contract harness (30 types, one generated instance per type) and five automated safety regressions. Actual game acceptance of the full catalog is still pending. The harness is not a runtime payload change.
