@@ -217,3 +217,7 @@ Owner terminal screenshots and Supervisor/Scheduler logs: Bitburner 3.0.2 (5b36f
 ## RC.26 — live capacity telemetry
 
 Owner screenshots confirm applied update (9 changed, 1 added), start and version 1.0.0-rc.26, Root SCHEDULED, Hacking/Notes ACTIVE, Contracts/Batch/Share WAITING RAM; health reports capacity limited, one managed Supervisor and zero legacy processes. Home 18.75/32 GB used, 13.25 GB free. Terminal acceptance only; Dashboard/Shell and unchanged-wait log suppression require live evidence.
+
+## RC.27 — live CLI memory measurement
+
+Owner screenshots confirm applied update (2 changed, 1 added), BAF RC.27 Commands 1.9.0; commands.js 5.25 GB, system.js 7.00 GB, health.js 5.00 GB. Status and health execute; 18.75 GB used / 13.25 GB free, contracts/batch/share waiting RAM. Alias/link behavior and sustained income were not measured.

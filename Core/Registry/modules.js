@@ -8,8 +8,8 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'sleeve',script:'Manager/Sleeve/sleeve-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['sleeve']}),
   Object.freeze({id:'stanek',script:'Manager/Stanek/stanek-manager.js',kind:'periodic',intervalMs:300000,args:['--charge'],enabled:false,requires:['stanek']}),
 
-  Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'service',enabled:false}),
-  Object.freeze({id:'contracts',script:'Manager/Contract/contract-solver.js',kind:'service',enabled:false}),
+  Object.freeze({id:'contracts',script:'Manager/Contract/contract-solver.js',kind:'periodic',intervalMs:600000,args:['--once'],enabled:false}),
+  Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'periodic',intervalMs:120000,args:['--once'],enabled:false}),
   Object.freeze({id:'hacknet',script:'Manager/Hacknet/hacknet-manager.js',kind:'service',enabled:false,requires:['hacknet']}),
   Object.freeze({id:'cloud',script:'Manager/Cloud/cloud-manager.js',kind:'service',enabled:false,requires:['cloud']}),
   Object.freeze({id:'batch',script:'Manager/Hacking/cloud-batch-manager.js',kind:'service',enabled:false,requires:['cloud']}),

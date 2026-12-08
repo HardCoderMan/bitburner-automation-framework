@@ -4,8 +4,9 @@ export async function main(ns) {
 const INTERVAL = 120000;
 const log = createLogger(ns,'NOTES',{output:'terminal'});
 if(ns.getHostname()!=='home') return log.warn('Run on home');
+if(ns.args.length&&!(ns.args.length===1&&['--check','--once'].includes(ns.args[0])))return log.warn('Usage: note-scanner.js [--check|--once]');
 if(ns.args.includes('--check')) { log.info('Read-only check: note scanner available; legacy files and BAF state excluded'); return; }
-if(ns.ps('home').some(p=>['startup.js','note-scanner.js'].includes(p.filename.replace(/^\//,'')))) return log.warn('Legacy note supervision detected; migration required');
+if(ns.ps('home').some(p=>p.pid!==ns.pid&&['startup.js','note-scanner.js','Manager/Notes/note-scanner.js'].includes(p.filename.replace(/^\//,'')))) return log.warn('Legacy note supervision detected; migration required');
 const STATE_FILE = "note-scanner-state.json";
 const REPORT_FILE = "notes-report.txt";
 const EXTENSIONS = [".lit", ".msg", ".txt"];
@@ -150,6 +151,7 @@ while (true) {
         `${added} yeni/değişmiş not.`
     );
 
+    if(ns.args.includes('--once'))return;
     await ns.sleep(INTERVAL);
 }
 

@@ -73,7 +73,7 @@ function paths(grid){const dp=Array(grid[0].length).fill(0);dp[0]=1;for(const ro
 export async function main(ns){
     ns.disableLog('ALL');
     const log=createLogger(ns,'CONTRACT',{output:'terminal'});
-    if(ns.args.length && !(ns.args.length===1 && ns.args[0]==='--check')){log.warn('Usage: contract-solver.js [--check]');return;}
+    if(ns.args.length && !(ns.args.length===1 && ['--check','--once'].includes(ns.args[0]))){log.warn('Usage: contract-solver.js [--check|--once]');return;}
     const check=ns.args.includes('--check');
     if(!check && !pilotAllowed(ns,['contract-solver.js'])) {ns.tprint('BAF CONTRACT: legacy or duplicate process active');return;}
     if(check){ns.tprint('BAF CONTRACT: read-only inventory');}
@@ -108,7 +108,7 @@ export async function main(ns){
             }
         }
         ns.print(`DONE | Solutions: ${solved} | Unsupported: ${unsupported} | Blocked: ${blocked} | Errors: ${errors}`);
-        if(check)return;
+        if(check||ns.args.includes('--once'))return;
         if(!pilotAllowed(ns,['contract-solver.js']))return;
         await ns.sleep(600000);
     }
