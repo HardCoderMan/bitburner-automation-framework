@@ -1,10 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.25 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.26 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. RC.22 live BN1 acceptance and BN4.1 32 GB bootstrap and seven-host scheduler passed. RC.23 in-game measurements exposed control-plane RAM starvation at 32 GB. RC.24 candidate reserves command RAM, prioritizes root and hacking and defers idle share; in-game verification remains pending. RC.25 adds a distributed bootstrap with automatic managed handoff; live 8 GB installation, migration and deliberate invalid-config acceptance remain open. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
+Independent community software. RC.22 live BN1 acceptance and BN4.1 32 GB bootstrap and seven-host scheduler passed. RC.23 in-game measurements exposed control-plane RAM starvation at 32 GB. RC.24 candidate reserves command RAM, prioritizes root and hacking and defers idle share; verified on 32 GB in RC.25. RC.25 live 32 GB bootstrap/handoff and Scheduler 7/7 passed; 6.45 GB bootstrap RAM measured. RC.26 reports capacity deferrals separately from failures; actual 8 GB installation, general manager migration and invalid-config acceptance remain open. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -64,9 +64,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.23 candidate)
+## Current status (RC.26 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc23-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc26-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.

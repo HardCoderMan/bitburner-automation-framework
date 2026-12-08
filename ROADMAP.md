@@ -1,6 +1,6 @@
-# Current roadmap — RC.25 candidate
+# Current roadmap — RC.26 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc25-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc26-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -239,3 +239,9 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - Pure per-host placement and measured admission; persistent low-RAM bootstrap roots accessible servers, deploys tagged income workers to remote RAM, retries missing capacity and hands off to the existing managed Supervisor when home capacity permits.
 - Managed handoff validates bootstrap ownership and keeps ordinary remote income workers alive until managed Scheduler adopts their exact tag. Home/purchased-host bootstrap workers are stopped after successful Supervisor launch. No automatic purchases or profile privilege expansion. Direct fresh-start entry: `run /Core/Bootstrap/bootstrap.js`.
 - Still open: measured RAM cost on the actual game build, 8/16 GB live acceptance, lightweight CLI and bootstrap-aware package lifecycle, general remote Manager execution, migration of stateful modules, telemetry and network-wide recovery. Do not mark gates closed on unit tests alone.
+
+## RC.26 — admission telemetry
+
+- RC.25 live on 32 GB: automatic handoff, 7/7 Scheduler hosts, no worker failures, 18.75 GB used / 13.25 GB free, management commands accessible. Bootstrap measured 6.45 GB; no actual 8 GB save tested.
+- Fresh reset-scoped, PID-validated admission telemetry distinguishes WAITING RAM from missing/failed modules in status, health, dashboard and shell. Acceptance remains pending for capacity-limited systems, not passed. Repeated unchanged RAM waits are logged only on entry.
+- Full remote manager placement, lightweight CLI, real 8 GB installation and package lifecycle remain open.

@@ -1,3 +1,4 @@
+import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {inventory} from '../Supervisor/system.js';
 import {readState,isLocked} from '../State/state.js';
@@ -7,7 +8,7 @@ import {fullSession} from '../Resources/engine.js';
 import {createLogger} from '../Logger/logger.js';
 export const SUP='Core/Supervisor/supervisor.js';
 const legacy=/^(startup|root-manager|scheduler|cloud-manager|cloud-batch-manager|worker|batch-loop|batch-worker|stock-manager|hacknet-manager|home-share-manager|share-ram|contract-solver|note-scanner|rep-booster|hacker-booster)\.js$/;
-export function inspectHealth(processes,profile,caps,paused=false){
+export function inspectHealth(processes,profile,caps,paused=false,waiting=[]){
  const supervisors=processes.filter(p=>p.host==='home'&&p.filename===SUP&&p.args?.includes('--managed'));
  const old=processes.filter(p=>legacy.test(p.filename));
  const enabled=profile.status==='active'?profile.data?.enabled??{}:{};
@@ -15,7 +16,11 @@ export function inspectHealth(processes,profile,caps,paused=false){
  const duplicates=MODULES.filter(m=>m.kind==='service'&&processes.filter(p=>p.host==='home'&&p.filename===m.script).length>1).map(m=>m.id);
  if(processes.filter(p=>p.filename===SUP).length>1)duplicates.unshift('supervisor');
  const conflict=old.length>0&&processes.some(p=>/^(Core\/Supervisor\/supervisor|Manager\/|Worker\/)/.test(p.filename));
- return {supervisors:supervisors.length,legacy:old.length,conflict,missing,duplicates,paused,healthy:profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0&&(paused||missing.length===0)};
+ const deferred=missing.filter(id=>waiting.includes(id)),unexpected=missing.filter(id=>!deferred.includes(id));
+ const base=profile.status==='active'&&supervisors.length===1&&!conflict&&duplicates.length===0;
+ const healthy=base&&(paused||missing.length===0);
+ const capacityLimited=base&&!paused&&deferred.length>0&&unexpected.length===0&&!deferred.includes('hacking');
+ return {supervisors:supervisors.length,legacy:old.length,conflict,missing,deferred,unexpected,duplicates,paused,healthy,capacityLimited};
 }
 /** Explain reset-scoped retry state without changing it. */
 export function retryRows(record, now=Date.now()){
@@ -32,13 +37,15 @@ export async function main(ns){
  const log=createLogger(ns,'HEALTH',{output:'terminal'});
  if(ns.getHostname()!=='home')return log.warn('Run on home');
  if(ns.args.length)return log.warn('Usage: baf health');
- const r=inspectHealth(inventory(ns),readState(ns,'system-profile'),collectAutomationCapabilities(ns),maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)));
+ const processes=inventory(ns);
+ const r=inspectHealth(processes,readState(ns,'system-profile'),collectAutomationCapabilities(ns),maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waitingRam(readState(ns,ADMISSION_KEY),processes));
  (r.supervisors===1?log.success:log.warn)(`Managed Supervisor: ${r.supervisors}`);
  (r.conflict?log.error:log.info)(`Legacy processes: ${r.legacy}; conflict: ${r.conflict?'YES':'NO'}`);
  if(r.paused)log.warn('Safety lock or maintenance active; services may be intentionally paused');
  if(r.duplicates.length)log.error('Duplicate managed services: '+r.duplicates.join(', '));
- if(r.missing.length)log.warn('Missing eligible services: '+r.missing.join(', '));
- (r.healthy?log.success:log.warn)(r.healthy?'Process health check passed':'System requires inspection; use baf status / baf doctor');
+ if(r.deferred.length)log.info('WAITING RAM: '+r.deferred.join(', '));
+ if(r.unexpected.length)log.warn('Missing eligible services: '+r.unexpected.join(', '));
+ (r.healthy?log.success:r.capacityLimited?log.info:log.warn)(r.healthy?'Process health check passed':r.capacityLimited?'Capacity limited; core supervision active; full health pending RAM':'System requires inspection; use baf status / baf doctor');
  const retry=retryRows(readState(ns,'supervisor-retries'));
  if(retry.status==='invalid')log.warn('Supervisor retry state invalid or unavailable; inspect before restarting');
  for(const row of retry.rows)log.info(`${row.id}: ${row.attempts} recorded attempt(s); retry delay ${Math.ceil(row.remainingMs/1000)}s`);
