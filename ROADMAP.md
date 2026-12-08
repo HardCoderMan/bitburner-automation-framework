@@ -206,3 +206,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - UI candidate: Shell responsive output/focus/help and About on Dashboard/Shell implemented; verify actual viewport resizing, keyboard access, help safety, links and round-trip navigation. No new numbered contract heading.
 
 - RC.18 UI packaged: responsive Shell, focus, help, About and ASCII portrait, bounded observed runtime error telemetry. Final checks and one consolidated live acceptance pass; preserve 26-heading contract and existing defaults.
+
+- Defer the rejected portrait without blocking functional UI validation. Keep developer About and attribution, and resume existing resource and gameplay requirements. No new numbered heading.

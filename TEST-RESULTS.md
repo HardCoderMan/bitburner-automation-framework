@@ -176,3 +176,5 @@ RC.17 update applied 9 changes, 0 additions in 35.8s; saved managed profile resu
 - PR #39 ASCII head 03eb392e83f3ec9d65fb6144c8e6a95fbef242e9 CI 48080741375: 461/461 PASS, no failures/skips. RC.18 final candidate adds three tests for explicit log errors, session retention and negative styling. Final CI/security and live validation pending.
 
 - RC.18 head 9075603cb10e4b8127b8dadf07f79addda0a7ec3 CI run 48081613679 succeeded. Owner rejected original ASCII appearance; replaced using actual photo conversion. Portrait dimensions test adjusted; exact new head CI and security review required.
+
+- RC.18 second portrait head bd3887c952e71acf965666bdcb575dda28da9e49 CI run 48086286400 succeeded; owner rejected visual output. Removed rejected art and its dimensions-only test; exact new head CI/security pending.

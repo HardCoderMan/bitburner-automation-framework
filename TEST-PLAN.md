@@ -126,3 +126,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - About portrait: verify monospaced ASCII layout, readable biography and no overlap at narrow viewport; no external image dependency. Check on Dashboard and Shell.
 
 - RC.18: verify Modules has separate launch and observed runtime error columns; use an isolated test save and a harmless registered module error if available, never induce real losses or modify the only save. Verify negative finance values red when naturally observed; keyboard focus, help, About/ASCII and navigation in one UI pass. Record limitations of bounded runtime log visibility rather than asserting full crash capture.
+
+- RC.18 revision: artwork-specific visual check deferred because both previews were rejected. Test functional About, links, help, layout and focus independently. Do not record portrait acceptance.
