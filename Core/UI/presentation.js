@@ -9,6 +9,8 @@ export function lastLoggedError(logs){
  for(let i=logs.length-1;i>=0;i--){
   const line=String(logs[i]).replace(/\x1b\[[0-9;]*m/g,'').replace(/^\[[^\]\r\n]{1,60}\]\s*/,'').trim();
   const m=line.match(/^(?:(?:\d{2}:\d{2}:\d{2}|\d{4}-\d{2}-\d{2}T[^|]+)\s*\|\s*)?(?:✖\s*)?ERROR\s+(?:\|\s*)?([A-Z0-9 _-]+)\s*\|\s*(.+)$/);
+  // Older cloud-manager versions misclassified the exact zero-failure summary.
+  if(m&&m[1].trim()==='HACKING'&&/^CLOUD v\d+ \| (?:BATCH|NORMAL) \| Active \d+\/\d+ \| Idle \d+ \| Failed 0 \| RAM [\d.]+% \| Potential \$[^|]+\/s$/.test(m[2]))continue;
   if(m)return {line:line.slice(0,500),message:m[2].slice(0,400)};
  }
  return null;

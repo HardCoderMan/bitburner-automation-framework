@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SHELL_COMMANDS,shellHelp,parseConsole} from '../../Core/UI/console-model.js';
+import {SHELL_COMMANDS,shellHelp,shellHelpDetails,parseConsole} from '../../Core/UI/console-model.js';
 import {ABOUT} from '../../Core/UI/about.js';
 import {focusCss,theme} from '../../Core/UI/theme.js';
 test('each documented Shell command has matching parser and help',()=>{
@@ -18,4 +18,15 @@ test('About uses only explicit HTTPS developer links; focus is scoped',()=>{
  assert.equal(ABOUT.author,'Soner Taşcı');assert.equal(ABOUT.links.length,4);
  for(const l of ABOUT.links)assert.equal(new URL(l.url).protocol,'https:');
  assert.ok(focusCss.includes('.baf-ui button:focus'));assert.ok(focusCss.includes(theme.accent));assert.ok(focusCss.includes(':focus-visible'));
+});
+
+test('structured help describes every admitted flag and only shows valid examples',()=>{
+ for(const c of shellHelpDetails()){
+  assert.deepEqual(c.parameters.filter(p=>p.name.startsWith('--')).map(p=>p.name),c.args);
+  for(const p of c.parameters)assert.ok(p.description);
+  for(const ex of c.examples)assert.ok(parseConsole(ex),ex);
+  assert.equal(c.parameters.filter(p=>p.default).length,c.args.length?1:0);
+ }
+ assert.equal(shellHelpDetails('rollback')[0].parameters[0].name,'--list');
+ assert.equal(shellHelpDetails('help')[0].parameters[0].name,'command');
 });

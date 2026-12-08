@@ -21,3 +21,11 @@ test('terminal error mirror and negative value tone',()=>{
  l.info('ready');l.error('failed');assert.equal(local.length,1);assert.equal(local[0],terminal[1]);assert.equal(lastLoggedError(local).message,'failed');
  assert.equal(valueTone('-$10.00b/s'),'error');assert.equal(valueTone('$10.00b/s'),'success');
 });
+
+test('legacy cloud summary Failed 0 is not a runtime error; positive failures remain visible',()=>{
+ const s='ERROR HACKING | CLOUD v14 | BATCH | Active 25/25 | Idle 0 | Failed 0 | RAM 7.2% | Potential $1.474t/s';
+ assert.equal(lastLoggedError([s]),null);
+ assert.match(lastLoggedError([s.replace('Failed 0','Failed 1')]).message,/Failed 1/);
+ assert.equal(lastLoggedError(['ERROR HACKING | Failed 0 unexpectedly']).message,'Failed 0 unexpectedly');
+ assert.equal(lastLoggedError(['ERROR STOCK | '+s]).message,s);
+});

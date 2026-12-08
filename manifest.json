@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.19",
+  "version": "1.0.0-rc.20",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -188,7 +188,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "0f3b10c6"
+      "checksum": "04b41f22"
     },
     {
       "path": "Core/UI/control.js",
@@ -204,7 +204,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "61a280e4"
+      "checksum": "8d025648"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "9d38faa3"
+      "checksum": "c8f42b3e"
     },
     {
       "path": "Core/UI/theme.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "636164f3"
+      "checksum": "230a4d6f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "d4367bef"
+      "checksum": "00d57a77"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
