@@ -1,6 +1,6 @@
-# Current roadmap — RC.26 candidate
+# Current roadmap — RC.27 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc26-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc27-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -245,3 +245,9 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - RC.25 live on 32 GB: automatic handoff, 7/7 Scheduler hosts, no worker failures, 18.75 GB used / 13.25 GB free, management commands accessible. Bootstrap measured 6.45 GB; no actual 8 GB save tested.
 - Fresh reset-scoped, PID-validated admission telemetry distinguishes WAITING RAM from missing/failed modules in status, health, dashboard and shell. Acceptance remains pending for capacity-limited systems, not passed. Repeated unchanged RAM waits are logged only on entry.
 - Full remote manager placement, lightweight CLI, real 8 GB installation and package lifecycle remain open.
+
+## RC.27 — lightweight CLI foundation
+
+- RC.26 live update and terminal status/health passed on 32 GB; contracts/batch/share WAITING RAM, capacity-limited health, 18.75 GB used / 13.25 GB free.
+- Common dispatcher retains canonical entry and aliases, argument checks, capability gates and sequential spawn. Alias management and server finder execute as isolated tools, removing their UI API references from common main. Actual RAM cost and live alias/link acceptance are pending. Core reserve still includes system and health costs.
+- Bootstrap leaves only 1.55 GB on an 8 GB home at the measured 6.45 GB cost; concurrent ordinary CLI availability on that configuration is not established. General remote manager placement remains open.
