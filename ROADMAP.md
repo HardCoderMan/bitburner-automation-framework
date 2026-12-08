@@ -152,3 +152,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Added opt-in Hacknet/Cloud comparable offer coordination and sampled cloud revenue. Stock risk-adjusted return, hash valuation, complete global arbitration and measured migration benefit remain open.
 
 - RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.
+
+- RC.14 development: coordinated hash production investments use observed cash conversion and calibrated Formulas.exe marginal output; unknown models defer production purchases while bootstrap and essential cache remain guarded. Live stock purchases reserve the best fresh affordable productive offer rather than treating forecast returns as guaranteed income. Paper trading and exits unchanged. Full transactional arbitration and live acceptance remain open.

@@ -54,14 +54,17 @@ export function measuredRatio(sample,now){
 export async function publishOffer(ns,module,offer){
  await writeState(ns,'roi-'+module,{offer,at:Date.now()});
 }
-export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now()){
- const offers=[offer];
+export function pendingProductiveOffers(ns,module,now=Date.now()){
+ const offers=[];
  for(const other of ['hacknet','cloud']){
   if(other===module)continue;
   const s=readState(ns,'roi-'+other);
-  if(s.status==='active'&&s.data?.offer&&now-s.data.at<=90000&&s.data.at<=now)offers.push(s.data.offer);
+  if(s.status==='active'&&s.data?.offer?.module===other&&s.data.offer.id===other&&Number.isFinite(s.data.at)&&now-s.data.at<=90000&&s.data.at<=now)offers.push(s.data.offer);
  }
- return planSpending(offers,{cash,reserve,budget,horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]?.module===module;
+ return offers;
+}
+export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now()){
+ return planSpending([offer,...pendingProductiveOffers(ns,module,now)],{cash,reserve,budget,horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]?.module===module;
 }
 
 /** A stable assignment and a fresh, positive observed/model ratio are required
@@ -74,4 +77,11 @@ export function migrationFeedbackReady(sample,signature,now,minRatio=0.5){
 export function cloudBootstrapOption(options,hostCount){
  if(hostCount!==0)return null;
  return options.filter(o=>o.kind==='buy'&&Number.isFinite(o.cost)&&o.cost>0).sort((a,b)=>a.cost-b.cost||a.ram-b.ram)[0]??null;
+}
+
+/** Stocks are risky capital positions, not a comparable guaranteed income stream.
+ * Leave enough available cash for the best affordable productive offer. */
+export function productiveCashReserve(offers,cash,reserve,now){
+ const plan=planSpending(offers,{cash,reserve,budget:Math.max(0,cash-reserve),horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000});
+ return reserve+plan.spent;
 }

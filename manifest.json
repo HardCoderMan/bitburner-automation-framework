@@ -148,7 +148,7 @@
     },
     {
       "path": "Core/Resources/spending-roi.js",
-      "checksum": "ed088c9c"
+      "checksum": "6b303d37"
     },
     {
       "path": "Core/Resources/spending.js",
@@ -292,11 +292,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "e266992a"
+      "checksum": "81ab0b8b"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
-      "checksum": "16a7c441"
+      "checksum": "8cbe51da"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "a2d59755"
+      "checksum": "de47c646"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
