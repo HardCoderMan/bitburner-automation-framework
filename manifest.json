@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "a66580a6"
+      "checksum": "dc00c019"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "5709b095"
+      "checksum": "01c0036b"
     },
     {
       "path": "Core/Supervisor/system.js",
