@@ -53,3 +53,18 @@ export function parseConsole(line){
  if(args.some(a=>!rule.args.includes(a)))return null;
  return {command,args:args.length?args:rule.args.slice(0,1)};
 }
+
+const PARAMETER_HELP=Object.freeze({
+ help:{command:'Optional command name. Omit to list all supported Shell commands.'},
+ programs:{'--check':'Preview program acquisition without buying or creating programs.'},
+ backdoor:{'--check':'Preview eligible servers without installing a backdoor.'},
+ darknet:{'--check':'Inspect Darknet without attempting access or collecting caches.'},
+ ipvgo:{'--check':'Inspect the board without playing moves.'},
+ progression:{'--check':'Show progression advice without changing BitNode.'},
+ infiltration:{'--check':'Inspect locations and rewards without starting gameplay.'},
+ update:{'--check':'Preview changes without modifying installed files.'},
+ rollback:{'--list':'List available recovery journals without restoring files.','--check':'Preview the latest rollback without restoring files.'}
+});
+export function shellHelpDetails(command){
+ return shellHelp(command).map(c=>({...c,parameters:Object.entries(PARAMETER_HELP[c.name]??{}).map(([name,description])=>({name,description,default:c.args[0]===name})),examples:c.name==='help'?['help','help rollback']:c.args.length?c.args.map(a=>c.name+' '+a):[c.name]}));
+}

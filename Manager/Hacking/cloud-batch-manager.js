@@ -316,7 +316,8 @@ export async function main(ns) {
             }catch(e){log.warn('Cloud income sample unavailable: '+String(e));measurement=null;seen.clear();}
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
-        moduleOutput(ns,'HACKING','log')("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        const statusLog=createLogger(ns,'HACKING',{output:'log'});
+        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }
