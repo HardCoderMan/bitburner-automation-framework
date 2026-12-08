@@ -179,3 +179,4 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 ## 1.0.0-rc.22 — config recovery candidate
 - Prevent Supervisor termination on malformed configuration: pause new launches and retry strict validation, without overwriting user settings. Three regression tests added; CI and live validation pending.
 - Document RC.21 direct repair and joint ROI activation. Source divergence cause remains unknown; no default policy change.
+- RC.22 merged after 480/480 hosted tests and security review; live config-error handling pending. RC.21 joint ROI observed 2.229t/s vs 1.492t/s baseline; not a controlled benchmark.
