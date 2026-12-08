@@ -109,3 +109,5 @@ The existing account passed deployment, 42/42 audit, 8/8 acceptance snapshot, he
 ### RC.16 completion record
 
 Contract catalog acceptance completed: 30/30 on the actual game. Next perform disposable-save source rollback and reapply; then clean 8 GB installation. Do not repeat completed gates unnecessarily.
+
+- RC.16 source rollback/reapply completed. Next: export and verify independent original save, then clean BN1 8 GB installer/bootstrap test. No fresh-game reset of the only save. Other recovery scenarios remain pending.

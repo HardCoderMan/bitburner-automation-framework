@@ -176,3 +176,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.16 recovery: validate legacy snapshot structure, exact home legacy manager allowlist, arguments and script availability before stopping BAF; batch parents stopped before children. Actual restore/rollback/reset acceptance remains pending. See the finite closure backlog in Docs/FINAL-CLOSURE.md.
 
 - **CLOSED — Contract Solver catalog acceptance:** RC.16 game report 30/30 types accepted, zero failures. See TEST-RESULTS.md. Do not repeat the full catalog unless solver behavior or the game catalog changes.
+
+- **CLOSED — Source rollback/reapply acceptance:** Actual RC.16 → RC.15 → RC.16 cycle passed, including saved-profile restart, automatic update resume and 8/8 snapshot. Augmentation reset and legacy restoration remain separate gates.

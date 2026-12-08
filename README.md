@@ -46,7 +46,7 @@ The updater stages and checks the source manifest, journals changes, and attempt
 
 ## Live acceptance
 
-RC.15 dummy-contract run: 29/30 accepted, one Hamming decoder failure before submission. RC.16 corrects the decoder's padded-block and numeric-domain assumptions; RC.16 live retest accepted all 30 types; the catalog acceptance gate is closed. This is not exhaustive correctness or Stable certification.
+RC.15 dummy-contract run: 29/30 accepted, one Hamming decoder failure before submission. RC.16 corrects the decoder's padded-block and numeric-domain assumptions; RC.16 live retest accepted all 30 types; the catalog acceptance gate is closed. Actual source rollback from RC.16 to RC.15 and reapply with saved-profile restart also passed. This is not exhaustive correctness or Stable certification.
 
 See [test results](TEST-RESULTS.md) for recorded evidence and [live test tools](Tests/Live/README.md) for the separate dummy-contract acceptance harness. The harness requires a disposable save, explicit confirmation and stopped BAF services. It is not distributed by the runtime updater. A successful snapshot or income window does not certify the complete contract.
 

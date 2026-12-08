@@ -66,7 +66,7 @@ Do not use a count of commits or releases as a completion metric. Track independ
 | --- | --- | --- |
 | Contract correctness | All 30 game-generated dummy types accepted | **CLOSED — RC.16 30/30 accepted** |
 | Clean bootstrap | Actual 8 GB install and starter income without Formulas; managed transition when RAM permits | Pending live test |
-| Source recovery | Successful disposable-save stop, rollback, saved-profile restart and update | Preview passed, actual restore pending |
+| Source recovery | Successful stop, rollback, saved-profile restart and update | **CLOSED — RC.16 → RC.15 → RC.16, health and 8/8 acceptance passed** |
 | Legacy recovery | Reject corrupt or foreign records before stopping services; verify restore on disposable save | Snapshot preflight implemented in RC.16; tests pending |
 | Resource coordination | Reconcile network process/RAM ownership, target assignment, cash and exclusive-work conflicts | Partial implementation; functional gaps remain |
 | Strategy | Measured HWGW/ROI, booster, IPvGO/stock behavior and remaining Darknet/advanced manager strategy | Partial; functional gaps and unlocked acceptance |
@@ -79,3 +79,7 @@ RC.16 also validates legacy takeover records before stopping BAF and stops batch
 ### Closed gate: Contract Solver
 
 RC.16 passed all 30 game-generated dummy types on 2026-12-08T11:49:03.658Z. The catalog acceptance requirement is closed; one sampled instance per type is not exhaustive. Keep the initial failure and subsequent fix in the historical record. Other gates remain unchanged.
+
+### Closed gate: Source rollback and reapply
+
+Owner screenshots show actual three-file rollback from RC.16 to RC.15, managed restart with saved profile, and reapplication of RC.16 with healthy automatic resume and 8/8 acceptance. See TEST-RESULTS.md. Augmentation reset/resume and legacy migration recovery remain separate open criteria. Before fresh-save tests, independently verify an external export of the original game save; screenshots do not establish that backup exists.
