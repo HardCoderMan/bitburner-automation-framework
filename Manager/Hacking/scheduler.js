@@ -1,3 +1,4 @@
+import {starterCloudAllowed} from '../../Core/Resources/cloud-starter.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {pilotAllowed} from '../pilot-guard.js';
@@ -104,7 +105,7 @@ export async function main(ns) {
         return servers
             .filter(host =>
                 host !== "home" &&
-                !purchased.has(host) &&
+                (!purchased.has(host)||starterCloudAllowed(ns.ps('home'))) &&
                 ns.hasRootAccess(host) &&
                 ns.getServerMaxRam(host) >= ramCost
             )
@@ -148,7 +149,7 @@ export async function main(ns) {
                 adoptBootstrap:ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'))&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Bootstrap/bootstrap.js'),
                 ramCost,reserve:host==="home"?HOME_RESERVE:0,
                 allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
-                    !ns.cloud.getServerNames().includes(h)&&
+                    (!ns.cloud.getServerNames().includes(h)||starterCloudAllowed(ns.ps('home')))&&
                     xpTargetReservation(ns).ok&&targets.every(t=>incomeTargetAllowed(ns,t))&&
                     pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
                     !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
