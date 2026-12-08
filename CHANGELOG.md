@@ -164,3 +164,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Replace the rejected ASCII portrait with a direct photo conversion and explicit monospaced, non-ligature rendering. Preview checked outside the game; in-game visual acceptance pending.
 
 - RC.18 final candidate: omit unapproved ASCII artwork; retain the creator biography and links in About. Artwork deferred, not approved.
+
+## 1.0.0-rc.19 — Booster acceptance candidate
+- Record observed XP and REP benefit; report cleanup status truthfully. Managed same-reset-epoch orphan recovery uses bounded --restore attempts and refuses ambiguous/legacy sessions. No new spending or reset permissions. Live validation required.

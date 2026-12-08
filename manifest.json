@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.18",
+  "version": "1.0.0-rc.19",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -16,11 +16,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "af6d3928"
+      "checksum": "496cc914"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "a96f5543"
+      "checksum": "1112d3e3"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "df917bbe"
+      "checksum": "d034e146"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "a7491e40"
+      "checksum": "77d9bff7"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "00a0632e"
+      "checksum": "636164f3"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

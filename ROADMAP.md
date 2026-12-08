@@ -208,3 +208,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.18 UI packaged: responsive Shell, focus, help, About and ASCII portrait, bounded observed runtime error telemetry. Final checks and one consolidated live acceptance pass; preserve 26-heading contract and existing defaults.
 
 - Defer the rejected portrait without blocking functional UI validation. Keep developer About and attribution, and resume existing resource and gameplay requirements. No new numbered heading.
+
+- RC.18 visual checkpoint passed for Shell height, input focus, Help/ About rendering. Low-priority Help refinement: distinct command/description/parameter colors, parameter-specific explanation, defaults and examples. No new contract heading. RC.19 focuses on remaining Booster recovery and measurement gates.

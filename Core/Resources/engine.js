@@ -1,3 +1,4 @@
+import {resetEpoch} from '../State/state.js';
 // Shared game-process coordination. Only the managed Supervisor restarts services.
 export const FULL_SERVICES = ['Manager/Hacking/scheduler.js','Manager/Hacking/cloud-batch-manager.js','Manager/Share/home-share-manager.js'];
 export const FULL_WORKERS = ['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
@@ -119,4 +120,63 @@ export function preflightBoosterRecovery(ns,state,kind){
   if(!ns.fileExists(p.filename,'home')||!Number.isFinite(ram)||ram<=0)throw Error('Missing recovery script: '+p.filename);
  }
  return plan;
+}
+
+// Reports distinguish observed benefit from causal attribution. Never use a
+// failed recovery or absent steady-state sample as a successful session.
+export function boosterReport(kind,mode,started,ended,restored,metrics){
+ if(!['rep','xp'].includes(kind)||!['adaptive','full'].includes(mode)||!Number.isFinite(started)||!Number.isFinite(ended)||ended<started||typeof restored!=='boolean')throw Error('Invalid booster report');
+ return {kind,mode,started,ended,durationSeconds:(ended-started)/1000,recovery:restored?'restored':'pending',metrics};
+}
+export async function writeBoosterReport(ns,report){
+ const path='/BAF/'+report.kind+'-booster-report.txt',raw=JSON.stringify(report,null,2);
+ await ns.write(path,raw,'w');
+ if(ns.read(path)!==raw)throw Error('Booster report write verification failed');
+}
+export function repBenefit(baseline,samples){
+ const valid=samples.filter(x=>Number.isFinite(x.gain));
+ return {baselineShare:baseline,steadySamples:valid.length,meanGainPercent:valid.length?valid.reduce((a,x)=>a+x.gain,0)/valid.length:null};
+}
+export function xpBenefit(before,after,seconds,levelBefore,levelAfter){
+ const delta=Number.isFinite(before)&&Number.isFinite(after)&&after>=before?after-before:null;
+ return {totalXpDelta:delta,totalXpPerSecond:delta!==null&&Number.isFinite(seconds)&&seconds>0?delta/seconds:null,levelBefore,levelAfter,attribution:'All hacking XP sources; not isolated booster gain'};
+}
+
+// Only sessions started under a managed Supervisor in this exact reset epoch
+// qualify. Legacy and ambiguous snapshots remain manual recovery cases.
+export function boosterRecoveryIdentity(ns){
+ if(!managedFullReady(ns))return null;
+ return {version:1,pid:ns.pid,epoch:resetEpoch(ns)};
+}
+const BOOSTER_PATHS={rep:'Booster/Rep/rep-booster.js',xp:'Booster/Hacker/hacker-booster.js'};
+export function orphanBoosterPlan(ns){
+ const present=Object.keys(BOOSTER_PATHS).filter(kind=>ns.fileExists('/BAF/'+kind+'-booster-state.txt','home'));
+ if(present.length!==1)return null;
+ const home=ns.ps('home');
+ if(home.some(p=>Object.values(BOOSTER_PATHS).includes(norm(p.filename))||/^(Tools\/(Updater|Rollback|Installer)\/|Core\/Supervisor\/system\.js$)/.test(norm(p.filename))))return null;
+ if(['rep-booster-state.txt','xp-booster-state.txt'].some(p=>ns.fileExists(p,'home')))return null;
+ const kind=present[0];
+ try{
+  const state=JSON.parse(ns.read('/BAF/'+kind+'-booster-state.txt')),identity=state.automaticRecovery,epoch=resetEpoch(ns);
+  if(identity?.version!==1||!Number.isSafeInteger(identity.pid)||identity.pid<=0||home.some(p=>p.pid===identity.pid)||
+    !identity.epoch||Object.keys(epoch).some(k=>identity.epoch[k]!==epoch[k])||boosterRecoveryPlan(state,kind).length!==0)return null;
+  if(kind==='xp'&&(!Number.isFinite(state.goal)||state.goal<1||typeof state.target!=='string'||!state.target))return null;
+  return {kind,script:BOOSTER_PATHS[kind],key:kind+':'+identity.pid+':'+epoch.lastAugReset};
+ }catch{return null;}
+}
+// Three attempts per orphan identity per Supervisor lifetime, at most one per
+// 30 seconds. Never restart the booster itself or replay legacy managers.
+export function createOrphanRecovery({clock=Date.now}={}){
+ let key=null,attempts=0,next=0;
+ return (ns,allowed)=>{
+  if(!allowed)return null;
+  const plan=orphanBoosterPlan(ns);
+  if(!plan)return null;
+  if(plan.key!==key){key=plan.key;attempts=0;next=0;}
+  if(attempts>=3||clock()<next)return null;
+  attempts++;next=clock()+30000;
+  let pid=0;
+  try{if(ns.fileExists(plan.script,'home'))pid=ns.exec(plan.script,'home',1,'--restore');}catch{}
+  return {kind:plan.kind,pid,attempts};
+ };
 }

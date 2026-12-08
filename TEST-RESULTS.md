@@ -178,3 +178,5 @@ RC.17 update applied 9 changes, 0 additions in 35.8s; saved managed profile resu
 - RC.18 head 9075603cb10e4b8127b8dadf07f79addda0a7ec3 CI run 48081613679 succeeded. Owner rejected original ASCII appearance; replaced using actual photo conversion. Portrait dimensions test adjusted; exact new head CI and security review required.
 
 - RC.18 second portrait head bd3887c952e71acf965666bdcb575dda28da9e49 CI run 48086286400 succeeded; owner rejected visual output. Removed rejected art and its dimensions-only test; exact new head CI/security pending.
+
+- RC.18 live 2026-12-08 18:42–18:45 game-local: update applied 7 changed/1 added in 61.1 s; Supervisor PID 4306093 resumed with saved profile and eligible services verified. Version RC.18; About and expanded Shell output, teal focus, detailed Help and footer visible. Remaining live checks noted in FINAL-CLOSURE. PR #40 first head ae369192863bbeea5224c2319168f067b42677fb CI 48087878876 passed 467/467; observer 48087952503 security passed. RC.19 packaging and orphan recovery changes require fresh checks.
