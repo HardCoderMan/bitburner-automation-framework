@@ -183,8 +183,12 @@
       "checksum": "7ae3e4b0"
     },
     {
+      "path": "Core/UI/about.js",
+      "checksum": "aa33a7f8"
+    },
+    {
       "path": "Core/UI/console-model.js",
-      "checksum": "7f4e4780"
+      "checksum": "0f3b10c6"
     },
     {
       "path": "Core/UI/control.js",
@@ -192,7 +196,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "f510d025"
+      "checksum": "7ae5b846"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -212,11 +216,11 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "9d427e03"
+      "checksum": "9d38faa3"
     },
     {
       "path": "Core/UI/theme.js",
-      "checksum": "b3e49947"
+      "checksum": "9a9c344b"
     },
     {
       "path": "Core/Version/version.js",

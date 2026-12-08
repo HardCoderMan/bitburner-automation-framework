@@ -18,4 +18,38 @@ export function moduleRows(processes,profile,caps){
  return {...m,status,reason:reason+(profileDisabled&&['LOCKED','UNKNOWN'].includes(status)?' (also disabled in profile)':'')};});
 }
 export function groupProcesses(rows){const groups=new Map();for(const p of rows){const key=JSON.stringify([p.host,norm(p.filename)]);let g=groups.get(key);if(!g){g={host:p.host,filename:norm(p.filename),count:0,threads:0};groups.set(key,g);}g.count++;g.threads+=p.threads;}return [...groups.values()];}
-export function parseConsole(line){const [command,...args]=String(line).trim().split(/\s+/);const rules={help:[],version:[],status:[],capabilities:[],health:[],performance:[],modules:[],clear:[],dashboard:[],exit:[],programs:['--check'],backdoor:['--check'],darknet:['--check'],ipvgo:['--check'],progression:['--check'],infiltration:['--check'],update:['--check'],rollback:['--list','--check']};if(!Object.hasOwn(rules,command)||args.length>1||args.some(a=>!rules[command].includes(a)))return null;return {command,args:args.length?args:rules[command].slice(0,1)};}
+
+// Shared read-only command catalog for admission, help and completion.
+export const SHELL_COMMANDS=Object.freeze([
+{"name":"help","args":[],"usage":"help [command]","description":"List commands, or show detailed help for one command."},
+{"name":"version","args":[],"usage":"version","description":"Display the installed BAF version."},
+{"name":"status","args":[],"usage":"status","description":"Show saved profile, network processes and managed service status."},
+{"name":"health","args":[],"usage":"health","description":"Check Supervisor, conflicts, missing services and safety pause."},
+{"name":"performance","args":[],"usage":"performance","description":"Show a sampled Cloud RAM and process report; not an income benchmark."},
+{"name":"modules","args":[],"usage":"modules","description":"List managed and on-demand modules with eligibility reasons."},
+{"name":"capabilities","args":[],"usage":"capabilities","description":"List API availability and unlock requirements."},
+{"name":"programs","args":["--check"],"usage":"programs [--check]","description":"Preview program acquisition; requires Singularity access."},
+{"name":"backdoor","args":["--check"],"usage":"backdoor [--check]","description":"Inspect backdoor eligibility without installing one."},
+{"name":"darknet","args":["--check"],"usage":"darknet [--check]","description":"Inspect Darknet availability without attempting access."},
+{"name":"ipvgo","args":["--check"],"usage":"ipvgo [--check]","description":"Inspect the current IPvGO board; no moves played."},
+{"name":"progression","args":["--check"],"usage":"progression [--check]","description":"Report BitNode and Source-File progression; no reset."},
+{"name":"infiltration","args":["--check"],"usage":"infiltration [--check]","description":"Inspect infiltration information; gameplay remains manual."},
+{"name":"update","args":["--check"],"usage":"update [--check]","description":"Preview framework file changes; never applies an update from Shell."},
+{"name":"rollback","args":["--list","--check"],"usage":"rollback [--list|--check]","description":"List recovery journals (default), or preview the latest rollback; no restore."},
+{"name":"dashboard","args":[],"usage":"dashboard","description":"Return to the BAF Dashboard."},
+{"name":"about","args":[],"usage":"about","description":"Show project information, version and developer links."},
+{"name":"clear","args":[],"usage":"clear","description":"Clear only the current Shell output."},
+{"name":"exit","args":[],"usage":"exit","description":"Close the Shell session."}
+].map(c=>Object.freeze({...c,args:Object.freeze(c.args)})));
+
+export function shellHelp(command){
+ return command===undefined?SHELL_COMMANDS:SHELL_COMMANDS.filter(c=>c.name===command);
+}
+export function parseConsole(line){
+ const [command,...args]=String(line).trim().split(/\s+/);
+ const rule=SHELL_COMMANDS.find(c=>c.name===command);
+ if(!rule||args.length>1)return null;
+ if(command==='help')return args.length&&!SHELL_COMMANDS.some(c=>c.name===args[0])?null:{command,args};
+ if(args.some(a=>!rule.args.includes(a)))return null;
+ return {command,args:args.length?args:rule.args.slice(0,1)};
+}

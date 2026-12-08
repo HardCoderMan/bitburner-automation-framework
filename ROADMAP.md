@@ -202,3 +202,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.17 full XP live takeover and graceful recovery passed. Four normal booster modes exercised; remaining booster evidence is measured benefit, adaptive REP post-completion cleanup and interrupted recovery. No new runtime changes; continue fixed-scope acceptance.
 
 - RC.17 Dashboard visual acceptance checkpoint recorded. Owner proposed About / developer attribution as part of existing Dashboard/Shell UI, not a new numbered scope item. Pending confirmation of copy/design and implementation; Shell round trip and remaining UI checks still open.
+
+- UI candidate: Shell responsive output/focus/help and About on Dashboard/Shell implemented; verify actual viewport resizing, keyboard access, help safety, links and round-trip navigation. No new numbered contract heading.

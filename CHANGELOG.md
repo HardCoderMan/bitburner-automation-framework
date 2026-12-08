@@ -153,3 +153,5 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Preflight booster recovery plans and reject malformed spending constraints before purchase admission.
 - Extend `baf performance` with sampled network ownership, target conflict, RAM and cloud process-budget validation.
 - Pre-packaging CI: 457/457 tests passed; exact final head CI and security checks required. Existing settings, permissions and scope unchanged. Live resource and booster acceptance and remaining functional arbitration are not closed.
+
+- Next UI candidate: replace fixed Shell output height with viewport flex layout, scope focus styling to BAF, provide detailed read-only help and developer About/attribution in both UI pages. No new automation permissions.
