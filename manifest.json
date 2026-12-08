@@ -28,7 +28,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "8e1225d7"
+      "checksum": "d970521a"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
@@ -36,7 +36,7 @@
     },
     {
       "path": "Core/Bootstrap/ownership.js",
-      "checksum": "b38639b7"
+      "checksum": "5743276b"
     },
     {
       "path": "Core/Bootstrap/port-step.js",

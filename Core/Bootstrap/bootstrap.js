@@ -9,11 +9,11 @@ import {advisePort} from '../Resources/program-advice.js';
 import {singularityAccess} from '../Capabilities/access.js';
 import {fullSession} from '../Resources/engine.js';
 import {loadConfig} from '../Config/config.js';
-export const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',TARGET='n00dles',SYSTEM='Core/Supervisor/system.js',SUP='Core/Supervisor/supervisor.js';
+export const BOOT='Core/Bootstrap/bootstrap.js',SYSTEM='Core/Supervisor/system.js',SUP='Core/Supervisor/supervisor.js';
 const norm=s=>String(s).replace(/^\//,'');
 const SEED='Core/Bootstrap/cloud-seed.js',STOP='Core/Bootstrap/stop-workers.js';
-import {ownsBootstrap,bootstrapConflict} from './ownership.js';
-export {ownsBootstrap,bootstrapConflict};
+import {ownsBootstrap,bootstrapConflict,WORKER,TARGET} from './ownership.js';
+export {ownsBootstrap,bootstrapConflict,WORKER,TARGET};
 export function bootstrapRows(ns,hosts){
  return hosts.filter(h=>h!=='home'&&ns.hasRootAccess(h)).map(host=>({host,rooted:ns.hasRootAccess(host),max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),reserve:0,occupied:ns.ps(host).some(p=>norm(p.filename)===WORKER)}));
 }
