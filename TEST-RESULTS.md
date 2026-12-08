@@ -139,3 +139,20 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - PR #38 third head b2577152e059cee85c5f7fed0bfa8acdfa3bfdb6: CI run 48059146640 failed because REP recovery had an incorrectly escaped regex (two test modules could not import; 441/443 reported tests passed). Replaced the problematic line with string normalization and added three resource audit tests; new CI pending.
 
 - PR #38 fourth head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e: hosted CI run 48059561113 passed 457/457, no failures or skips. RC.17 packaging follows; final head CI/security, game deployment and live resource acceptance remain pending. No comparative performance gain claimed.
+
+## RC.17 owner live checkpoint — 2026-12-08
+
+PR #38 final head cbd78c6ae93c135f9b11036c8af5da4308fd7e9d passed 457/457 CI (48064806521) and observer security (48064873051); merged as 627bdd809f7e6a400933d9fb668983cf3a799e4a.
+
+| Metric | RC.16 baseline (13:02:11Z) | RC.17 (13:11:40Z) |
+| --- | ---: | ---: |
+| Duration | 300.00 s | 300.00 s |
+| Global hacking income | 394.979t | 379.879t |
+| Global net income | 396.063t | 379.880t |
+| Cloud sampled direct hack | 394.315t | 379.873t |
+| Cloud observed processes | 5343 | 4876 |
+| Cloud planned processes | 6397/6400 | 6397/6400 |
+| Cloud RAM snapshot | 6.80% | 6.24% |
+| Cloud hosts | 25 | 25 |
+
+RC.17 update applied 9 changes, 0 additions in 35.8s; saved managed profile resumed; audit 42/42, health one Supervisor, zero legacy conflict; acceptance 8/8, 0 FAIL/WARN/PENDING, 56 committed and 3 restored journals. RESOURCE OWNERSHIP PASS (96 rooted hosts, 28 targets, cloud observed/planned 4876/6397, other scripts 0). Normal-operation sampled resource ownership gate passed. Hacking income change -3.82%; RC.17 window began 48 seconds after Supervisor resumption. Six hosts had lower hack active-sample fractions (29.1–73.6%); two yielded zero sampled direct hack. Preparation/transient conditions are a plausible confound, not proven cause. Repeat after stabilization without changing profile or budget. No causal improvement or regression established. Booster contention/restore, economy coordination and full arbitration remain open. The owner-facing 26-heading count remains unchanged.

@@ -95,3 +95,7 @@ Adaptive XP previously chose from all rooted money targets, including active inc
 
 ## RC.17 candidate boundary
 Pre-packaging head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e passed 457/457 Node tests (48059561113). This candidate is ready for final packaging checks, not Stable certification. Owner-facing contract stays fixed at 26 headings; 6 complete, 18 partial, 2 open. Validate the actual BN1 resource and booster behavior next, then address demonstrated failures and existing functional gaps. No new scope or automatic policy enablement. See TEST-PLAN.md for baseline and post-update measurements. A sampled ownership PASS and positive income do not alone prove global arbitration or optimality.
+
+### RC.17 live checkpoint
+
+Normal-operation resource ownership snapshot passed on 96 rooted hosts and 28 targets; 4876 observed / 6397 planned cloud processes, zero other scripts reported. Existing-account update, saved profile resume, health and 8/8 acceptance passed. The initial 300-second hacking window was 3.82% below RC.16, with several hosts showing reduced hack activity immediately after update. Repeat once stabilized; no performance improvement claimed. This closes the normal-operation sampled resource ownership subcriterion, not all RAM/process/ROI or booster requirements. See TEST-RESULTS.md.

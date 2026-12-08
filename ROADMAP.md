@@ -190,3 +190,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.17 — resource acceptance candidate
 - PR #38 consolidates the four resource/HWGW commits and version packaging. Pre-packaging CI 457/457 passed. Stop adding speculative changes before live acceptance; evaluate actual failures and remaining functional gaps against the existing contract, not new scope.
 - Preserve the fixed owner-facing 26-heading list (6 complete, 18 partial, 2 open). No additional heading or scope reduction. Test BN1 resource ownership, comparable income windows, booster stop/restore and existing UI before choosing a BitNode transition. Existing RC.16 contract catalog and source rollback evidence remain valid unless changes affect their behavior.
+
+- RC.17 live deployment passed: 42/42 entry points, 8/8 acceptance and resource ownership PASS on 96 hosts / 28 targets. First post-update hacking window -3.82% vs RC.16; repeat after stabilization. No new scope or runtime change in this evidence update.
