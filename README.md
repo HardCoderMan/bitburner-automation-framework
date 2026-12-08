@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. RC.22 candidate adds Supervisor config-error handling; CI and live validation pending. RC.21 live BN1 recovery and the eight-check acceptance snapshot passed. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
+Independent community software. RC.22 passed 480/480 hosted tests and security review; live config-error handling pending. RC.21 live BN1 recovery, eight-check acceptance and cold-start joint ROI measurement passed (observed hacking rate +49.36%, uncontrolled comparison). Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -64,11 +64,11 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.21)
+## Current status (RC.22)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc21).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc22).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
-- RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
+- RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. Subsequent RC.21 cold-start ROI measurement observed 2.229t/s vs 1.492t/s baseline; RC.22 live update and 8/8 acceptance passed, resource ownership PASS at 6037/6400 observed cloud processes. Invalid-config behavior and all opt-in purchase paths remain unverified.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
 
 For measured income use `baf income 300`; for a read-only modeled target/quota comparison use `run /Manager/Hacking/cloud-batch-manager.js --check --joint-check` (see current manager usage). Low RAM utilization alone is not a throughput failure: batch count is bounded by process quota, timing and RAM. Do not raise the budget solely to fill RAM.
