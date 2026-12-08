@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.24",
+  "version": "1.0.0-rc.25",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "5e21847c"
+      "checksum": "efedddef"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -131,6 +131,10 @@
       "checksum": "3fefc767"
     },
     {
+      "path": "Core/Resources/placement.js",
+      "checksum": "a2edc7cb"
+    },
+    {
       "path": "Core/Resources/player-work.js",
       "checksum": "876d01cc"
     },
@@ -172,7 +176,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "26889428"
+      "checksum": "5af6f7bf"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -224,7 +228,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "39b69213"
+      "checksum": "625eb64e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

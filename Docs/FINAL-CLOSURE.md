@@ -1,12 +1,12 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.23 candidate
+## Current owner-facing status — RC.25 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
-| 1 | Global RAM management | Partial | Network-wide allocation and live policy admission |
+| 1 | Global RAM management | Partial | Per-host bootstrap placement implemented; general remote manager placement/migration and live admission pending |
 | 2 | Global economy / ROI | Partial | Comparative investment and opportunity-cost validation |
 | 3 | Process and resource coordination | Partial | Cross-process arbitration |
 | 4 | HWGW optimization | Partial | Measured dynamic optimization |
@@ -26,7 +26,7 @@
 | 18 | Recovery / lifecycle | Partial | Legacy recovery, reset and other interruption scenarios |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Partial | Final live Help labels, genuine error, negative styling and link clicks |
-| 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; clean 8 GB installation and automatic managed transition remain |
+| 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; distributed bootstrap/handoff candidate implemented; clean 8 GB and transition require live acceptance |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
 | 24 | CI / security | Complete | Required reviewed candidate checks |

@@ -5,6 +5,8 @@ import {readState,writeState,isLocked} from '../State/state.js';
 import {createLogger} from '../Logger/logger.js';
 import {collectAutomationCapabilities} from '../Capabilities/capabilities.js';
 const SUP='Core/Supervisor/supervisor.js';
+const BOOT='Core/Bootstrap/bootstrap.js';
+const bootstrapWorker=p=>p.filename==='Worker/Hacking/worker.js'&&p.args?.length===2&&p.args[0]==='n00dles'&&p.args[1]==='bootstrap';
 const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.js','hacknet-manager.js','cloud-manager.js','scheduler.js','cloud-batch-manager.js','stock-manager.js','home-share-manager.js'];
 const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
 const NEW_WORK=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
@@ -12,7 +14,7 @@ const norm=s=>s.replace(/^\//,'');
 export const PROGRESSION_MODULES = ['gang','corporation','bladeburner','sleeve','stanek','faction'];
 export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual').map(m=>[m.id,!['stock','cloud','hacknet','programs','backdoor','aug-purchase','aug-reset','darknet',...PROGRESSION_MODULES].includes(m.id)]));if(args.includes('--darknet'))enabled.darknet=true;if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)enabled[id]=true;if(args.includes('--augmentations'))enabled['aug-purchase']=true;if(args.includes('--auto-reset'))enabled['aug-reset']=true;if(args.includes('--invest'))enabled.cloud=enabled.hacknet=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled.backdoor=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
-function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
+function managed(p){return p.filename===SUP||p.filename===BOOT||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
 // Legacy takeover records contain only home manager invocations. Validate the
 // entire record before stopping the current system or launching any script.
@@ -35,7 +37,8 @@ export function preflightLegacyRestore(ns,record){
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
- if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--check','--dry-run','--yes','--invest','--live-stock','--advanced','--progression','--augmentations','--auto-reset','--darknet'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced] [--progression] [--augmentations] [--auto-reset] [--darknet]; stop/restart/restore [--check|--dry-run]; status');
+ if(!['start','stop','status','restart','restore'].includes(action)||args.some(a=>!['--apply','--check','--dry-run','--yes','--invest','--live-stock','--advanced','--progression','--augmentations','--auto-reset','--darknet','--bootstrap-handoff'].includes(a)))return log.warn('Usage: baf start [--apply] [--invest] [--live-stock] [--advanced] [--progression] [--augmentations] [--auto-reset] [--darknet]; stop/restart/restore [--check|--dry-run]; status');
+ if(args.includes('--bootstrap-handoff')&&(action!=='start'||args.length!==1))return log.warn('Invalid bootstrap handoff');
  if((args.includes('--check')||args.includes('--dry-run'))&&(args.includes('--apply')||args.includes('--yes')))return log.warn('Conflicting preview and execution options');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&norm(p.filename)===norm(ns.getScriptName())))return log.warn('System operation already running');
  const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
@@ -48,7 +51,7 @@ export async function main(ns){
  if(all.some(p=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)|^(rep-booster|hacker-booster|augmentation-manager)\.js$/.test(p.filename)))return log.error('Stop booster or package operation first');
  if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.error('Safety lock active');
  function stop(list){for(const p of list){if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error(`Cannot stop ${p.filename} ${p.pid}`);}}
- function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>p.filename==='Worker/Batch/batch-loop.js'));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)&&p.filename!=='Worker/Batch/batch-loop.js'));}
+ function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP||p.filename===BOOT));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>p.filename==='Worker/Batch/batch-loop.js'));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)&&p.filename!=='Worker/Batch/batch-loop.js'));}
  async function restore(){const record=readState(ns,'takeover'),list=preflightLegacyRestore(ns,record);stopBAF();for(const p of list){if(ns.ps(p.host).some(x=>norm(x.filename)===p.filename&&JSON.stringify(x.args)===JSON.stringify(p.args)))continue;if(!ns.exec(p.filename,p.host,p.threads,...p.args))throw Error(`Restore failed: ${p.filename}`);}await writeState(ns,'system-profile',{enabled:{},stockArgs:[]});await writeState(ns,'takeover',{processes:[],restored:true});log.success('Legacy managers restored');}
  async function launch(next){await writeState(ns,'system-profile',next);const pid=ns.exec(SUP,'home',1,'--managed');if(!pid)throw Error('Supervisor launch failed');await ns.sleep(5000);if(!ns.isRunning(pid))throw Error('Supervisor exited during startup');const running=ns.ps('home');const missing=MODULES.filter(m=>m.kind==='service'&&next.enabled[m.id]&&!running.some(p=>norm(p.filename)===m.script));if(missing.length){if(takeoverStarted)throw Error('Services not running: '+missing.map(m=>m.id).join(', '));log.warn('Deferred services (RAM or prerequisites): '+missing.map(m=>m.id).join(', '));}log.success(`Supervisor active (PID ${pid}); inspect baf status`);}
  let takeoverStarted=false;
@@ -56,7 +59,11 @@ export async function main(ns){
  if(action==='restore'){await restore();return;}
  if(action==='stop'){stopBAF();log.success('BAF stopped; recovery snapshot retained');return;}
  if(action==='restart'){if(old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean))throw Error('No active BAF profile or legacy running');stopBAF();await launch(profile.data);return;}
- if(current.length)throw Error('BAF already running; use restart');
+ const handoff=args.includes('--bootstrap-handoff');
+ if(handoff){
+  const boot=current.filter(p=>p.filename===BOOT&&p.host==='home'&&p.args?.length===0);
+  if(old.length||boot.length!==1||current.some(p=>p.pid!==boot[0].pid&&!bootstrapWorker(p)))throw Error('Invalid bootstrap ownership; no handoff');
+ }else if(current.length)throw Error('BAF already running; use restart');
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  let next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
  if(args.includes('--darknet')||args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')||args.includes('--progression')||args.includes('--augmentations')||args.includes('--auto-reset')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--darknet'))next.enabled.darknet=true;if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)next.enabled[id]=true;if(args.includes('--augmentations'))next.enabled['aug-purchase']=true;if(args.includes('--auto-reset'))next.enabled['aug-reset']=true;}
@@ -66,5 +73,6 @@ export async function main(ns){
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');
  if(old.length){await writeState(ns,'takeover',{processes:old.filter(p=>p.host==='home'&&LEGACY.includes(p.filename)).map(({host,filename,threads,args})=>({host,filename,threads,args})),restored:false});takeoverStarted=true;stop(old.filter(p=>p.filename==='startup.js'));stop(inventory(ns).filter(p=>legacy(p)&&LEGACY.includes(p.filename)));stop(inventory(ns).filter(p=>OLD_WORK.includes(p.filename)));}
  await launch(next);
+ if(handoff)stop(inventory(ns).filter(bootstrapWorker));
  }catch(e){log.error(String(e));if(takeoverStarted&&readState(ns,'takeover').status==='active'&&!readState(ns,'takeover').data?.restored){try{await restore();}catch(err){log.error(`Recovery incomplete: ${String(err)}; retry baf restore --apply`);}}}
 }

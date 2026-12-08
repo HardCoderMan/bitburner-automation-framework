@@ -1,10 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.24 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.25 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. RC.22 live BN1 acceptance and BN4.1 32 GB bootstrap and seven-host scheduler passed. RC.23 in-game measurements exposed control-plane RAM starvation at 32 GB. RC.24 candidate reserves command RAM, prioritizes root and hacking and defers idle share; in-game verification remains pending. Automatic low-RAM handoff, fresh 8 GB installation and deliberate invalid-config acceptance remain open. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
+Independent community software. RC.22 live BN1 acceptance and BN4.1 32 GB bootstrap and seven-host scheduler passed. RC.23 in-game measurements exposed control-plane RAM starvation at 32 GB. RC.24 candidate reserves command RAM, prioritizes root and hacking and defers idle share; in-game verification remains pending. RC.25 adds a distributed bootstrap with automatic managed handoff; live 8 GB installation, migration and deliberate invalid-config acceptance remain open. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
