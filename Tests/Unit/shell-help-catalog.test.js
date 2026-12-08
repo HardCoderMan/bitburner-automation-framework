@@ -22,5 +22,5 @@ test('About uses only explicit HTTPS developer links; focus is scoped',()=>{
 
 import {AUTHOR_PORTRAIT} from '../../Core/UI/about.js';
 test('creator portrait is bounded printable ASCII and needs no image resource',()=>{
- const rows=AUTHOR_PORTRAIT.split('\n');assert.equal(rows.length,29);assert.ok(rows.every(r=>r.length<=70&&/^[ -~]*$/.test(r)));assert.ok(AUTHOR_PORTRAIT.length<2200);
+ const rows=AUTHOR_PORTRAIT.split('\n');assert.equal(rows.length,35);assert.ok(rows.every(r=>r.length<=92&&/^[ -~]*$/.test(r)));assert.ok(AUTHOR_PORTRAIT.length<3500);
 });

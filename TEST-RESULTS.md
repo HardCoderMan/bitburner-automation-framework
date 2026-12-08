@@ -174,3 +174,5 @@ RC.17 update applied 9 changes, 0 additions in 35.8s; saved managed profile resu
 - RC.17 Shell screenshots: Dashboard → Shell opens, Dashboard header button visible, no redundant dashboard shortcut, health passed, performance/modules/capabilities/help returned output. The owner reported fixed-height unused space and orange focus outlines, and requested detailed help. Implemented responsive flex output, scoped focus styling, common read-only command catalog and About/attribution in the UI candidate. Return navigation click, resize, keyboard focus, negative values and link behavior still require actual in-game validation.
 
 - PR #39 ASCII head 03eb392e83f3ec9d65fb6144c8e6a95fbef242e9 CI 48080741375: 461/461 PASS, no failures/skips. RC.18 final candidate adds three tests for explicit log errors, session retention and negative styling. Final CI/security and live validation pending.
+
+- RC.18 head 9075603cb10e4b8127b8dadf07f79addda0a7ec3 CI run 48081613679 succeeded. Owner rejected original ASCII appearance; replaced using actual photo conversion. Portrait dimensions test adjusted; exact new head CI and security review required.

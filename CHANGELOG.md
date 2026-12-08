@@ -160,3 +160,5 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.18 — UI acceptance candidate
 - Includes responsive Shell, scoped keyboard focus, detailed read-only help, About and ASCII creator portrait. Dashboard module table adds bounded session-local observations of explicit ERROR logs from running and recently finished home modules (15-second sampling). Terminal-only ERROR messages are mirrored into local script logs. Does not promise capture of arbitrary game exceptions, overwritten logs or previous sessions. Negative finance styling tested. No new automation permissions or defaults. Final CI/security and live UI verification required.
+
+- Replace the rejected ASCII portrait with a direct photo conversion and explicit monospaced, non-ligature rendering. Preview checked outside the game; in-game visual acceptance pending.
