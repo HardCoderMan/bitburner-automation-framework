@@ -105,3 +105,5 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - RC.12 owner screenshot: 8/8 sampled acceptance and healthy managed supervisor; updater separately installed. Added resource admission regressions; live opt-in policy tests pending.
 
 - Added live migration policy tests; real performance and wave-boundary validation pending.
+
+- Added freshness and cross-module payback regressions; actual game sampling and investment outcomes not verified.

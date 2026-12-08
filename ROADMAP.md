@@ -148,3 +148,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Resource policy: unified booster worker RAM checks, command reserve, stock capital ceiling, fresh cloud/stock quotes and stricter shared cash admission. Global priority/ROI and HWGW live reallocation remain open; no claim of full module closure.
 
 - Implemented opt-in single-host modeled live target migration at observed idle wave boundaries. Measured feedback, preparation accuracy and cross-module ROI remain open.
+
+- Added opt-in Hacknet/Cloud comparable offer coordination and sampled cloud revenue. Stock risk-adjusted return, hash valuation, complete global arbitration and measured migration benefit remain open.

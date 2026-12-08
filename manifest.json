@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "a3d55581"
+      "checksum": "a66580a6"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
@@ -148,7 +148,7 @@
     },
     {
       "path": "Core/Resources/spending-roi.js",
-      "checksum": "a8d720f2"
+      "checksum": "60f985b8"
     },
     {
       "path": "Core/Resources/spending.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "f768fdcc"
+      "checksum": "0427d991"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -284,7 +284,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "adabb016"
+      "checksum": "9f22035d"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -292,7 +292,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "e9eba1bc"
+      "checksum": "e266992a"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",

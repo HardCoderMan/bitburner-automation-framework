@@ -1,3 +1,4 @@
+import {readState,writeState} from '../State/state.js';
 /** Read-only marginal ROI planner for independent, executable next-step offers.
  * All costs are player cash; gains are incremental cash per second in one epoch.
  * This is a bounded greedy policy, not an exact knapsack or a purchase executor.
@@ -39,4 +40,26 @@ export function planSpending(offers, {cash, reserve, budget, horizonSeconds, max
     selected.push(o);modules.add(o.module);spent+=o.cost;gainPerSecond+=o.gainPerSecond;
   }
   return {limit,spent,remaining:Math.max(0,limit-spent),gainPerSecond,selected,rejected};
+}
+
+// Each producer owns its own reset-scoped snapshot; absence is not a zero return.
+export function freshRate(sample,now,maxAge=120000){
+ if(!sample||![sample.rate,sample.at,now].every(Number.isFinite)||sample.rate<0||sample.at>now||now-sample.at>maxAge)return null;
+ return sample.rate;
+}
+export function measuredRatio(sample,now){
+ const rate=freshRate(sample,now);
+ return rate!==null&&Number.isFinite(sample.model)&&sample.model>0?Math.min(1,rate/sample.model):null;
+}
+export async function publishOffer(ns,module,offer){
+ await writeState(ns,'roi-'+module,{offer,at:Date.now()});
+}
+export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now()){
+ const offers=[offer];
+ for(const other of ['hacknet','cloud']){
+  if(other===module)continue;
+  const s=readState(ns,'roi-'+other);
+  if(s.status==='active'&&s.data?.offer&&now-s.data.at<=90000&&s.data.at<=now)offers.push(s.data.offer);
+ }
+ return planSpending(offers,{cash,reserve,budget,horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]?.module===module;
 }

@@ -125,3 +125,5 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Strengthen shared spending, stock/cloud quotes and booster RAM admission.
 
 - Add optional bounded live HWGW target rebalancing.
+
+- Add opt-in measured cloud revenue feedback and comparable Hacknet/Cloud investment offers.

@@ -163,3 +163,6 @@ Shared cash admission now respects extra reserves and a reduced fresh-surplus fr
 
 ### Unreleased — live HWGW rebalancing
 Optional `batch.liveRebalance` selects one idle-wave host every five minutes for a currently unassigned target, requiring >=10% modeled gain and positive 30-minute net return after a conservative preparation allowance. Defaults remain off. Actual realized return and wave-boundary availability require game testing.
+
+### Unreleased — coordinated investment feedback
+Opt-in `resources.coordinatedRoi` compares fresh money-mode Hacknet and Cloud offers by modeled payback. Cloud uses sampled direct hack revenue and a conservative 25% RAM scaling assumption; bounded recent history can miss jobs. No stock forecast is treated as guaranteed cash flow. Samples and offers are reset scoped, not a transactional global auction. Existing defaults unchanged.
