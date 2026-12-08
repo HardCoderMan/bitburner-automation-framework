@@ -202,3 +202,5 @@ RC.29 live 120s income acceptance: global hacking delta $379,741.84; seven posit
 RC.31 adds opt-in scheduled economic growth and early Home RAM advisory/automatic purchase path. Real popup, purchase, budget, low-RAM bootstrap cost and module behavior remain unverified in game. No gate count change.
 
 RC.31 follow-up: removes Batch-only cloud purchase dependency, adds RAM-checked sequential bootstrap cloud seed (first host only), Scheduler fallback and exact-tag adoption. Real 8 GB costs and phase transitions are not yet verified; no gate count change.
+
+RC.31 program progression follow-up: adds starter TOR/port priority, manual reminders in bootstrap/default managed profile and isolated purchase phases subject to measured RAM, explicit permission and common spending guards. Real game acceptance pending.

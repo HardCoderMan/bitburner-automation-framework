@@ -3,6 +3,7 @@ import {readState,writeState,isLocked} from '../State/state.js';
 import {purchaseWithinPolicy} from '../Resources/spending.js';
 import {cashCapacity} from '../Resources/resources.js';
 import {fullSession} from '../Resources/engine.js';
+import {portStep,programEarmark} from '../Resources/program-priority.js';
 import {cloudSeedRam} from '../Resources/cloud-starter.js';
 import {bootstrapConflict} from './bootstrap.js';
 const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',NAME='cloud-worker-0',KEY='bootstrap-cloud-seed';
@@ -16,7 +17,8 @@ export async function main(ns){
    let done=ns.serverExists(NAME)||old.data?.done===true;
    const cfg=loadConfig(ns),ram=cloudSeedRam(ns.getScriptRam(WORKER,'home'));
    if(!done&&ram!==null&&ram<=ns.cloud.getRamLimit()){
-    const budget=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available*.25,cost=ns.cloud.getServerCost(ram);
+    const available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,earmark=programEarmark(portStep(ns),available);
+    const budget=Math.max(0,available-earmark)*.25,cost=ns.cloud.getServerCost(ram);
     if(allowed()&&Number.isFinite(cost)&&cost>0&&cost<=budget&&!ns.serverExists(NAME)){
      const result=purchaseWithinPolicy(ns,cfg,cost,()=>ns.cloud.purchaseServer(NAME,ram),{remaining:budget});
      done=result.ok&&result.result===NAME;

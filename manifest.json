@@ -28,15 +28,27 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "1f21e079"
+      "checksum": "36fbce8b"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
-      "checksum": "bacdbdb8"
+      "checksum": "5469d26b"
+    },
+    {
+      "path": "Core/Bootstrap/port-step.js",
+      "checksum": "e1259c0b"
+    },
+    {
+      "path": "Core/Bootstrap/program-phase.js",
+      "checksum": "3b45c9da"
     },
     {
       "path": "Core/Bootstrap/stop-workers.js",
       "checksum": "8f491fde"
+    },
+    {
+      "path": "Core/Bootstrap/tor-step.js",
+      "checksum": "14cc9c0c"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -108,7 +120,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "a2165113"
+      "checksum": "c3ec1c26"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -163,6 +175,14 @@
       "checksum": "876d01cc"
     },
     {
+      "path": "Core/Resources/program-advice.js",
+      "checksum": "6e6f3588"
+    },
+    {
+      "path": "Core/Resources/program-priority.js",
+      "checksum": "384212d3"
+    },
+    {
       "path": "Core/Resources/resources.js",
       "checksum": "5e71f644"
     },
@@ -208,7 +228,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "353f2368"
+      "checksum": "52e1c1f2"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -296,7 +316,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "0850ab49"
+      "checksum": "f915ada0"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -384,7 +404,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "82c78e0f"
+      "checksum": "0fef061c"
     },
     {
       "path": "Manager/Progression/progression.js",
@@ -392,7 +412,7 @@
     },
     {
       "path": "Manager/Root/root-manager.js",
-      "checksum": "2ff2deaf"
+      "checksum": "d515c6fa"
     },
     {
       "path": "Manager/Share/home-share-manager.js",
