@@ -200,3 +200,5 @@ RC.28 live idle RAM and periodic notes launches verified; contracts 24.25 GB, ba
 RC.29 live 120s income acceptance: global hacking delta $379,741.84; seven positive worker counters total $379,741.83; cash delta $379,741.84. Observed income stall resolved in this sample. RC.30 candidate removes misleading local window identifiers from batch score and wave budget; live RAM measurement pending. No aggregate gate changes without remaining evidence.
 
 RC.31 adds opt-in scheduled economic growth and early Home RAM advisory/automatic purchase path. Real popup, purchase, budget, low-RAM bootstrap cost and module behavior remain unverified in game. No gate count change.
+
+RC.31 follow-up: removes Batch-only cloud purchase dependency, adds RAM-checked sequential bootstrap cloud seed (first host only), Scheduler fallback and exact-tag adoption. Real 8 GB costs and phase transitions are not yet verified; no gate count change.

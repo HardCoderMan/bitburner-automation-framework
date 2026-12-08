@@ -1,3 +1,4 @@
+import {isCloudStarter} from '../../Core/Resources/cloud-starter.js';
 import {replacementCapacity} from '../../Core/Resources/resources.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -18,12 +19,12 @@ import {loadConfig} from '../../Core/Config/config.js';
 // Existing cloud process protocols. Unknown invocations must not be reclaimed.
 const cloudPaths=new Set(['Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Hacking/worker.js']);
 const cloudName=p=>p.filename.replace(/^\//,'');
-export function cloudWorkerPlan(processes){
+export function cloudWorkerPlan(processes,{adoptStarter=false}={}){
  const relevant=processes.filter(p=>cloudPaths.has(cloudName(p)));
  const parents=relevant.filter(p=>cloudName(p)!=='Worker/Batch/batch-worker.js');
- const valid=parents.every(p=>Number.isSafeInteger(p.pid)&&p.pid>0&&typeof p.args?.[0]==='string'&&p.args[0].length>0&&p.args[1]===14&&
+ const valid=parents.every(p=>Number.isSafeInteger(p.pid)&&p.pid>0&&((adoptStarter&&isCloudStarter(p))||(typeof p.args?.[0]==='string'&&p.args[0].length>0&&p.args[1]===14&&
    (cloudName(p)==='Worker/Hacking/worker.js'?p.args.length===2:
-   p.args.length===3&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128));
+   p.args.length===3&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128))));
  const children=relevant.filter(p=>cloudName(p)==='Worker/Batch/batch-worker.js');
  if(!valid||children.some(p=>!Number.isSafeInteger(p.pid)||p.pid<1||p.args?.length!==5||
    !['hack','grow','weaken'].includes(p.args[1])||typeof p.args[3]!=='string'||
@@ -33,16 +34,16 @@ export function cloudWorkerPlan(processes){
 }
 // Stage all replacements first; no process mutation until the complete fleet
 // plan has been revalidated. Any failed stop prevents all new launches.
-export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>true,verify=()=>true,externalLimit,idleRequired=[]}){
+export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>true,verify=()=>true,externalLimit,idleRequired=[],adoptStarter=false}){
  const idle=new Set(idleRequired);
  if([...idle].some(h=>!replace.includes(h)))return {ok:false,reason:'invalid-idle-host'};
  const initial=new Map();
- for(const host of hosts){if(!allowed(host))return {ok:false,reason:'blocked'};const p=cloudWorkerPlan(ns.ps(host));if(!p)return {ok:false,reason:'foreign-worker'};if(idle.has(host)&&p.children.length)return {ok:false,reason:'active-wave'};initial.set(host,p);}
+ for(const host of hosts){if(!allowed(host))return {ok:false,reason:'blocked'};const p=cloudWorkerPlan(ns.ps(host),{adoptStarter});if(!p)return {ok:false,reason:'foreign-worker'};if(idle.has(host)&&p.children.length)return {ok:false,reason:'active-wave'};initial.set(host,p);}
  for(const host of replace){if(!hosts.includes(host))return {ok:false,reason:'invalid-host'};if(!await ns.scp(files,host,'home'))return {ok:false,reason:'copy-failed'};}
  const current=new Map();let external=0;
  for(const host of hosts){
   if(!allowed(host))return {ok:false,reason:'blocked'};
-  const p=cloudWorkerPlan(ns.ps(host));
+  const p=cloudWorkerPlan(ns.ps(host),{adoptStarter});
   if(!p||p.signature!==initial.get(host).signature)return {ok:false,reason:'changed-workers'};
   if(idle.has(host)&&p.children.length)return {ok:false,reason:'active-wave'};
   external+=p.external;current.set(host,p);
@@ -139,7 +140,8 @@ export async function main(ns) {
         const loopRam = ns.getScriptRam(LOOP,"home"), batchRam = ns.getScriptRam(BATCH,"home"), normalRam = ns.getScriptRam(NORMAL,"home");
         const cloudNames = ns.cloud.getServerNames();
         const cloudSet = new Set(cloudNames);
-        if(cloudNames.some(h=>ns.hasRootAccess(h)&&!cloudWorkerPlan(ns.ps(h)))){
+        const adoptStarter=ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
+        if(cloudNames.some(h=>ns.hasRootAccess(h)&&!cloudWorkerPlan(ns.ps(h),{adoptStarter}))){
             log.warn('Unverified cloud worker; no fleet mutation. Inspect worker ownership.');
             if(check)return;await ns.sleep(INTERVAL);continue;
         }
@@ -256,14 +258,15 @@ export async function main(ns) {
             const p = parents[0];
             if (a && parents.length===1 && p.filename.replace(/^\//,'')===expected && p.args[0]===a.target && p.args[1]===VERSION && (!formulas || p.args[2]===m.quota) && (formulas || (ps.length===1 && p.threads===Math.floor(m.ram/normalRam)))) {
                 keep.add(m.host);
-            } else {if(ps.length||a)replace.push(m.host);}
+            } else if(!a&&adoptStarter&&ps.length===1&&isCloudStarter(ps[0])){ /* keep earning until a valid batch assignment exists */ }
+            else {if(ps.length||a)replace.push(m.host);}
         }
         const allowed=h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.cloud.getServerNames().includes(h)&&
             pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
             !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
         // All copies precede any stop, including proposed live migration.
         const staged=await stageCloudFleet(ns,{hosts:machines.map(m=>m.host),replace,files,allowed,
-            externalLimit:cloudPlan.external,idleRequired,
+            externalLimit:cloudPlan.external,idleRequired,adoptStarter,
             ready:h=>{
                 if(!assignments.has(h))return true;
                 const planned=machines.find(m=>m.host===h);

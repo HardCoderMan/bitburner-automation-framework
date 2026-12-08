@@ -28,7 +28,15 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "714b86c0"
+      "checksum": "1f21e079"
+    },
+    {
+      "path": "Core/Bootstrap/cloud-seed.js",
+      "checksum": "bacdbdb8"
+    },
+    {
+      "path": "Core/Bootstrap/stop-workers.js",
+      "checksum": "8f491fde"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -123,6 +131,10 @@
       "checksum": "ce91d13d"
     },
     {
+      "path": "Core/Resources/cloud-starter.js",
+      "checksum": "49f05dc9"
+    },
+    {
       "path": "Core/Resources/command-reserve.js",
       "checksum": "d1d6b2f0"
     },
@@ -196,7 +208,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "082a3a55"
+      "checksum": "353f2368"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -284,7 +296,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "d5421281"
+      "checksum": "0850ab49"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -312,11 +324,11 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "abab12d9"
+      "checksum": "f517ee52"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "b9382260"
+      "checksum": "6d871e26"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
