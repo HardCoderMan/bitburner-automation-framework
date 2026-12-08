@@ -198,3 +198,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.17 adaptive XP live target isolation and graceful stop passed. Next REP adaptive and full takeover tests; no runtime change.
 
 - RC.17 full REP normal-completion recovery verified in game. Next full XP takeover and recovery; existing contract scope unchanged.
+
+- RC.17 full XP live takeover and graceful recovery passed. Four normal booster modes exercised; remaining booster evidence is measured benefit, adaptive REP post-completion cleanup and interrupted recovery. No new runtime changes; continue fixed-scope acceptance.
