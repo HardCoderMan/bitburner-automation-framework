@@ -41,3 +41,20 @@ export function selectColdJointPlan(hosts, targets, initial, slots, curve, minGa
  if(plan.size!==initial.size||[...plan.values()].reduce((n,p)=>n+p.quota,0)>slots)return null;
  return {plan,gain,baseline:result.baseline,value:result.value,used:result.used};
 }
+
+/** Select one independent move to a currently unassigned target. Require a
+ * conservative modeled payback after preparation cost and a minimum gain. */
+export function selectLiveMove(hosts,targets,assignments,score,prepSeconds,{minGain=10,horizon=1800}={}){
+ if(!Number.isFinite(minGain)||minGain<0||!Number.isFinite(horizon)||horizon<=0)throw Error('Invalid migration policy');
+ const taken=new Set([...assignments.values()].map(a=>a.target));let best=null;
+ for(const h of hosts){const old=assignments.get(h.host);if(!old||!Number.isFinite(old.value)||old.value<=0)continue;
+  for(const target of targets){if(taken.has(target))continue;
+   const value=score(h,target),prep=prepSeconds(h,target);
+   if(!Number.isFinite(value)||!Number.isFinite(prep)||prep<0||prep>=horizon||value<=old.value)continue;
+   const gain=100*(value-old.value)/old.value,net=value*(horizon-prep)-old.value*horizon;
+   if(gain<minGain||net<=0)continue;
+   if(!best||net>best.net)best={host:h.host,target,value,gain,net,prep};
+  }
+ }
+ return best;
+}

@@ -1,4 +1,4 @@
-import {jointRoi,selectColdJointPlan} from '../../Core/Resources/joint-roi.js';
+import {jointRoi,selectColdJointPlan,selectLiveMove} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
@@ -86,7 +86,7 @@ export async function main(ns) {
         }
         return curve?values:best;
     }
-    let coldPlan=null;
+    let coldPlan=null, nextMigration=Date.now()+300000;
     while (true) {
         const formulas = ns.fileExists("Formulas.exe","home");
         const files = formulas ? [LOOP,BATCH,"Core/Resources/batch-budget.js"] : [NORMAL];
@@ -190,6 +190,13 @@ export async function main(ns) {
         }
         if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
+        // Opt-in single-host migration, only at an observed idle wave boundary.
+        if(policy.liveRebalance&&formulas&&Date.now()>=nextMigration){
+            nextMigration=Date.now()+300000;
+            const idleParents=machines.filter(m=>{const ps=managed(m.host);return ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(m.host)?.target;});
+            const move=selectLiveMove(idleParents,targets,assignments,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,m.quota),(_m,t)=>Math.max(0,ns.getWeakenTime(t)/1000)*3+60);
+            if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target&&ns.kill(ps[0].pid)){assignments.set(move.host,{target:move.target,value:move.value});log.info(`Live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
+        }
         // Stop stale assignments across ALL clouds before starting any new ones.
         const keep = new Set();
         for (const m of machines) {

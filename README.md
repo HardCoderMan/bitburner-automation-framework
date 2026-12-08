@@ -160,3 +160,6 @@ PRs #15–#20: updater cache mitigation, optional scheduled Darknet exploration,
 
 ### Unreleased — resource policy integration
 Shared cash admission now respects extra reserves and a reduced fresh-surplus fraction. Stock uses the configured capital ceiling and fresh purchase quote; cloud purchases refresh prices. REP/XP use common worker RAM admission and command reserve; XP rechecks after copying. No new automatic investment or booster activation. Comparable cross-module ROI ranking remains open.
+
+### Unreleased — live HWGW rebalancing
+Optional `batch.liveRebalance` selects one idle-wave host every five minutes for a currently unassigned target, requiring >=10% modeled gain and positive 30-minute net return after a conservative preparation allowance. Defaults remain off. Actual realized return and wave-boundary availability require game testing.
