@@ -29,14 +29,14 @@ export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'ter
  const r=ns.getResetInfo();if(r.currentNode!==4&&!(r.ownedSF.get(4)>0))return log.warn('Singularity locked');if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
  const origin=ns.singularity.getCurrentServer();let expected=origin;
  const permitted=()=>!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
- const travel=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
+ const moveTerminal=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
  if(!workReady(ns))return log.warn('Existing player work, Bladeburner action or unknown work state; backdoor deferred. Manual backdoor when idle: '+candidates.join(', '));
  try{
   for(const h of candidates){
    if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))break;
    if(!eligible(ns).includes(h))continue;
-   travel(h);log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
+   moveTerminal(h);log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
    if(ns.getServer(h).backdoorInstalled)log.success(h);else log.warn(`Not installed: ${h}`);
   }
- }finally{if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected))travel(origin);else log.warn('Terminal changed externally; current connection preserved');}
+ }finally{if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected))moveTerminal(origin);else log.warn('Terminal changed externally; current connection preserved');}
  }catch(e){log.error(String(e));}}
