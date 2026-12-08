@@ -19,7 +19,7 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
         if(!targets.includes(target))return {status:'blocked'};
         const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
         const ownRam=own.reduce((sum,p)=>sum+p.threads*ns.getScriptRam(p.filename,host),0);
-        if(![max,used,ownRam,ramCost,reserve].every(Number.isFinite)||max<0||used<0||ownRam<0||
+        if(![max,used,ownRam,ramCost,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||ownRam<0||
             ownRam>used+0.001||ramCost<=0||reserve<0)return {status:'invalid-ram'};
         const desired=workerThreads(max,Math.max(0,used-ownRam),ramCost,reserve);
         if(own.length===1&&own[0].args[0]===target&&own[0].threads===desired)return {status:'running'};
