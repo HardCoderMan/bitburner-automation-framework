@@ -35,6 +35,15 @@ export function preflightLegacyRestore(ns,record){
  for(const p of list)if(!ns.fileExists(p.filename,'home')||!Number.isFinite(ns.getScriptRam(p.filename,'home'))||ns.getScriptRam(p.filename,'home')<=0)throw Error('Missing or invalid legacy recovery script: '+p.filename);
  return list;
 }
+export function checkStartupModules(ns,modules,enabled,{strict=false}={}){
+ const invalid=[];
+ for(const m of modules.filter(m=>enabled[m.id])){
+  if(ns.fileExists(m.script,'home')&&Number.isFinite(ns.getScriptRam(m.script,'home'))&&ns.getScriptRam(m.script,'home')>0)continue;
+  if(strict||['hacking','root'].includes(m.id))throw Error('Missing/invalid '+m.script);
+  invalid.push(m.id);
+ }
+ return invalid;
+}
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
@@ -68,7 +77,7 @@ export async function main(ns){
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  let next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
  if(args.includes('--darknet')||args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')||args.includes('--progression')||args.includes('--augmentations')||args.includes('--auto-reset')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--darknet'))next.enabled.darknet=true;if(args.includes('--invest'))next.enabled.cloud=next.enabled['cloud-seed']=next.enabled['home-auto-ram']=next.enabled.hacknet=next.enabled['hacknet-seed']=next.enabled['home-growth']=next.enabled.programs=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=next.enabled.faction=next.enabled['faction-join']=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)next.enabled[id]=true;if(args.includes('--augmentations'))next.enabled['aug-purchase']=true;if(args.includes('--auto-reset'))next.enabled['aug-reset']=true;}
- const caps=collectAutomationCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
+ const caps=collectAutomationCapabilities(ns);const invalid=checkStartupModules(ns,MODULES,next.enabled,{strict:old.length>0});for(const id of invalid)log.warn('Optional module missing/invalid; deferred: '+id+'; inspect mem and repair package');for(const m of MODULES.filter(m=>next.enabled[m.id]&&!invalid.includes(m.id)))if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);
  for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');

@@ -8,8 +8,8 @@ import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {isLocked,readState,writeState} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {collectOffers,factionTargets} from '../Augmentation/augmentation-policy.js';
-import {joinCandidates} from '../../Core/Resources/faction-join.js';
-export {joinCandidates,CITY_GROUPS,CITY_FACTIONS} from '../../Core/Resources/faction-join.js';
+import {joinCandidates,CITY_GROUPS,CITY_FACTIONS} from '../../Core/Resources/faction-join.js';
+export {joinCandidates,CITY_GROUPS,CITY_FACTIONS};
 export function selectFaction(rows){return rows.filter(r=>Number.isFinite(r.deficit)&&r.deficit>0).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;}
 export function workTypes(s,faction){try{const types=s.getFactionWorkTypes(faction);if(Array.isArray(types))return ['hacking','field','security'].filter(k=>types.some(t=>String(t).toLowerCase()===k));}catch{}return ['hacking','field','security'];}
 export function ownsWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
