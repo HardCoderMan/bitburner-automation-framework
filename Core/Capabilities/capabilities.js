@@ -14,7 +14,8 @@ export function deriveCapabilities(input = {}) {
         cloud: input.cloud ?? null, darknet: input.darknet ?? null,
         ipvgo: input.ipvgo ?? null, hacknet: input.hacknet ?? null };
 }
-export function collectCapabilities(ns) {
+// Automatic module admission does not need the manual IPvGO probe.
+export function collectAutomationCapabilities(ns) {
     const reset = safeRead(() => ns.getResetInfo());
     const sourceFiles = safeRead(() => Object.fromEntries(reset.ownedSF));
     const program = name => safeRead(() => ns.fileExists(name, 'home'));
@@ -25,11 +26,15 @@ export function collectCapabilities(ns) {
         fourS: safeRead(() => ns.stock.has4SDataTixApi()),
         cloud: safeRead(() => Array.isArray(ns.cloud.getServerNames())),
         darknet: program('DarkscapeNavigator.exe') === false ? false : safeRead(() => typeof ns.dnet.isDarknetServer('darkweb') === 'boolean'),
-        ipvgo: safeRead(() => Array.isArray(ns.go.getBoardState())),
+        ipvgo: null,
         hacknet: safeRead(() => Number.isFinite(ns.hacknet.numNodes())) };
     return { version: CAPABILITIES_VERSION, sampledAt: Date.now(), currentNode: input.currentNode,
         sourceFiles, lastAugReset: reset?.lastAugReset ?? null, lastNodeReset: reset?.lastNodeReset ?? null,
         flags: deriveCapabilities(input) };
+}
+export function collectCapabilities(ns) {
+    const snapshot=collectAutomationCapabilities(ns);
+    return {...snapshot,flags:{...snapshot.flags,ipvgo:safeRead(()=>Array.isArray(ns.go.getBoardState()))}};
 }
 export function checkRequirements(snapshot, requirements = []) {
     const missing = [], unknown = [];

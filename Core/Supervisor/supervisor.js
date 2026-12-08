@@ -3,7 +3,7 @@ import {replacementCapacity} from '../Resources/resources.js';
 import {fullSession,createOrphanRecovery} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
-import { collectCapabilities } from '../Capabilities/capabilities.js';
+import { collectAutomationCapabilities } from '../Capabilities/capabilities.js';
 import { createRegistry } from '../Registry/registry.js';
 import { MODULES } from '../Registry/modules.js';
 import { createResourceCoordinator } from '../Resources/coordinator.js';
@@ -17,9 +17,9 @@ export function reclaimHomeShare(ns,required,reserve){
  const max=ns.getServerMaxRam('home'),used=ns.getServerUsedRam('home');
  if(![max,used,required,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||required<=0||reserve<0)return false;
  if(max-used-reserve>=required)return true;
- const share='Worker/Share/share-ram.js';
- const workers=ns.ps('home').filter(p=>p.filename.replace(/^\//,'')===share&&p.args?.length===1&&p.args[0]==='baf-home-share');
- const ram=ns.getScriptRam(share,'home');
+ const idleShareScript='Worker/Share/share-ram.js';
+ const workers=ns.ps('home').filter(p=>p.filename.replace(/^\//,'')===idleShareScript&&p.args?.length===1&&p.args[0]==='baf-home-share');
+ const ram=ns.getScriptRam(idleShareScript,'home');
  if(!Number.isFinite(ram)||ram<=0||workers.some(p=>!Number.isSafeInteger(p.threads)||p.threads<1||!Number.isSafeInteger(p.pid)||p.pid<1)||new Set(workers.map(p=>p.pid)).size!==workers.length)return false;
  const capacity=replacementCapacity(max,used,workers.reduce((sum,p)=>sum+p.threads*ram,0),reserve);
  if(capacity===null||capacity<required)return false;
@@ -27,7 +27,7 @@ export function reclaimHomeShare(ns,required,reserve){
  for(const p of workers){
   const free=available();if(free===null)return false;if(free>=required)return true;
   const current=ns.ps('home').find(x=>x.pid===p.pid);
-  if(!current||current.filename.replace(/^\//,'')!==share||current.threads!==p.threads||current.args?.length!==1||current.args[0]!=='baf-home-share')return false;
+  if(!current||current.filename.replace(/^\//,'')!==idleShareScript||current.threads!==p.threads||current.args?.length!==1||current.args[0]!=='baf-home-share')return false;
   if(!ns.kill(p.pid))return false;
  }
  const free=available();return free!==null&&free>=required;
@@ -69,11 +69,11 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
             if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
             try {
-                if(m.kind === "service") recovery.attempt(m.id);
+                if(m.kind === "service") recovery.recordLaunchAttempt(m.id);
                 const pid = ns.exec(m.script,'home',1,...m.args);
                 if (pid>0) {history.set(m.id,now);if(m.kind==='periodic')recovery.clear(m.id);events.push({id:m.id,status:'started',pid});}
-                else {if(m.kind==='periodic')recovery.attempt(m.id);events.push({id:m.id,status:'failed'});}
-            } catch(error) {if(m.kind==='periodic')recovery.attempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
+                else {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed'});}
+            } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
         }
         return events;
@@ -149,7 +149,7 @@ export async function main(ns) {
         const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
+        const events=supervisor.tick(config,collectAutomationCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
         if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)await writeState(ns,'supervisor-retries',supervisor.retrySnapshot());
         let changed=false;

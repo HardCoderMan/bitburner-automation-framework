@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.21
+## Current owner-facing status — RC.23 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -26,7 +26,7 @@
 | 18 | Recovery / lifecycle | Partial | Legacy recovery, reset and other interruption scenarios |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Partial | Final live Help labels, genuine error, negative styling and link clicks |
-| 21 | Fresh account / 8 GB | Open | Clean installation and managed transition |
+| 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; clean 8 GB installation and automatic managed transition remain |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
 | 24 | CI / security | Complete | Required reviewed candidate checks |
@@ -184,3 +184,7 @@ Both exact-PID interrupted full-mode sessions recovered to healthy managed servi
 Owner confirmed RC.22 update, saved profile resume, health PASS and 8/8 sampled acceptance in BN1, with 42/42 entry points and 6172/6400 sampled cloud processes. The earlier RC.21 optimized 300-second window recorded 668.591t hacking versus 447.632t baseline (+49.36% window-to-window, not a controlled causal estimate). RC.22 performance snapshot recorded 6037/6400 cloud processes, 96 rooted hosts, 28 targets and ownership PASS. Invalid-config handling has not been deliberately re-tested in game.
 
 Owner completed BN1 and entered BN4.1, receiving SF1 level 1. Game screenshots show level 1, 32 GB home RAM, retained source files, and RC.22 command entry point functioning. Existing bootstrap required 4.55 GB and launched one n00dles worker with eight threads (29.60 GB used, 2.40 GB free); hacking subsequently reached level 2. Initial cash income not yet established. Live mem measurements: Supervisor 24.40 GB, system launcher 11.00 GB, so their current concurrent startup alone requires 35.40 GB before other services. The 32 GB transition and true fresh 8 GB installation are distinct; neither is accepted as complete. Existing network root manager and standalone scheduler can be exercised as interim startup stages, but automatic low-RAM handoff remains open. No new spending or reset authorization; no new work gates.
+
+### RC.23 candidate
+Owner BN4.1 RC.22 live scheduler: seven of seven remote worker hosts, 25 threads, zero failed launches, foodnstuff target, hacking level 4. Home 32 GB; scheduler 7.20 GB. This confirms manual early-node distribution only, not a clean 8 GB installation or automatic managed transition.
+The RAM calculator in upstream build 5b36fe2 (`src/Script/RamCalculations.ts`) resolves bare identifiers against Netscript function names. Rename the internal retry call and share-script variable; separate the manual IPvGO probe from automatic admission. No RAM override. Live RAM/managed handoff and CI pending; no gate closure claimed.
