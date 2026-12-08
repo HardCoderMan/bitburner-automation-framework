@@ -30,7 +30,7 @@ export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'ter
  const origin=ns.singularity.getCurrentServer();let expected=origin;
  const permitted=()=>!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  const travel=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
- if(!workReady(ns))return log.warn('Existing or unknown player work; backdoor deferred');
+ if(!workReady(ns))return log.warn('Existing player work, Bladeburner action or unknown work state; backdoor deferred. Manual backdoor when idle: '+candidates.join(', '));
  try{
   for(const h of candidates){
    if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))break;

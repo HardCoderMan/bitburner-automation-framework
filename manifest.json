@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "30424594"
+      "checksum": "25cd4030"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -173,6 +173,10 @@
     {
       "path": "Core/Resources/faction-advice.js",
       "checksum": "c431f8fe"
+    },
+    {
+      "path": "Core/Resources/faction-join.js",
+      "checksum": "501f0e5b"
     },
     {
       "path": "Core/Resources/growth-policy.js",
@@ -248,7 +252,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "ccf84ab1"
+      "checksum": "5c7f1683"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -328,7 +332,7 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "64747881"
+      "checksum": "40052950"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
@@ -360,11 +364,15 @@
     },
     {
       "path": "Manager/Faction/faction-advice.js",
-      "checksum": "63afe1ac"
+      "checksum": "f5147c82"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "aafd41cd"
+      "checksum": "5096f0ce"
+    },
+    {
+      "path": "Manager/Faction/join-manager.js",
+      "checksum": "61658b5d"
     },
     {
       "path": "Manager/Gang/gang-manager.js",

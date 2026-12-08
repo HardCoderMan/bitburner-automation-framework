@@ -1,6 +1,6 @@
-# Current roadmap — RC.34 candidate
+# Current roadmap — RC.35 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc34-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc35-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -291,3 +291,5 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - Bootstrap advice sequential and actual-fit checked; normal worker income remains running. Existing saved profiles get advice on start/restart only if no explicit value exists. --advanced enables existing faction auto-join/work, city groups and user work preserved. No automatic travel, donation, augmentation purchases/reset permission changes. Advanced advice remains limited to existing Singularity manager; no full static augmentation catalog. Live RAM, popup, Dashboard and faction acceptance pending.
 
 RC.34: RC.33 live mem confirmed Bootstrap 8.00 GB, faction phase 7.75 GB, Home advisor 4.55 GB, 12 newly rooted hosts, CyberSec recommendation and 15.20 GB idle Home. Prioritize Scheduler, independently schedule Home buyer, add first-cloud fallback under existing investment permission and protect program reserve, rename Hacknet local attempt identifier. Actual clean 8 GB start, purchases and income remain open.
+
+RC.35 candidate: managed program passes acquire up to six affordable port steps with fresh quotes and report budget blockers. Managed Cloud fallback buys one largest affordable host per pass only when previous hosts have starter workers and no whole-thread idle capacity; coordinated ROI and batch remain full-manager responsibility. Ordinary Hacknet fallback makes up to twelve positive 24h ROI upgrades, not hash server upgrades. Early full manager fractions 15% Hacknet / 35% Cloud; near-term port program savings protected. Faction join split from work/donation, backdoor ordered before faction work and manual guidance kept even if script RAM appears sufficient. Existing city/work/reset safeguards retained. Actual RAM, spending rate, backdoor and faction acceptance pending; no gate count changes.
