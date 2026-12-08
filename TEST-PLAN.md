@@ -122,3 +122,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - After preparation stabilizes, `baf income 300` under comparable conditions. Compare measured hacking income, not portfolio valuation. Then exercise adaptive and full boosters separately on a disposable save with explicit test authorization; verify distinct targets, actual benefit, graceful stop and resumed income. No reset, live trading authorization, or default setting change during this gate.
 
 - UI refinement acceptance: Shell at normal and resized game windows (internal output scrolling, pinned command bar and footer); Clear/quick button/input/select/link keyboard focus in BAF colors, no global game changes; Help and `help rollback` descriptions and unsafe command rejection; About on both pages, dynamic version and explicit link clicks, Back; Shell → Dashboard → Shell; retain existing filters and negative financial styling. Check only after reviewed runtime update.
+
+- About portrait: verify monospaced ASCII layout, readable biography and no overlap at narrow viewport; no external image dependency. Check on Dashboard and Shell.

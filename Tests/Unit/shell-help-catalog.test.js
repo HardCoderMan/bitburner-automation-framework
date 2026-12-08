@@ -19,3 +19,8 @@ test('About uses only explicit HTTPS developer links; focus is scoped',()=>{
  for(const l of ABOUT.links)assert.equal(new URL(l.url).protocol,'https:');
  assert.ok(focusCss.includes('.baf-ui button:focus'));assert.ok(focusCss.includes(theme.accent));assert.ok(focusCss.includes(':focus-visible'));
 });
+
+import {AUTHOR_PORTRAIT} from '../../Core/UI/about.js';
+test('creator portrait is bounded printable ASCII and needs no image resource',()=>{
+ const rows=AUTHOR_PORTRAIT.split('\n');assert.equal(rows.length,29);assert.ok(rows.every(r=>r.length<=70&&/^[ -~]*$/.test(r)));assert.ok(AUTHOR_PORTRAIT.length<2200);
+});
