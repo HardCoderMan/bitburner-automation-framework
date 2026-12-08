@@ -99,3 +99,5 @@ Pre-packaging head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e passed 457/457 Node 
 ### RC.17 live checkpoint
 
 Normal-operation resource ownership snapshot passed on 96 rooted hosts and 28 targets; 4876 observed / 6397 planned cloud processes, zero other scripts reported. Existing-account update, saved profile resume, health and 8/8 acceptance passed. The initial 300-second hacking window was 3.82% below RC.16, with several hosts showing reduced hack activity immediately after update. Repeat once stabilized; no performance improvement claimed. This closes the normal-operation sampled resource ownership subcriterion, not all RAM/process/ROI or booster requirements. See TEST-RESULTS.md.
+
+- RC.17 stabilized 300-second follow-up: 392.775t hacking vs RC.16 394.979t (-0.56%); 25/25 cloud hosts sampled positive income, hack active samples 99.3–100%. Normal-operation comparative throughput checkpoint passed. Global arbitration, optional live migration/ROI validation and booster contention/recovery remain open. No new scope or runtime change.
