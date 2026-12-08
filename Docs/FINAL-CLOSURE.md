@@ -103,3 +103,5 @@ Normal-operation resource ownership snapshot passed on 96 rooted hosts and 28 ta
 - RC.17 stabilized 300-second follow-up: 392.775t hacking vs RC.16 394.979t (-0.56%); 25/25 cloud hosts sampled positive income, hack active samples 99.3–100%. Normal-operation comparative throughput checkpoint passed. Global arbitration, optional live migration/ROI validation and booster contention/recovery remain open. No new scope or runtime change.
 
 - RC.17 adaptive XP live reservation and graceful stop passed: independent nectar-net target, 16 XP threads, ownership PASS while active and after restore, healthy Supervisor. Target count returned 29 to 28. Actual XP benefit, REP and full-mode takeover remain separate tests.
+
+- RC.17 full REP normal completion and automatic service recovery passed. Initial post-stop snapshot showed services absent; subsequent healthy snapshot restored 28 targets and 5131 cloud processes without reported manual restart. Do not equate idle ownership PASS with service recovery. Measured benefit and full XP remain open.

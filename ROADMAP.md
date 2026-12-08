@@ -196,3 +196,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.17 stabilized income checkpoint passed (-0.56% vs RC.16, all 25 hosts active). Next live booster coordination tests; no repeat baseline needed unless conditions or code change.
 
 - RC.17 adaptive XP live target isolation and graceful stop passed. Next REP adaptive and full takeover tests; no runtime change.
+
+- RC.17 full REP normal-completion recovery verified in game. Next full XP takeover and recovery; existing contract scope unchanged.
