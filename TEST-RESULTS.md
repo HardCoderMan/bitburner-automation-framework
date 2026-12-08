@@ -225,3 +225,7 @@ Owner screenshots confirm applied update (2 changed, 1 added), BAF RC.27 Command
 ## RC.28 — live periodic maintenance and income blocker
 
 Owner screenshots/logs: RC.28 installed, Home 15.20 GB used / 16.80 GB free, only Supervisor PID 121 and Scheduler PID 123 at idle sample. Notes launched at 120s cadence. Contracts, batch, share WAITING RAM. Contract solver 24.25 GB, batch manager 40.05 GB, income analyzer 10.85 GB. Supervisor emitted no hacking income for 10 minutes at 01:20:24; player cash $8.665k at hacking 113. joesguns, sigma-cosmetics, foodnstuff and n00dles had positive money and displayed 100% hack chance; minimum security and maximum money were not in screenshots. No claimed definitive cause or recovery.
+
+## RC.29 — live early-income recovery
+
+Bitburner 3.0.2, 32 GB home, BAF RC.29: starter-income 120 seconds reports INCOME OBSERVED. Global hacking delta $379,741.84; cash delta $379,741.84; cash displayed $8,665.06 -> $388,406.89. Seven worker counters: n00dles $25,568.01; foodnstuff $102,610.67; sigma-cosmetics $63,533.43; joesguns $6,418.65; hong-fang-tea $63,773.22; harakiri-sushi $59,026.18; nectar-net $58,811.67 (sum $379,741.83, rounding). At sample start joesguns 63.61%, sigma-cosmetics 32.93%, foodnstuff 35.29%, n00dles 96.24% money fill. All three non-n00dles targets below old 95% threshold, supporting excessive preparation as the cause of the observed stall; not a controlled single-variable experiment. Sustained income and full fresh 8 GB acceptance remain pending.

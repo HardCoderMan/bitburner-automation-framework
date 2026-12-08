@@ -1,6 +1,6 @@
-# Current roadmap — RC.29 candidate
+# Current roadmap — RC.30 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc29-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc30-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -263,3 +263,9 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - RC.28 owner evidence: 15.20/32 GB idle use, notes launches every 120s, contracts/batch/share deferred. Hacking level 113 with cash unchanged at $8.665k, Supervisor reported no hacking income for 10 minutes. Target cash and chance confirmed but maximum money and minimum security were not captured; exact root cause remains unverified.
 - Starter-tagged workers (Scheduler 7 and bootstrap) use a 20% money floor, security buffer 5 and nominal 5% per-hack fraction, minimum one thread. Cloud 14 and manual workers retain standard policy. Scheduler includes all four reserved targets, including n00dles. No ownership tag changes or spending permissions.
 - Read-only diagnostic: `run Analyzer/Income/starter-income.js 120` measures global hacking delta, actual/max target cash, security/minimum and per-worker lifetime money. Positive measured income on the live account is required before closing the blocker. Fresh 8 GB acceptance and general Manager migration remain open.
+
+## RC.30 — batch RAM identifier hotfix
+
+- RC.29 live income test passed: seven starter workers produced $379,741.84 global hacking delta in 120s; cash $8,665.06 -> $388,406.89 (one-cent displayed rounding discrepancy); all seven worker lifetime counters positive and sum to $379,741.83. This closes the observed zero-income incident for this sample, not sustained throughput or clean 8 GB acceptance.
+- RC.28 measured batch manager 40.05 GB including 25 GB window (DOM). Rename local timing variable and waveLimit parameter to waveSlots; no changes to formulas, quotas, ownership, capabilities or spending. Expected removal of false-positive DOM accounting is a hypothesis until in-game mem confirms it.
+- Contract Solver 24.25 GB remains blocked at 32 GB. Remote manager placement, safe split contract execution with authoritative home ledger, actual clean-save acceptance and sustained income remain open.
