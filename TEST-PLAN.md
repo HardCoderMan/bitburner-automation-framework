@@ -105,3 +105,9 @@ The existing account passed deployment, 42/42 audit, 8/8 acceptance snapshot, he
 3. In a separate fresh BN1 save, record installer/bootstrap actual RAM on 8 GB before starting. If a required script does not fit, record a failure of the 8 GB gate, not a pass after upgrading. Verify no Formulas requirement, starter income, and managed transition once sufficient RAM is available. Restore the original save afterward.
 4. On suitable disposable unlocked saves, verify capability checks before authorized mutation, including reset/resume and advanced managers. Record actual API/RAM/behavior evidence. No new optional settings on the original account merely to test.
 5. Record comparable performance windows, detailed UI evidence and outstanding functional scope from Docs/FINAL-CLOSURE.md. Stable remains blocked until agreed scope and actual acceptance criteria are satisfied.
+
+### RC.16 completion record
+
+Contract catalog acceptance completed: 30/30 on the actual game. Next perform disposable-save source rollback and reapply; then clean 8 GB installation. Do not repeat completed gates unnecessarily.
+
+- RC.16 source rollback/reapply completed. Next: export and verify independent original save, then clean BN1 8 GB installer/bootstrap test. No fresh-game reset of the only save. Other recovery scenarios remain pending.
