@@ -1,3 +1,4 @@
+import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
 import {replacementCapacity} from '../Resources/resources.js';
 import {controlPlaneReserve,commandReserve} from '../Resources/command-reserve.js';
@@ -66,7 +67,8 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             if(m.id==='share'){
                 const worker=ns.getScriptRam('Worker/Share/share-ram.js','home');
                 const keep=Math.max(commandReserve(ns,config.resources.homeReserveGb),Math.min(64,max*.5));
-                if(!(worker>0)||!Number.isFinite(worker)||free-keep<ram+worker){events.push({id:m.id,status:'wait-ram'});continue;}
+                if(!(worker>0)||!Number.isFinite(worker)){events.push({id:m.id,status:'invalid-ram'});continue;}
+                if(free-keep<ram+worker){events.push({id:m.id,status:'wait-ram'});continue;}
             }
             if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
@@ -138,6 +140,7 @@ export async function main(ns) {
     let supervisor;try{supervisor=createSupervisor(ns,registry,{initial,retryInitial:savedRetries.status==='active'?savedRetries.data:{}});}catch(e){ns.tprint('BAF Supervisor: invalid retry history: '+String(e));return;}
     const monitor=createRecoveryPolicy(), recoverOrphan=createOrphanRecovery();
     let lastConflict=false;
+    const admission=createAdmissionReporter();let admissionError=false;
     const previousErrors=readState(ns,'supervisor-errors');
     const errors=previousErrors.status==='active'?{...previousErrors.data}:{};
     while(true) {
@@ -163,7 +166,10 @@ export async function main(ns) {
         let changed=false;
         for(const event of events) if(['failed','invalid-ram'].includes(event.status)){errors[event.id]={time:Date.now(),message:event.error??event.status};changed=true;}
         if(changed&&!['invalid','unknown'].includes(previousErrors.status)) try{await writeState(ns,'supervisor-errors',errors);}catch(e){log.warn('Launch telemetry unavailable: '+String(e));}
-        for(const event of events) (event.status==='started'?log.success:log.warn)(`${event.id} | ${event.status}`);
+        const report=admission(events);
+        if(managed)try{await writeState(ns,ADMISSION_KEY,{pid:ns.pid,time:Date.now(),interval:config.supervisor.intervalMs,waiting:report.waiting});admissionError=false;}
+        catch(e){if(!admissionError)log.warn('Admission telemetry unavailable: '+String(e));admissionError=true;}
+        for(const event of report.output) (event.status==='started'?log.success:event.status==='wait-ram'?log.info:log.warn)(`${event.id} | ${event.status}`);
         if(ns.args.includes('--once')) {log.info(`Check complete: ${events.length} events`);return;}
         await ns.sleep(config.supervisor.intervalMs);
     }

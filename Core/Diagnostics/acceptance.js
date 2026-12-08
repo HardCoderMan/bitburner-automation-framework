@@ -1,5 +1,6 @@
 import {auditPaths} from './release-audit.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
+import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
 import {inspectHealth} from './health.js';
 import {inventory} from '../Supervisor/system.js';
 import {collectCapabilities} from '../Capabilities/capabilities.js';
@@ -36,7 +37,7 @@ export function evaluateAcceptance({rows,configError,profile,health,journals,clo
   {id:'entry-points',status:bad.length?'FAIL':'PASS',detail:`${rows.length-bad.length}/${rows.length} valid`},
   {id:'configuration',status:configError?'FAIL':'PASS',detail:configError||'Configuration parsed; no settings changed'},
   {id:'profile',status:['invalid','unknown'].includes(profile.status)?'FAIL':profile.status==='active'?'PASS':'PENDING',detail:profile.status},
-  {id:'process-health',status:health.conflict||health.duplicates.length||health.supervisors>1?'FAIL':health.healthy&&!health.paused?'PASS':health.paused||health.supervisors===0?'PENDING':'FAIL',detail:`${health.supervisors} managed supervisor(s); ${health.legacy} legacy; missing ${health.missing.join(', ')||'none'}; duplicate ${health.duplicates.join(', ')||'none'}; paused ${health.paused}`},
+  {id:'process-health',status:health.conflict||health.duplicates.length||health.supervisors>1?'FAIL':health.healthy&&!health.paused?'PASS':health.paused||health.capacityLimited||health.supervisors===0?'PENDING':'FAIL',detail:`${health.supervisors} managed supervisor(s); ${health.legacy} legacy; missing ${health.missing.join(', ')||'none'}; duplicate ${health.duplicates.join(', ')||'none'}; paused ${health.paused}`},
   {id:'update-journals',status:journals.issues.length?'FAIL':'PASS',detail:`${journals.committed} committed; ${journals.restored} restored${journals.issues.length?'; '+journals.issues.join('; '):''}`},
   {id:'cloud-budget',status:!cloudValid?'FAIL':cloud===null?'PENDING':cloud.observed>cloud.budget?'WARN':'PASS',detail:cloud===null?'Unavailable / config invalid':`${cloud.observed}/${cloud.budget} processes at sample time`},
   {id:'home-ram',status:!ramValid?'FAIL':ram.supervisor>0&&ram.max>=ram.supervisor?'PASS':'PENDING',detail:`${fmt(ram.free)} GB free / ${fmt(ram.max)} GB total; supervisor ${fmt(ram.supervisor)} GB; actual full startup not verified`},
@@ -48,7 +49,7 @@ export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length)return log.warn('Usage: baf acceptance (home)');
  let config=null,configError=null;try{config=loadConfig(ns);}catch(e){configError=String(e);}
  const rows=auditPaths(ns),profile=readState(ns,'system-profile'),processes=inventory(ns),caps=collectCapabilities(ns);
- const health=inspectHealth(processes,profile,caps,maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)));
+ const health=inspectHealth(processes,profile,caps,maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waitingRam(readState(ns,ADMISSION_KEY),processes));
  let cloud=null;try{if(config){const hosts=new Set(ns.cloud.getServerNames());cloud={observed:processes.filter(p=>hosts.has(p.host)).length,budget:config.batch.processBudget};}}catch{}
  const ram={max:ns.getServerMaxRam('home'),free:Math.max(0,ns.getServerMaxRam('home')-ns.getServerUsedRam('home')),supervisor:ns.getScriptRam('Core/Supervisor/supervisor.js','home')};
  let contractCoverage=null;try{const types=ns.codingcontract.getContractTypes();if(Array.isArray(types)&&types.length&&types.every(t=>typeof t==='string')){const c=coverageFor([...new Set(types)]);contractCoverage={supported:c.supported.length,total:c.supported.length+c.unsupported.length,missing:c.unsupported};}}catch{}

@@ -1,7 +1,7 @@
 import {capabilityInfo} from './control.js';
 import {MODULES} from '../Registry/modules.js';
 const norm=s=>String(s).replace(/^\//,'');
-export function moduleRows(processes,profile,caps){
+export function moduleRows(processes,profile,caps,waiting=[]){
  const running=new Set(processes.filter(p=>p.host==='home').map(p=>norm(p.filename)));
  const supervisor=processes.some(p=>p.host==='home'&&norm(p.filename)==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
  return MODULES.map(m=>{const requirements=m.requires??[];let status;
@@ -11,9 +11,10 @@ export function moduleRows(processes,profile,caps){
  else if(m.kind==='manual')status='ON DEMAND';
  else if(profile?.status!=='active')status='NO PROFILE';
  else if(!profile.data?.enabled?.[m.id])status='DISABLED';
+ else if(supervisor&&waiting.includes(m.id))status='WAITING RAM';
  else status=m.kind==='periodic'&&supervisor?'SCHEDULED':'NOT RUNNING';
  const unavailable=requirements.filter(k=>caps?.flags?.[k]!==true);
- const reason=(status==='LOCKED'||status==='UNKNOWN')?unavailable.map(k=>`${k}: ${caps?.flags?.[k]===false?'LOCKED':'UNKNOWN'}; ${capabilityInfo[k]?.[1]??'verify API access'}`).join('; ') : status==='DISABLED'?'Disabled by saved profile':status==='ON DEMAND'?'Manual command; not automatically scheduled':status==='NO PROFILE'?'No active profile':status==='NOT RUNNING'?'Enabled; inspect Supervisor and RAM':'';
+ const reason=(status==='LOCKED'||status==='UNKNOWN')?unavailable.map(k=>`${k}: ${caps?.flags?.[k]===false?'LOCKED':'UNKNOWN'}; ${capabilityInfo[k]?.[1]??'verify API access'}`).join('; ') : status==='DISABLED'?'Disabled by saved profile':status==='ON DEMAND'?'Manual command; not automatically scheduled':status==='NO PROFILE'?'No active profile':status==='NOT RUNNING'?'Enabled; inspect Supervisor and RAM':status==='WAITING RAM'?'Supervisor deferred launch to preserve RAM reserve':'';
  const profileDisabled=m.kind!=='manual'&&profile?.status==='active'&&!profile.data?.enabled?.[m.id];
  return {...m,status,reason:reason+(profileDisabled&&['LOCKED','UNKNOWN'].includes(status)?' (also disabled in profile)':'')};});
 }
