@@ -1,5 +1,40 @@
 # Integrated closure branch
 
+## Current owner-facing status — RC.21
+
+**7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
+
+| # | Work gate | Status | Evidence or remaining work |
+|---|---|---|---|
+| 1 | Global RAM management | Partial | Network-wide allocation and live policy admission |
+| 2 | Global economy / ROI | Partial | Comparative investment and opportunity-cost validation |
+| 3 | Process and resource coordination | Partial | Cross-process arbitration |
+| 4 | HWGW optimization | Partial | Measured dynamic optimization |
+| 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
+| 6 | Darknet | Partial | Additional puzzle models, topology and recovery |
+| 7 | IPvGO | Partial | Strategy and measured win rate |
+| 8 | Stock | Partial | Risk and order management |
+| 9 | Faction / Singularity | Partial | Unlocked API and progression acceptance |
+| 10 | Augmentation / reset | Partial | Authorized live reset/resume |
+| 11 | Corporation | Partial | Unlocked API strategy and acceptance |
+| 12 | Gang | Partial | Unlocked API strategy and acceptance |
+| 13 | Bladeburner | Partial | Unlocked API strategy and acceptance |
+| 14 | Sleeve | Partial | Unlocked API strategy and acceptance |
+| 15 | Stanek | Partial | Unlocked API strategy and acceptance |
+| 16 | BitNode / Source-File | Partial | Authorized transition and progression |
+| 17 | Infiltration | Open | Gameplay API limitation; manual only |
+| 18 | Recovery / lifecycle | Partial | Legacy recovery, reset and other interruption scenarios |
+| 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
+| 20 | Dashboard / Shell | Partial | Final live Help labels, genuine error, negative styling and link clicks |
+| 21 | Fresh account / 8 GB | Open | Clean installation and managed transition |
+| 22 | Updater | Complete | Tested runtime update and profile resume |
+| 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
+| 24 | CI / security | Complete | Required reviewed candidate checks |
+| 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
+| 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
+
+## Historical integration log context
+
 Use one integrated candidate and one final acceptance pass rather than separately releasing each increment. This branch consolidates the changes of PRs #30, #32 and #33. Original PRs remain open until the integrated changes are reviewed and merged. No existing feature is removed or declared complete by this consolidation.
 
 ## Work groups and exit criteria
@@ -138,3 +173,5 @@ Both exact-PID interrupted full-mode sessions recovered to healthy managed servi
 - RC.20 live owner screenshots: update applied five changed files (57.9s), saved profile resumed with eligible services verified (PID 4455301), version RC.20. Modules showed active batch and no false zero-failure error. Structured colored Help, default flags and per-parameter descriptions rendered. Owner requests bare command titles and no leading decorative dash before parameter names; implemented in the next integration candidate without changing command admission. Functional corrected UI evidence recorded; final typography preview, actual genuine-error observation, negative financial styling and About link clicks remain unverified in-game. No new numbered requirement; status remains 7 complete / 17 partial / 2 open.
 
 - RC.21 resource admission candidate: Hacknet revalidates selected exact operation cost after awaited offer publication, including node limits and valid operation indices; changed quotes defer and invalidate stale offers. Cloud rejects changed quotes and both productive managers recheck full Booster state before purchasing. Optional Supervisor RAM reclaim validates reported used/owned capacity and exact tagged PID identity immediately before stopping; impossible/ambiguous accounting fails closed. These strengthen items 1/2/3, not complete global arbitration. No new defaults, spending authorization or numbered requirements. Existing UI label refinement included. CI/security and live acceptance pending.
+
+- RC.21 owner live evidence: update seven changed files, 63.8s, Supervisor PID 4504169 resumed saved profile; version RC.21, health PASS, acceptance 8/8 (42/42 entry points, 60 committed/3 restored journals, 4611/6400 sampled cloud processes, home free 133.75 GB, Supervisor 24.40 GB). Performance at 20:23:22: 25 cloud hosts, 4570 processes, 4545 batch workers, RAM 5.68%, 1593 wave slots / 6397 planned process allocation, 96 rooted hosts, 28 targets, ownership PASS, other scripts 0. Snapshot only; no evidence of opt-in purchase/reclaim path execution or new measured throughput. No gate count change.

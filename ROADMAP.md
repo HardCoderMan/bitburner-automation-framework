@@ -1,4 +1,8 @@
-# Beta integration status and remaining acceptance
+# Current roadmap — RC.21
+
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc21). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+
+## Historical beta integration status and remaining acceptance
 
 | Area | Candidate status | Remaining |
 |---|---|---|
@@ -220,3 +224,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.20 live zero-failure false-positive fix and colored Help accepted at displayed state. Owner refinement: command title only (e.g. rollback), parameter labels without decorative prefix (e.g. --list (default)). Included in next integration candidate; no separate immediate runtime release or new heading.
 
 - RC.21 candidate consolidates Help labels and resource admission fixes for existing items 1/2/3. Global resource allocation and comparative ROI remain partial. No new numbered scope.
+
+- RC.21 live ordinary deployment, health, 8/8 snapshot and cooperating ownership PASS. README current version and status synchronized; add version-consistency regression guard. No runtime update for documentation alone.
