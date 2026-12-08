@@ -1,6 +1,6 @@
 // Pilot modules are opt-in until the legacy supervisor has been retired.
 export const MODULES = Object.freeze([
-  Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:300000,enabled:false}),
+  Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:60000,enabled:false}),
   Object.freeze({id:'hacking',script:'Manager/Hacking/scheduler.js',kind:'service',enabled:false}),
   Object.freeze({id:'home-growth',script:'Manager/Home/home-growth.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false}),
   Object.freeze({id:'home-auto-ram',script:'Manager/Home/auto-ram-upgrade.js',kind:'manual',enabled:false,requires:['singularity']}),

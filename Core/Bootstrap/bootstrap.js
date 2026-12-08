@@ -1,6 +1,6 @@
 import {planWorkerPlacement,canHandoff} from '../Resources/placement.js';
-import {rootPlan,discover} from '../../Manager/Root/root-manager.js';
-import {legacyNames,maintenanceActive} from '../Supervisor/recovery-policy.js';
+import {rootPlan,discover} from '../Resources/root-plan.js';
+import {maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {isLocked,readState,writeState} from '../State/state.js';
 import {homeUpgradeOpportunity} from '../Resources/growth-policy.js';
 import {cashCapacity} from '../Resources/resources.js';
@@ -9,13 +9,11 @@ import {advisePort} from '../Resources/program-advice.js';
 import {singularityAccess} from '../Capabilities/access.js';
 import {fullSession} from '../Resources/engine.js';
 import {loadConfig} from '../Config/config.js';
-export const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',TARGET='n00dles',SYSTEM='Core/Supervisor/system.js',SUP='Core/Supervisor/supervisor.js';
+export const BOOT='Core/Bootstrap/bootstrap.js',SYSTEM='Core/Supervisor/system.js',SUP='Core/Supervisor/supervisor.js';
 const norm=s=>String(s).replace(/^\//,'');
 const SEED='Core/Bootstrap/cloud-seed.js',STOP='Core/Bootstrap/stop-workers.js';
-export const ownsBootstrap=p=>norm(p.filename)===WORKER&&p.args?.length===2&&p.args[0]===TARGET&&p.args[1]==='bootstrap';
-export function bootstrapConflict(processes,self){
- return processes.some(p=>p.pid!==self&&!ownsBootstrap(p)&&(legacyNames.has(norm(p.filename))||/^(Core\/Supervisor\/|Core\/Bootstrap\/|Manager\/|Booster\/|Worker\/|Tools\/(?:Installer|Updater|Rollback)\/)/.test(norm(p.filename))));
-}
+import {ownsBootstrap,bootstrapConflict,WORKER,TARGET} from './ownership.js';
+export {ownsBootstrap,bootstrapConflict,WORKER,TARGET};
 export function bootstrapRows(ns,hosts){
  return hosts.filter(h=>h!=='home'&&ns.hasRootAccess(h)).map(host=>({host,rooted:ns.hasRootAccess(host),max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),reserve:0,occupied:ns.ps(host).some(p=>norm(p.filename)===WORKER)}));
 }
@@ -62,7 +60,7 @@ export async function main(ns){
     const cfg=loadConfig(ns),available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,step=portStep(ns);
     if(step){
      const script=step.kind==='tor'?'Core/Bootstrap/tor-step.js':'Core/Bootstrap/port-step.js';
-     const attempt=readState(ns,'bootstrap-program-attempt'),due=['missing','stale'].includes(attempt.status)||(attempt.status==='active'&&(attempt.data?.id!==step.id||(Number.isFinite(attempt.data?.at)&&Date.now()-attempt.data.at>=300000)));
+     const programRetryRecord=readState(ns,'bootstrap-program-attempt'),due=['missing','stale'].includes(programRetryRecord.status)||(programRetryRecord.status==='active'&&(programRetryRecord.data?.id!==step.id||(Number.isFinite(programRetryRecord.data?.at)&&Date.now()-programRetryRecord.data.at>=300000)));
      const phaseRam=cost(script);
      if(ns.args[0]==='--invest'&&due&&available>=step.cost&&singularityAccess(ns)===true&&ns.fileExists(script,'home')&&phaseRam>0&&phaseRam<=max-ns.getServerUsedRam('home')+cost(BOOT)&&allowed())return ns.spawn(script,{threads:1,spawnDelay:0},'--invest');
      await advisePort(ns,step,available);

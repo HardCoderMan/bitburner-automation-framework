@@ -1,6 +1,6 @@
 {
   "name": "bitburner-automation-framework",
-  "version": "1.0.0-rc.31",
+  "version": "1.0.0-rc.32",
   "description": "Modular, adaptive and extensible automation framework for Bitburner.",
   "type": "module",
   "scripts": {

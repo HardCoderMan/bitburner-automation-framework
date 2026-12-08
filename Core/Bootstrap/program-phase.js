@@ -5,7 +5,7 @@ import {purchaseWithinPolicy} from '../Resources/spending.js';
 import {portStep} from '../Resources/program-priority.js';
 import {singularityAccess} from '../Capabilities/access.js';
 import {fullSession} from '../Resources/engine.js';
-import {bootstrapConflict} from './bootstrap.js';
+import {bootstrapConflict} from './ownership.js';
 const BOOT='Core/Bootstrap/bootstrap.js';
 export async function runProgramPhase(ns,kind,quote,buy){
  if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--invest')return;

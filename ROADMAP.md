@@ -1,6 +1,6 @@
-# Current roadmap — RC.31 candidate
+# Current roadmap — RC.32 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc31-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc32-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -279,3 +279,8 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - 8 GB bootstrap cloud phase is opt-in (`run Core/Bootstrap/bootstrap.js --invest`), starts after $1m cash, checks actual script RAM before spawn, uses at most 25% surplus and existing purchase guard; no simultaneous bootstrap/seed controller. Scheduler can use purchased hosts before Batch is active. Managed Batch may adopt exact starter workers after staging a valid replacement; keeps unassigned starter income. Actual 8 GB RAM measurement, phase handoff and cloud income acceptance remain open.
 
 - Owner priority: TOR and port tools before discretionary cloud growth. Verified base prices/creation levels from game 3.0.2. Explicit investment permission enables early scheduled program purchases; separate TOR/port bootstrap phases run only if measured RAM fits, otherwise deduplicated manual purchase/free-creation reminders. Cloud budgets protect the next early unlock; later unaffordable tools do not block growth. Root advice runs on managed default profile as well. No claims of real 8 GB or full automatic progression acceptance yet.
+
+## RC.32 — measured starter RAM regression
+
+- RC.31 installed on 32 GB home, 15.20 GB idle. TOR, BruteSSH, FTPCrack and first Hacknet node purchased automatically. No cloud purchase evidence yet; Home growth and other services temporarily RAM-deferred. Batch RAM 15.05 GB vs 40.05 GB verified; cloud seed 7.85 GB; Bootstrap 18.00 GB includes unexpected 10 GB codingcontract.attempt cost.
+- Rename local attempt identifiers in Bootstrap, Root and Home growth without changing persistent state keys. Split lightweight root-plan and bootstrap ownership from entry scripts. Root periodic interval 60s instead of 300s so new port programs are used sooner. Expected Bootstrap 8 GB after removing the spurious 10 GB charge; real mem check, exact-fit startup and sequential phases remain unverified. No gate count changes.

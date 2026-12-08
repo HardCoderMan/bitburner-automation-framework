@@ -5,7 +5,7 @@ import {cashCapacity} from '../Resources/resources.js';
 import {fullSession} from '../Resources/engine.js';
 import {portStep,programEarmark} from '../Resources/program-priority.js';
 import {cloudSeedRam} from '../Resources/cloud-starter.js';
-import {bootstrapConflict} from './bootstrap.js';
+import {bootstrapConflict} from './ownership.js';
 const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',NAME='cloud-worker-0',KEY='bootstrap-cloud-seed';
 export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--invest')return;
