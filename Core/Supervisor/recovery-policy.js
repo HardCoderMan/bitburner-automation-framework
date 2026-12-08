@@ -27,6 +27,13 @@ export function legacyConflict(ns){const seen=new Set(['home']),q=['home'];for(l
 export function maintenanceActive(processes){
  return processes.some(p=>{
   const name=p.filename.replace(/^\//,'');
-  return name==='Core/Supervisor/system.js'||['Tools/Updater/','Tools/Rollback/','Tools/Installer/'].some(prefix=>name.startsWith(prefix));
+  if(name==='Core/Supervisor/system.js'){
+   if(!Array.isArray(p.args))return true;
+   if(p.args.includes('--check')||p.args.includes('--dry-run'))return false;
+   // start/restart launch a new supervisor and wait for its service verification.
+   // That new supervisor must not wait for the launcher to exit.
+   return ['stop','restore'].includes(p.args[0]);
+  }
+  return ['Tools/Updater/','Tools/Rollback/','Tools/Installer/'].some(prefix=>name.startsWith(prefix));
  });
 }

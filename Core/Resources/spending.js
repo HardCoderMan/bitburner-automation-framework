@@ -26,7 +26,7 @@ export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
   }catch{return {ok:false,reason:'ROI admission unavailable'};}
  }
  const available=spendingLimit(cash,config,effective);
- if(cost>available)return {ok:false,reason:'budget',available};
+ if(cost>available||available<=0)return {ok:false,reason:'budget',available};
  const admission=admitSpend(ns,config,cost,Math.max(0,cash-Math.max(effective.extraReserve??0,cashCapacity(cash,config).reserve)));
  if(!admission.ok)return admission;
  // Charge attempted purchases conservatively, even if the API rejects them.

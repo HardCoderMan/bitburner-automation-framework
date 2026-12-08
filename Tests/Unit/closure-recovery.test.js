@@ -12,6 +12,8 @@ test('replacement PID does not inherit healthy uptime',()=>{
 test('maintenance paths are explicit and normalized',()=>{
  for(const filename of ['/Core/Supervisor/system.js','Tools/Updater/updater.js','Tools/Rollback/rollback.js','Tools/Installer/install.js'])assert.equal(maintenanceActive([{filename}]),true);
  assert.equal(maintenanceActive([{filename:'Core/Commands/commands.js'},{filename:'Manager/Stock/stock-manager.js'}]),false);
+ for(const args of [['start'],['restart'],['status'],['stop','--check']])assert.equal(maintenanceActive([{filename:'Core/Supervisor/system.js',args}]),false);
+ for(const args of [['stop'],['restore','--yes']])assert.equal(maintenanceActive([{filename:'Core/Supervisor/system.js',args}]),true);
 });
 const m={id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:1000,args:[],enabled:true};
 function fixture({used=0,processes=[]}={}){

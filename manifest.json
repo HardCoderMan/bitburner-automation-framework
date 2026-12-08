@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "5e1e101c"
+      "checksum": "a493d8c4"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
-      "checksum": "ad36fba6"
+      "checksum": "58f4d873"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
@@ -344,7 +344,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "7199a910"
+      "checksum": "db8b942e"
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
