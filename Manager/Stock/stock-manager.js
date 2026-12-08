@@ -78,7 +78,7 @@ export async function main(ns) {
     function buy(p,shares,cost,budget) {
         const [old,entry] = position(p.s);
         const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):cost;
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:investmentReserve()}):null;
+        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
         const price = live ? (attempt.ok?attempt.result:0) : p.ask;
         if (!(price > 0)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }

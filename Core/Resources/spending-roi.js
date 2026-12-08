@@ -79,8 +79,8 @@ export function cloudBootstrapOption(options,hostCount){
  return options.filter(o=>o.kind==='buy'&&Number.isFinite(o.cost)&&o.cost>0).sort((a,b)=>a.cost-b.cost||a.ram-b.ram)[0]??null;
 }
 
-/** Stocks are risky capital positions, not a comparable guaranteed income stream.
- * Leave enough available cash for the best affordable productive offer. */
+/** Nonproductive purchases leave enough available cash for the best fresh
+ * affordable productive offer; no speculative cash-flow assumption. */
 export function productiveCashReserve(offers,cash,reserve,now){
  const plan=planSpending(offers,{cash,reserve,budget:Math.max(0,cash-reserve),horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000});
  return reserve+plan.spent;

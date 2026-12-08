@@ -38,3 +38,20 @@ test('hash ROI is calibrated to observed production and excludes cache',()=>{
  assert.equal(options.some(o=>o.type==='cache'),false);
  assert.deepEqual(hashRoiOptions(h,100,2,null,10),[]);
 });
+
+import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
+import {resolveConfig} from '../../Core/Config/config.js';
+test('shared purchase admission preserves productive reservation and rejects stale repricing',()=>{
+ const now=Date.now(),epoch={currentNode:1,lastNodeReset:1,lastAugReset:1};
+ const offer={id:'cloud',module:'cloud',cost:80,gainPerSecond:8,sampledAt:now};
+ const raw=JSON.stringify({version:'1.0.0',scope:'augmentation',epoch,data:{offer,at:now}});
+ const ns={getHostname:()=> 'home',getResetInfo:()=>epoch,fileExists:p=>p==='/BAF/State/roi-cloud.txt',read:()=>raw,getServerMoneyAvailable:()=>100};
+ const cfg=resolveConfig({resources:{coordinatedRoi:true,cashReserveFraction:0}});
+ let count=0;const action=()=>++count;
+ assert.equal(purchaseWithinPolicy(ns,cfg,21,action).ok,false);
+ assert.equal(purchaseWithinPolicy(ns,cfg,20,action).ok,true);
+ assert.equal(purchaseWithinPolicy(ns,cfg,81,action,{roiOffer:offer}).ok,false);
+ assert.equal(purchaseWithinPolicy(ns,cfg,80,action,{roiOffer:offer}).ok,true);
+ assert.equal(count,2);
+ assert.equal(purchaseWithinPolicy(ns,resolveConfig({resources:{cashReserveFraction:0}}),99,action).ok,true);
+});

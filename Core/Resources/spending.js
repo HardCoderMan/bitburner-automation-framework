@@ -1,3 +1,4 @@
+import {pendingProductiveOffers,productiveCashReserve,competingOffer} from './spending-roi.js';
 import {admitSpend} from './shared-spend.js';
 import {cashCapacity} from './resources.js';
 import {isLocked} from '../State/state.js';
@@ -11,9 +12,22 @@ export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
  if(ns.getHostname()!=='home'||!Number.isFinite(cost)||cost<=0)return {ok:false,reason:'invalid purchase'};
  if(isLocked(ns,'augmentation-lock')||isLocked(ns,'rep-booster-lock')||isLocked(ns,'xp-booster-lock'))return {ok:false,reason:'safety lock'};
  const cash=ns.getServerMoneyAvailable('home');
- const available=spendingLimit(cash,config,options);
+ let effective=options;
+ if(config.resources.coordinatedRoi){
+  try{
+   const now=Date.now(),reserve=Math.max(options.extraReserve??0,cashCapacity(cash,config).reserve);
+   if(options.roiOffer){
+    const offer=options.roiOffer;
+    if(!['cloud','hacknet'].includes(offer.module)||offer.id!==offer.module||offer.cost!==cost||
+       !competingOffer(ns,offer.module,offer,cash,reserve,Math.min(options.remaining??Infinity,Math.max(0,cash-reserve)),now))return {ok:false,reason:'productive ROI priority'};
+   }else{
+    effective={...options,extraReserve:productiveCashReserve(pendingProductiveOffers(ns,null,now),cash,reserve,now)};
+   }
+  }catch{return {ok:false,reason:'ROI admission unavailable'};}
+ }
+ const available=spendingLimit(cash,config,effective);
  if(cost>available)return {ok:false,reason:'budget',available};
- const admission=admitSpend(ns,config,cost,Math.max(0,cash-Math.max(options.extraReserve??0,cashCapacity(cash,config).reserve)));
+ const admission=admitSpend(ns,config,cost,Math.max(0,cash-Math.max(effective.extraReserve??0,cashCapacity(cash,config).reserve)));
  if(!admission.ok)return admission;
  // Charge attempted purchases conservatively, even if the API rejects them.
  const result=action();
