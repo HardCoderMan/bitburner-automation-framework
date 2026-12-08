@@ -1,4 +1,5 @@
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
+import {replacementCapacity} from '../Resources/resources.js';
 import {fullSession,createOrphanRecovery} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
@@ -14,18 +15,22 @@ const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringif
  * manual jobs or booster workers. Do not interrupt it if the request cannot fit. */
 export function reclaimHomeShare(ns,required,reserve){
  const max=ns.getServerMaxRam('home'),used=ns.getServerUsedRam('home');
- if(![max,used,required,reserve].every(Number.isFinite)||required<=0||reserve<0)return false;
+ if(![max,used,required,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||required<=0||reserve<0)return false;
  if(max-used-reserve>=required)return true;
  const share='Worker/Share/share-ram.js';
  const workers=ns.ps('home').filter(p=>p.filename.replace(/^\//,'')===share&&p.args?.length===1&&p.args[0]==='baf-home-share');
  const ram=ns.getScriptRam(share,'home');
- if(!Number.isFinite(ram)||ram<=0||workers.some(p=>!Number.isSafeInteger(p.threads)||p.threads<1))return false;
- if(max-used-reserve+workers.reduce((sum,p)=>sum+p.threads*ram,0)<required)return false;
+ if(!Number.isFinite(ram)||ram<=0||workers.some(p=>!Number.isSafeInteger(p.threads)||p.threads<1||!Number.isSafeInteger(p.pid)||p.pid<1)||new Set(workers.map(p=>p.pid)).size!==workers.length)return false;
+ const capacity=replacementCapacity(max,used,workers.reduce((sum,p)=>sum+p.threads*ram,0),reserve);
+ if(capacity===null||capacity<required)return false;
+ const available=()=>replacementCapacity(max,ns.getServerUsedRam('home'),0,reserve);
  for(const p of workers){
-  if(max-ns.getServerUsedRam('home')-reserve>=required)return true;
+  const free=available();if(free===null)return false;if(free>=required)return true;
+  const current=ns.ps('home').find(x=>x.pid===p.pid);
+  if(!current||current.filename.replace(/^\//,'')!==share||current.threads!==p.threads||current.args?.length!==1||current.args[0]!=='baf-home-share')return false;
   if(!ns.kill(p.pid))return false;
  }
- return max-ns.getServerUsedRam('home')-reserve>=required;
+ const free=available();return free!==null&&free>=required;
 }
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));

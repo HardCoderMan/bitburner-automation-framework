@@ -60,3 +60,22 @@ export function hashRoiOptions(h,budget,maxNodes,rate,unit){
 export function applyHashUpgrade(h,a){
  return a.type==='buy'?h.purchaseNode()>=0:a.type==='level'?h.upgradeLevel(a.index,1):a.type==='ram'?h.upgradeRam(a.index,1):a.type==='core'?h.upgradeCore(a.index,1):a.type==='cache'?h.upgradeCache(a.index,1):false;
 }
+
+// Revalidate the selected operation immediately after any awaited offer
+// publication. A changed quote invalidates the old cost and ROI estimate.
+export function freshHacknetQuote(h,offer,maxNodes=Infinity){
+ if(!offer||!Number.isFinite(offer.cost)||offer.cost<=0||!['buy','level','ram','core','cache'].includes(offer.type))return null;
+ const n=offer.n??1;
+ if(!Number.isSafeInteger(n)||n<1)return null;
+ try{
+  let cost;
+  if(offer.type==='buy'){
+   if(n!==1||h.numNodes()>=Math.min(maxNodes,h.maxNumNodes()))return null;
+   cost=h.getPurchaseNodeCost();
+  }else{
+   if(!Number.isSafeInteger(offer.index)||offer.index<0||offer.index>=h.numNodes())return null;
+   cost=offer.type==='level'?h.getLevelUpgradeCost(offer.index,n):offer.type==='ram'?h.getRamUpgradeCost(offer.index,n):offer.type==='core'?h.getCoreUpgradeCost(offer.index,n):h.getCacheUpgradeCost(offer.index,n);
+  }
+  return Number.isFinite(cost)&&cost>0&&cost===offer.cost?cost:null;
+ }catch{return null;}
+}

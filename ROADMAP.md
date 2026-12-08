@@ -216,3 +216,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.19 live Booster operational acceptance CLOSED (item 5): four normal modes, observed XP/share reports, adaptive cutoff, graceful and full-mode interruption recovery verified in current managed BN1. Global comparative ROI and other recovery scope remain open under existing headings 2/4/18. Owner-facing status: 7 complete / 17 partial / 2 open, 26 unchanged. Next UI remaining acceptance and resource/economy work.
 
 - RC.20 UI candidate addresses observed cloud zero-failure false alarm and requested Help coloring/parameter details. Existing item 20 only; final live verification required. Booster operational acceptance remains closed.
+
+- RC.20 live zero-failure false-positive fix and colored Help accepted at displayed state. Owner refinement: command title only (e.g. rollback), parameter labels without decorative prefix (e.g. --list (default)). Included in next integration candidate; no separate immediate runtime release or new heading.
+
+- RC.21 candidate consolidates Help labels and resource admission fixes for existing items 1/2/3. Global resource allocation and comparative ROI remain partial. No new numbered scope.

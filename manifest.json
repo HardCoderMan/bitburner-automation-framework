@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.20",
+  "version": "1.0.0-rc.21",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "77d9bff7"
+      "checksum": "c0ed9ce5"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -188,7 +188,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "04b41f22"
+      "checksum": "4ae071e4"
     },
     {
       "path": "Core/UI/control.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "c8f42b3e"
+      "checksum": "94ed325e"
     },
     {
       "path": "Core/UI/theme.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "230a4d6f"
+      "checksum": "fa6cf37a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -260,7 +260,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "f204f67e"
+      "checksum": "ff190b89"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -296,11 +296,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "29adebe3"
+      "checksum": "9df68186"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
-      "checksum": "8cbe51da"
+      "checksum": "a99c4bcc"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
