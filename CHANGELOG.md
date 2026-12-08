@@ -135,3 +135,10 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - RC.14: shared synchronous spending admission preserves the best fresh productive offer for non-ROI purchases, revalidates productive bids against the final quote and current competing offers, and retains optional shared port budget. All callers of the shared helper benefit when coordinated ROI is enabled. This is not a transaction across unrelated scripts, corporate funds or global RAM; those remain outside this policy. Existing defaults unchanged.
 
 - RC.14: optional `resources.coordinatedRam` lets Supervisor reclaim only tagged opportunistic BAF home-share workers when an eligible manager can actually fit after reclamation; fresh RAM is checked before launch. Default off; no manual job, booster or HWGW interruption. Full network-wide RAM arbitration and live validation remain open.
+
+## 1.0.0-rc.15 — integrated acceptance candidate
+- Consolidates scheduler, cloud HWGW and booster admission/lifecycle; staged worker deployment, process protocol checks, verified booster recovery writes and guarded maintenance.
+- Adds bounded Darknet home-neighbor retry ledger, IPvGO capture-risk heuristic, Stock quote friction/risk checks and paper-state validation.
+- Strengthens faction/backdoor/reset safety, advanced manager spending/decision guards, Stanek charging checks, recovery PID tracking and acceptance metrics.
+- Preserves existing profiles and authorization defaults. No newly enabled automated destructive transitions, no new trading permission, no Stable certification.
+- Pre-packaging integrated CI: 433/433 tests passed. Final version packaging and security checks require separate verification. See Docs/FINAL-CLOSURE.md for remaining scope and live acceptance.

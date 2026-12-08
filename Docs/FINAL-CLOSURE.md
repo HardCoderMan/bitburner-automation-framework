@@ -47,3 +47,5 @@ All incomplete items remain open until implementation and corresponding test evi
 | Stable release | Not approved | Actual acceptance and owner decision on remaining scope |
 
 The owner should update only after the candidate PR is merged and CI/security checks are verified. Do not enable new optional policies or reset the current save for the initial smoke test. Use version, audit, health, status, acceptance, performance, and read-only rollback check; verify the actual game report and stop on failures. Test destructive flows only in disposable saves. The contract remains a reconstructed working draft, not an approved exact transcription. No stable publication is justified by passing Node tests alone.
+
+- Commit 10: package version 1.0.0-rc.15 consistently in runtime, package metadata and manifest. Pre-packaging CI on a162faaf525fbdfd9b73c91bf157b21c8b4dc767: 433/433 PASS. Verify the exact final head's CI/security and merge before game update. This concludes the planned ten-commit candidate cycle, not the full contract. Stable remains blocked on the above exit matrix and owner review.
