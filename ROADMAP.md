@@ -150,3 +150,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Implemented opt-in single-host modeled live target migration at observed idle wave boundaries. Measured feedback, preparation accuracy and cross-module ROI remain open.
 
 - Added opt-in Hacknet/Cloud comparable offer coordination and sampled cloud revenue. Stock risk-adjusted return, hash valuation, complete global arbitration and measured migration benefit remain open.
+
+- RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.

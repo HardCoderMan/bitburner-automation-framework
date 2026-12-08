@@ -63,3 +63,15 @@ export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now(
  }
  return planSpending(offers,{cash,reserve,budget,horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]?.module===module;
 }
+
+/** A stable assignment and a fresh, positive observed/model ratio are required
+ * before coordinated live migration. This is a confidence guard, not a gain proof. */
+export function migrationFeedbackReady(sample,signature,now,minRatio=0.5){
+ const ratio=measuredRatio(sample,now);
+ return typeof signature==='string'&&sample?.signature===signature&&ratio!==null&&ratio>=minRatio&&ratio>0;
+}
+/** Bootstrap a previously empty cloud fleet without inventing an income estimate. */
+export function cloudBootstrapOption(options,hostCount){
+ if(hostCount!==0)return null;
+ return options.filter(o=>o.kind==='buy'&&Number.isFinite(o.cost)&&o.cost>0).sort((a,b)=>a.cost-b.cost||a.ram-b.ram)[0]??null;
+}
