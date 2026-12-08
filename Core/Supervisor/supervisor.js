@@ -10,6 +10,23 @@ import { readState, writeState, isLocked } from '../State/state.js';
 export const SUPERVISOR_VERSION = '1.0.0';
 export const STATE_KEY = 'supervisor';
 const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
+/** Reclaim only the dedicated opportunistic BAF home share worker, never
+ * manual jobs or booster workers. Do not interrupt it if the request cannot fit. */
+export function reclaimHomeShare(ns,required,reserve){
+ const max=ns.getServerMaxRam('home'),used=ns.getServerUsedRam('home');
+ if(![max,used,required,reserve].every(Number.isFinite)||required<=0||reserve<0)return false;
+ if(max-used-reserve>=required)return true;
+ const share='Worker/Share/share-ram.js';
+ const workers=ns.ps('home').filter(p=>p.filename.replace(/^\//,'')===share&&p.args?.length===1&&p.args[0]==='baf-home-share');
+ const ram=ns.getScriptRam(share,'home');
+ if(!Number.isFinite(ram)||ram<=0||workers.some(p=>!Number.isSafeInteger(p.threads)||p.threads<1))return false;
+ if(max-used-reserve+workers.reduce((sum,p)=>sum+p.threads*ram,0)<required)return false;
+ for(const p of workers){
+  if(max-ns.getServerUsedRam('home')-reserve>=required)return true;
+  if(!ns.kill(p.pid))return false;
+ }
+ return max-ns.getServerUsedRam('home')-reserve>=required;
+}
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));
     const recovery=createRecoveryPolicy({clock,initial:retryInitial});
@@ -33,8 +50,13 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const max = ns.getServerMaxRam('home');
             const free = Math.max(0,max-ns.getServerUsedRam('home'));
             // Scale reserve on small machines; reserve no more than 10% of capacity.
-            const capacity = Math.max(0,free-Math.min(config.resources.homeReserveGb,max*0.1));
+            const reserve = Math.min(config.resources.homeReserveGb,max*0.1);
+            let capacity = Math.max(0,free-reserve);
             if (!(ram>0) || !Number.isFinite(ram)) {events.push({id:m.id,status:'invalid-ram'});continue;}
+            if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
+                reclaimHomeShare(ns,ram,reserve);
+                capacity=Math.max(0,max-ns.getServerUsedRam('home')-reserve);
+            }
             const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
             if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
             try {

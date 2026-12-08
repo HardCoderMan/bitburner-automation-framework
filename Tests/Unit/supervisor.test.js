@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSupervisor} from '../../Core/Supervisor/supervisor.js';
+import {createSupervisor,reclaimHomeShare} from '../../Core/Supervisor/supervisor.js';
 import {createRegistry} from '../../Core/Registry/registry.js';
 import {resolveConfig} from '../../Core/Config/config.js';
 const service={id:'root',script:'root.js',kind:'service',enabled:true};
@@ -33,3 +33,23 @@ test('capability unknown blocks launch',()=>{const f=fixture([{...service,requir
 test('different arguments do not duplicate service',()=>{const f=fixture();f.ps.push({filename:'/root.js',args:['other']});f.tick();assert.equal(f.calls.length,0);});
 test('dependency starts only after service active',()=>{const f=fixture([service,{...periodic,dependencies:['root']}]);f.tick();assert.deepEqual(f.calls,['root.js']);f.tick();assert.deepEqual(f.calls,['root.js','scan.js']);});
 test('failed exec does not consume interval',()=>{const f=fixture([periodic]);const exec=f.ns.exec;f.ns.exec=()=>0;assert.equal(f.tick()[0].status,'failed');f.ns.exec=exec;assert.deepEqual(f.tick(),[]);f.advance(15000);assert.equal(f.tick()[0].status,'started');});
+
+test('coordinated RAM reclaims only tagged opportunistic share when it can satisfy request',()=>{
+ const share='Worker/Share/share-ram.js';
+ let ps=[{filename:share,args:['baf-home-share'],threads:5,pid:1},{filename:share,args:['manual'],threads:2,pid:2}];
+ const killed=[];const ns={ps:()=>ps,getServerMaxRam:()=>16,getServerUsedRam:()=>2+ps.reduce((n,p)=>n+p.threads*2,0),getScriptRam:()=>2,kill:pid=>{killed.push(pid);ps=ps.filter(p=>p.pid!==pid);return true;}};
+ assert.equal(reclaimHomeShare(ns,12,2),false);
+ assert.deepEqual(killed,[]);
+ assert.equal(reclaimHomeShare(ns,8,2),true);
+ assert.deepEqual(killed,[1]);
+ assert.equal(ps[0].pid,2);
+});
+test('coordinated supervisor admits ready service after reclaiming idle share RAM',()=>{
+ const f=fixture([service],8);
+ f.ps.push({filename:'Worker/Share/share-ram.js',args:['baf-home-share'],threads:3,pid:99});
+ f.ns.getServerUsedRam=()=>f.ps.reduce((n,p)=>n+(p.threads??1)*2,0);
+ f.ns.kill=pid=>{const i=f.ps.findIndex(p=>p.pid===pid);if(i<0)return false;f.ps.splice(i,1);return true;};
+ assert.equal(f.s.tick(resolveConfig({resources:{coordinatedRam:true}}),{flags:{}})[0].status,'started');
+ assert.deepEqual(f.calls,['root.js']);
+ assert.equal(f.ps.some(p=>p.pid===99),false);
+});
