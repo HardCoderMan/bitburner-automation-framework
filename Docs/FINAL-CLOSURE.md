@@ -64,7 +64,7 @@ Do not use a count of commits or releases as a completion metric. Track independ
 
 | Gate | Required outcome | Current state |
 | --- | --- | --- |
-| Contract correctness | All 30 game-generated dummy types accepted | 29/30; RC.16 fix pending retest |
+| Contract correctness | All 30 game-generated dummy types accepted | **CLOSED — RC.16 30/30 accepted** |
 | Clean bootstrap | Actual 8 GB install and starter income without Formulas; managed transition when RAM permits | Pending live test |
 | Source recovery | Successful disposable-save stop, rollback, saved-profile restart and update | Preview passed, actual restore pending |
 | Legacy recovery | Reject corrupt or foreign records before stopping services; verify restore on disposable save | Snapshot preflight implemented in RC.16; tests pending |
@@ -75,3 +75,7 @@ Do not use a count of commits or releases as a completion metric. Track independ
 | Unsupported gameplay | Infiltration manual unless supported API verified; scope change requires owner approval | Unresolved scope |
 
 RC.16 also validates legacy takeover records before stopping BAF and stops batch parents before children; this closes the specific implementation defect, not all recovery requirements. Do not claim stable until remaining agreed gates pass or the owner expressly changes scope.
+
+### Closed gate: Contract Solver
+
+RC.16 passed all 30 game-generated dummy types on 2026-12-08T11:49:03.658Z. The catalog acceptance requirement is closed; one sampled instance per type is not exhaustive. Keep the initial failure and subsequent fix in the historical record. Other gates remain unchanged.
