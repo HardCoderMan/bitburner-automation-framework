@@ -12,3 +12,6 @@ Use one integrated candidate and one final acceptance pass rather than separatel
 - Infiltration: keep unsupported gameplay manual unless a supported API is verified.
 
 All incomplete items remain open until implementation and corresponding test evidence or explicit owner-approved scope adjustment. Node mocks are not game acceptance. Keep stable publication blocked until the documented gates are met. Preserve existing default profiles, branch rules and security checks. No paid AI API or autonomous merge is enabled. Version packaging follows integration; no version change in this commit.
+
+## Integrated work log
+- Commit 2: full booster takeover preflights existing process protocols across the rooted inventory; unknown invocations block before suspension, and recovery writes are verified. A protocol match is not authentication. Orphan batch processes require manual review. Actual reset and concurrent game behavior remain unverified.

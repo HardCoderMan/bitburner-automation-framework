@@ -16,11 +16,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "22d99d47"
+      "checksum": "93739c87"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "c7881222"
+      "checksum": "539250da"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "7e856adf"
+      "checksum": "dee54e81"
     },
     {
       "path": "Core/Resources/joint-roi.js",

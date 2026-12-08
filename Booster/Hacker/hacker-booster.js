@@ -1,7 +1,7 @@
 import {availableWorkerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,boosterHostEligible} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 
@@ -63,7 +63,7 @@ export async function main(ns) {
     let target=bestTarget();if(!target){moduleOutput(ns,'HACKER')('No eligible XP target.');return;}
     const processes=[];
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
-    ns.rm(STOP,'home');await ns.write(STATE,JSON.stringify({processes,mode,goal,started:Date.now()}),'w');
+    ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,started:Date.now()});
     try{
         if(ns.fileExists(STOP,'home')||isLocked(ns,'augmentation-lock'))return;
         if(mode==='full'){

@@ -1,7 +1,7 @@
 import {availableWorkerThreads,workerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,boosterHostEligible,incomeWorkerPresent} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,incomeWorkerPresent} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -108,7 +108,7 @@ export async function main(ns) {
     // Persist before stopping anything. Stock, Hacknet, contracts and home-share stay active.
     saved = {mode, managers: mode === 'full' ? ns.ps('home').filter(p => MANAGERS.includes(p.filename)).map(p => ({filename:p.filename,args:p.args,threads:p.threads})) : []};
     ns.rm(STOP,'home');
-    await ns.write(STATE,JSON.stringify(saved),'w');
+    await persistBoosterSession(ns,STATE,saved);
     try {
         // Measure existing share (including home-share) before changing resources.
         const baseline = await samplePower(20);

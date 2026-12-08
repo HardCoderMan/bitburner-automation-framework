@@ -10,11 +10,45 @@ export function fullSession(ns){
  return false;
 }
 export function managedFullReady(ns){return ns.ps('home').some(p=>norm(p.filename)==='Core/Supervisor/supervisor.js'&&p.args.includes('--managed'))&&!ns.ps('home').some(p=>norm(p.filename)==='startup.js');}
+// Recognize the existing BAF process protocols, not just filenames.
+// Unknown invocations of these paths block full takeover before any kill.
+const validPid=p=>Number.isSafeInteger(p.pid)&&p.pid>0;
+const target=x=>typeof x==='string'&&x.length>0;
+export function incomeStopPlan(ns,hosts){
+ const unique=[...new Set(['home',...hosts])],services=[],parents=[],workers=[];
+ for(const host of unique){
+  const ps=ns.ps(host);
+  const loops=ps.filter(p=>norm(p.filename)==='Worker/Batch/batch-loop.js');
+  const ownedLoops=loops.filter(p=>validPid(p)&&p.args?.length===3&&target(p.args[0])&&
+    p.args[1]===14&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128);
+  for(const p of ps){
+   const name=norm(p.filename),args=p.args;
+   if(!FULL_SERVICES.includes(name)&&!FULL_WORKERS.includes(name))continue;
+   let owned=false;
+   if(FULL_SERVICES.includes(name))owned=host==='home'&&Array.isArray(args)&&args.length===0;
+   else if(name==='Worker/Hacking/worker.js')owned=args?.length===2&&target(args[0])&&[7,14].includes(args[1]);
+   else if(name==='Worker/Share/share-ram.js')owned=host==='home'&&args?.length===1&&args[0]==='baf-home-share';
+   else if(name==='Worker/Batch/batch-loop.js')owned=ownedLoops.includes(p);
+   else if(name==='Worker/Batch/batch-worker.js')owned=args?.length===5&&target(args[0])&&
+    ['hack','grow','weaken'].includes(args[1])&&typeof args[3]==='string'&&
+    ownedLoops.some(loop=>args[0]===loop.args[0]&&args[3].startsWith(loop.pid+':'));
+   // REP share, manual share and unrelated worker invocations are not reclaimed.
+   if(!owned||!validPid(p))return {ok:false,host,script:name};
+   (FULL_SERVICES.includes(name)?services:name==='Worker/Batch/batch-loop.js'?parents:workers).push(p.pid);
+  }
+ }
+ return {ok:true,pids:[...new Set([...services,...parents,...workers])]};
+}
 export function suspendIncome(ns,hosts){
- const stop=(host,names)=>{for(const p of ns.ps(host))if(names.includes(norm(p.filename))&&ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error('Cannot suspend '+p.filename);};
- stop('home',FULL_SERVICES);
- for(const h of hosts)stop(h,['Worker/Batch/batch-loop.js']);
- for(const h of hosts)stop(h,FULL_WORKERS);
+ const plan=incomeStopPlan(ns,hosts);
+ if(!plan.ok)throw Error('Unverified income process: '+plan.host+' '+plan.script);
+ for(const pid of plan.pids)if(ns.isRunning(pid)&&!ns.kill(pid))throw Error('Cannot suspend PID '+pid);
+}
+// A failed or unverifiable write must never authorize takeover.
+export async function persistBoosterSession(ns,path,session){
+ const raw=JSON.stringify(session);
+ await ns.write(path,raw,'w');
+ if(ns.read(path)!==raw)throw Error('Booster recovery write verification failed');
 }
 export function availableBudget(cash,reserve,fraction){return Math.max(0,cash-reserve)*Math.max(0,Math.min(1,fraction));}
 
