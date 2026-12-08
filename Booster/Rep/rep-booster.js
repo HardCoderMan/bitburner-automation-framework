@@ -1,7 +1,7 @@
 import {availableWorkerThreads,replacementCapacity} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,incomeWorkerPresent,preflightBoosterRecovery} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,incomeWorkerPresent,preflightBoosterRecovery,boosterReport,writeBoosterReport,repBenefit} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -68,10 +68,10 @@ export async function main(ns) {
         let plan=[];
         if(ns.fileExists(STATE,'home')){
             try{plan=preflightBoosterRecovery(ns,JSON.parse(ns.read(STATE)),'rep');}
-            catch(e){moduleOutput(ns,'REP')('ERROR: Recovery retained: '+String(e));return;}
+            catch(e){moduleOutput(ns,'REP')('ERROR: Recovery retained: '+String(e));return false;}
         }
         for (const host of discover()) for (const p of ownShares(host)) if(ns.isRunning(p.pid)&&!ns.kill(p.pid)){
-            moduleOutput(ns,'REP')('Recovery retained: worker stop failed');return;
+            moduleOutput(ns,'REP')('Recovery retained: worker stop failed');return false;
         }
         let failed=false;
         for (const p of plan) {
@@ -80,8 +80,9 @@ export async function main(ns) {
             if (!pid) { failed = true; moduleOutput(ns,'REP')('RESTORE FAILED: '+p.filename); }
             else moduleOutput(ns,'REP')('RESTORED: '+p.filename);
         }
-        if (!failed) { ns.rm(STATE,'home'); ns.rm(STOP,'home'); }
-        else moduleOutput(ns,'REP')('Recovery file retained. Retry --restore.');
+        if (!failed) { ns.rm(STATE,'home'); ns.rm(STOP,'home'); failed=ns.fileExists(STATE,'home')||ns.fileExists(STOP,'home'); }
+        if(failed)moduleOutput(ns,'REP')('ERROR: Recovery file retained. Retry --restore.');
+        return !failed;
     }
     if (flags.restore) { await restore(); return; }
     if (saved) { moduleOutput(ns,'REP')('Previous session needs recovery: run '+SELF+' --restore'); return; }
@@ -116,6 +117,7 @@ export async function main(ns) {
     saved = {mode, managers: mode === 'full' ? ns.ps('home').filter(p => MANAGERS.includes(p.filename)).map(p => ({filename:p.filename,args:p.args,threads:p.threads})) : []};
     ns.rm(STOP,'home');
     await persistBoosterSession(ns,STATE,saved);
+    let measurement=null, restored=false;
     try {
         // Measure existing share (including home-share) before changing resources.
         const baseline = await samplePower(20);
@@ -123,6 +125,7 @@ export async function main(ns) {
         const started = Date.now();
         const deadline = started+minutes*60000;
         let samples = [], nextReview = started + trialSeconds*1000;
+        measurement={started,baseline,samples};
         moduleOutput(ns,'REP')(`BASELINE | Share x${baseline.toFixed(5)} | Minimum gain ${minGain}%`);
         if (mode === 'full') {
             suspendIncome(ns,discover());
@@ -142,7 +145,7 @@ export async function main(ns) {
             const gain = 100*(power/baseline-1);
             // Ignore startup transients; average the most recent 60 seconds.
             if (Date.now()-started >= 30_000) samples.push({time:Date.now(),gain});
-            samples = samples.filter(x=>Date.now()-x.time<=60_000);
+            samples = samples.filter(x=>Date.now()-x.time<=60_000);measurement.samples=samples;
             const mean = samples.length ? samples.reduce((a,x)=>a+x.gain,0)/samples.length : gain;
             moduleOutput(ns,'REP','log')(`SHARE x${power.toFixed(5)} | Gain ${gain.toFixed(2)}% | Mean ${mean.toFixed(2)}%`);
             if (Date.now() >= nextReview && samples.length >= 3) {
@@ -155,6 +158,10 @@ export async function main(ns) {
             moduleOutput(ns,'REP','log')(`BOOST | ${mode} | Hosts ${usedHosts} | Extra threads ${total} | Remaining ${Math.max(0,Math.ceil((deadline-Date.now())/60000))}m`);
             await ns.sleep(Math.min(10000,Math.max(1,deadline-Date.now())));
         }
-    } finally { await restore(); }
-    moduleOutput(ns,'REP')('REP BOOSTER v2.1 COMPLETE');
+    } finally {
+        const ended=Date.now();
+        restored=await restore();
+        if(measurement)try{await writeBoosterReport(ns,boosterReport('rep',mode,measurement.started,ended,restored,repBenefit(measurement.baseline,measurement.samples)));moduleOutput(ns,'REP')('Report: /BAF/rep-booster-report.txt');}catch(e){moduleOutput(ns,'REP')('ERROR: Report unavailable: '+String(e));}
+    }
+    moduleOutput(ns,'REP')(restored?'REP BOOSTER v2.1 COMPLETE':'ERROR: REP recovery incomplete; use --restore');
 }
