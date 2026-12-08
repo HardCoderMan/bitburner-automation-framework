@@ -1,7 +1,7 @@
 import {availableWorkerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,adaptiveXpTargets,incomeTargets,xpTargetReservation,preflightBoosterRecovery,boosterReport,writeBoosterReport,xpBenefit} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,adaptiveXpTargets,incomeTargets,xpTargetReservation,preflightBoosterRecovery,boosterReport,writeBoosterReport,xpBenefit,boosterRecoveryIdentity} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 
@@ -67,7 +67,7 @@ export async function main(ns) {
     let target=bestTarget();if(!target){moduleOutput(ns,'HACKER')('No eligible XP target.');return;}
     const processes=[];
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
-    ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,target,started:Date.now()});
+    ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,target,started:Date.now(),automaticRecovery:boosterRecoveryIdentity(ns)});
     let measurement=null;
     try{
         if(ns.fileExists(STOP,'home')||isLocked(ns,'augmentation-lock'))return;

@@ -1,5 +1,5 @@
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
-import {fullSession} from '../Resources/engine.js';
+import {fullSession,createOrphanRecovery} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
 import { collectCapabilities } from '../Capabilities/capabilities.js';
@@ -99,7 +99,7 @@ export async function main(ns) {
     const savedRetries=readState(ns,'supervisor-retries');
     if(!['missing','stale','active'].includes(savedRetries.status)){ns.tprint('BAF Supervisor: unsafe retry state; recovery required');return;}
     let supervisor;try{supervisor=createSupervisor(ns,registry,{initial,retryInitial:savedRetries.status==='active'?savedRetries.data:{}});}catch(e){ns.tprint('BAF Supervisor: invalid retry history: '+String(e));return;}
-    const monitor=createRecoveryPolicy();
+    const monitor=createRecoveryPolicy(), recoverOrphan=createOrphanRecovery();
     let lastConflict=false;
     const previousErrors=readState(ns,'supervisor-errors');
     const errors=previousErrors.status==='active'?{...previousErrors.data}:{};
@@ -109,6 +109,8 @@ export async function main(ns) {
         if(conflict&&!lastConflict) log.error("Legacy conflict: automatic launches paused; stop legacy scripts, then inspect baf health");
         if(!conflict&&lastConflict) log.success("Legacy conflict cleared; supervision resumed");
         lastConflict=conflict;
+        const orphan=recoverOrphan(ns,managed&&!conflict&&!maintenanceActive(ns.ps('home'))&&!isLocked(ns,'augmentation-lock')&&!isLocked(ns,'rep-booster-lock')&&!isLocked(ns,'xp-booster-lock'));
+        if(orphan)(orphan.pid?log.info:log.warn)(`Booster orphan recovery | ${orphan.kind} | attempt ${orphan.attempts}/3 | ${orphan.pid?'restore launched':'restore launch failed'}`);
         const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());

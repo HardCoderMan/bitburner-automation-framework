@@ -128,3 +128,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - RC.18: verify Modules has separate launch and observed runtime error columns; use an isolated test save and a harmless registered module error if available, never induce real losses or modify the only save. Verify negative finance values red when naturally observed; keyboard focus, help, About/ASCII and navigation in one UI pass. Record limitations of bounded runtime log visibility rather than asserting full crash capture.
 
 - RC.18 revision: artwork-specific visual check deferred because both previews were rejected. Test functional About, links, help, layout and focus independently. Do not record portrait acceptance.
+
+- RC.19: follow Docs/BOOSTER-ACCEPTANCE.md for graceful reports and backed-up disposable-save interruption tests. Do not repeat prior normal-mode snapshots without need. UI pending refinements and evidence remain tracked under item 20.
