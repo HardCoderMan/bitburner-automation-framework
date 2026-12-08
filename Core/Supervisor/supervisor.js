@@ -85,6 +85,23 @@ export function moduleArguments(m,profile,advanced=false){
  const modes={gang:'--develop',corporation:'--manage',bladeburner:'--manage',sleeve:'--manage',stanek:'--manage'};
  return advanced&&Object.hasOwn(modes,m.id)?[modes[m.id]]:m.args;
 }
+// Keep strict config validation; an invalid edit must not terminate supervision
+// or activate defaults that the player did not authorize.
+export function createConfigGate(ns) {
+    let blocked=false;
+    return () => {
+        let config;
+        try {config=loadConfig(ns);}
+        catch(error) {
+            if(!blocked) ns.tprint('BAF Supervisor: invalid config; automatic launches paused until corrected. '+String(error));
+            blocked=true;
+            return null;
+        }
+        if(blocked) ns.tprint('BAF Supervisor: configuration valid; supervision resumed.');
+        blocked=false;
+        return config;
+    };
+}
 export async function main(ns) {
     if (ns.getHostname()!=='home') {ns.tprint('BAF Supervisor requires home');return;}
     if (ns.ps('home').some(p=>p.pid!==ns.pid && p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))) {ns.tprint('BAF Supervisor already running');return;}
@@ -93,7 +110,14 @@ export async function main(ns) {
     const profile=managed?readState(ns,'system-profile'):null;
     if(managed && (profile.status!=='active'||!profile.data?.enabled)) {ns.tprint('BAF: no active system profile');return;}
     if(managed && ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='startup.js')) {ns.tprint('BAF: legacy startup active');return;}
-    const advanced=managed&&loadConfig(ns).automation.advancedManagement;
+    const readConfig=createConfigGate(ns);
+    let initialConfig=readConfig();
+    while(!initialConfig){
+        if(ns.args.includes('--once'))return;
+        await ns.sleep(5000);
+        initialConfig=readConfig();
+    }
+    const advanced=managed&&initialConfig.automation.advancedManagement;
     const registry=createRegistry(MODULES.map(m=>({...m,args:moduleArguments(m,managed?profile.data:null,advanced)})));
     const pilot=ns.args.includes('--pilot');
     if(pilot && ns.ps('home').some(p=>['startup.js','root-manager.js','note-scanner.js'].includes(p.filename.replace(/^\//,'')))) {ns.tprint('BAF pilot blocked: legacy supervisors or modules still active');return;}
@@ -109,7 +133,13 @@ export async function main(ns) {
     const previousErrors=readState(ns,'supervisor-errors');
     const errors=previousErrors.status==='active'?{...previousErrors.data}:{};
     while(true) {
-        const config=loadConfig(ns), log=createLogger(ns,'SUPERVISOR',config.logger);
+        const config=readConfig();
+        if(!config){
+            if(ns.args.includes('--once'))return;
+            await ns.sleep(5000);
+            continue;
+        }
+        const log=createLogger(ns,'SUPERVISOR',config.logger);
         const conflict=managed&&legacyConflict(ns);
         if(conflict&&!lastConflict) log.error("Legacy conflict: automatic launches paused; stop legacy scripts, then inspect baf health");
         if(!conflict&&lastConflict) log.success("Legacy conflict cleared; supervision resumed");
