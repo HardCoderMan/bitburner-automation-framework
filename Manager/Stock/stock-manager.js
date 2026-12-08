@@ -1,3 +1,4 @@
+import {pendingProductiveOffers,productiveCashReserve} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
@@ -70,10 +71,14 @@ export async function main(ns) {
         return;
     }
     function exposure() { return symbols.reduce((sum,s) => sum+position(s)[0]*ns.stock.getBidPrice(s),0); }
+    function investmentReserve(){
+        const current=cash(), base=Math.max(reserve,cashCapacity(current,config).reserve);
+        return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
+    }
     function buy(p,shares,cost,budget) {
         const [old,entry] = position(p.s);
         const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):cost;
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
+        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:investmentReserve()}):null;
         const price = live ? (attempt.ok?attempt.result:0) : p.ask;
         if (!(price > 0)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
@@ -88,7 +93,7 @@ export async function main(ns) {
         const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && p.ask>0).sort((a,b)=>b.score-a.score);
         if (live || paper) {
             for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
-            const keep = live ? Math.max(reserve,cashCapacity(cash(),config).reserve) : 0;
+            const keep = live ? investmentReserve() : 0;
             const equity = cash()+exposure();
             const limit = Math.max(0,equity-keep)*Math.min(fraction,live?config.stock.capitalFraction:1);
             for (const p of picks) {

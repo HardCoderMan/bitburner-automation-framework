@@ -21,3 +21,42 @@ export function hashCycle(h,budget,maxNodes=Infinity,authorize=(_cost,action)=>a
  if(a){const ok=authorize(a.cost,()=>a.type==='buy'?h.purchaseNode()>=0:a.type==='level'?h.upgradeLevel(a.index,1):a.type==='ram'?h.upgradeRam(a.index,1):a.type==='core'?h.upgradeCore(a.index,1):h.upgradeCache(a.index,1));if(ok)spent=a.cost;}
  return {sold,spent};
 }
+
+/** Observe actual cash received for hash sales; avoid a fixed payout assumption. */
+export function sellHashes(h,money){
+ const cost=h.hashCost('Sell for Money');
+ if(!Number.isFinite(cost)||cost<=0)return {sold:0,unit:null};
+ const lots=Math.min(100000,Math.floor(h.numHashes()/cost));
+ if(lots<1)return {sold:0,unit:null};
+ const before=money();
+ if(!h.spendHashes('Sell for Money',undefined,lots))return {sold:0,unit:null};
+ const gain=money()-before;
+ return {sold:lots,unit:Number.isFinite(gain)&&gain>0?gain/(lots*cost):null};
+}
+/** Compare marginal hash production using the observed cash conversion and
+ * current measured node production to calibrate the formula. No model, no bid. */
+export function hashRoiOptions(h,budget,maxNodes,rate,unit){
+ if(typeof rate!=='function'||!Number.isFinite(unit)||unit<=0)return [];
+ const stats=Array.from({length:h.numNodes()},(_,i)=>h.getNodeStats(i));
+ const calibrated=s=>{
+  if(![s.level,s.ramUsed,s.ram,s.cores,s.production].every(Number.isFinite)||s.production<=0)return null;
+  const model=rate(s.level,s.ramUsed,s.ram,s.cores);
+  return Number.isFinite(model)&&model>0?s.production/model:null;
+ };
+ const scales=stats.map(calibrated).filter(x=>x!==null);
+ if(!scales.length)return [];
+ const offers=[];
+ for(const o of hashOptions(h,budget,maxNodes)){
+  if(o.type==='cache')continue;
+  const s=stats[o.index],scale=o.type==='buy'?Math.min(...scales):calibrated(s);
+  if(scale===null)continue;
+  const gain=o.type==='buy'?rate(1,0,1,1)*scale:
+   (rate(s.level+(o.type==='level'?1:0),s.ramUsed,s.ram*(o.type==='ram'?2:1),s.cores+(o.type==='core'?1:0))*scale-s.production);
+  const gainPerSecond=gain*unit;
+  if(Number.isFinite(gainPerSecond)&&gainPerSecond>0)offers.push({...o,gainPerSecond});
+ }
+ return offers.sort((a,b)=>a.cost/a.gainPerSecond-b.cost/b.gainPerSecond);
+}
+export function applyHashUpgrade(h,a){
+ return a.type==='buy'?h.purchaseNode()>=0:a.type==='level'?h.upgradeLevel(a.index,1):a.type==='ram'?h.upgradeRam(a.index,1):a.type==='core'?h.upgradeCore(a.index,1):a.type==='cache'?h.upgradeCache(a.index,1):false;
+}
