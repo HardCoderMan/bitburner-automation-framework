@@ -17,3 +17,13 @@ export function suspendIncome(ns,hosts){
  for(const h of hosts)stop(h,FULL_WORKERS);
 }
 export function availableBudget(cash,reserve,fraction){return Math.max(0,cash-reserve)*Math.max(0,Math.min(1,fraction));}
+
+// Shared admission for cooperating boosters. Recheck after every awaited copy.
+export function boosterHostEligible(ns,host,mode){
+ if(!['adaptive','full'].includes(mode)||!ns.serverExists(host)||!ns.hasRootAccess(host))return false;
+ return mode==='full'||!ns.cloud.getServerNames().includes(host);
+}
+export function incomeWorkerPresent(processes){
+ const names=new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js']);
+ return processes.some(p=>names.has(norm(p.filename)));
+}
