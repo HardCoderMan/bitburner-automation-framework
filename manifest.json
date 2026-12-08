@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.30",
+  "version": "1.0.0-rc.31",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -28,7 +28,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "e5ff79d9"
+      "checksum": "2727c4b8"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -100,7 +100,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "c01c366c"
+      "checksum": "a2165113"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -133,6 +133,10 @@
     {
       "path": "Core/Resources/engine.js",
       "checksum": "356909d3"
+    },
+    {
+      "path": "Core/Resources/growth-policy.js",
+      "checksum": "38c6c922"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -192,7 +196,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "61f6c3c7"
+      "checksum": "082a3a55"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -244,7 +248,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "bbbd5c64"
+      "checksum": "42ae0961"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -280,7 +284,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "ff190b89"
+      "checksum": "d5421281"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -316,15 +320,27 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "9df68186"
+      "checksum": "2a8aa133"
+    },
+    {
+      "path": "Manager/Hacknet/hacknet-seed.js",
+      "checksum": "989edd0d"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
       "checksum": "a99c4bcc"
     },
     {
+      "path": "Manager/Home/auto-ram-upgrade.js",
+      "checksum": "14c3020c"
+    },
+    {
       "path": "Manager/Home/core-upgrade.js",
       "checksum": "55a2dee3"
+    },
+    {
+      "path": "Manager/Home/home-growth.js",
+      "checksum": "0504e30f"
     },
     {
       "path": "Manager/Home/home-manager.js",
@@ -356,7 +372,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "71b60ef1"
+      "checksum": "82c78e0f"
     },
     {
       "path": "Manager/Progression/progression.js",

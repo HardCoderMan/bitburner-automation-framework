@@ -1,3 +1,4 @@
+import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -8,13 +9,13 @@ import {pilotAllowed} from '../pilot-guard.js';
 import {loadConfig} from '../../Core/Config/config.js';
 /** Bitburner Hacknet Manager v2.1 - money nodes, ROI + adaptive full upgrade. @param {NS} ns */
 export async function main(ns) {
-    const f = ns.flags([["check", false],["roi-hours", 24], ["full-at", 1e12], ["budget-fraction", 0.001], ["max-nodes", 0]]);
+    const f = ns.flags([["check", false],["once", false],["roi-hours", 24], ["full-at", 1e12], ["budget-fraction", 0.001], ["max-nodes", 0]]);
     const config = loadConfig(ns);
     const reserveCap = config.resources.cashReserveCap;
     const reserveFraction = config.resources.cashReserveFraction;
     const roi = Math.max(0, Number(f["roi-hours"])) * 3600;
     const fullAt = Math.max(0, Number(f["full-at"]));
-    const fraction = Math.min(1, Math.max(0, Number(f["budget-fraction"])));
+    const fraction = Math.min(1, Math.max(0, (f.once?growthFraction(ns.getServerMaxRam("home"),"hacknet"):Number(f["budget-fraction"]))));
     const userMax = Math.max(0, Math.floor(Number(f["max-nodes"])));
     if (![reserveCap, reserveFraction, roi, fullAt, fraction, userMax].every(Number.isFinite)) return;
     ns.disableLog("ALL");
@@ -26,7 +27,7 @@ export async function main(ns) {
         if(f.check){moduleOutput(ns,'HACKNET')(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
         if(!pilotAllowed(ns,["hacknet-manager.js"])) {moduleOutput(ns,'HACKNET')("BAF HACKNET: legacy or duplicate process active");return;} 
         const count = h.numNodes();
-        if(fullSession(ns)){await ns.sleep(10000);continue;}
+        if(fullSession(ns)){if(f.once)return;await ns.sleep(10000);continue;}
         if (hashMode(ns)) {
             const cash=money(), reserve=cashCapacity(cash,config).reserve;
             let budget=availableBudget(cash,reserve,fraction);
@@ -62,7 +63,7 @@ export async function main(ns) {
             }
             if(now>=nextHashInvestment)nextHashInvestment=now+30000;
             moduleOutput(ns,'HACKNET','log')(`HASH | sold ${result.sold} lots | spent $${fmt(result.spent)} | balance ${fmt(h.numHashes())}`);
-            await ns.sleep(1000);continue;
+            if(f.once)return;await ns.sleep(1000);continue;
         }
         const cash = money();
         const full = cash >= fullAt;
@@ -152,6 +153,7 @@ export async function main(ns) {
             if (![h.getLevelUpgradeCost(i,1),h.getRamUpgradeCost(i,1),h.getCoreUpgradeCost(i,1)].some(x=>Number.isFinite(x)&&x>0)) finished++;
         }
         moduleOutput(ns,'HACKNET','log')(`HACKNET v2.1 | ${full?"FULL":"ROI"} | Nodes ${h.numNodes()} | Maxed ${finished}/${h.numNodes()} | $${fmt(production)}/s | Spent $${fmt(spent)} | Actions ${actions} | Reserve $${fmt(reserve)} | Budget left $${fmt(budget)} | ${reason}`);
+        if(f.once)return;
         await ns.sleep(30000);
     }
 }

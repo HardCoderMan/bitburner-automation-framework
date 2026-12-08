@@ -1,6 +1,6 @@
-# Current roadmap — RC.30 candidate
+# Current roadmap — RC.31 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc30-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc31-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -269,3 +269,9 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 - RC.29 live income test passed: seven starter workers produced $379,741.84 global hacking delta in 120s; cash $8,665.06 -> $388,406.89 (one-cent displayed rounding discrepancy); all seven worker lifetime counters positive and sum to $379,741.83. This closes the observed zero-income incident for this sample, not sustained throughput or clean 8 GB acceptance.
 - RC.28 measured batch manager 40.05 GB including 25 GB window (DOM). Rename local timing variable and waveLimit parameter to waveSlots; no changes to formulas, quotas, ownership, capabilities or spending. Expected removal of false-positive DOM accounting is a hypothesis until in-game mem confirms it.
 - Contract Solver 24.25 GB remains blocked at 32 GB. Remote manager placement, safe split contract execution with authoritative home ledger, actual clean-save acceptance and sustained income remain open.
+
+## RC.31 — early economic growth
+
+- Explicit `--invest` enables Hacknet, seed, cloud and automatic home growth; `--advanced` enables Singularity-gated programs/backdoors. Saved profiles keep their permissions unless explicitly amended. No stock/reset opt-in added.
+- Home early target 128 GB. Estimate from official game build 5b36fe2 (PlayerObjectServerMethods.ts, Server/data/Constants.ts, BitNode.tsx); unknown BN12 returns no estimate, actual automatic purchase uses fresh API quote, protected reserve and shared spending guard. One popup per current RAM if auto launch unavailable. Bootstrap can notify without buying. Actual price and challenge restrictions must be verified in UI.
+- Bounded managed Hacknet/cloud passes preserve manual continuous behavior; early budgets 10%/25% of surplus, then taper. First node seed is independent of heavy manager; cloud purchase requires active Batch Manager and enough RAM for a worker. Program budget raised to 25% with existing $1m reserve. RAM admission, live spending and popup tests pending; general remote Manager placement not implemented.

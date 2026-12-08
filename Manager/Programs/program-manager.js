@@ -2,7 +2,7 @@ import {loadConfig} from '../../Core/Config/config.js';
 import {purchaseWithinPolicy,spendingLimit} from '../../Core/Resources/spending.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {isLocked} from '../../Core/State/state.js';
-export function budget(cash){return Math.max(0,Math.min(cash*.1,cash-1e6));}
+export function budget(cash){return Math.max(0,Math.min(cash*.25,cash-1e6));}
 export async function main(ns){
  const log=createLogger(ns,'PROGRAMS',{output:'terminal'}); const apply=ns.args.includes('--apply');
  if(ns.getHostname()!=='home'||ns.args.some(a=>!['--check','--apply','--scheduled'].includes(a))||ns.args.length>2||(apply&&ns.args.includes('--check')))return log.warn('Usage: baf programs [--check|--apply]');

@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.30 candidate
+## Current owner-facing status — RC.31 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -198,3 +198,5 @@ RC.27 live CLI memory measurement: 5.25 GB vs 10.45 GB; system 7 GB, health 5 GB
 RC.28 live idle RAM and periodic notes launches verified; contracts 24.25 GB, batch manager 40.05 GB (including 25 GB window), income analyzer 10.85 GB measured. Ten-minute hacking income stall is an open critical blocker. RC.29 candidate changes starter action policy and adds diagnostics; live income recovery not yet established.
 
 RC.29 live 120s income acceptance: global hacking delta $379,741.84; seven positive worker counters total $379,741.83; cash delta $379,741.84. Observed income stall resolved in this sample. RC.30 candidate removes misleading local window identifiers from batch score and wave budget; live RAM measurement pending. No aggregate gate changes without remaining evidence.
+
+RC.31 adds opt-in scheduled economic growth and early Home RAM advisory/automatic purchase path. Real popup, purchase, budget, low-RAM bootstrap cost and module behavior remain unverified in game. No gate count change.

@@ -1,0 +1,29 @@
+import {estimateHomeUpgrade,homeUpgradeOpportunity} from '../../Core/Resources/growth-policy.js';
+import {singularityAccess} from '../../Core/Capabilities/access.js';
+import {loadConfig} from '../../Core/Config/config.js';
+import {cashCapacity} from '../../Core/Resources/resources.js';
+import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
+import {readState,writeState,isLocked} from '../../Core/State/state.js';
+import {fullSession} from '../../Core/Resources/engine.js';
+import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
+const BUY='Manager/Home/auto-ram-upgrade.js';
+export const KEY='home-growth-notice';
+export function noticeDue(record,ram){return ['missing','stale'].includes(record.status)||(record.status==='active'&&record.data?.ram!==ram);}
+export async function main(ns){
+ if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--once')return;
+ if(fullSession(ns)||maintenanceActive(ns.ps('home'))||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return;
+ const cfg=loadConfig(ns),ram=ns.getServerMaxRam('home'),cash=ns.getServerMoneyAvailable('home'),reserve=cashCapacity(cash,cfg).reserve;
+ const r=homeUpgradeOpportunity(ram,cash,reserve,ns.getResetInfo().currentNode);
+ if(!r||!r.affordable)return;
+ const profile=readState(ns,'system-profile');
+ const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true;
+ const cost=ns.getScriptRam(BUY,'home'),free=ram-ns.getServerUsedRam('home');
+ if(auto&&singularityAccess(ns)===true&&cost>0&&free-controlPlaneReserve(ns,cfg.resources.homeReserveGb)>=cost&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY)){
+  if(ns.exec(BUY,'home',1,'--once'))return;
+ }
+ const notice=readState(ns,KEY);
+ if(!noticeDue(notice,ram))return;
+ await writeState(ns,KEY,{ram,estimatedCost:r.cost});
+ ns.alert(`BAF: Home RAM ${ram} -> ${r.next} GB. Estimated price $${Math.ceil(r.cost).toLocaleString('en-US')}; enough cash after reserve. Automatic purchase unavailable (API access, RAM or profile). Open City > technology vendor > Upgrade 'home' RAM; verify actual price and restrictions. BAF detects the upgrade automatically.`);
+ ns.tprint(`BAF HOME | Manual RAM upgrade recommended: ${ram} -> ${r.next} GB (estimated $${Math.ceil(r.cost)})`);
+}
