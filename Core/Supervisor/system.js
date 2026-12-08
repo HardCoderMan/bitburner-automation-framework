@@ -72,7 +72,10 @@ export async function main(ns){
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');
  if(old.length){await writeState(ns,'takeover',{processes:old.filter(p=>p.host==='home'&&LEGACY.includes(p.filename)).map(({host,filename,threads,args})=>({host,filename,threads,args})),restored:false});takeoverStarted=true;stop(old.filter(p=>p.filename==='startup.js'));stop(inventory(ns).filter(p=>legacy(p)&&LEGACY.includes(p.filename)));stop(inventory(ns).filter(p=>OLD_WORK.includes(p.filename)));}
+ if(handoff&&next.enabled.hacking!==true)throw Error('Saved profile disables hacking; bootstrap handoff refused');
  await launch(next);
- if(handoff)stop(inventory(ns).filter(bootstrapWorker));
+ // Keep ordinary remote bootstrap income alive until Scheduler replaces it.
+ // Home and purchased-host bootstrap workers cannot be adopted by Scheduler.
+ if(handoff){const cloud=new Set(ns.cloud.getServerNames());stop(inventory(ns).filter(p=>bootstrapWorker(p)&&(p.host==='home'||cloud.has(p.host))));}
  }catch(e){log.error(String(e));if(takeoverStarted&&readState(ns,'takeover').status==='active'&&!readState(ns,'takeover').data?.restored){try{await restore();}catch(err){log.error(`Recovery incomplete: ${String(err)}; retry baf restore --apply`);}}}
 }

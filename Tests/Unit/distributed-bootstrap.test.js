@@ -8,11 +8,13 @@ test('placement uses per-host free RAM, prioritizes remote, excludes invalid and
  assert.deepEqual(planWorkerPlacement([row('a',1),row('b',1)],2),[]);
 });
 test('handoff waits for both launch overlap and steady-state control capacity',()=>{
- const base={system:7,supervisor:8,scheduler:7.2,root:2.6,commands:10.45};
+ const base={bootstrap:7,system:7,supervisor:8,scheduler:7.2,root:2.6,commands:10.45};
  assert.equal(canHandoff({...base,max:8,free:3}),false);
  assert.equal(canHandoff({...base,max:16,free:15}),false);
  assert.equal(canHandoff({...base,max:32,free:14}),false);
  assert.equal(canHandoff({...base,max:32,free:25}),true);
+ assert.equal(canHandoff({...base,max:32,free:20}),false); // 5 GB unrelated RAM remains
+ assert.equal(canHandoff({...base,max:32,free:26}),false); // impossible self accounting
 });
 test('bootstrap recognizes its exact worker protocol and blocks foreign automation',()=>{
  const p={pid:2,filename:WORKER,args:['n00dles','bootstrap']};
@@ -27,4 +29,20 @@ test('deployment rechecks capacity and ownership after copy',async()=>{
  ns.scp=async()=>{ps=[{filename:WORKER,args:['manual']}];return true;};
  assert.equal(await deployBootstrap(ns,'food',2,()=>true),0);
  assert.equal(calls.length,1);
+});
+
+import {reconcileSchedulerHost} from '../../Manager/Hacking/scheduler.js';
+test('managed scheduler adopts only exact bootstrap workers and stages copy before replacement',async()=>{
+ let ps=[{filename:WORKER,args:['n00dles','bootstrap'],threads:4,pid:5}],calls=[];
+ const ns={ps:()=>ps,getScriptRam:()=>2,getServerMaxRam:()=>8,getServerUsedRam:()=>ps.length?8:0,scp:async()=>true,kill:pid=>{calls.push(['kill',pid]);ps=[];return true;},exec:(...a)=>{calls.push(a);return 9;}};
+ const options={host:'food',script:WORKER,version:7,targets:['n00dles'],preferredTarget:'n00dles',ramCost:2,allowed:()=>true};
+ assert.equal((await reconcileSchedulerHost(ns,options)).status,'foreign-worker');
+ ns.scp=async()=>false;
+ assert.equal((await reconcileSchedulerHost(ns,{...options,adoptBootstrap:true})).status,'copy-failed');
+ assert.deepEqual(calls,[]);
+ ns.scp=async()=>true;
+ assert.equal((await reconcileSchedulerHost(ns,{...options,adoptBootstrap:true})).status,'started');
+ assert.deepEqual(calls,[['kill',5],[WORKER,'food',4,'n00dles',7]]);
+ ps=[{filename:WORKER,args:['food','bootstrap'],threads:4,pid:6}];
+ assert.equal((await reconcileSchedulerHost(ns,{...options,adoptBootstrap:true})).status,'foreign-worker');
 });

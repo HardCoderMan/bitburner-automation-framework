@@ -12,7 +12,7 @@ run /Tools/Installer/installer.js --setup
 run /Core/Bootstrap/bootstrap.js
 ```
 
-Check actual RAM requirements using `mem /Tools/Installer/installer.js` and `mem /Core/Bootstrap/bootstrap.js`. Installation and bootstrap require enough free home RAM and internet access for downloads. If installer does not fit on a clean save, initial manual income/RAM upgrade or a separately validated low-RAM installer is required. Actual fresh 8 GB install and bootstrap have not been verified in-game. The direct bootstrap avoids dispatcher RAM overhead. Stop the bootstrap worker before starting Supervisor. Use `baf doctor` and `baf acceptance` when RAM permits.
+Check actual RAM requirements using `mem /Tools/Installer/installer.js` and `mem /Core/Bootstrap/bootstrap.js`. Installation and bootstrap require enough free home RAM and internet access for downloads. If installer does not fit on a clean save, initial manual income/RAM upgrade or a separately validated low-RAM installer is required. Actual fresh 8 GB install and bootstrap have not been verified in-game. The direct bootstrap avoids dispatcher RAM overhead. RC.25 bootstrap attempts automatic managed handoff when actual home RAM permits. If stopping it manually, use native `ps` / `kill PID` on home to stop the bootstrap controller first, then `run /Core/Bootstrap/bootstrap.js --stop` to stop its tagged workers. Do not run a second controller. Use `baf doctor` and `baf acceptance` when RAM permits.
 
 For an existing installation use `baf update`; do not reinstall over existing files. Separate tool refresh is needed only if tool files change. Export a save before rollback or reset tests.
 

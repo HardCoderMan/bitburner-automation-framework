@@ -24,7 +24,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "dc201774"
+      "checksum": "e5ff79d9"
     },
     {
       "path": "Core/Capabilities/access.js",
@@ -132,7 +132,7 @@
     },
     {
       "path": "Core/Resources/placement.js",
-      "checksum": "a2edc7cb"
+      "checksum": "f3b47f48"
     },
     {
       "path": "Core/Resources/player-work.js",
@@ -176,7 +176,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "5af6f7bf"
+      "checksum": "27336316"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -296,7 +296,7 @@
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "a184be66"
+      "checksum": "82f06f72"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",

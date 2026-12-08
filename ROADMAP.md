@@ -237,5 +237,5 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 ## RC.25 — distributed bootstrap foundation
 
 - Pure per-host placement and measured admission; persistent low-RAM bootstrap roots accessible servers, deploys tagged income workers to remote RAM, retries missing capacity and hands off to the existing managed Supervisor when home capacity permits.
-- Managed handoff validates bootstrap ownership and removes only tagged bootstrap workers after Supervisor launch. No automatic purchases or profile privilege expansion. Direct fresh-start entry: `run /Core/Bootstrap/bootstrap.js`.
+- Managed handoff validates bootstrap ownership and keeps ordinary remote income workers alive until managed Scheduler adopts their exact tag. Home/purchased-host bootstrap workers are stopped after successful Supervisor launch. No automatic purchases or profile privilege expansion. Direct fresh-start entry: `run /Core/Bootstrap/bootstrap.js`.
 - Still open: measured RAM cost on the actual game build, 8/16 GB live acceptance, lightweight CLI and bootstrap-aware package lifecycle, general remote Manager execution, migration of stateful modules, telemetry and network-wide recovery. Do not mark gates closed on unit tests alone.

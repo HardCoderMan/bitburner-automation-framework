@@ -12,6 +12,6 @@ export function planWorkerPlacement(rows,ram){
  }
  return result.sort((a,b)=>Number(a.host==='home')-Number(b.host==='home')||b.threads-a.threads||a.host.localeCompare(b.host));
 }
-export function canHandoff({max,free,system,supervisor,scheduler,root,commands}){
- return [max,free,system,supervisor,scheduler,root,commands].every(x=>Number.isFinite(x)&&x>0)&&free<=max&&free>=system+supervisor&&max>=supervisor+scheduler+root+commands;
+export function canHandoff({max,free,bootstrap,system,supervisor,scheduler,root,commands}){
+ return [max,free,bootstrap,system,supervisor,scheduler,root,commands].every(x=>Number.isFinite(x)&&x>0)&&free<=max&&free+bootstrap<=max+1e-6&&free>=system+supervisor&&free+bootstrap>=supervisor+scheduler+root+commands;
 }

@@ -3,11 +3,12 @@ import {rootPlan,discover} from '../../Manager/Root/root-manager.js';
 import {legacyNames,maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {isLocked} from '../State/state.js';
 import {fullSession} from '../Resources/engine.js';
+import {loadConfig} from '../Config/config.js';
 export const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',TARGET='n00dles',SYSTEM='Core/Supervisor/system.js',SUP='Core/Supervisor/supervisor.js';
 const norm=s=>String(s).replace(/^\//,'');
 export const ownsBootstrap=p=>norm(p.filename)===WORKER&&p.args?.length===2&&p.args[0]===TARGET&&p.args[1]==='bootstrap';
 export function bootstrapConflict(processes,self){
- return processes.some(p=>p.pid!==self&&!ownsBootstrap(p)&&(legacyNames.has(norm(p.filename))||/^(Core\/Supervisor\/|Core\/Bootstrap\/|Manager\/|Booster\/|Worker\/)/.test(norm(p.filename))));
+ return processes.some(p=>p.pid!==self&&!ownsBootstrap(p)&&(legacyNames.has(norm(p.filename))||/^(Core\/Supervisor\/|Core\/Bootstrap\/|Manager\/|Booster\/|Worker\/|Tools\/(?:Installer|Updater|Rollback)\/)/.test(norm(p.filename))));
 }
 export function bootstrapRows(ns,hosts){
  return hosts.filter(h=>h!=='home'&&ns.hasRootAccess(h)).map(host=>({host,rooted:ns.hasRootAccess(host),max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),reserve:0,occupied:ns.ps(host).some(p=>norm(p.filename)===WORKER)}));
@@ -46,7 +47,8 @@ export async function main(ns){
   }
   const cost=p=>ns.getScriptRam(p,'home');
   const max=ns.getServerMaxRam('home'),free=max-ns.getServerUsedRam('home');
-  if(Date.now()>=retryAt&&allowed()&&canHandoff({max,free,system:cost(SYSTEM),supervisor:cost(SUP),scheduler:cost('Manager/Hacking/scheduler.js'),root:cost('Manager/Root/root-manager.js'),commands:Math.max(cost('Core/Commands/commands.js'),cost('Core/Diagnostics/health.js'),cost(SYSTEM))})){
+  let reserve;try{reserve=Math.min(loadConfig(ns).resources.homeReserveGb,max*.1);}catch{ns.tprint('BAF bootstrap: invalid configuration; handoff paused');await ns.sleep(15000);continue;}
+  if(Date.now()>=retryAt&&allowed()&&canHandoff({max,free,bootstrap:cost(BOOT),system:cost(SYSTEM),supervisor:cost(SUP),scheduler:cost('Manager/Hacking/scheduler.js'),root:cost('Manager/Root/root-manager.js'),commands:Math.max(cost('Core/Commands/commands.js'),cost('Core/Diagnostics/health.js'),cost(SYSTEM),reserve)})){
    retryAt=Date.now()+60000;
    const pid=ns.exec(SYSTEM,'home',1,'start','--bootstrap-handoff');
    if(pid){
