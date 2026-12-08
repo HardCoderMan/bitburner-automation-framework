@@ -56,7 +56,7 @@
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
-      "checksum": "aad4dc01"
+      "checksum": "86afce54"
     },
     {
       "path": "Core/Diagnostics/health.js",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
-      "checksum": "58f4d873"
+      "checksum": "fa6f8c65"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
@@ -284,11 +284,11 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "cdc456a3"
+      "checksum": "7e738628"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "e2e8dbc5"
+      "checksum": "c8ff0720"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",

@@ -27,3 +27,23 @@ All incomplete items remain open until implementation and corresponding test evi
 - Commit 7: recovery observes specific service PIDs rather than inheriting uptime across replacement processes; Supervisor pauses new launches during package/system maintenance, checks fresh process inventory and rejects inconsistent RAM observations. Health reports maintenance pause. This does not restart a terminated Supervisor or execute offline; actual game restart and recovery tests remain required.
 
 - Commit 8: correct maintenance classification so a newly started Supervisor can satisfy start/restart verification; home-share uses exact worker arguments, fresh capacity and stop/launch safety, defers during maintenance and booster/reset locks. Existing command reserve behavior retained. Global atomic resource ownership and live performance remain open.
+
+- Commit 9: integration review found updater service verification must be exempt from the maintenance PID pause; updater retains its explicit stop-before-write transaction. Scheduler and cloud deployment now reject full-booster and stop/restore maintenance state; acceptance rejects invalid RAM and cloud samples. Three added tests.
+
+## Candidate exit matrix (not a completed contract)
+
+| Area | Candidate evidence | Still open |
+| --- | --- | --- |
+| Fresh account | Capability gates and bootstrap implementation | Actual disposable 8 GB save, runtime RAM and no Formulas |
+| RAM/cash/processes | Admission, staged replacement, exact protocol checks, shared optional cash budget | Global atomic arbitration, ownership proof, manual invocations, actual contention |
+| HWGW/ROI | Measured sample gate and staged fleet changes | Actual comparable sustained income, wave stability and risk-adjusted investment validation |
+| REP/XP | Verified recovery writes and guarded takeover | Live stop/restore, partial failure recovery, measured benefit |
+| Darknet | Bounded retry ledger for home neighbors | Other puzzle models, whole-network ledger, cancellation limits |
+| IPvGO/Stock | Tactical heuristic and risk/cost guard | Actual benchmark, risk model validation |
+| Faction/Singularity/Augmentation | Guarded work and final reset authorization | Real unlocked API and disposable reset |
+| BitNode/Infiltration | Read-only advice | Unsupported/manual actions; no newly authorized destructive automation |
+| Corporation/Gang/Bladeburner/Sleeve/Stanek | Bounded opt-in management and guards | Full strategies and live unlocked APIs |
+| Recovery/UI/contracts/package | Existing snapshot evidence; expanded mocked regression | Real rollback, reset resume, live UI, dummy contract submissions, sustained stability |
+| Stable release | Not approved | Actual acceptance and owner decision on remaining scope |
+
+The owner should update only after the candidate PR is merged and CI/security checks are verified. Do not enable new optional policies or reset the current save for the initial smoke test. Use version, audit, health, status, acceptance, performance, and read-only rollback check; verify the actual game report and stop on failures. Test destructive flows only in disposable saves. The contract remains a reconstructed working draft, not an approved exact transcription. No stable publication is justified by passing Node tests alone.

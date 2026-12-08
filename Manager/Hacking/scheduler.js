@@ -1,3 +1,5 @@
+import {fullSession} from '../../Core/Resources/engine.js';
+import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
@@ -134,7 +136,7 @@ export async function main(ns) {
         const workers = getWorkers(servers, ramCost);
 
         if(check){log.info(`Read-only: ${workers.length} worker hosts, ${targets.length} targets; no changes`);return;}
-        if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
+        if (fullSession(ns)||maintenanceActive(ns.ps('home'))||!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
         let running = 0;
         let failed = 0;
@@ -148,7 +150,7 @@ export async function main(ns) {
                 allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
                     !ns.cloud.getServerNames().includes(h)&&
                     pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
-                    !['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
+                    !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
             });
             if(result.status==='running'||result.status==='started'){
                 running++;

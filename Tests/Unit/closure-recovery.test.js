@@ -10,8 +10,10 @@ test('replacement PID does not inherit healthy uptime',()=>{
  now+=300000;p.observe('batch',2);assert.equal(p.snapshot().batch,undefined);
 });
 test('maintenance paths are explicit and normalized',()=>{
- for(const filename of ['/Core/Supervisor/system.js','Tools/Updater/updater.js','Tools/Rollback/rollback.js','Tools/Installer/install.js'])assert.equal(maintenanceActive([{filename}]),true);
+ for(const filename of ['/Core/Supervisor/system.js','Tools/Rollback/rollback.js','Tools/Installer/install.js'])assert.equal(maintenanceActive([{filename}]),true);
  assert.equal(maintenanceActive([{filename:'Core/Commands/commands.js'},{filename:'Manager/Stock/stock-manager.js'}]),false);
+ assert.equal(maintenanceActive([{filename:'Tools/Updater/updater.js',args:['--apply']}]),false);
+ assert.equal(maintenanceActive([{filename:'Tools/Rollback/rollback.js',args:['--check']}]),false);
  for(const args of [['start'],['restart'],['status'],['stop','--check']])assert.equal(maintenanceActive([{filename:'Core/Supervisor/system.js',args}]),false);
  for(const args of [['stop'],['restore','--yes']])assert.equal(maintenanceActive([{filename:'Core/Supervisor/system.js',args}]),true);
 });
@@ -21,7 +23,7 @@ function fixture({used=0,processes=[]}={}){
  return {s,ns,sup:createSupervisor(ns,createRegistry([m]),{clock:()=>1000})};
 }
 test('Supervisor avoids launching modules during a maintenance operation',()=>{
- const {s,sup}=fixture({processes:[{filename:'Tools/Updater/updater.js',args:[],pid:9}]});
+ const {s,sup}=fixture({processes:[{filename:'Tools/Rollback/rollback.js',args:['--apply'],pid:9}]});
  assert.deepEqual(sup.tick(resolveConfig(),{flags:{}}),[]);assert.deepEqual(s.calls,[]);
 });
 test('Supervisor refuses inconsistent RAM snapshots without throwing',()=>{
@@ -32,4 +34,9 @@ test('Supervisor refuses inconsistent RAM snapshots without throwing',()=>{
 test('Supervisor rechecks script inventory immediately before launch',()=>{
  const {s,ns,sup}=fixture();let calls=0;ns.ps=()=>++calls===1?[]:[{filename:m.script,args:['--check'],pid:8}];
  assert.deepEqual(sup.tick(resolveConfig(),{flags:{}}),[]);assert.deepEqual(s.calls,[]);
+});
+
+test('updater can verify newly resumed services while its own process remains active',()=>{
+ const {s,sup}=fixture({processes:[{filename:'Tools/Updater/updater.js',args:['--apply'],pid:9}]});
+ assert.equal(sup.tick(resolveConfig(),{flags:{}})[0].status,'started');assert.equal(s.calls.length,1);
 });

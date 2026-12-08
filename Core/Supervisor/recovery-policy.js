@@ -34,6 +34,11 @@ export function maintenanceActive(processes){
    // That new supervisor must not wait for the launcher to exit.
    return ['stop','restore'].includes(p.args[0]);
   }
-  return ['Tools/Updater/','Tools/Rollback/','Tools/Installer/'].some(prefix=>name.startsWith(prefix));
+  // The updater already stops and verifies all managed processes before writes,
+  // then launches the new Supervisor and verifies services while still running.
+  // Blocking that Supervisor on the updater PID would deadlock verification.
+  // Read-only package previews must not pause automation.
+  if(p.args?.includes('--check')||p.args?.includes('--list'))return false;
+  return ['Tools/Rollback/','Tools/Installer/'].some(prefix=>name.startsWith(prefix));
  });
 }
