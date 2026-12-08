@@ -1,6 +1,6 @@
-# Current roadmap — RC.32 candidate
+# Current roadmap — RC.33 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc32-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc33-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -284,3 +284,8 @@ Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and exc
 
 - RC.31 installed on 32 GB home, 15.20 GB idle. TOR, BruteSSH, FTPCrack and first Hacknet node purchased automatically. No cloud purchase evidence yet; Home growth and other services temporarily RAM-deferred. Batch RAM 15.05 GB vs 40.05 GB verified; cloud seed 7.85 GB; Bootstrap 18.00 GB includes unexpected 10 GB codingcontract.attempt cost.
 - Rename local attempt identifiers in Bootstrap, Root and Home growth without changing persistent state keys. Split lightweight root-plan and bootstrap ownership from entry scripts. Root periodic interval 60s instead of 300s so new port programs are used sooner. Expected Bootstrap 8 GB after removing the spurious 10 GB charge; real mem check, exact-fit startup and sequential phases remain unverified. No gate count changes.
+
+## RC.33 — adaptive faction advice
+
+- Verified game 3.0.2 early faction requirements. Read-only CyberSec, NiteSec, Black Hand, BitRunners using actual server conditions; Tian Di Hui and Netburners known conditions, no inferred invitations. Managed advisor samples Hacknet totals, bootstrap reports them unknown to reduce RAM. Deduplicated actionable alerts and Dashboard snapshot with freshness check.
+- Bootstrap advice sequential and actual-fit checked; normal worker income remains running. Existing saved profiles get advice on start/restart only if no explicit value exists. --advanced enables existing faction auto-join/work, city groups and user work preserved. No automatic travel, donation, augmentation purchases/reset permission changes. Advanced advice remains limited to existing Singularity manager; no full static augmentation catalog. Live RAM, popup, Dashboard and faction acceptance pending.

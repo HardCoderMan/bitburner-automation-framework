@@ -81,6 +81,12 @@ export async function main(ns){
    const phaseRam=cost(SEED),available=max-ns.getServerUsedRam('home')+cost(BOOT);
    if(due&&phaseRam>0&&phaseRam<=available)return ns.spawn(SEED,{threads:1,spawnDelay:0},'--invest');
   }
+  // Advice runs as a bounded sequential phase; do not import expensive APIs into bootstrap.
+  const factionPhase='Core/Bootstrap/faction-advice.js',factionRecord=readState(ns,'faction-advice');
+  if(allowed()&&ns.fileExists(factionPhase,'home')&&(['missing','stale'].includes(factionRecord.status)||(factionRecord.status==='active'&&Number.isFinite(factionRecord.data?.at)&&Date.now()-factionRecord.data.at>=120000))){
+   const phaseRam=cost(factionPhase);
+   if(phaseRam>0&&phaseRam<=max-ns.getServerUsedRam('home')+cost(BOOT))return ns.spawn(factionPhase,{threads:1,spawnDelay:0},...ns.args);
+  }
   await ns.sleep(15000);
  }
 }
