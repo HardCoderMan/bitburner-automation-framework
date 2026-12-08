@@ -8,10 +8,25 @@ export function createRecoveryPolicy({clock=Date.now,interval=15000,stallMs=6000
   clear(id){retries.delete(id);},
   canStart(id){return clock()>=(retries.get(id)?.next??0);},
   attempt(id){const count=Math.min(100,(retries.get(id)?.count??0)+1);retries.set(id,{count,next:clock()+retryDelay(count,interval),since:clock()});},
-  observe(id,running){const r=retries.get(id);if(!r)return;if(!running){delete r.runningSince;return;}if(r.runningSince===undefined)r.runningSince=clock();if(clock()-r.runningSince>=300000)retries.delete(id);},
+  observe(id,running){
+   const r=retries.get(id);if(!r)return;
+   // Boolean true remains supported for callers without process identity.
+   const identity=running===true?true:Number.isSafeInteger(running)&&running>0?running:null;
+   if(identity===null){delete r.runningSince;delete r.runningIdentity;return;}
+   if(r.runningSince===undefined||r.runningIdentity!==identity){r.runningSince=clock();r.runningIdentity=identity;}
+   if(clock()-r.runningSince>=300000)retries.delete(id);
+  },
   snapshot(){return Object.fromEntries([...retries].map(([id,r])=>[id,{count:r.count,next:r.next,since:r.since}]));},
   income(value,eligible){const now=clock();if(!eligible||!Number.isFinite(value)||income===null||value!==income){income=Number.isFinite(value)?value:null;changedAt=now;reported=false;return false;}if(!reported&&now-changedAt>=stallMs){reported=true;return true;}return false;}
  };
 }
 export const legacyNames=new Set(['startup.js','root-manager.js','note-scanner.js','contract-solver.js','hacknet-manager.js','cloud-manager.js','scheduler.js','cloud-batch-manager.js','stock-manager.js','home-share-manager.js','worker.js','batch-loop.js','batch-worker.js','share-ram.js','rep-booster.js','hacker-booster.js','xp-worker.js']);
 export function legacyConflict(ns){const seen=new Set(['home']),q=['home'];for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}for(const h of seen)if(ns.hasRootAccess(h)&&ns.ps(h).some(p=>legacyNames.has(p.filename.replace(/^\//,''))))return true;return false;}
+
+// Process inventory uses canonical paths; maintenance is not an authorization to kill.
+export function maintenanceActive(processes){
+ return processes.some(p=>{
+  const name=p.filename.replace(/^\//,'');
+  return name==='Core/Supervisor/system.js'||['Tools/Updater/','Tools/Rollback/','Tools/Installer/'].some(prefix=>name.startsWith(prefix));
+ });
+}
