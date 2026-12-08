@@ -15,3 +15,5 @@ All incomplete items remain open until implementation and corresponding test evi
 
 ## Integrated work log
 - Commit 2: full booster takeover preflights existing process protocols across the rooted inventory; unknown invocations block before suspension, and recovery writes are verified. A protocol match is not authentication. Orphan batch processes require manual review. Actual reset and concurrent game behavior remain unverified.
+
+- Commit 3: cloud HWGW deployment stages all copies before stopping old assignments, checks current parent identity, external process growth, current target ownership, safety locks and RAM. Unknown process protocols block the fleet. No measured throughput improvement or full cross-process atomicity claimed; failed stop can leave partial suspension. Game acceptance pending.
