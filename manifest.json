@@ -148,11 +148,11 @@
     },
     {
       "path": "Core/Resources/spending-roi.js",
-      "checksum": "6b303d37"
+      "checksum": "4e4ae5eb"
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "4a57db9a"
+      "checksum": "5e1e101c"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "e20efa8c"
+      "checksum": "f204f67e"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -292,7 +292,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "81ab0b8b"
+      "checksum": "29adebe3"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "de47c646"
+      "checksum": "90d241ba"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
