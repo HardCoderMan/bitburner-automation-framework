@@ -170,3 +170,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Consolidated lifecycle, strategy guards and recovery across the existing modules in PR #34. Final packaging CI and CodeQL passed; RC.15 is merged and deployed on the owner's current account. Existing-account smoke test (8/8), 300-second income measurement and read-only rollback preview passed. See Docs/FINAL-CLOSURE.md for the remaining functional and live acceptance gates. No claim of Stable or full contract closure.
 
 - PR #35 adds an isolated dummy-contract harness (30 types, one generated instance per type) and five automated safety regressions. Actual game acceptance of the full catalog is still pending. The harness is not a runtime payload change.
+
+## RC.16 contract hotfix
+- Actual RC.15 dummy acceptance 29/30, one Hamming decoder no-answer failure. Correct game-specific padded decode and upper numeric domain; re-run all 30 types. Other functional and live gates remain open.
+- RC.16 recovery: validate legacy snapshot structure, exact home legacy manager allowlist, arguments and script availability before stopping BAF; batch parents stopped before children. Actual restore/rollback/reset acceptance remains pending. See the finite closure backlog in Docs/FINAL-CLOSURE.md.

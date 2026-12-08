@@ -142,3 +142,7 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Strengthens faction/backdoor/reset safety, advanced manager spending/decision guards, Stanek charging checks, recovery PID tracking and acceptance metrics.
 - Preserves existing profiles and authorization defaults. No newly enabled automated destructive transitions, no new trading permission, no Stable certification.
 - Pre-packaging integrated CI: 433/433 tests passed. Final version packaging and security checks require separate verification. See Docs/FINAL-CLOSURE.md for remaining scope and live acceptance.
+
+## 1.0.0-rc.16 — contract acceptance hotfix
+- Fix Hamming decoding of full power-of-two blocks with leading zero data padding and the game-generated Number domain up to 2**57; compact encoder also handles this domain. Preserve single-error correction and double-error rejection. Add three regression tests. Live revalidation pending.
+- Validate complete legacy recovery snapshots and local script availability before stopping the managed system. Stop batch parents before remaining workers. No new recovery authorization or automatic reset.
