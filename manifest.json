@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.14",
+  "version": "1.0.0-rc.15",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -16,11 +16,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "bf74d31b"
+      "checksum": "93739c87"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "3691488c"
+      "checksum": "539250da"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -56,11 +56,11 @@
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
-      "checksum": "aad4dc01"
+      "checksum": "86afce54"
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "571471a8"
+      "checksum": "d7780242"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "3980e1f5"
+      "checksum": "dee54e81"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "5e1e101c"
+      "checksum": "a493d8c4"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -164,11 +164,11 @@
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
-      "checksum": "b5ad316b"
+      "checksum": "fa6f8c65"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "01c0036b"
+      "checksum": "a7491e40"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -220,7 +220,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "663700b2"
+      "checksum": "f527ba47"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -236,7 +236,7 @@
     },
     {
       "path": "Manager/Augmentation/reset-manager.js",
-      "checksum": "93a85221"
+      "checksum": "787f5053"
     },
     {
       "path": "Manager/Augmentation/reset-resume.js",
@@ -248,11 +248,11 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "e7213a62"
+      "checksum": "64747881"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "3c433c8f"
+      "checksum": "bee7c39f"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -268,27 +268,27 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "7bb00c9f"
+      "checksum": "3dd16d5d"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "cf896256"
+      "checksum": "d0466d4b"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "6e9044b3"
+      "checksum": "aafd41cd"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "969e6f01"
+      "checksum": "2753128a"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "6e32158e"
+      "checksum": "7e738628"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "da00ce51"
+      "checksum": "c8ff0720"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "0a423100"
+      "checksum": "e4fe5fa9"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -344,19 +344,19 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "7199a910"
+      "checksum": "db8b942e"
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "c107848d"
+      "checksum": "1da692ed"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "ec21e1dc"
+      "checksum": "55190c29"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "90d241ba"
+      "checksum": "de41a23e"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
@@ -368,7 +368,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "adbe9baf"
+      "checksum": "f543ad20"
     },
     {
       "path": "Worker/Hacking/worker.js",

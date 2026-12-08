@@ -1,0 +1,51 @@
+# Integrated closure branch
+
+Use one integrated candidate and one final acceptance pass rather than separately releasing each increment. This branch consolidates the changes of PRs #30, #32 and #33. Original PRs remain open until the integrated changes are reviewed and merged. No existing feature is removed or declared complete by this consolidation.
+
+## Work groups and exit criteria
+
+- Resource and hacking: audit cooperating worker ownership, RAM and cash admission, full booster recovery, target migration and measured ROI feedback. No claims of global atomic arbitration without implementation and test evidence.
+- Darknet, IPvGO and stock: handle verified game models, bounded recovery, strategy and conservative risk policies; do not invent unavailable API behavior.
+- Progression: verify faction and Singularity coordination, augmentation and BitNode transition authorization, safe state recovery and capability gating.
+- Advanced managers: corporation, gang, Bladeburner, sleeve and Stanek strategy under explicit existing authorization; preserve user work and funds.
+- Integration: fresh-save 8 GB bootstrap, locked and unlocked APIs, actual rollback and reset recovery, contract answer acceptance, UI and sustained performance.
+- Infiltration: keep unsupported gameplay manual unless a supported API is verified.
+
+All incomplete items remain open until implementation and corresponding test evidence or explicit owner-approved scope adjustment. Node mocks are not game acceptance. Keep stable publication blocked until the documented gates are met. Preserve existing default profiles, branch rules and security checks. No paid AI API or autonomous merge is enabled. Version packaging follows integration; no version change in this commit.
+
+## Integrated work log
+- Commit 2: full booster takeover preflights existing process protocols across the rooted inventory; unknown invocations block before suspension, and recovery writes are verified. A protocol match is not authentication. Orphan batch processes require manual review. Actual reset and concurrent game behavior remain unverified.
+
+- Commit 3: cloud HWGW deployment stages all copies before stopping old assignments, checks current parent identity, external process growth, current target ownership, safety locks and RAM. Unknown process protocols block the fleet. No measured throughput improvement or full cross-process atomicity claimed; failed stop can leave partial suspension. Game acceptance pending.
+
+- Commit 4: reset-scoped bounded home-neighbor Darknet visit cooldown ledger (no credentials, not a whole-network ledger); IPvGO conservative immediate capture risk and mutation locks; Stock heuristic round-trip cost/volatility check and corrupt paper-state rejection. Unsupported puzzles, strategy benchmarks and live acceptance remain open. No new live trading authorization.
+
+- Commit 5: corrected two legacy IPvGO fixtures for reset-scoped locks (first CI 406/408); Backdoor preserves external terminal changes and defers on existing/unknown work; reset rechecks exact profile, epoch, current policy and exclusive processes immediately before install. BitNode transition remains manual; no destructive API newly enabled. Live Singularity/RAM and reset tests remain pending.
+
+- Commit 6: fixes reset-manager syntax regression from commit 5; Backdoor uses canonical Bladeburner capability including BN6. Corporation discretionary spending now shares a pass ceiling across care/growth/product; Gang selects stronger eligible ascension and refreshes quotes; Bladeburner rejects unknown work access and invalid estimates; Sleeve validates stats and refreshes augmentation quotes; Stanek rechecks locks and fragment identity between charges. These are bounded improvements, not complete advanced strategy automation or live acceptance.
+
+- Commit 7: recovery observes specific service PIDs rather than inheriting uptime across replacement processes; Supervisor pauses new launches during package/system maintenance, checks fresh process inventory and rejects inconsistent RAM observations. Health reports maintenance pause. This does not restart a terminated Supervisor or execute offline; actual game restart and recovery tests remain required.
+
+- Commit 8: correct maintenance classification so a newly started Supervisor can satisfy start/restart verification; home-share uses exact worker arguments, fresh capacity and stop/launch safety, defers during maintenance and booster/reset locks. Existing command reserve behavior retained. Global atomic resource ownership and live performance remain open.
+
+- Commit 9: integration review found updater service verification must be exempt from the maintenance PID pause; updater retains its explicit stop-before-write transaction. Scheduler and cloud deployment now reject full-booster and stop/restore maintenance state; acceptance rejects invalid RAM and cloud samples. Three added tests.
+
+## Candidate exit matrix (not a completed contract)
+
+| Area | Candidate evidence | Still open |
+| --- | --- | --- |
+| Fresh account | Capability gates and bootstrap implementation | Actual disposable 8 GB save, runtime RAM and no Formulas |
+| RAM/cash/processes | Admission, staged replacement, exact protocol checks, shared optional cash budget | Global atomic arbitration, ownership proof, manual invocations, actual contention |
+| HWGW/ROI | Measured sample gate and staged fleet changes | Actual comparable sustained income, wave stability and risk-adjusted investment validation |
+| REP/XP | Verified recovery writes and guarded takeover | Live stop/restore, partial failure recovery, measured benefit |
+| Darknet | Bounded retry ledger for home neighbors | Other puzzle models, whole-network ledger, cancellation limits |
+| IPvGO/Stock | Tactical heuristic and risk/cost guard | Actual benchmark, risk model validation |
+| Faction/Singularity/Augmentation | Guarded work and final reset authorization | Real unlocked API and disposable reset |
+| BitNode/Infiltration | Read-only advice | Unsupported/manual actions; no newly authorized destructive automation |
+| Corporation/Gang/Bladeburner/Sleeve/Stanek | Bounded opt-in management and guards | Full strategies and live unlocked APIs |
+| Recovery/UI/contracts/package | Existing snapshot evidence; expanded mocked regression | Real rollback, reset resume, live UI, dummy contract submissions, sustained stability |
+| Stable release | Not approved | Actual acceptance and owner decision on remaining scope |
+
+The owner should update only after the candidate PR is merged and CI/security checks are verified. Do not enable new optional policies or reset the current save for the initial smoke test. Use version, audit, health, status, acceptance, performance, and read-only rollback check; verify the actual game report and stop on failures. Test destructive flows only in disposable saves. The contract remains a reconstructed working draft, not an approved exact transcription. No stable publication is justified by passing Node tests alone.
+
+- Commit 10: package version 1.0.0-rc.15 consistently in runtime, package metadata and manifest. Pre-packaging CI on a162faaf525fbdfd9b73c91bf157b21c8b4dc767: 433/433 PASS. Verify the exact final head's CI/security and merge before game update. This concludes the planned ten-commit candidate cycle, not the full contract. Stable remains blocked on the above exit matrix and owner review.

@@ -5,7 +5,7 @@ export function explorationTargets(neighbors,trail){return [...new Set(neighbors
 export function rotatedTargets(neighbors,trail,round=0){const list=explorationTargets(neighbors,trail);const offset=list.length?round%list.length:0;return [...list.slice(offset),...list.slice(0,offset)];}
 export function connectedDetails(d){return d?.isConnectedToCurrentServer===true&&d.isOnline!==false;}
 export async function collectLocal(ns,host,report,permitted=()=>true){let collected=0;for(const file of cacheFiles(ns.ls(host))){if(!permitted())break;try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
-export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null}={},report=s=>ns.tprint(s),permitted=()=>true){
+export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
  const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid));
  const host=ns.getHostname();if(trail.includes(host)||!allowed())return;
  const visited=[...trail,host];
@@ -13,24 +13,25 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
  if(depth<=0)return;
  let launched=0;
  for(const target of rotatedTargets(ns.dnet.probe(),visited,round)){
+  if(observation.eligible&&!observation.eligible(target))continue;
   if(launched>=2||!allowed())break;
   try{
    const d=ns.dnet.getServerDetails(target);
-   if(!connectedDetails(d))continue;
+   if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
     // Only the explicitly empty-password game puzzle is solved automatically.
-    if(d.passwordLength!==0){report(`${target}: unsupported puzzle model ${d.modelId??'unknown'}; manual access needed`);continue;}
-    const result=await ns.dnet.authenticate(target,'');if(result?.success!==true){report(`${target}: authentication unsuccessful`);continue;}
+    if(d.passwordLength!==0){report(`${target}: unsupported puzzle model ${d.modelId??'unknown'}; manual access needed`);observation.note?.(target,'unsupported');continue;}
+    const result=await ns.dnet.authenticate(target,'');if(result?.success!==true){report(`${target}: authentication unsuccessful`);observation.note?.(target,'auth-failed');continue;}
    }
    if(!allowed())break;
    if(!connectedDetails(ns.dnet.getServerDetails(target))){report(`${target}: connection changed; deferred`);continue;}
-   if(!await ns.scp(EXPLORER,target,host)){report(`${target}: worker copy failed`);continue;}
+   if(!await ns.scp(EXPLORER,target,host)){report(`${target}: worker copy failed`);observation.note?.(target,'copy-failed');continue;}
    if(!allowed()||!connectedDetails(ns.dnet.getServerDetails(target)))continue;
    const child=ns.exec(EXPLORER,target,1,depth-1,JSON.stringify(visited),deadline,round,ns.pid);
-   if(!child){report(`${target}: worker launch failed (RAM or session)`);continue;}
-   launched++;report(`${target}: exploration worker started`);
+   if(!child){report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
+   launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);
    try{while(allowed()&&ns.isRunning(child))await ns.sleep(250);}finally{if(ns.isRunning(child)){ns.kill(child);report(`${target}: exploration worker stopped at deadline or interruption`);}}
-  }catch(e){report(`${target}: exploration deferred: ${String(e)}`);}
+  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);}
  }
 }
 export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if((parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string')||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{await explore(ns,{depth,trail,deadline,round,parentPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}

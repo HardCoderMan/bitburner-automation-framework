@@ -35,6 +35,8 @@ export async function main(ns){
    if(current&&targets.some(r=>r.faction===current.factionName))return log.info('Existing managed faction still has unmet reputation targets');
    if(!best)return log.info('No reachable unmet faction reputation target');
    if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');
+   const latest=s.getCurrentWork();if(latest&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(latest,record)||!ownsWork(current,record)))return log.info('Player work changed; preserved');
+   if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
    const kind=startWork(s,best.faction);if(kind){await writeState(ns,'faction-work',{faction:best.faction,kind});return log.success(`Working for ${best.faction}: ${kind} (${best.name})`);}
    return log.warn('No supported work type accepted');
  }

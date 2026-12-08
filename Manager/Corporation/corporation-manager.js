@@ -4,10 +4,20 @@ import {advancedReady} from '../../Core/Resources/advanced-guard.js';
 export function officeCare(office,funds){return {tea:office.avgEnergy<95&&funds>1e9,party:office.avgMorale<95&&office.numEmployees>0&&funds>1e9+office.numEmployees*100000};}
 // Use corporation funds only. Retain a conservative expense buffer and at least 80% of cash.
 export function corporationBudget(c){return Number.isFinite(c.funds)&&Number.isFinite(c.expenses)?Math.max(0,Math.min(c.funds*.2,c.funds-Math.max(1e9,Math.max(0,c.expenses)*100))):0;}
+// One shared discretionary spending ceiling for an entire management pass.
+export function corporationPassBudget(c){
+ let remaining=corporationBudget(c.getCorporation());
+ return {available:()=>Math.max(0,Math.min(remaining,corporationBudget(c.getCorporation()))),
+  spend(cost,fn){
+   if(!Number.isFinite(cost)||cost<=0||cost>Math.min(remaining,corporationBudget(c.getCorporation())))return false;
+   // Reserve the quoted amount even on rejection or exception.
+   remaining-=cost;return fn()!==false;
+  }};
+}
 export function jobPlan(n){if(!Number.isSafeInteger(n)||n<0)return null;const r=Math.floor(n*.2),b=Math.floor(n*.2),e=Math.floor(n*.3);return {'Operations':n-r-b-e,'Engineer':e,'Business':b,'Research & Development':r};}
-export function manageGrowth(c,log){
- let budget=corporationBudget(c.getCorporation()),actions=0,officeExpanded=false;
- const buy=(cost,fn)=>{if(!Number.isFinite(cost)||cost<=0||cost>Math.min(budget,corporationBudget(c.getCorporation())))return false;const result=fn();if(result===false)return false;budget-=cost;actions++;return true;};
+export function manageGrowth(c,log,budget=corporationPassBudget(c)){
+ let actions=0,officeExpanded=false;
+ const buy=(cost,fn)=>{if(!budget.spend(cost,fn))return false;actions++;return true;};
  const company=c.getCorporation();
  for(const name of company.divisions){const d=c.getDivision(name);for(const city of d.cities){const o=c.getOffice(name,city);
   if(o.numEmployees<o.size){for(let i=0;i<Math.min(3,o.size-o.numEmployees);i++){if(!c.hireEmployee(name,city,'Unassigned'))break;actions++;}}
@@ -28,17 +38,16 @@ export function manageGrowth(c,log){
  log.info(`${actions} staffing/investment actions; existing production sales configured; no industry/product creation`);return actions;
 }
 /** Create at most one product in an existing profitable division; never discontinue products. */
-export function developProduct(c,log){
+export function developProduct(c,log,budget=corporationPassBudget(c)){
  const company=c.getCorporation();if(!(company.revenue>company.expenses))return false;
  for(const name of company.divisions){const d=c.getDivision(name);
   if(!Number.isSafeInteger(d.maxProducts)||d.maxProducts<=0||!Array.isArray(d.products)||d.products.length>=d.maxProducts)continue;
   const city=d.cities.filter(x=>c.hasWarehouse(name,x)).map(x=>({x,staff:c.getOffice(name,x).numEmployees})).filter(x=>x.staff>0).sort((a,b)=>b.staff-a.staff)[0]?.x;
   if(!city||d.products.some(p=>!(c.getProduct(name,city,p).developmentProgress>=100)))continue;
-  const current=c.getCorporation(),investment=Math.floor(Math.min(corporationBudget(current),current.funds*.02)/2);
+  const current=c.getCorporation(),investment=Math.floor(Math.min(budget.available(),current.funds*.02)/2);
   if(!Number.isFinite(investment)||investment<1e9)continue;
   let i=1;while(d.products.includes(`BAF-Product-${i}`))i++;
-  const product=`BAF-Product-${i}`;const result=c.makeProduct(name,city,product,investment,investment);
-  if(result===false)return false;
+  const product=`BAF-Product-${i}`;if(!budget.spend(investment*2,()=>c.makeProduct(name,city,product,investment,investment)))return false;
   const created=c.getDivision(name).products.includes(product);if(created)log.info(`Product development started: ${name}/${product}`);return created;
  }return false;
 }
@@ -59,8 +68,8 @@ export async function main(ns){
  try{if(!advancedReady(ns,'corporation',log,mode!=='--check'))return;const c=ns.corporation;if(!c.hasCorporation())return log.warn('Corporation must be founded first');const company=c.getCorporation();log.info(`${company.name} · funds ${ns.format.number(company.funds)} · revenue ${ns.format.number(company.revenue)} · expenses ${ns.format.number(company.expenses)}`);
  if(mode==='--research'){if(!researchDivision(c,log))log.info('No eligible research or reserve');return;}
  if(mode==='--product'){if(!developProduct(c,log))log.info('No eligible product slot or budget');return;}
- let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&corporationBudget(c.getCorporation())>=office.numEmployees*500000){c.buyTea(division,city);actions++;}if(officeCare(office,c.getCorporation().funds).party&&corporationBudget(c.getCorporation())>=office.numEmployees*100000){c.throwParty(division,city,100000);actions++;}}
- if(mode==='--manage'){manageGrowth(c,log);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log);developProduct(c,log);applyMarketPricing(c,log);}}
+ const budget=mode==='--check'?null:corporationPassBudget(c);let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&budget.spend(office.numEmployees*500000,()=>c.buyTea(division,city)))actions++;if(officeCare(office,c.getCorporation().funds).party&&budget.spend(office.numEmployees*100000,()=>c.throwParty(division,city,100000)))actions++;}
+ if(mode==='--manage'){manageGrowth(c,log,budget);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log);developProduct(c,log,budget);applyMarketPricing(c,log);}}
  log.success(mode==='--check'?'Read-only check complete':`${actions} office care actions`);
  }catch(e){log.warn(String(e));}
 }

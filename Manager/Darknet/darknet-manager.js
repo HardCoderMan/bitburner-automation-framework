@@ -13,12 +13,34 @@ export function nextDarknetRound(record){
  if(record.status!=='active'||!Number.isSafeInteger(record.data?.nextRound)||record.data.nextRound<0||record.data.nextRound>1000)throw Error('Invalid Darknet rotation state');
  return record.data.nextRound;
 }
-export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null}={}){
+
+const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
+export function createVisitLedger(record,clock=Date.now){
+ const rows=new Map(),now=clock();
+ if(record.status==='active'){
+  if(!Array.isArray(record.data)||record.data.length>256)throw Error('Invalid Darknet visit ledger');
+  for(const r of record.data){
+   if(typeof r?.host!=='string'||!r.host||r.host.length>128||!Object.hasOwn(RETRY_MS,r.result)||
+      !Number.isSafeInteger(r.at)||r.at<0||r.at>now||rows.has(r.host))throw Error('Invalid Darknet visit entry');
+   rows.set(r.host,{host:r.host,result:r.result,at:r.at});
+  }
+ }else if(!['missing','stale'].includes(record.status))throw Error('Unsafe Darknet visit ledger');
+ return {
+  eligible(host){const r=rows.get(host);return !r||clock()-r.at>=RETRY_MS[r.result];},
+  note(host,result){
+   if(typeof host!=='string'||!host||host.length>128||!Object.hasOwn(RETRY_MS,result))return;
+   rows.delete(host);rows.set(host,{host,result,at:clock()});
+   while(rows.size>256)rows.delete(rows.keys().next().value);
+  },
+  snapshot(){return [...rows.values()];}
+ };
+}
+export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null,visitLedger=null,saveVisits=null}={}){
  let failures=0;
  for(let round=0;round<rounds;round++) {
   if(!permitted()){report('Exploration paused by safety lock');if(rounds!==Infinity)return;await ns.sleep(15000);continue;}
   report(`Exploration pass ${round+1}/${rounds}`);
-  try{const rotation=reserveRound?await reserveRound():round%1001;if(!permitted())continue;await explore(ns,{depth,round:rotation},report,permitted);failures=0;}catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
+  try{const rotation=reserveRound?await reserveRound():round%1001;if(!permitted())continue;await explore(ns,{depth,round:rotation},report,permitted,visitLedger??{});if(saveVisits)await saveVisits();failures=0;}catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
   if(round+1<rounds)await ns.sleep(darknetRetryDelay(failures));
  }
 }
@@ -36,7 +58,9 @@ export async function main(ns){
   const permitted=()=>!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
   // Reserve the next rotation before exploration so interrupted passes advance fairly.
   const reserveRound=async()=>{const round=nextDarknetRound(readState(ns,'darknet-rotation'));await writeState(ns,'darknet-rotation',{nextRound:(round+1)%1001});return round;};
-  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound});return log.info('Bounded exploration ended; unsupported puzzles remain manual');
+  const visitLedger=createVisitLedger(readState(ns,'darknet-visits'));
+  const saveVisits=()=>writeState(ns,'darknet-visits',visitLedger.snapshot());
+  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound,visitLedger,saveVisits});return log.info('Bounded exploration ended; unsupported puzzles remain manual');
  }
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;

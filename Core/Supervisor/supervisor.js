@@ -1,4 +1,4 @@
-import {createRecoveryPolicy,legacyConflict} from './recovery-policy.js';
+import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
 import {fullSession} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
@@ -40,22 +40,26 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
         for (const item of plan) {
             const m = item.module;
-            if (m.kind === "service") recovery.observe(m.id, activeIds.includes(m.id));
-            if (paused || !item.autoStart || (!recovery.canStart(m.id))) continue;
+            if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
+            if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
-            if (processes.some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
+            if (ns.ps('home').some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
             const last = history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
             const ram = ns.getScriptRam(m.script,'home');
             const max = ns.getServerMaxRam('home');
-            const free = Math.max(0,max-ns.getServerUsedRam('home'));
+            const used=ns.getServerUsedRam('home');
+            if(![max,used].every(Number.isFinite)||max<0||used<0||used>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
+            const free = Math.max(0,max-used);
             // Scale reserve on small machines; reserve no more than 10% of capacity.
             const reserve = Math.min(config.resources.homeReserveGb,max*0.1);
             let capacity = Math.max(0,free-reserve);
             if (!(ram>0) || !Number.isFinite(ram)) {events.push({id:m.id,status:'invalid-ram'});continue;}
             if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
-                capacity=Math.max(0,max-ns.getServerUsedRam('home')-reserve);
+                const latest=ns.getServerUsedRam('home');
+                if(!Number.isFinite(latest)||latest<0||latest>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
+                capacity=Math.max(0,max-latest-reserve);
             }
             const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
             if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
@@ -105,7 +109,7 @@ export async function main(ns) {
         if(conflict&&!lastConflict) log.error("Legacy conflict: automatic launches paused; stop legacy scripts, then inspect baf health");
         if(!conflict&&lastConflict) log.success("Legacy conflict cleared; supervision resumed");
         lastConflict=conflict;
-        const paused=conflict||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
         const events=supervisor.tick(config,collectCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});

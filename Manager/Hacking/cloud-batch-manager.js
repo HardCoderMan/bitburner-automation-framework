@@ -1,3 +1,5 @@
+import {fullSession} from '../../Core/Resources/engine.js';
+import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {measuredRatio,migrationFeedbackReady} from '../../Core/Resources/spending-roi.js';
 import {writeState,readState} from '../../Core/State/state.js';
 import {jointRoi,selectColdJointPlan,selectLiveMove} from '../../Core/Resources/joint-roi.js';
@@ -11,6 +13,43 @@ import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
+
+// Existing cloud process protocols. Unknown invocations must not be reclaimed.
+const cloudPaths=new Set(['Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Hacking/worker.js']);
+const cloudName=p=>p.filename.replace(/^\//,'');
+export function cloudWorkerPlan(processes){
+ const relevant=processes.filter(p=>cloudPaths.has(cloudName(p)));
+ const parents=relevant.filter(p=>cloudName(p)!=='Worker/Batch/batch-worker.js');
+ const valid=parents.every(p=>Number.isSafeInteger(p.pid)&&p.pid>0&&typeof p.args?.[0]==='string'&&p.args[0].length>0&&p.args[1]===14&&
+   (cloudName(p)==='Worker/Hacking/worker.js'?p.args.length===2:
+   p.args.length===3&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128));
+ const children=relevant.filter(p=>cloudName(p)==='Worker/Batch/batch-worker.js');
+ if(!valid||children.some(p=>!Number.isSafeInteger(p.pid)||p.pid<1||p.args?.length!==5||
+   !['hack','grow','weaken'].includes(p.args[1])||typeof p.args[3]!=='string'||
+   !parents.some(x=>cloudName(x)==='Worker/Batch/batch-loop.js'&&x.args[0]===p.args[0]&&p.args[3].startsWith(x.pid+':'))))return null;
+ return {parents,children,signature:JSON.stringify(parents.map(p=>[p.pid,cloudName(p),p.args,p.threads]).sort((a,b)=>a[0]-b[0])),
+   external:processes.length-relevant.length};
+}
+// Stage all replacements first; no process mutation until the complete fleet
+// plan has been revalidated. Any failed stop prevents all new launches.
+export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>true,verify=()=>true,externalLimit}){
+ const initial=new Map();
+ for(const host of hosts){if(!allowed(host))return {ok:false,reason:'blocked'};const p=cloudWorkerPlan(ns.ps(host));if(!p)return {ok:false,reason:'foreign-worker'};initial.set(host,p);}
+ for(const host of replace){if(!hosts.includes(host))return {ok:false,reason:'invalid-host'};if(!await ns.scp(files,host,'home'))return {ok:false,reason:'copy-failed'};}
+ const current=new Map();let external=0;
+ for(const host of hosts){
+  if(!allowed(host))return {ok:false,reason:'blocked'};
+  const p=cloudWorkerPlan(ns.ps(host));
+  if(!p||p.signature!==initial.get(host).signature)return {ok:false,reason:'changed-workers'};
+  external+=p.external;current.set(host,p);
+ }
+ if(external>externalLimit||!verify()||replace.some(h=>!ready(h)))return {ok:false,reason:'changed-capacity'};
+ for(const host of replace){
+  const p=current.get(host);
+  for(const worker of [...p.parents,...p.children])if(ns.isRunning(worker.pid)&&!ns.kill(worker.pid))return {ok:false,reason:'stop-failed'};
+ }
+ return {ok:true};
+}
 /** @param {NS} ns */
 export async function main(ns) {
     const jointCheck = ns.args.includes('--joint-check');
@@ -40,11 +79,6 @@ export async function main(ns) {
         return queue;
     }
     const managed = host => ns.ps(host).filter(p => MANAGED.has(p.filename.replace(/^\//,'')));
-    function stop(host) {
-        const ps = managed(host);
-        for (const p of ps.filter(p => p.filename.replace(/^\//,'') === LOOP)) ns.kill(p.pid);
-        for (const p of managed(host)) ns.kill(p.pid);
-    }
     function capacity(host) {
         const used = ns.getServerUsedRam(host);
         const ramByScript = new Map();
@@ -101,6 +135,10 @@ export async function main(ns) {
         const loopRam = ns.getScriptRam(LOOP,"home"), batchRam = ns.getScriptRam(BATCH,"home"), normalRam = ns.getScriptRam(NORMAL,"home");
         const cloudNames = ns.cloud.getServerNames();
         const cloudSet = new Set(cloudNames);
+        if(cloudNames.some(h=>ns.hasRootAccess(h)&&!cloudWorkerPlan(ns.ps(h)))){
+            log.warn('Unverified cloud worker; no fleet mutation. Inspect worker ownership.');
+            if(check)return;await ns.sleep(INTERVAL);continue;
+        }
         const network = discover();
         const excluded = new Set(RESERVED);
         if (![...RESERVED].some(h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.getServerRequiredHackingLevel(h)<=ns.getHackingLevel()&&ns.getServerMaxMoney(h)>0)) excluded.add("n00dles");
@@ -191,7 +229,7 @@ export async function main(ns) {
             for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
             log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;
         }
-        if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
+        if (fullSession(ns)||maintenanceActive(ns.ps('home'))||!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
         const measurementSignature=()=>JSON.stringify([formulas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host)]).sort(),[...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort()]);
         // Opt-in single-host migration, only at an observed idle wave boundary.
@@ -201,24 +239,49 @@ export async function main(ns) {
             const snapshot=config.resources.coordinatedRoi?readState(ns,'cloud-income-sample'):null;
             const feedbackOk=!config.resources.coordinatedRoi||(snapshot.status==='active'&&migrationFeedbackReady(snapshot.data,measurementSignature(),Date.now()));
             const move=feedbackOk?selectLiveMove(idleParents,targets,assignments,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,m.quota),(_m,t)=>Math.max(0,ns.getWeakenTime(t)/1000)*3+60):null;
-            if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target&&ns.kill(ps[0].pid)){assignments.set(move.host,{target:move.target,value:move.value});log.info(`Live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
+            if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target){assignments.set(move.host,{target:move.target,value:move.value});log.info(`Proposed live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
         }
         // Stop stale assignments across ALL clouds before starting any new ones.
-        const keep = new Set();
+        const keep = new Set(), replace=[];
         for (const m of machines) {
             const a = assignments.get(m.host), ps = managed(m.host);
             const parents = ps.filter(p=>p.filename.replace(/^\//,'')===LOOP || p.filename.replace(/^\//,'')===NORMAL);
             const p = parents[0];
             if (a && parents.length===1 && p.filename.replace(/^\//,'')===expected && p.args[0]===a.target && p.args[1]===VERSION && (!formulas || p.args[2]===m.quota) && (formulas || (ps.length===1 && p.threads===Math.floor(m.ram/normalRam)))) {
                 keep.add(m.host);
-            } else stop(m.host);
+            } else {if(ps.length||a)replace.push(m.host);}
         }
+        const allowed=h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.cloud.getServerNames().includes(h)&&
+            pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
+            !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+        // All copies precede any stop, including proposed live migration.
+        const staged=await stageCloudFleet(ns,{hosts:machines.map(m=>m.host),replace,files,allowed,
+            externalLimit:cloudPlan.external,
+            ready:h=>{
+                if(!assignments.has(h))return true;
+                const planned=machines.find(m=>m.host===h);
+                const free=capacity(h);
+                return Number.isFinite(free)&&free>=(formulas?loopRam+4*batchRam:normalRam)&&
+                    ns.getScriptRam(expected,h)===(formulas?loopRam:normalRam)&&
+                    (!formulas||ns.getScriptRam(BATCH,h)===batchRam)&&planned.quota>0;
+            },
+            verify:()=>{
+                const fresh=ns.cloud.getServerNames();
+                if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
+                const assigned=new Set([...assignments.values()].map(a=>a.target));
+                if([...assigned].some(t=>!ns.serverExists(t)||!ns.hasRootAccess(t)||
+                    ns.getServerRequiredHackingLevel(t)>ns.getHackingLevel()||ns.getServerMaxMoney(t)<=0))return false;
+                return !discover().some(h=>!cloudSet.has(h)&&ns.hasRootAccess(h)&&ns.ps(h).some(p=>
+                    (MANAGED.has(cloudName(p))||['worker.js','batch-loop.js','batch-worker.js'].includes(cloudName(p)))&&assigned.has(p.args?.[0])));
+            }
+        });
+        if(!staged.ok){log.warn('Cloud deployment deferred: '+staged.reason);measurement=null;seen.clear();await ns.sleep(INTERVAL);continue;}
         let active=0, failed=0, idle=0, estimate=0;
         for (const m of machines) {
             const a = assignments.get(m.host);
             if (!a) { idle++; continue; }
             if (keep.has(m.host)) { active++; estimate+=a.value; continue; }
-            if (!(await ns.scp(files,m.host,"home"))) { failed++; continue; }
+            if (!allowed(m.host)||managed(m.host).length) { failed++; continue; }
             const free = ns.getServerMaxRam(m.host)-ns.getServerUsedRam(m.host);
             const threads = formulas ? (free>=loopRam+batchRam*4 ? 1 : 0) : Math.floor(free/normalRam);
             if (threads<1) { failed++; continue; }
