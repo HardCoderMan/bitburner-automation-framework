@@ -236,7 +236,7 @@
     },
     {
       "path": "Manager/Augmentation/reset-manager.js",
-      "checksum": "23c32c06"
+      "checksum": "787f5053"
     },
     {
       "path": "Manager/Augmentation/reset-resume.js",
@@ -248,11 +248,11 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "d4444259"
+      "checksum": "64747881"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "3c433c8f"
+      "checksum": "bee7c39f"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -268,7 +268,7 @@
     },
     {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "7bb00c9f"
+      "checksum": "3dd16d5d"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -280,7 +280,7 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "969e6f01"
+      "checksum": "2753128a"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
@@ -348,11 +348,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "c107848d"
+      "checksum": "1da692ed"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "ec21e1dc"
+      "checksum": "55190c29"
     },
     {
       "path": "Manager/Stock/stock-manager.js",

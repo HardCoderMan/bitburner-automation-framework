@@ -1,3 +1,4 @@
+import {advancedAccess} from '../../Core/Capabilities/advanced-access.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -14,9 +15,9 @@ export function backdoorWorkReady({work,bladeAccess,bladeMember,bladeAction,simu
 export function canRestoreTerminal(current,expected){return typeof current==='string'&&current===expected;}
 function workReady(ns){
  try{
-  const r=ns.getResetInfo(),bladeAccess=r.currentNode===7||(r.ownedSF.get(7)??0)>0;
+  const bladeAccess=advancedAccess(ns,'bladeburner');
   const work=ns.singularity.getCurrentWork();
-  if(!bladeAccess)return backdoorWorkReady({work,bladeAccess:false});
+  if(bladeAccess!==true)return backdoorWorkReady({work,bladeAccess});
   const bladeMember=ns.bladeburner.inBladeburner();
   return backdoorWorkReady({work,bladeAccess,bladeMember,
    bladeAction:bladeMember?ns.bladeburner.getCurrentAction():null,

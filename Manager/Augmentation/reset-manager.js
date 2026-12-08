@@ -39,7 +39,7 @@ export async function main(ns){
  const latestPolicy=loadConfig(ns).automation;
  if(!finalResetProfile({original:profile.data,current:readState(ns,'system-profile'),epoch,now:ns.getResetInfo(),mode,policy:latestPolicy})||
     fullSession(ns)||['rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))||
-    ns.ps('home').some(p=>/^(Tools\\/|Booster\\/|Core\\/Supervisor\\/system\\.js|Manager\\/Backdoor\\/|Manager\\/Augmentation\\/purchase-manager\\.js)/.test(norm(p.filename))))
+    ns.ps('home').some(p=>{const path=norm(p.filename);return ['Tools/','Booster/','Manager/Backdoor/'].some(prefix=>path.startsWith(prefix))||['Core/Supervisor/system.js','Manager/Augmentation/purchase-manager.js'].includes(path);}))
     return say('BLOCKED: profile, epoch, policy or exclusive operation changed');
  const finalQueued=queuedAugmentations(s.getOwnedAugmentations(true),s.getOwnedAugmentations(false));
  if(!resetAuthorized(mode,confirm==='--yes',latestPolicy,finalQueued.length))return say('BLOCKED: final queued count does not satisfy reset policy');

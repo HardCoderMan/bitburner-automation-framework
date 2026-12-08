@@ -13,4 +13,14 @@ export function fillGift(api){
   }
  }return n;
 }
-export async function main(ns){const log=createLogger(ns,'STANEK',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--charge','--layout','--manage','--fill'].includes(mode))return log.warn('Usage: baf stanek [--check|--charge|--layout|--manage|--fill]');try{if(!advancedReady(ns,'stanek',log,mode!=='--check'))return;const api=ns.stanek;let fragments=api.activeFragments();log.info(`${fragments.length} active fragments`);for(const f of fragments)log.info(`Fragment ${f.id} at ${f.x},${f.y} · charge ${f.numCharge}`);if(mode==='--fill'){log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);return;}if(mode==='--layout'||mode==='--manage'){if(fragments.length){if(mode==='--manage'&&loadConfig(ns).automation.advancedStrategy)log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);else log.info('Existing layout preserved');}else log.info(`${placeEmptyGift(api)} fragments placed on empty gift`);fragments=api.activeFragments();}if(mode==='--charge'||mode==='--manage'){let n=0;for(const f of fragments.filter(f=>f.id<100).sort((a,b)=>a.numCharge-b.numCharge)){await api.chargeFragment(f.x,f.y);n++;}log.success(`${n} fragments charged once`);}}catch(e){log.warn(String(e));}}
+export async function chargeExisting(api,fragments,permitted=()=>true){
+ let n=0;
+ for(const f of fragments.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&Number.isFinite(f.numCharge)).sort((a,b)=>a.numCharge-b.numCharge)){
+  if(!permitted())break;
+  const same=api.activeFragments().some(x=>x.id===f.id&&x.x===f.x&&x.y===f.y&&x.rotation===f.rotation);
+  if(!same)continue;
+  await api.chargeFragment(f.x,f.y);n++;
+ }
+ return n;
+}
+export async function main(ns){const log=createLogger(ns,'STANEK',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--charge','--layout','--manage','--fill'].includes(mode))return log.warn('Usage: baf stanek [--check|--charge|--layout|--manage|--fill]');try{if(!advancedReady(ns,'stanek',log,mode!=='--check'))return;const api=ns.stanek;let fragments=api.activeFragments();log.info(`${fragments.length} active fragments`);for(const f of fragments)log.info(`Fragment ${f.id} at ${f.x},${f.y} · charge ${f.numCharge}`);if(mode==='--fill'){log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);return;}if(mode==='--layout'||mode==='--manage'){if(fragments.length){if(mode==='--manage'&&loadConfig(ns).automation.advancedStrategy)log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);else log.info('Existing layout preserved');}else log.info(`${placeEmptyGift(api)} fragments placed on empty gift`);fragments=api.activeFragments();}if(mode==='--charge'||mode==='--manage'){const n=await chargeExisting(api,fragments,()=>advancedReady(ns,'stanek',log,true));log.success(`${n} fragments charged once`);}}catch(e){log.warn(String(e));}}

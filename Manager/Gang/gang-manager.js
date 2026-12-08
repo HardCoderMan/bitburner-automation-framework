@@ -13,12 +13,17 @@ export function gangTaskPlan(g,member,tasks){
  return t?.name??(tasks.some(t=>t.name===train)?train:null);
 }
 export function ascensionWorthwhile(hacking,r){return !!r&&(hacking?Number.isFinite(r.hack)&&r.hack>=1.5:['str','def','dex','agi'].every(k=>Number.isFinite(r[k])&&r[k]>=1.5));}
+export function bestAscension(api,names,hacking){
+ const rows=names.map(name=>({name,result:api.getAscensionResult(name)})).filter(x=>ascensionWorthwhile(hacking,x.result));
+ const score=r=>hacking?r.hack:Math.min(r.str,r.def,r.dex,r.agi);
+ return rows.sort((a,b)=>score(b.result)-score(a.result)||a.name.localeCompare(b.name))[0]?.name??null;
+}
 export function equipmentScore(hacking,stats){const keys=hacking?['hack']:['str','def','dex','agi'];return keys.reduce((sum,k)=>sum+Math.max(0,(stats[k]??1)-1),0);}
 export function developGang(ns,g,log){const api=ns.gang,cfg=loadConfig(ns);let remaining=spendingLimit(ns.getServerMoneyAvailable('home'),cfg,{fraction:.01}),bought=0,ascended=0;
  const names=api.getMemberNames();
- if(g.wantedPenalty>=.95&&names.length>=6){const best=names.find(n=>ascensionWorthwhile(g.isHacking,api.getAscensionResult(n)));if(best&&api.ascendMember(best))ascended++;}
+ if(g.wantedPenalty>=.95&&names.length>=6){const best=bestAscension(api,names,g.isHacking);if(best&&api.ascendMember(best))ascended++;}
  for(const name of names){const m=api.getMemberInformation(name),owned=new Set([...(m.upgrades??[]),...(m.augmentations??[])]);const candidates=api.getEquipmentNames().filter(n=>!owned.has(n)).map(n=>({n,cost:api.getEquipmentCost(n),score:equipmentScore(g.isHacking,api.getEquipmentStats(n))})).filter(x=>x.score>0&&x.cost>0&&Number.isFinite(x.cost)).sort((a,b)=>b.score/b.cost-a.score/a.cost);
- for(const x of candidates){const p=purchaseWithinPolicy(ns,cfg,x.cost,()=>api.purchaseEquipment(name,x.n),{remaining});if(p.ok&&p.result){remaining-=x.cost;bought++;break;}}
+ for(const x of candidates){const quote=api.getEquipmentCost(x.n);if(!Number.isFinite(quote)||quote<=0)continue;const p=purchaseWithinPolicy(ns,cfg,quote,()=>api.purchaseEquipment(name,x.n),{remaining});if(p.ok&&p.result){remaining-=quote;bought++;break;}}
  }
  log.info(`${ascended} ascension; ${bought} equipment purchases; warfare unchanged`);return {ascended,bought};}
 /** Explicit one-pass territory decision, with a fail-closed opponent check. */
