@@ -175,3 +175,7 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.21 — Resource admission safeguards
 - Revalidate Hacknet and cloud purchase quotes after ROI publication; refuse changed quotes and full Booster sessions. Validate Share RAM ownership accounting and identity before reclamation. Include simplified Shell Help labels and RC.20 live evidence. No policy default changes.
+
+## 1.0.0-rc.22 — config recovery candidate
+- Prevent Supervisor termination on malformed configuration: pause new launches and retry strict validation, without overwriting user settings. Three regression tests added; CI and live validation pending.
+- Document RC.21 direct repair and joint ROI activation. Source divergence cause remains unknown; no default policy change.
