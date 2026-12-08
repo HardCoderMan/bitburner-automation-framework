@@ -53,3 +53,7 @@ The owner should update only after the candidate PR is merged and CI/security ch
 ## RC.15 acceptance checkpoint — 2026-12-08
 
 PR #34 merged as 05aa9d4c7144b39a91fd09fe1710cf252227853e after 433/433 Node tests and CodeQL passed; main CI passed. The owner confirmed the live update, saved profile resumption, 42/42 audit, 8/8 acceptance, 30/30 registration, positive 300-second income and 24-file rollback preview. Two real contracts succeeded. Full catalog submissions, actual recovery, clean 8 GB, unlocked APIs and remaining functional scope are still open. PR #35 adds the standalone test harness; no runtime update is needed for documentation or test-only changes. Follow the remaining sequence in TEST-PLAN.md; do not reset the original account.
+
+## RC.16 hotfix checkpoint
+
+RC.15 live contract acceptance 29/30; Hamming decoder returned no answer before submission. Exact failing input not recorded. Upstream 3.0.2 generator/solver comparison identified padded power-of-two blocks and numeric-domain mismatch; RC.16 corrects both with regression tests. Full live matrix remains pending until a successful retest. Other contract items remain unchanged; see exit matrix above.

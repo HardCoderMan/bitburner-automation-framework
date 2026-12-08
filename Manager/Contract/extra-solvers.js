@@ -40,7 +40,8 @@ export function solveExtra(type,data){
 // Extended Hamming code (SECDED), even parity, most significant data bit first.
 const parityPosition=i=>i>0&&(i&(i-1))===0;
 export function hammingEncode(n){
- if(!Number.isSafeInteger(n)||n<0)return null;
+ // The v3.0.2 generator uses Number values up to 2**57, including rounded integers above MAX_SAFE_INTEGER.
+ if(!Number.isInteger(n)||n<0||n>2**57)return null;
  const data=n.toString(2).split('').map(Number),bits=[0];let k=0;
  for(let i=1;k<data.length;i++)bits.push(parityPosition(i)?0:data[k++]);
  let syndrome=0;for(let i=1;i<bits.length;i++)if(bits[i])syndrome^=i;
@@ -48,13 +49,16 @@ export function hammingEncode(n){
  bits[0]=bits.slice(1).reduce((p,b)=>p^b,0);return bits.join('');
 }
 export function hammingDecode(s){
- if(typeof s!=='string'||!/^[01]{4,64}$/.test(s))return null;
+ if(typeof s!=='string'||!/^[01]{4,128}$/.test(s))return null;
  const bits=s.split('').map(Number);let syndrome=0,parity=0;
  for(let i=0;i<bits.length;i++){if(bits[i])syndrome^=i;parity^=bits[i];}
  if(syndrome&&!parity||syndrome>=bits.length)return null; // double error / invalid syndrome
  if(parity)bits[syndrome]^=1;
  const data=bits.filter((_,i)=>i>0&&!parityPosition(i)).join('');
- const n=parseInt(data,2);return Number.isSafeInteger(n)&&hammingEncode(n)?.length===s.length?n:null;
+ // The decoder generator uses full 2^m blocks with leading zero data padding;
+ // the encoder contract instead expects compact output. Do not require equal lengths.
+ const n=parseInt(data,2);
+ return Number.isInteger(n)&&n>=0&&n<=2**57?n:null;
 }
 export function nearestSquareRoot(n){
  if(typeof n==='string'&&/^\d+$/.test(n))n=BigInt(n);
