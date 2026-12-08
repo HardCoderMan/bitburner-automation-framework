@@ -116,7 +116,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "5f688a9e"
+      "checksum": "d1d6b2f0"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "177ba74a"
+      "checksum": "8f53128d"
     },
     {
       "path": "Core/Supervisor/system.js",

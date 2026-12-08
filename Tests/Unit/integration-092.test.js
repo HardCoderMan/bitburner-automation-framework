@@ -1,15 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
-import {commandReserve} from '../../Core/Resources/command-reserve.js';
+import {commandReserve,controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {main as commands} from '../../Core/Commands/commands.js';
 import {progressStore,createProgress} from '../../Core/UI/progress.js';
 import {profileFor} from '../../Core/Supervisor/system.js';
 import {candidates} from '../../Manager/Backdoor/backdoor-check.js';
 test('singularity access handles locked, granted, unknown',()=>{const mock=(n,s)=>({getResetInfo:()=>({currentNode:n,ownedSF:new Map(s)})});assert.equal(singularityAccess(mock(1,[])),false);assert.equal(singularityAccess(mock(4,[])),true);assert.equal(singularityAccess(mock(1,[[4,1]])),true);assert.equal(singularityAccess({}),null);});
 test('locked commands never launch expensive manager',async()=>{const lines=[];await commands({args:['home-upgrade','--check'],getResetInfo:()=>({currentNode:1,ownedSF:new Map()}),tprint:s=>lines.push(s)});assert.match(lines.join(' '),/Singularity LOCKED/);});
-test('reserve excludes locked APIs, scales down for low RAM',()=>{const ns={getResetInfo:()=>({currentNode:1,ownedSF:new Map()}),getServerMaxRam:()=>10000,fileExists:()=>true,getScriptRam:p=>p.includes('Home/')?900:20};assert.equal(commandReserve(ns,128),128);ns.getResetInfo=()=>({currentNode:4,ownedSF:new Map()});assert.equal(commandReserve(ns,128),936);ns.getServerMaxRam=()=>8;assert.equal(commandReserve(ns,128),.8);});
+test('reserve excludes locked APIs, preserves control-plane floor on low RAM',()=>{const ns={getResetInfo:()=>({currentNode:1,ownedSF:new Map()}),getServerMaxRam:()=>10000,fileExists:()=>true,getScriptRam:p=>p.includes('Home/')?900:20};assert.equal(commandReserve(ns,128),128);ns.getResetInfo=()=>({currentNode:4,ownedSF:new Map()});assert.equal(commandReserve(ns,128),936);ns.getServerMaxRam=()=>8;assert.equal(commandReserve(ns,128),8);});
 test('progress store supports subscribe, update and unsubscribe',()=>{const s=progressStore(0);let n=0;const off=s.subscribe(()=>n++);s.set(2);off();s.set(3);assert.equal(n,1);assert.equal(s.get(),3);});
 test('progress uses one raw terminal node and no tail window',()=>{const old=globalThis.React;try{globalThis.React={createElement:(type,props)=>({type,props}),useState:()=>{},useEffect:()=>{}};const raw=[],lines=[];const p=createProgress({tprint:x=>lines.push(x),tprintRaw:x=>raw.push(x),atExit:()=>{}},'test');p.report('download',1,2);p.report('download',2,2);assert.equal(raw.length,1);assert.equal(raw[0].props.store.get().completed,2);p.done('done');assert.equal(raw[0].props.store.get().status,'done');assert.equal(lines.length,1);}finally{globalThis.React=old;}});
 test('fallback prints plain terminal without React',()=>{const lines=[];const p=createProgress({tprint:x=>lines.push(x)},'test',{live:false});p.report('download',1,1);p.done('done');assert.match(lines.join(' '),/100%/);assert.match(lines.at(-1),/done/);});
 test('advanced actions are opt-in',()=>{assert.equal(profileFor([]).enabled.programs,false);assert.equal(profileFor([]).enabled.backdoor,false);assert.equal(profileFor(['--advanced']).enabled.programs,true);assert.equal(profileFor(['--advanced']).enabled.backdoor,true);});
 test('backdoor inventory is read-only and excludes endgame',()=>{assert.deepEqual(candidates({serverExists:()=>true,hasRootAccess:()=>true,getServer:()=>({backdoorInstalled:false}),getHackingLevel:()=>10000,getServerRequiredHackingLevel:()=>1}),['CSEC','avmnite-02h','I.I.I.I','run4theh111z']);});
+
+test('control plane reserve uses largest sequential tool, not their sum',()=>{const ram={'Core/Commands/commands.js':10.45,'Core/Supervisor/system.js':7,'Core/Diagnostics/health.js':5};const ns={getServerMaxRam:()=>32,fileExists:()=>true,getScriptRam:p=>ram[p]??0};assert.equal(controlPlaneReserve(ns,128),10.45);});
