@@ -213,3 +213,7 @@ Prior in-game Supervisor RAM 24.40 GB; system launcher 11 GB. Upstream parser in
 ## RC.25 — live 32 GB constrained-home acceptance
 
 Owner terminal screenshots and Supervisor/Scheduler logs: Bitburner 3.0.2 (5b36fe2), RC.25 update applied (9 changed, 1 added), bootstrap RAM 6.45 GB, automatic handoff to managed Supervisor PID 53, root scheduled, hacking and notes active. Home used 18.75/32 GB, free 13.25 GB; status/health commands ran. Seven remote worker hosts, 25 threads, zero Scheduler failures. Contracts/batch/share explicitly wait-ram. This is not a clean 8 GB test or full process-health pass.
+
+## RC.26 — live capacity telemetry
+
+Owner screenshots confirm applied update (9 changed, 1 added), start and version 1.0.0-rc.26, Root SCHEDULED, Hacking/Notes ACTIVE, Contracts/Batch/Share WAITING RAM; health reports capacity limited, one managed Supervisor and zero legacy processes. Home 18.75/32 GB used, 13.25 GB free. Terminal acceptance only; Dashboard/Shell and unchanged-wait log suppression require live evidence.
