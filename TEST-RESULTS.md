@@ -137,3 +137,5 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - PR #38 second head 91f1963c43b6fd4ae594e7bccace81606ee9de7d: CI run 48058726434, 450/450 passed. New booster recovery and cash input regression tests pending CI.
 
 - PR #38 third head b2577152e059cee85c5f7fed0bfa8acdfa3bfdb6: CI run 48059146640 failed because REP recovery had an incorrectly escaped regex (two test modules could not import; 441/443 reported tests passed). Replaced the problematic line with string normalization and added three resource audit tests; new CI pending.
+
+- PR #38 fourth head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e: hosted CI run 48059561113 passed 457/457, no failures or skips. RC.17 packaging follows; final head CI/security, game deployment and live resource acceptance remain pending. No comparative performance gain claimed.

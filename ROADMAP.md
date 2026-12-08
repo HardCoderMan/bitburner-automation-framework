@@ -186,3 +186,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Resource/Booster: recovery plan preflight and spending input validation implemented. Live stop/restore, measured booster benefit and remaining global cash/RAM policy validation still open.
 
 - Resource acceptance: existing performance analyzer now reports network-wide observed ownership, target conflict, RAM validity and cloud process-budget checks. Live evidence pending; no new feature scope or config defaults.
+
+## RC.17 — resource acceptance candidate
+- PR #38 consolidates the four resource/HWGW commits and version packaging. Pre-packaging CI 457/457 passed. Stop adding speculative changes before live acceptance; evaluate actual failures and remaining functional gaps against the existing contract, not new scope.
+- Preserve the fixed owner-facing 26-heading list (6 complete, 18 partial, 2 open). No additional heading or scope reduction. Test BN1 resource ownership, comparable income windows, booster stop/restore and existing UI before choosing a BitNode transition. Existing RC.16 contract catalog and source rollback evidence remain valid unless changes affect their behavior.
