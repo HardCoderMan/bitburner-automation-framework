@@ -210,3 +210,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Defer the rejected portrait without blocking functional UI validation. Keep developer About and attribution, and resume existing resource and gameplay requirements. No new numbered heading.
 
 - RC.18 visual checkpoint passed for Shell height, input focus, Help/ About rendering. Low-priority Help refinement: distinct command/description/parameter colors, parameter-specific explanation, defaults and examples. No new contract heading. RC.19 focuses on remaining Booster recovery and measurement gates.
+
+- RC.19 deployed; adaptive REP measurement, below-threshold auto-stop and graceful recovery verified. Next measured XP and full REP benefit, then interrupted recovery on disposable save. No new numbered requirement.
