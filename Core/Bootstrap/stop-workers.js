@@ -1,5 +1,5 @@
-import {ownsBootstrap,bootstrapConflict} from './bootstrap.js';
-import {discover} from '../../Manager/Root/root-manager.js';
+import {ownsBootstrap,bootstrapConflict} from './ownership.js';
+import {discover} from '../Resources/root-plan.js';
 import {fullSession} from '../Resources/engine.js';
 import {isLocked} from '../State/state.js';
 export async function main(ns){

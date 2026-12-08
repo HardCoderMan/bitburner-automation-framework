@@ -18,8 +18,8 @@ export async function main(ns){
  const profile=readState(ns,'system-profile');
  const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true;
  const cost=ns.getScriptRam(BUY,'home'),free=ram-ns.getServerUsedRam('home');
- const attempt=readState(ns,'home-growth-attempt');
- const retry=attempt.status==='missing'||attempt.status==='stale'||(attempt.status==='active'&&(attempt.data?.ram!==ram||Date.now()-attempt.data?.time>=300000));
+ const upgradeRetryRecord=readState(ns,'home-growth-attempt');
+ const retry=upgradeRetryRecord.status==='missing'||upgradeRetryRecord.status==='stale'||(upgradeRetryRecord.status==='active'&&(upgradeRetryRecord.data?.ram!==ram||Date.now()-upgradeRetryRecord.data?.time>=300000));
  if(auto&&retry&&singularityAccess(ns)===true&&cost>0&&free-controlPlaneReserve(ns,cfg.resources.homeReserveGb)>=cost&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY)){
   if(ns.exec(BUY,'home',1,'--once'))return;
  }

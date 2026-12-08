@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.31",
+  "version": "1.0.0-rc.32",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -28,11 +28,15 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "36fbce8b"
+      "checksum": "8e1225d7"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
-      "checksum": "5469d26b"
+      "checksum": "d82467d6"
+    },
+    {
+      "path": "Core/Bootstrap/ownership.js",
+      "checksum": "b38639b7"
     },
     {
       "path": "Core/Bootstrap/port-step.js",
@@ -40,11 +44,11 @@
     },
     {
       "path": "Core/Bootstrap/program-phase.js",
-      "checksum": "3b45c9da"
+      "checksum": "e6ee6165"
     },
     {
       "path": "Core/Bootstrap/stop-workers.js",
-      "checksum": "8f491fde"
+      "checksum": "e2ea9299"
     },
     {
       "path": "Core/Bootstrap/tor-step.js",
@@ -120,7 +124,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "c3ec1c26"
+      "checksum": "f6a174cf"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -189,6 +193,10 @@
     {
       "path": "Core/Resources/roi-quota.js",
       "checksum": "394feffc"
+    },
+    {
+      "path": "Core/Resources/root-plan.js",
+      "checksum": "9961f1bc"
     },
     {
       "path": "Core/Resources/scheduler-targets.js",
@@ -280,7 +288,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "42ae0961"
+      "checksum": "e982fdea"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -372,7 +380,7 @@
     },
     {
       "path": "Manager/Home/home-growth.js",
-      "checksum": "b826c75e"
+      "checksum": "e38d3d44"
     },
     {
       "path": "Manager/Home/home-manager.js",
@@ -412,7 +420,7 @@
     },
     {
       "path": "Manager/Root/root-manager.js",
-      "checksum": "d515c6fa"
+      "checksum": "a8dc12e2"
     },
     {
       "path": "Manager/Share/home-share-manager.js",

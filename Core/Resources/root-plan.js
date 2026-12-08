@@ -1,0 +1,3 @@
+// Lightweight shared network discovery and root plan; no UI or purchasing dependencies.
+export function discover(ns){const seen=new Set(['home']),q=['home'];for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}return q;}
+export function rootPlan(ns){const tools=[['BruteSSH.exe',h=>ns.brutessh(h)],['FTPCrack.exe',h=>ns.ftpcrack(h)],['relaySMTP.exe',h=>ns.relaysmtp(h)],['HTTPWorm.exe',h=>ns.httpworm(h)],['SQLInject.exe',h=>ns.sqlinject(h)]].filter(([f])=>ns.fileExists(f,'home'));const hosts=discover(ns);const eligible=hosts.filter(h=>!ns.hasRootAccess(h)&&ns.getServerNumPortsRequired(h)<=tools.length);return {hosts,eligible,tools};}
