@@ -4,7 +4,7 @@ import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {workerThreads} from '../../Core/Resources/resources.js';
+import {workerThreads,replacementCapacity} from '../../Core/Resources/resources.js';
 
 // Existing scheduler ownership convention: exactly [target, version 7].
 // Other invocations of the same script are not safe to reclaim.
@@ -21,9 +21,9 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
         if(!targets.includes(target))return {status:'blocked'};
         const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
         const ownRam=own.reduce((sum,p)=>sum+p.threads*ns.getScriptRam(p.filename,host),0);
-        if(![max,used,ownRam,ramCost,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||ownRam<0||
-            ownRam>used+0.001||ramCost<=0||reserve<0)return {status:'invalid-ram'};
-        const desired=workerThreads(max,Math.max(0,used-ownRam),ramCost,reserve);
+        const capacity=replacementCapacity(max,used,ownRam,reserve);
+        if(capacity===null||!Number.isFinite(ramCost)||ramCost<=0)return {status:'invalid-ram'};
+        const desired=Math.floor(capacity/ramCost);
         if(own.length===1&&own[0].args[0]===target&&own[0].threads===desired)return {status:'running'};
         if(desired<1)return {status:'no-capacity'};
         return {status:'replace',own,target};

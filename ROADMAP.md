@@ -180,3 +180,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - **CLOSED — Source rollback/reapply acceptance:** Actual RC.16 → RC.15 → RC.16 cycle passed, including saved-profile restart, automatic update resume and 8/8 snapshot. Augmentation reset and legacy restoration remain separate gates.
 
 - Resource coordination integration: shared XP target reservation and scheduler/cloud admission; no intentional adaptive XP overlap with active income targets. Live ownership/booster validation and remaining RAM/cash arbitration are open.
+
+- Resource/HWGW: unified replacement-capacity validation, reserved scheduler fallback and post-copy idle-wave verification. Defaults retained; no measured gain claimed.

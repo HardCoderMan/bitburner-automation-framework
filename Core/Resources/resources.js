@@ -35,3 +35,9 @@ export function workerThreads(max,used,scriptRam,reserve=0){
 export function availableWorkerThreads(ns,host,scriptRam,reserve=0){
  return workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),scriptRam,reserve);
 }
+
+// Reclaimable RAM must be backed by observed owned processes.
+export function replacementCapacity(max,used,owned,reserve=0){
+ if(![max,used,owned,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||owned<0||owned>used+0.001||reserve<0)return null;
+ return Math.max(0,max-Math.max(0,used-owned)-reserve);
+}

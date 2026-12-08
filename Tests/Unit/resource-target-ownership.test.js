@@ -22,3 +22,10 @@ test('XP excludes all reserved scheduler targets and observed income targets acr
  assert.deepEqual([...incomeTargets(ns,['home','cloud','cloud'])].sort(),['ecorp','foodnstuff','megacorp']);
  const excluded=adaptiveXpTargets(ns,['home','cloud']);for(const t of SCHEDULER_TARGETS)assert.ok(excluded.has(t));assert.ok(excluded.has('megacorp'));assert.ok(excluded.has('ecorp'));assert.ok(!excluded.has('nwo'));
 });
+
+import {replacementCapacity} from '../../Core/Resources/resources.js';
+test('shared replacement capacity only credits RAM backed by observed owned jobs',()=>{
+ assert.equal(replacementCapacity(128,80,40,16),72);
+ assert.equal(replacementCapacity(128,80,0,64),0);
+ for(const args of [[128,80,81,0],[128,129,0,0],[128,-1,0,0],[128,80,NaN,0],[128,80,0,-1]])assert.equal(replacementCapacity(...args),null);
+});

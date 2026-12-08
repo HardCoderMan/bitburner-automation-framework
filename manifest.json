@@ -20,7 +20,7 @@
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "539250da"
+      "checksum": "7dcbc7dd"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -136,7 +136,7 @@
     },
     {
       "path": "Core/Resources/resources.js",
-      "checksum": "2c421834"
+      "checksum": "5e71f644"
     },
     {
       "path": "Core/Resources/roi-quota.js",
@@ -284,11 +284,11 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "ddf49643"
+      "checksum": "d4367bef"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "096a25fd"
+      "checksum": "a184be66"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
