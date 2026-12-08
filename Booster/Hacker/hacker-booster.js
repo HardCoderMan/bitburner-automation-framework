@@ -1,7 +1,7 @@
 import {availableWorkerThreads} from '../../Core/Resources/resources.js';
 import {commandReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
-import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,adaptiveXpTargets,incomeTargets,xpTargetReservation,preflightBoosterRecovery} from '../../Core/Resources/engine.js';
+import {managedFullReady,suspendIncome,persistBoosterSession,boosterHostEligible,adaptiveXpTargets,incomeTargets,xpTargetReservation,preflightBoosterRecovery,boosterReport,writeBoosterReport,xpBenefit} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 
@@ -37,16 +37,17 @@ export async function main(ns) {
         const exists=ns.fileExists(STATE,'home');let plan=[];
         if(exists){
             try{plan=preflightBoosterRecovery(ns,JSON.parse(ns.read(STATE)),'xp');}
-            catch(e){moduleOutput(ns,'HACKER')('ERROR: Recovery retained: '+String(e));return;}
+            catch(e){moduleOutput(ns,'HACKER')('ERROR: Recovery retained: '+String(e));return false;}
         }
-        for(const h of hosts())for(const p of ns.ps(h).filter(boost))if(ns.isRunning(p.pid)&&!ns.kill(p.pid)){moduleOutput(ns,'HACKER')('Recovery retained: worker stop failed');return;}
-        if(!exists){ns.rm(STOP,'home');return;}
+        for(const h of hosts())for(const p of ns.ps(h).filter(boost))if(ns.isRunning(p.pid)&&!ns.kill(p.pid)){moduleOutput(ns,'HACKER')('Recovery retained: worker stop failed');return false;}
+        if(!exists){ns.rm(STOP,'home');return !ns.fileExists(STOP,'home');}
         let failed=0;
         for(const p of plan){
             if(ns.ps('home').some(x=>same(x,p)))continue;
             if(!ns.exec(p.filename,'home',p.threads,...p.args)){failed++;moduleOutput(ns,'HACKER')('RESTORE FAILED: '+p.filename);}
         }
-        if(!failed){ns.rm(STATE,'home');ns.rm(STOP,'home');moduleOutput(ns,'HACKER')('XP BOOSTER: restored.');}else moduleOutput(ns,'HACKER')('Recovery retained; retry --restore.');
+        if(!failed){ns.rm(STATE,'home');ns.rm(STOP,'home');if(ns.fileExists(STATE,'home')||ns.fileExists(STOP,'home'))failed++;}
+        moduleOutput(ns,'HACKER')(failed?'ERROR: Recovery retained; retry --restore.':'XP BOOSTER: restored.');return failed===0;
     }
     if(flags.status){const ps=hosts().flatMap(h=>ns.ps(h).filter(boost));moduleOutput(ns,'HACKER')(`XP | Hack ${ns.getHackingLevel()} | ${ps.reduce((s,p)=>s+p.threads,0)} threads | recovery ${ns.fileExists(STATE,'home')}`);return;}
     if(flags.stop||flags.restore){if(other().length){await ns.write(STOP,'stop','w');moduleOutput(ns,'HACKER')('Stop requested; active booster will restore.');}else await restore();return;}
@@ -67,6 +68,7 @@ export async function main(ns) {
     const processes=[];
     if(mode==='full')for(const h of hosts())for(const p of ns.ps(h))if(supervisors.includes(p.filename))processes.push({host:h,filename:p.filename,threads:p.threads,args:p.args});
     ns.rm(STOP,'home');await persistBoosterSession(ns,STATE,{processes,mode,goal,target,started:Date.now()});
+    let measurement=null;
     try{
         if(ns.fileExists(STOP,'home')||isLocked(ns,'augmentation-lock'))return;
         if(mode==='full'){
@@ -74,7 +76,7 @@ export async function main(ns) {
         }else if(incomeTargets(ns,discover()).has(target)){
             moduleOutput(ns,'HACKER')('BLOCKED: income target changed during reservation');return;
         }
-        let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();
+        let serial=0, prev=ns.getPlayer().exp.hacking, last=Date.now();measurement={started:last,before:prev,level:ns.getHackingLevel()};
         moduleOutput(ns,'HACKER')(`XP BOOSTER v3 | ${mode} | ${target} | goal ${goal}`);
         while(ns.getHackingLevel()<goal&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock')){
             const reservation=xpTargetReservation(ns);
@@ -92,5 +94,9 @@ export async function main(ns) {
             moduleOutput(ns,'HACKER','log')(`Hack ${ns.getHackingLevel()}/${goal} | ${machines} hosts | ${total} threads | ${((xp-prev)*1000/Math.max(1,now-last)).toFixed(1)} total XP/s | ${target}`);
             prev=xp;last=now;await ns.sleep(CHECK);
         }
-    }finally{await restore();}
+    }finally{
+        const ended=Date.now(),after=ns.getPlayer().exp.hacking,level=ns.getHackingLevel();
+        const restored=await restore();
+        if(measurement)try{await writeBoosterReport(ns,boosterReport('xp',mode,measurement.started,ended,restored,xpBenefit(measurement.before,after,(ended-measurement.started)/1000,measurement.level,level)));moduleOutput(ns,'HACKER')('Report: /BAF/xp-booster-report.txt');}catch(e){moduleOutput(ns,'HACKER')('ERROR: Report unavailable: '+String(e));}
+    }
 }

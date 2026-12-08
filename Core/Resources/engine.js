@@ -120,3 +120,23 @@ export function preflightBoosterRecovery(ns,state,kind){
  }
  return plan;
 }
+
+// Reports distinguish observed benefit from causal attribution. Never use a
+// failed recovery or absent steady-state sample as a successful session.
+export function boosterReport(kind,mode,started,ended,restored,metrics){
+ if(!['rep','xp'].includes(kind)||!['adaptive','full'].includes(mode)||!Number.isFinite(started)||!Number.isFinite(ended)||ended<started||typeof restored!=='boolean')throw Error('Invalid booster report');
+ return {kind,mode,started,ended,durationSeconds:(ended-started)/1000,recovery:restored?'restored':'pending',metrics};
+}
+export async function writeBoosterReport(ns,report){
+ const path='/BAF/'+report.kind+'-booster-report.txt',raw=JSON.stringify(report,null,2);
+ await ns.write(path,raw,'w');
+ if(ns.read(path)!==raw)throw Error('Booster report write verification failed');
+}
+export function repBenefit(baseline,samples){
+ const valid=samples.filter(x=>Number.isFinite(x.gain));
+ return {baselineShare:baseline,steadySamples:valid.length,meanGainPercent:valid.length?valid.reduce((a,x)=>a+x.gain,0)/valid.length:null};
+}
+export function xpBenefit(before,after,seconds,levelBefore,levelAfter){
+ const delta=Number.isFinite(before)&&Number.isFinite(after)&&after>=before?after-before:null;
+ return {totalXpDelta:delta,totalXpPerSecond:delta!==null&&Number.isFinite(seconds)&&seconds>0?delta/seconds:null,levelBefore,levelAfter,attribution:'All hacking XP sources; not isolated booster gain'};
+}
