@@ -173,3 +173,4 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 
 ## RC.16 contract hotfix
 - Actual RC.15 dummy acceptance 29/30, one Hamming decoder no-answer failure. Correct game-specific padded decode and upper numeric domain; re-run all 30 types. Other functional and live gates remain open.
+- RC.16 recovery: validate legacy snapshot structure, exact home legacy manager allowlist, arguments and script availability before stopping BAF; batch parents stopped before children. Actual restore/rollback/reset acceptance remains pending. See the finite closure backlog in Docs/FINAL-CLOSURE.md.

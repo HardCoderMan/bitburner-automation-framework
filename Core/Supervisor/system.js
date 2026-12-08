@@ -14,6 +14,24 @@ export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
 function managed(p){return p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
+// Legacy takeover records contain only home manager invocations. Validate the
+// entire record before stopping the current system or launching any script.
+export function validateTakeoverSnapshot(record){
+ if(record?.status!=='active'||record.data?.restored!==false||!Array.isArray(record.data.processes)||
+    !record.data.processes.length||record.data.processes.length>256)throw Error('No valid recovery snapshot');
+ const seen=new Set();
+ for(const p of record.data.processes){
+  if(!p||p.host!=='home'||!LEGACY.includes(p.filename)||!Number.isSafeInteger(p.threads)||p.threads<1||
+     !Array.isArray(p.args)||p.args.some(a=>!(typeof a==='string'||typeof a==='boolean'||typeof a==='number'&&Number.isFinite(a))))throw Error('Invalid legacy recovery entry');
+  const key=JSON.stringify([p.filename,p.args]);if(seen.has(key))throw Error('Duplicate legacy recovery entry');seen.add(key);
+ }
+ return [...record.data.processes].sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'));
+}
+export function preflightLegacyRestore(ns,record){
+ const list=validateTakeoverSnapshot(record);
+ for(const p of list)if(!ns.fileExists(p.filename,'home')||!Number.isFinite(ns.getScriptRam(p.filename,'home'))||ns.getScriptRam(p.filename,'home')<=0)throw Error('Missing or invalid legacy recovery script: '+p.filename);
+ return list;
+}
 export async function main(ns){
  const log=createLogger(ns,'SYSTEM',{output:'terminal'});const [action='status',...args]=ns.args;
  if(ns.getHostname()!=='home')return log.error('Run on home');
@@ -30,8 +48,8 @@ export async function main(ns){
  if(all.some(p=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)|^(rep-booster|hacker-booster|augmentation-manager)\.js$/.test(p.filename)))return log.error('Stop booster or package operation first');
  if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.error('Safety lock active');
  function stop(list){for(const p of list){if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error(`Cannot stop ${p.filename} ${p.pid}`);}}
- function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)));}
- async function restore(){const record=readState(ns,'takeover');if(record.status!=='active'||record.data?.restored||!Array.isArray(record.data?.processes)||!record.data.processes.length)throw Error('No recovery snapshot');stopBAF();const list=record.data.processes;for(const p of list.sort((a,b)=>Number(a.filename==='startup.js')-Number(b.filename==='startup.js'))){if(ns.ps(p.host).some(x=>norm(x.filename)===p.filename&&JSON.stringify(x.args)===JSON.stringify(p.args)))continue;if(!ns.exec(p.filename,p.host,p.threads,...p.args))throw Error(`Restore failed: ${p.filename}`);}await writeState(ns,'system-profile',{enabled:{},stockArgs:[]});await writeState(ns,'takeover',{processes:[],restored:true});log.success('Legacy managers restored');}
+ function stopBAF(){const list=inventory(ns).filter(managed);stop(list.filter(p=>p.filename===SUP));stop(inventory(ns).filter(p=>managed(p)&&!NEW_WORK.includes(p.filename)));stop(inventory(ns).filter(p=>p.filename==='Worker/Batch/batch-loop.js'));stop(inventory(ns).filter(p=>NEW_WORK.includes(p.filename)&&p.filename!=='Worker/Batch/batch-loop.js'));}
+ async function restore(){const record=readState(ns,'takeover'),list=preflightLegacyRestore(ns,record);stopBAF();for(const p of list){if(ns.ps(p.host).some(x=>norm(x.filename)===p.filename&&JSON.stringify(x.args)===JSON.stringify(p.args)))continue;if(!ns.exec(p.filename,p.host,p.threads,...p.args))throw Error(`Restore failed: ${p.filename}`);}await writeState(ns,'system-profile',{enabled:{},stockArgs:[]});await writeState(ns,'takeover',{processes:[],restored:true});log.success('Legacy managers restored');}
  async function launch(next){await writeState(ns,'system-profile',next);const pid=ns.exec(SUP,'home',1,'--managed');if(!pid)throw Error('Supervisor launch failed');await ns.sleep(5000);if(!ns.isRunning(pid))throw Error('Supervisor exited during startup');const running=ns.ps('home');const missing=MODULES.filter(m=>m.kind==='service'&&next.enabled[m.id]&&!running.some(p=>norm(p.filename)===m.script));if(missing.length){if(takeoverStarted)throw Error('Services not running: '+missing.map(m=>m.id).join(', '));log.warn('Deferred services (RAM or prerequisites): '+missing.map(m=>m.id).join(', '));}log.success(`Supervisor active (PID ${pid}); inspect baf status`);}
  let takeoverStarted=false;
  try{

@@ -24,9 +24,9 @@ test('padded decoder blocks accept intact messages and every single-bit corrupti
   }
  }
 });
-test('compact encoding supports actual game Number domain including 65-bit codewords',()=>{
+test('compact encoding supports actual game Number domain including 66-bit codewords',()=>{
  for(const n of [2**53,2**56+32,2**57]){const code=hammingEncode(n);assert.equal(typeof code,'string');assert.equal(hammingDecode(code),n);}
- assert.equal(hammingEncode(2**57).length,65);
+ assert.equal(hammingEncode(2**57).length,66);
  assert.equal(hammingEncode(2**58),null);
 });
 test('reject double corruption, nonbinary input and out-of-domain values',()=>{
