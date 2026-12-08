@@ -7,6 +7,7 @@ export function ownerPresent(processes,pid){
  processes.some(p=>path(p)==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'))&&
  !processes.some(p=>path(p)==='Manager/Contract/contract-solver.js'||path(p)==='contract-solver.js'||path(p)==='startup.js'||/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)/.test(path(p))||(path(p)==='Core/Supervisor/system.js'&&['stop','restore','restart'].includes(p.args?.[0])));
 }
+export function validGrant(g,{token,pid,key,now}){return !!g&&g.token===token&&g.pid===pid&&g.key===key&&Number.isFinite(g.expires)&&g.expires>=now&&g.expires<=now+20000;}
 export async function main(ns){
  const [mode,pid,token,raw]=ns.args;
  if(ns.getHostname()==='home'||ns.args.length!==4||!['--inspect','--submit'].includes(mode)||!Number.isSafeInteger(pid)||pid<=0||typeof token!=='string'||!/^[0-9]+-[0-9]+-[0-9]+$/.test(token)||!ownerPresent(ns.ps('home'),pid))return;
@@ -27,10 +28,12 @@ export async function main(ns){
     }catch{}
    }
   }else{
+   const grant=JSON.parse(ns.read('/BAF/contract-grant-'+token+'.txt')||'null');
+   if(!validGrant(grant,{token,pid,key:request.key,now:Date.now()}))return;
    const r=inspect(request.host,request.name);
    if(r.key!==request.key||r.tries<=1||!SUPPORTED_TYPES.includes(r.type))result.status='changed';
    else{const answer=solve(r.type,r.data);if(answer===null)result.status='unsupported';
-    else if(ownerPresent(ns.ps('home'),pid)){
+    else if(ownerPresent(ns.ps('home'),pid)&&validGrant(grant,{token,pid,key:r.key,now:Date.now()})){
      const reward=api.attempt(answer,r.name,r.host);
      result={token,mode,status:reward?'solved':'failed',reward:reward?String(reward):'',key:r.key};
     }else result.status='cancelled';

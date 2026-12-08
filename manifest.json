@@ -352,7 +352,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "b0272124"
+      "checksum": "41f6815b"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -484,7 +484,7 @@
     },
     {
       "path": "Worker/Contract/contract-job.js",
-      "checksum": "db7682c5"
+      "checksum": "8fd73cd2"
     },
     {
       "path": "Worker/Darknet/explorer.js",

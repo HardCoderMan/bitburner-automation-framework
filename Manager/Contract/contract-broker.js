@@ -1,3 +1,4 @@
+import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
@@ -20,7 +21,9 @@ export async function main(ns){
    !maintenanceActive(ps)&&!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  };
  if(!allowed())return;
- const cfg=loadConfig(ns);if(cfg.resources.coordinatedRoi)return; // do not disrupt coordinated capacity planning
+ const cfg=loadConfig(ns);if(cfg.resources.coordinatedRoi)return;
+ const homeFree=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam(BROKER,'home')-controlPlaneReserve(ns,cfg.resources.homeReserveGb),homeCost=ns.getScriptRam(OLD,'home');
+ if(homeCost>0&&homeFree>=homeCost)return; // prefer normal home solver when feasible // do not disrupt coordinated capacity planning
  const hosts=discover(ns),cloud=new Set(ns.cloud.getServerNames()),items=hosts.flatMap(h=>ns.ls(h,'.cct').filter(n=>n.endsWith('.cct')).map(n=>[h,n]));
  if(!items.length)return;
  if(hosts.some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>norm(p)===JOB)))return;
@@ -39,7 +42,14 @@ export async function main(ns){
    const h=opt.host;
    if(!await ns.scp(DEPS,h,'home')||ns.getScriptRam(JOB,h)!==required)continue;
    if(!allowed())return null;
-   if(preauthorize)await preauthorize();
+   const token=ns.pid+'-'+Date.now()+'-'+(++seq),file='/BAF/contract-job-'+token+'.txt',grant='/BAF/contract-grant-'+token+'.txt';
+   try{
+   if(preauthorize){
+    await preauthorize();
+    const raw=JSON.stringify({token,pid:ns.pid,key:request.key,expires:Date.now()+20000});
+    await ns.write(grant,raw,'w');
+    if(ns.read(grant)!==raw||!await ns.scp(grant,h,'home'))return null;
+   }
    if(!allowed())return null;
    const live=managerPlacement([row(h)],required)[0];if(!live)return null;
    // Reclaim only exact managed starter workers, never manual processes or batch servers.
@@ -51,7 +61,6 @@ export async function main(ns){
     }
    }
    if(!allowed()||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
-   const token=ns.pid+'-'+Date.now()+'-'+(++seq),file='/BAF/contract-job-'+token+'.txt';
    const pid=ns.exec(JOB,h,1,mode,ns.pid,token,JSON.stringify(request));
    if(!pid)return null;
    ns.tprint('BAF DISTRIBUTED | contracts '+mode+' on '+h+' | '+required+' GB'+(live.needsReclaim?' | temporary starter RAM reclaim':''));
@@ -60,7 +69,8 @@ export async function main(ns){
     if(!allowed()||Date.now()>=end){ns.kill(pid);return null;}
     await ns.sleep(100);
    }
-   try{const result=JSON.parse(ns.read(file));if(result.token!==token||result.mode!==mode)return null;return result;}catch{return null;}finally{ns.rm(file,'home');ns.rm(file,h);}
+   try{const result=JSON.parse(ns.read(file));if(result.token!==token||result.mode!==mode)return null;return result;}catch{return null;}
+   }finally{for(const name of [file,grant]){ns.rm(name,'home');ns.rm(name,h);}}
   }
   return null;
  }

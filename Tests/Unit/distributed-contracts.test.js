@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {managerPlacement,starterOwned,sameWorker} from '../../Core/Resources/manager-placement.js';
-import {contractKey,ownerPresent} from '../../Worker/Contract/contract-job.js';
+import {contractKey,ownerPresent,validGrant} from '../../Worker/Contract/contract-job.js';
 import {validLedger} from '../../Manager/Contract/contract-broker.js';
 test('manager placement never pools RAM or uses cloud/home; prefers idle host',()=>{
  const row=(host,max,used,reclaim=0,cloud=false)=>({host,max,used,reclaim,rooted:true,cloud});
@@ -19,3 +19,5 @@ test('remote job needs active exact broker, managed supervisor and no manual sol
  assert.equal(contractKey('a','x.cct','Square Root',9n),JSON.stringify(['a','x.cct','Square Root','9']));
  assert.equal(validLedger({x:true}),true);assert.equal(validLedger({x:false}),false);
 });
+
+test('submission grant must match the exact job and cannot be expired',()=>{const request={token:'1-2-3',pid:1,key:'k',now:100};const grant={token:'1-2-3',pid:1,key:'k',expires:200};assert.equal(validGrant(grant,request),true);assert.equal(validGrant(grant,{...request,key:'other'}),false);assert.equal(validGrant(grant,{...request,now:201}),false);});
