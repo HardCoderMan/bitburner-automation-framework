@@ -1,11 +1,13 @@
-import {statusTone,valueTone,moduleTiming,seriesDomain} from './presentation.js';
+import {MODULES} from '../Registry/modules.js';
+import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors} from './presentation.js';
 import {backdoorStatus} from './network-status.js';
 import {filterProcesses,canStop,stopProcess,capabilityInfo} from './control.js';
 import {moduleRows,groupProcesses} from './console-model.js';
 import {readState,isLocked} from '../State/state.js';
 import {fullSession} from '../Resources/engine.js';
 import {inspectHealth} from '../Diagnostics/health.js';
-import {theme} from './theme.js';
+import {theme,focusCss} from './theme.js';
+import {About,Attribution} from './about.js';
 import {VERSION} from '../Version/version.js';
 import {money,ram,percent} from '../Logger/formatter.js';
 import {collectCapabilities} from '../Capabilities/capabilities.js';
@@ -39,7 +41,7 @@ function Dashboard({initial,bridge}){
  const h=React.createElement;
  const [data,setData]=React.useState(initial),[tab,setTab]=React.useState('Overview');
  const [query,setQuery]=React.useState(''),[sort,setSort]=React.useState('host'),[descending,setDescending]=React.useState(false),[page,setPage]=React.useState(0),[selected,setSelected]=React.useState(null),[feedback,setFeedback]=React.useState('');
- const [grouped,setGrouped]=React.useState(true);
+ const [grouped,setGrouped]=React.useState(true),[about,setAbout]=React.useState(false);
  const [rates,setRates]=React.useState(null),[history,setHistory]=React.useState([]);
  React.useEffect(()=>{bridge.publish=(d,r,series)=>{setData(d);setRates(r);setHistory(series);};bridge.mounted=true;return()=>{bridge.mounted=false;bridge.publish=null;};},[bridge]);
  const panel={padding:16,background:theme.panel,border:`1px solid ${theme.border}`,borderRadius:8};
@@ -60,7 +62,7 @@ function Dashboard({initial,bridge}){
  const meter=(u,m)=>h('div',{style:{minWidth:110}},h('span',null,usage(u,m)),h('div',{style:{color:theme.muted,fontSize:11}},ramDetail(u,m)),h('div',{style:{height:5,background:theme.border,borderRadius:4,marginTop:5}},h('div',{style:{height:'100%',width:`${m>0?Math.min(100,100*u/m):0}%`,background:m>0&&u/m>.9?theme.warning:theme.success,borderRadius:4}})));
  const pages={
  Health:()=>h('div',null,grid(card('Process health',health?(health.healthy?'PASS':'CHECK REQUIRED'):'UNKNOWN','Income not verified by process health'),card('Supervisor instances',String(health?.supervisors??'—')),card('Legacy processes',String(health?.legacy??'—')),card('Safety pause',health?(health.paused?'ACTIVE':'OFF'):'UNKNOWN'),card('Cloud processes',String(cloud.reduce((n,r)=>n+r.processes.length,0))),card('Cloud RAM',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Diagnostics'),h('p',{style:{color:(health?.conflict||health?.duplicates.length)?theme.error:theme.muted}},health?`Legacy conflict: ${health.conflict?'YES':'NO'} · Missing eligible services: ${health.missing.join(', ')||'none'} · Duplicate managed services: ${health.duplicates.join(', ')||'none'}`:'Health unavailable'),h('p',{style:{color:theme.muted}},'This is a live read-only snapshot. Use income measurements to verify throughput.')) ,
- Modules:()=>h('div',null,grid(card('Active',String(modules.filter(m=>m.status==='ACTIVE').length)),card('Scheduled',String(modules.filter(m=>m.status==='SCHEDULED').length)),card('Locked',String(modules.filter(m=>m.status==='LOCKED').length)),card('Profile',data.profile?.status??'unknown')),h('h2',null,'Module registry'),table(['Module','Type','Status','Requirements / reason','Last launch','Last launch error','Next eligible'],modules.map(m=>{const t=moduleTiming(m,data.schedule,data.errors,data.paused);return [m.id,m.kind,h('span',{style:{color:theme[statusTone(m.status)]}},m.status),m.reason||(m.requires??[]).join(', ')||'—',date(t.last),t.error?`${date(t.error.time)}: ${t.error.message}`:'—',date(t.next)];})),h('p',{style:{color:theme.muted}},'Managed services are protected. Launch telemetry is supervisor-only; next eligible is not a guaranteed start. Runtime errors are not captured here.')),
+ Modules:()=>h('div',null,grid(card('Active',String(modules.filter(m=>m.status==='ACTIVE').length)),card('Scheduled',String(modules.filter(m=>m.status==='SCHEDULED').length)),card('Locked',String(modules.filter(m=>m.status==='LOCKED').length)),card('Profile',data.profile?.status??'unknown')),h('h2',null,'Module registry'),table(['Module','Type','Status','Requirements / reason','Last launch','Last launch error','Last observed runtime error','Next eligible'],modules.map(m=>{const t=moduleTiming(m,data.schedule,data.errors,data.paused);return [m.id,m.kind,h('span',{style:{color:theme[statusTone(m.status)]}},m.status),m.reason||(m.requires??[]).join(', ')||'—',date(t.last),t.error?`${date(t.error.time)}: ${t.error.message}`:'—',data.runtimeErrors?.[m.id]?h('span',{style:{color:theme.error}},`${date(data.runtimeErrors[m.id].time)} · PID ${data.runtimeErrors[m.id].pid}: ${data.runtimeErrors[m.id].message}`):'—',date(t.next)];})),h('p',{style:{color:theme.muted}},'Managed services are protected. Launch telemetry is supervisor-only; next eligible is not a guaranteed start. Runtime error column shows explicit BAF ERROR log entries observed in this dashboard session; bounded game log history may miss errors. Observation time is not error occurrence time.')),
  Overview:()=>h('div',null,grid(card('Cash',money(data.cash)),card('Liquid wealth',data.stock?money(data.cash+data.stock.value):'N/A','Cash + liquidation value'),card('Hacking',String(data.hacking)),card('Hacking income',rate(rates?.hacking),'Measured over rolling window'),card('Home RAM',usage(home.used,home.max),`${ram(home.used)} / ${ram(home.max)} · ${ram(Math.max(0,home.max-home.used))} free`),card('Cloud servers',`${cloud.filter(r=>r.processes.length).length} / ${cloud.length}`,'With running processes'),card('Network root',`${root.length} / ${data.network.length}`),card('Hacknet',data.hacknet?String(data.hacknet.count):'N/A')),h('h2',null,'Hacking income'),h('div',{style:panel},chart()),h('h2',null,'System processes'),table(['Service','PID','Threads'],home.processes.map(p=>[p.filename,String(p.pid),String(p.threads)]))),
  Network:()=>h('div',null,grid(card('Discovered',String(data.network.length)),card('Rooted',String(root.length)),card('Usable RAM hosts',String(usable.length)),card('Network RAM',usage(sum(usable,'used'),sum(usable,'max')),ramDetail(sum(usable,'used'),sum(usable,'max')))),h('h2',null,'Server inventory'),table(['Host','Root','Backdoor','RAM used','Processes'],data.network.map(r=>[r.host,status(r.root,r.root?'YES':'NO'),h('span',{style:{color:r.backdoor==='INSTALLED'?theme.success:r.backdoor==='MISSING'?theme.warning:theme.muted}},r.backdoor),h('div',null,`${ram(r.used)} / ${ram(r.max)}`,meter(r.used,r.max)),String(r.processes.length)]))),
  Cloud:()=>h('div',null,grid(card('Servers',String(cloud.length)),card('Total RAM',ram(sum(cloud,'max'))),card('RAM usage',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Cloud assignments'),table(['Host','Target','RAM usage','Processes'],cloud.map(r=>[r.host,String(r.target??'—'),meter(r.used,r.max),String(r.processes.length)]))),
@@ -69,20 +71,31 @@ function Dashboard({initial,bridge}){
  Capabilities:()=>table(['Capability','Status','Purpose','How to unlock / requirements'],Object.entries(data.capabilities?.flags??{}).map(([k,v])=>[k,h('span',{style:{color:v===true?theme.success:v===false?theme.warning:theme.muted}},v===true?'✔ AVAILABLE':v===false?'◷ LOCKED':'? UNKNOWN'),...(capabilityInfo[k]??['—','—'])])),
  Processes:()=>h('div',null,h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}},h('input',{value:query,placeholder:'Filter host, script, PID, threads',onChange:e=>{setQuery(e.target.value);setPage(0);},style:{background:theme.panel,color:theme.text,padding:8,border:`1px solid ${theme.border}`,minWidth:260}}),h('select',{value:sort,style:{background:theme.panel,color:theme.text,border:`1px solid ${theme.border}`,padding:8},onChange:e=>{setSort(e.target.value);setPage(0);}},...(grouped?['host','filename','count','threads']:['host','filename','pid','threads']).map(k=>h('option',{key:k,value:k},k))),button(grouped?'Grouped':'Individual',()=>{setGrouped(!grouped);setSort('host');setPage(0);setSelected(null);}),button(descending?'Descending':'Ascending',()=>setDescending(!descending)),h('span',null,`${filtered.length} ${grouped?'groups':'matches'} · ${procs.length} processes`)),feedback&&h('p',{role:'status'},feedback),selected&&h('div',{style:panel},`Stop ${selected.filename} (PID ${selected.pid})? An incomplete report may remain. `,button('Confirm stop',()=>{setFeedback(bridge.stop(selected));setSelected(null);}),button('Cancel',()=>setSelected(null))),table(['Host','Script',grouped?'Instances':'PID','Threads','Action'],filtered.slice(currentPage*50,currentPage*50+50).map(p=>[p.host,p.filename,String(grouped?p.count:p.pid),String(p.threads),grouped?button('Expand individually',()=>{setQuery(p.host+' '+p.filename);setGrouped(false);setSort('host');setPage(0);}):canStop(p,bridge.pid)?button('Stop',()=>setSelected(p)):h('span',{style:{color:theme.muted}},'Protected')])),h('div',{style:{display:'flex',gap:12,alignItems:'center',marginTop:12}},button('Previous',()=>setPage(currentPage-1),currentPage===0),`Page ${currentPage+1} / ${pageCount}`,button('Next',()=>setPage(currentPage+1),currentPage+1>=pageCount)))
  };
- return h('div',{style:{padding:24,color:theme.text,background:theme.background,fontFamily:'monospace',minHeight:'100%'}},h('header',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('h1',{style:{color:theme.accent,marginTop:0}},'BAF Dashboard'),button('Shell',()=>{bridge.navigate=true;})),h('p',{style:{color:theme.muted}},`v${VERSION} · BitNode ${data.capabilities?.currentNode??'?'} · Live ${new Date(data.time).toLocaleTimeString()} · Monitor / analyzer controls`),h('nav',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}},...Object.keys(pages).map(name=>h('button',{key:name,onClick:()=>setTab(name),style:{cursor:'pointer',padding:'8px 12px',background:name===tab?theme.border:theme.panel,color:name===tab?theme.accent:theme.text,border:`1px solid ${theme.border}`,borderRadius:4,font:'inherit'}},name))),pages[tab]());
+ return h('div',{className:'baf-ui',style:{padding:24,color:theme.text,background:theme.background,fontFamily:'monospace',minHeight:'100%'}},h('style',null,focusCss),h('header',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('h1',{style:{color:theme.accent,marginTop:0}},'BAF Dashboard'),h('div',{style:{display:'flex',gap:8}},button('About',()=>setAbout(v=>!v)),button('Shell',()=>{bridge.navigate=true;}))),h('p',{style:{color:theme.muted}},`v${VERSION} · BitNode ${data.capabilities?.currentNode??'?'} · Live ${new Date(data.time).toLocaleTimeString()} · Monitor / analyzer controls`),h('nav',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}},...Object.keys(pages).map(name=>h('button',{key:name,onClick:()=>{setTab(name);setAbout(false);},style:{cursor:'pointer',padding:'8px 12px',background:name===tab?theme.border:theme.panel,color:name===tab?theme.accent:theme.text,border:`1px solid ${theme.border}`,borderRadius:4,font:'inherit'}},name))),about?h(About,{onClose:()=>setAbout(false)}):pages[tab](),h('footer',{style:{marginTop:16,textAlign:'right'}},h(Attribution)));
 }
 export async function main(ns){
  ns.disableLog('ALL');
  const bridge={mounted:false,publish:null,pid:ns.pid,stop:p=>{try{return stopProcess(ns,p);}catch(e){return String(e);}}};
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))){ns.tprint('BAF Dashboard already running. Close its page or stop its process first.');return;}
  const compact=({time,reset,cash,stock,source})=>({time,reset,cash,stock,source});
- const initial=snapshot(ns);let samples=[compact(initial)],history=[];
+ let runtimeErrors={},lastErrorPoll=-Infinity;
+ const modulePaths=new Set(MODULES.map(m=>m.script));
+ const withErrors=data=>{
+  if(data.time-lastErrorPoll>=15000){
+   lastErrorPoll=data.time;
+   const recent=safe(()=>ns.getRecentScripts(),[]).filter(p=>p.server==='home'&&modulePaths.has(p.filename.replace(/^\//,''))).reverse();
+   const active=(data.network.find(r=>r.host==='home')?.processes??[]).filter(p=>modulePaths.has(p.filename.replace(/^\//,''))).map(p=>({...p,server:'home',logs:safe(()=>ns.getScriptLogs(p.pid),[])}));
+   runtimeErrors=observeModuleErrors(MODULES,[...recent,...active],runtimeErrors,data.time);
+  }
+  return {...data,runtimeErrors};
+ };
+ const initial=withErrors(snapshot(ns));let samples=[compact(initial)],history=[];
  ns.ui.renderPage(React.createElement(Dashboard,{initial,bridge}));
  for(let i=0;i<20&&!bridge.mounted;i++)await ns.sleep(100);
  while(bridge.mounted){
   if(bridge.navigate){bridge.navigate=false;const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
   await ns.sleep(2000);if(!bridge.mounted)break;
-  const data=snapshot(ns);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  const data=withErrors(snapshot(ns));samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
   const rates=incomeRates(samples[0],data);if(rates)history=[...history,{...rates,time:data.time}].slice(-60);
   bridge.publish?.(data,rates,history);
  }

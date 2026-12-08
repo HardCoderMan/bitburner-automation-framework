@@ -95,3 +95,28 @@ Adaptive XP previously chose from all rooted money targets, including active inc
 
 ## RC.17 candidate boundary
 Pre-packaging head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e passed 457/457 Node tests (48059561113). This candidate is ready for final packaging checks, not Stable certification. Owner-facing contract stays fixed at 26 headings; 6 complete, 18 partial, 2 open. Validate the actual BN1 resource and booster behavior next, then address demonstrated failures and existing functional gaps. No new scope or automatic policy enablement. See TEST-PLAN.md for baseline and post-update measurements. A sampled ownership PASS and positive income do not alone prove global arbitration or optimality.
+
+### RC.17 live checkpoint
+
+Normal-operation resource ownership snapshot passed on 96 rooted hosts and 28 targets; 4876 observed / 6397 planned cloud processes, zero other scripts reported. Existing-account update, saved profile resume, health and 8/8 acceptance passed. The initial 300-second hacking window was 3.82% below RC.16, with several hosts showing reduced hack activity immediately after update. Repeat once stabilized; no performance improvement claimed. This closes the normal-operation sampled resource ownership subcriterion, not all RAM/process/ROI or booster requirements. See TEST-RESULTS.md.
+
+- RC.17 stabilized 300-second follow-up: 392.775t hacking vs RC.16 394.979t (-0.56%); 25/25 cloud hosts sampled positive income, hack active samples 99.3–100%. Normal-operation comparative throughput checkpoint passed. Global arbitration, optional live migration/ROI validation and booster contention/recovery remain open. No new scope or runtime change.
+
+- RC.17 adaptive XP live reservation and graceful stop passed: independent nectar-net target, 16 XP threads, ownership PASS while active and after restore, healthy Supervisor. Target count returned 29 to 28. Actual XP benefit, REP and full-mode takeover remain separate tests.
+
+- RC.17 full REP normal completion and automatic service recovery passed. Initial post-stop snapshot showed services absent; subsequent healthy snapshot restored 28 targets and 5131 cloud processes without reported manual restart. Do not equate idle ownership PASS with service recovery. Measured benefit and full XP remain open.
+
+- RC.17 full XP normal lifecycle passed: 24,568,164 threads, one independent target, 25 cloud processes and rounded 100% cloud RAM during takeover; ownership PASS. Graceful stop, healthy Supervisor and automatic restoration of 28 targets and all 25 cloud hosts verified. Four normal booster mode scenarios exercised; measured share/XP benefit and interrupted recovery remain open. Adaptive REP cleanup after completion was not independently sampled. Existing 26-heading scope unchanged; do not promote the entire booster requirement to complete yet.
+
+- RC.17 Dashboard: eight tabs rendered, module state labels and launch telemetry, RAM breakdown, income axes and grouped/filtered process inventory verified visually. Remaining UI evidence: Shell round trip, negative financial styling and sorting; runtime-error telemetry is not provided by current launch-only columns. Owner proposed an About/creator attribution panel within the existing UI heading; design proposal only, no runtime implementation or new contract heading in this evidence commit.
+
+- Owner UI refinement: Shell fills viewport using flex layout and internally scrolling output, scoped teal focus indicators retain keyboard access, Help lists usage and descriptions with `help <command>`, and shared About panel/footer identifies the creator with explicitly selected HTTPS links. Existing UI heading only; runtime telemetry and negative-value visual acceptance remain separate open checks. No mutation commands added.
+
+- Owner supplied a photo and requested a NiteSec-style ASCII portrait rather than an embedded raster image. About now renders a bounded printable-text portrait, cropped to the face/upper body, with responsive layout and accessible text label. Original photo is not committed; no image fetch. Live UI appearance and links still pending. Keep the existing 26 headings and prioritize closing their required outcomes rather than counting commits.
+
+## RC.18 UI candidate
+Pre-packaging portrait head 03eb392e83f3ec9d65fb6144c8e6a95fbef242e9 passed 461/461 tests (48080741375). Added last observed runtime error column from explicit BAF ERROR records using running and recent home-module logs, sampled every 15s during Dashboard sessions; terminal ERROR records also mirrored locally. Observation timestamps are not occurrence times; game history is bounded, arbitrary unhandled exceptions and prior-session logs are not guaranteed. This is actual error observation rather than inferring crashes. Final CI/security and live UI acceptance pending; no additional numbered scope.
+
+- Owner rejected the first ASCII portrait. Replaced with direct luminance-to-character conversion of the supplied photo, using a hand/face/upper-body crop, a manually defined silhouette mask, font-density ordering and monospaced preview. 92-column maximum, 35 populated rows. No original image committed. Owner approval and actual game rendering remain open; do not claim visual acceptance from unit tests.
+
+- Owner rejected the second ASCII conversion: smoke, tattoo and muscular silhouette were not preserved. Remove the rejected portrait from the RC.18 runtime candidate, retaining About biography, links and attribution. Artwork remains deferred for owner approval and is not counted as accepted or a new numbered requirement. Functional UI checks proceed independently.

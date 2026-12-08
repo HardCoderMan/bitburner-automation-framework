@@ -190,3 +190,21 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 ## RC.17 — resource acceptance candidate
 - PR #38 consolidates the four resource/HWGW commits and version packaging. Pre-packaging CI 457/457 passed. Stop adding speculative changes before live acceptance; evaluate actual failures and remaining functional gaps against the existing contract, not new scope.
 - Preserve the fixed owner-facing 26-heading list (6 complete, 18 partial, 2 open). No additional heading or scope reduction. Test BN1 resource ownership, comparable income windows, booster stop/restore and existing UI before choosing a BitNode transition. Existing RC.16 contract catalog and source rollback evidence remain valid unless changes affect their behavior.
+
+- RC.17 live deployment passed: 42/42 entry points, 8/8 acceptance and resource ownership PASS on 96 hosts / 28 targets. First post-update hacking window -3.82% vs RC.16; repeat after stabilization. No new scope or runtime change in this evidence update.
+
+- RC.17 stabilized income checkpoint passed (-0.56% vs RC.16, all 25 hosts active). Next live booster coordination tests; no repeat baseline needed unless conditions or code change.
+
+- RC.17 adaptive XP live target isolation and graceful stop passed. Next REP adaptive and full takeover tests; no runtime change.
+
+- RC.17 full REP normal-completion recovery verified in game. Next full XP takeover and recovery; existing contract scope unchanged.
+
+- RC.17 full XP live takeover and graceful recovery passed. Four normal booster modes exercised; remaining booster evidence is measured benefit, adaptive REP post-completion cleanup and interrupted recovery. No new runtime changes; continue fixed-scope acceptance.
+
+- RC.17 Dashboard visual acceptance checkpoint recorded. Owner proposed About / developer attribution as part of existing Dashboard/Shell UI, not a new numbered scope item. Pending confirmation of copy/design and implementation; Shell round trip and remaining UI checks still open.
+
+- UI candidate: Shell responsive output/focus/help and About on Dashboard/Shell implemented; verify actual viewport resizing, keyboard access, help safety, links and round-trip navigation. No new numbered contract heading.
+
+- RC.18 UI packaged: responsive Shell, focus, help, About and ASCII portrait, bounded observed runtime error telemetry. Final checks and one consolidated live acceptance pass; preserve 26-heading contract and existing defaults.
+
+- Defer the rejected portrait without blocking functional UI validation. Keep developer About and attribution, and resume existing resource and gameplay requirements. No new numbered heading.

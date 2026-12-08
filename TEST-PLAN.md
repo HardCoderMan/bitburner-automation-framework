@@ -120,3 +120,11 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - Before update, on the unchanged RC.16 profile with no active booster/manual test, capture `baf performance` and `baf income 300`. Preserve an external save export. Note cloud inventory and any purchases, skill or settings changes that make income windows incomparable.
 - Only after PR #38 final CI/security and merge: `baf update`, `baf version`, `baf health`, `baf acceptance`, `baf performance`; expect RC.17, healthy saved profile, 8/8 snapshot and RESOURCE OWNERSHIP PASS. If a failure is observed, preserve report and investigate before further mutation.
 - After preparation stabilizes, `baf income 300` under comparable conditions. Compare measured hacking income, not portfolio valuation. Then exercise adaptive and full boosters separately on a disposable save with explicit test authorization; verify distinct targets, actual benefit, graceful stop and resumed income. No reset, live trading authorization, or default setting change during this gate.
+
+- UI refinement acceptance: Shell at normal and resized game windows (internal output scrolling, pinned command bar and footer); Clear/quick button/input/select/link keyboard focus in BAF colors, no global game changes; Help and `help rollback` descriptions and unsafe command rejection; About on both pages, dynamic version and explicit link clicks, Back; Shell → Dashboard → Shell; retain existing filters and negative financial styling. Check only after reviewed runtime update.
+
+- About portrait: verify monospaced ASCII layout, readable biography and no overlap at narrow viewport; no external image dependency. Check on Dashboard and Shell.
+
+- RC.18: verify Modules has separate launch and observed runtime error columns; use an isolated test save and a harmless registered module error if available, never induce real losses or modify the only save. Verify negative finance values red when naturally observed; keyboard focus, help, About/ASCII and navigation in one UI pass. Record limitations of bounded runtime log visibility rather than asserting full crash capture.
+
+- RC.18 revision: artwork-specific visual check deferred because both previews were rejected. Test functional About, links, help, layout and focus independently. Do not record portrait acceptance.

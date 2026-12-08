@@ -139,3 +139,42 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - PR #38 third head b2577152e059cee85c5f7fed0bfa8acdfa3bfdb6: CI run 48059146640 failed because REP recovery had an incorrectly escaped regex (two test modules could not import; 441/443 reported tests passed). Replaced the problematic line with string normalization and added three resource audit tests; new CI pending.
 
 - PR #38 fourth head f32f68e3bd2880cc6a6ca3c0f667bd70a824e13e: hosted CI run 48059561113 passed 457/457, no failures or skips. RC.17 packaging follows; final head CI/security, game deployment and live resource acceptance remain pending. No comparative performance gain claimed.
+
+## RC.17 owner live checkpoint — 2026-12-08
+
+PR #38 final head cbd78c6ae93c135f9b11036c8af5da4308fd7e9d passed 457/457 CI (48064806521) and observer security (48064873051); merged as 627bdd809f7e6a400933d9fb668983cf3a799e4a.
+
+| Metric | RC.16 baseline (13:02:11Z) | RC.17 (13:11:40Z) |
+| --- | ---: | ---: |
+| Duration | 300.00 s | 300.00 s |
+| Global hacking income | 394.979t | 379.879t |
+| Global net income | 396.063t | 379.880t |
+| Cloud sampled direct hack | 394.315t | 379.873t |
+| Cloud observed processes | 5343 | 4876 |
+| Cloud planned processes | 6397/6400 | 6397/6400 |
+| Cloud RAM snapshot | 6.80% | 6.24% |
+| Cloud hosts | 25 | 25 |
+
+RC.17 update applied 9 changes, 0 additions in 35.8s; saved managed profile resumed; audit 42/42, health one Supervisor, zero legacy conflict; acceptance 8/8, 0 FAIL/WARN/PENDING, 56 committed and 3 restored journals. RESOURCE OWNERSHIP PASS (96 rooted hosts, 28 targets, cloud observed/planned 4876/6397, other scripts 0). Normal-operation sampled resource ownership gate passed. Hacking income change -3.82%; RC.17 window began 48 seconds after Supervisor resumption. Six hosts had lower hack active-sample fractions (29.1–73.6%); two yielded zero sampled direct hack. Preparation/transient conditions are a plausible confound, not proven cause. Repeat after stabilization without changing profile or budget. No causal improvement or regression established. Booster contention/restore, economy coordination and full arbitration remain open. The owner-facing 26-heading count remains unchanged.
+
+- RC.17 stabilized follow-up, 2026-12-08T13:20:47.315Z, 300.00s: global hacking 392.775t (1.309t/s), all-source net 392.776t, sampled cloud 384.338t (97.85% reconciliation, plausible only), all 25 hosts positive sampled income and 99.3–100% hack active samples. Hacking -0.56% vs RC.16 baseline and +3.39% vs immediate post-update window. Normal-operation comparative checkpoint passed with no material observed persistent decline in these samples; not proof of a causal improvement, maximum throughput, or migration/booster acceptance. Next: adaptive XP reservation and graceful stop, then REP/full-mode recovery on an externally backed-up disposable save.
+
+- RC.17 adaptive XP live test, 2026-12-08 16:43–16:44 game-local: target nectar-net; hacking level 3549, 16 XP threads, recovery true while active. RESOURCE OWNERSHIP PASS on 96 rooted hosts / 29 targets, 5687 observed / 6397 planned cloud processes, zero other scripts reported. Graceful stop requested at 16:43:58, restored at 16:44:02. Health passed with one managed Supervisor and no legacy conflict; post-stop ownership PASS on 96 hosts / 28 targets, 5424 observed / 6397 planned. Adaptive XP reservation and graceful stop gate passed; measured XP gain and full-mode recovery remain unverified. No independent external save export confirmed.
+
+- RC.17 adaptive REP interim evidence, 2026-12-08 16:46 game-local: baseline share x1.62449, threshold 5%, active session 16:46:17–16:48:17. At 16:46:44 health passed (one managed Supervisor, no legacy conflict); 16:46:48 resource ownership PASS (96 rooted hosts, 28 targets, cloud 4964 observed / 6397 planned, zero other scripts reported). Session completion, measured share gain and post-stop recovery not yet evidenced. Do not close REP acceptance from this snapshot.
+
+- RC.17 adaptive REP completion screenshot: 16:48:10 health PASS; 16:48:12 ownership PASS, 96 rooted hosts, 28 targets, 5735 observed / 6397 planned cloud processes, 5710 batch workers. REP BOOSTER v2.1 COMPLETE at 16:48:17. These health/ownership samples precede completion; actual share gain and post-completion worker/state cleanup remain unverified. Next test full-mode takeover only with an externally backed-up disposable save.
+
+- RC.17 full REP live test, 2026-12-08 game-local: baseline share x1.62449; FULL session 16:50:28–16:51:28, COMPLETE. At 16:51:33 health reported missing hacking, batch and share services; 16:51:37 cloud observed/planned 0/0. Follow-up 16:53:06 health PASS with one managed Supervisor, no legacy conflict, batch/hacking/share each one recorded attempt and zero retry delay; 16:53:09 ownership PASS, 96 rooted hosts, 28 targets, 25 cloud hosts, 5131 observed / 6397 planned cloud processes and 5106 batch workers. Owner followed automatic-recovery test sequence without reported manual restart. Normal full REP completion and automatic service recovery gate passed; exact recovery latency, share benefit, active full-mode ownership snapshot and interrupted-session recovery not verified. Full XP test remains pending.
+
+- RC.17 full XP live test, 2026-12-08 16:54–16:55 game-local: FULL target foodnstuff, hacking level 3565, 24568164 XP threads, recovery true. 16:54:31 resource ownership PASS, 96 rooted hosts, 1 target, 25 cloud processes / 25 planned, zero batch workers, cloud RAM rounded to 100.00% (12.5 GB free). Stop requested 16:54:39, restored 16:54:43. Health PASS at 16:55:08; 16:55:11 resource ownership PASS, 28 targets, 25 cloud hosts, 3612 observed / 6397 planned processes, 3587 batch workers, 4.49% RAM. Full XP resource takeover, graceful stop and automatic service recovery passed. Together with adaptive XP, adaptive REP completion and full REP recovery, the four normal-mode lifecycle scenarios are exercised. Measured XP/share benefit and interrupted-session recovery are not established; adaptive REP post-completion cleanup was not independently sampled. No need to repeat already evidenced normal-mode steps unless affected by a change.
+
+- RC.17 Dashboard live UI evidence, 2026-12-08 16:58–17:01 game-local: all eight tabs rendered (Health, Modules, Overview, Network, Cloud, Income, Stock, Capabilities, Processes). Health PASS, one Supervisor, zero legacy/missing/duplicate services; Modules displays ACTIVE/SCHEDULED/LOCKED/DISABLED/ON DEMAND with requirements and launch/launch-error/next-eligible columns. RAM used/total/free visible for home, network and cloud; income charts have value and time axes. Capabilities displays 9 available and 6 locked. Processes shows grouped rows and individual filtered Worker/Hacking/worker.js rows (43 matches), protected managed workers. Dashboard Shell button visible. Shell navigation round trip, negative financial coloring, sort behavior and actual error telemetry remain unverified by these screenshots. Module telemetry explicitly covers launch errors, not runtime errors. Dashboard rolling income is not a comparable 300-second benchmark.
+
+- RC.17 Shell screenshots: Dashboard → Shell opens, Dashboard header button visible, no redundant dashboard shortcut, health passed, performance/modules/capabilities/help returned output. The owner reported fixed-height unused space and orange focus outlines, and requested detailed help. Implemented responsive flex output, scoped focus styling, common read-only command catalog and About/attribution in the UI candidate. Return navigation click, resize, keyboard focus, negative values and link behavior still require actual in-game validation.
+
+- PR #39 ASCII head 03eb392e83f3ec9d65fb6144c8e6a95fbef242e9 CI 48080741375: 461/461 PASS, no failures/skips. RC.18 final candidate adds three tests for explicit log errors, session retention and negative styling. Final CI/security and live validation pending.
+
+- RC.18 head 9075603cb10e4b8127b8dadf07f79addda0a7ec3 CI run 48081613679 succeeded. Owner rejected original ASCII appearance; replaced using actual photo conversion. Portrait dimensions test adjusted; exact new head CI and security review required.
+
+- RC.18 second portrait head bd3887c952e71acf965666bdcb575dda28da9e49 CI run 48086286400 succeeded; owner rejected visual output. Removed rejected art and its dimensions-only test; exact new head CI/security pending.

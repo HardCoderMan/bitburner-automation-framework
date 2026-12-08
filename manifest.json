@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.17",
+  "version": "1.0.0-rc.18",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -88,7 +88,7 @@
     },
     {
       "path": "Core/Logger/logger.js",
-      "checksum": "9c0bca58"
+      "checksum": "53caa263"
     },
     {
       "path": "Core/Registry/modules.js",
@@ -183,8 +183,12 @@
       "checksum": "7ae3e4b0"
     },
     {
+      "path": "Core/UI/about.js",
+      "checksum": "aa33a7f8"
+    },
+    {
       "path": "Core/UI/console-model.js",
-      "checksum": "7f4e4780"
+      "checksum": "0f3b10c6"
     },
     {
       "path": "Core/UI/control.js",
@@ -192,7 +196,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "f510d025"
+      "checksum": "2c50ed9d"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -200,7 +204,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "9948097f"
+      "checksum": "61a280e4"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -212,15 +216,15 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "9d427e03"
+      "checksum": "9d38faa3"
     },
     {
       "path": "Core/UI/theme.js",
-      "checksum": "b3e49947"
+      "checksum": "9a9c344b"
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "4c0866a9"
+      "checksum": "00a0632e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
