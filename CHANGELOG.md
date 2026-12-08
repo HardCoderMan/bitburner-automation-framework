@@ -120,3 +120,6 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 ## 1.0.0-rc.12 — consolidated recovery
 - Integrate PRs #15–#20: cache mitigation, Darknet scheduling and persistent rotation, worker lifecycle, retry diagnostics and periodic launch backoff.
+
+### Unreleased — resource policy
+- Strengthen shared spending, stock/cloud quotes and booster RAM admission.

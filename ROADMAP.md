@@ -144,3 +144,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 
 ## RC.12 — consolidated recovery
 - Implemented scheduled opt-in Darknet passes, persisted rotation, cooperative orphan cancellation, persisted periodic launch retry and health retry diagnostics, updater cache mitigation. Remaining: unsupported puzzle models, global visit ledger, in-flight API cancellation limitations, full resource arbitration, advanced strategies and runtime acceptance. No automatic offline execution or stable release claim.
+
+- Resource policy: unified booster worker RAM checks, command reserve, stock capital ceiling, fresh cloud/stock quotes and stricter shared cash admission. Global priority/ROI and HWGW live reallocation remain open; no claim of full module closure.

@@ -157,3 +157,6 @@ Failed periodic launch attempts now share persisted exponential backoff; success
 
 ### RC.12 — consolidated recovery and updater improvements
 PRs #15–#20: updater cache mitigation, optional scheduled Darknet exploration, recovery diagnostics, periodic launch backoff, persistent exploration rotation and cooperative worker cancellation. See [Darknet supervision](Docs/DARKNET-SUPERVISION.md) and [worker lifecycle](Docs/DARKNET-WORKER-LIFECYCLE.md). Existing profiles are preserved. The updater is a separately refreshed tool; a normal runtime update does not replace it. Live acceptance remains pending.
+
+### Unreleased — resource policy integration
+Shared cash admission now respects extra reserves and a reduced fresh-surplus fraction. Stock uses the configured capital ceiling and fresh purchase quote; cloud purchases refresh prices. REP/XP use common worker RAM admission and command reserve; XP rechecks after copying. No new automatic investment or booster activation. Comparable cross-module ROI ranking remains open.

@@ -13,7 +13,7 @@ export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
  const cash=ns.getServerMoneyAvailable('home');
  const available=spendingLimit(cash,config,options);
  if(cost>available)return {ok:false,reason:'budget',available};
- const admission=admitSpend(ns,config,cost,cashCapacity(cash,config).available);
+ const admission=admitSpend(ns,config,cost,Math.max(0,cash-Math.max(options.extraReserve??0,cashCapacity(cash,config).reserve)));
  if(!admission.ok)return admission;
  // Charge attempted purchases conservatively, even if the API rejects them.
  const result=action();

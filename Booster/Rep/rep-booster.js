@@ -1,3 +1,6 @@
+import {availableWorkerThreads} from '../../Core/Resources/resources.js';
+import {commandReserve} from '../../Core/Resources/command-reserve.js';
+import {loadConfig} from '../../Core/Config/config.js';
 import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
 import {timing} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
@@ -52,7 +55,8 @@ export async function main(ns) {
     if (!flags.stop && !flags.restore && !flags.status && String(flags.mode)==='full' && !managedFullReady(ns)) {moduleOutput(ns,'REP')('BLOCKED: full mode requires managed BAF Supervisor');return;}
     if (!flags.stop && !flags.restore && (ns.fileExists('rep-booster-state.txt','home') || ns.fileExists('xp-booster-state.txt','home') || ns.ps('home').some(p=>['rep-booster.js','hacker-booster.js'].includes(p.filename)))) {moduleOutput(ns,'REP')('BLOCKED: legacy booster or recovery');return;}
     const minutes = Number(flags._[0] ?? 30), mode = String(flags.mode);
-    const reserve = Number(flags['home-reserve']);
+    const config=loadConfig(ns);
+    const reserve = Math.max(Number(flags['home-reserve']),config.resources.homeReserveGb);
     const ram = ns.getScriptRam(SHARE,'home');
     if (!Number.isFinite(minutes) || minutes <= 0 || !Number.isFinite(reserve) || reserve < 0 || !['adaptive','full'].includes(mode) || ram <= 0) {
         moduleOutput(ns,'REP')('ERROR: Invalid settings or missing share-ram.js.'); return;
@@ -98,14 +102,14 @@ export async function main(ns) {
                 // Adaptive deliberately avoids hosts with active money workers or loops.
                 const processes = ns.ps(host), existing = ownShares(host);
                 const old = existing.reduce((n,p)=>n+p.threads,0);
-                const homeReserve = host === 'home' ? reserve : 0;
+                const homeReserve = host === 'home' ? Math.max(reserve,commandReserve(ns,config.resources.homeReserveGb)) : 0;
                 const busy = mode === 'adaptive' && processes.some(p=>WORKERS.has(p.filename));
                 const desired = busy ? 0 : Math.max(0,Math.floor((ns.getServerMaxRam(host)-ns.getServerUsedRam(host)+old*ram-homeReserve)/ram));
                 if (existing.length===1 && old===desired) { total+=old; usedHosts++; continue; }
                 for (const p of existing) ns.kill(p.pid);
                 if (!desired) continue;
                 if (host!=='home' && !(await ns.scp(SHARE,host,'home'))) continue;
-                const threads=Math.min(desired,Math.floor((ns.getServerMaxRam(host)-ns.getServerUsedRam(host)-homeReserve)/ram));
+                const threads=Math.min(desired,availableWorkerThreads(ns,host,ram,homeReserve));
                 if (threads>0 && ns.exec(SHARE,host,threads,TAG)>0) { total+=threads; usedHosts++; }
             }
             const power = ns.getSharePower();

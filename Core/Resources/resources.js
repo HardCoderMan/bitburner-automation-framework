@@ -26,3 +26,12 @@ export function readCapacity(ns, hosts, config = resolveConfig()) {
     }
     return {cash:cashCapacity(ns.getServerMoneyAvailable('home'),config),ram};
 }
+
+// Shared worker admission: use actual free RAM after any awaited copy.
+export function workerThreads(max,used,scriptRam,reserve=0){
+ if(![max,used,scriptRam,reserve].every(Number.isFinite)||max<0||used<0||scriptRam<=0||reserve<0)return 0;
+ return Math.max(0,Math.floor((max-used-reserve)/scriptRam));
+}
+export function availableWorkerThreads(ns,host,scriptRam,reserve=0){
+ return workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),scriptRam,reserve);
+}

@@ -16,11 +16,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "88e03494"
+      "checksum": "bf74d31b"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "e8458000"
+      "checksum": "3691488c"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -136,7 +136,7 @@
     },
     {
       "path": "Core/Resources/resources.js",
-      "checksum": "c6825347"
+      "checksum": "2c421834"
     },
     {
       "path": "Core/Resources/roi-quota.js",
@@ -144,7 +144,7 @@
     },
     {
       "path": "Core/Resources/shared-spend.js",
-      "checksum": "14e6d9ae"
+      "checksum": "5c56b51e"
     },
     {
       "path": "Core/Resources/spending-roi.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "dd5bc37f"
+      "checksum": "4a57db9a"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "e958cf83"
+      "checksum": "f768fdcc"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "79e8f445"
+      "checksum": "a2d59755"
     },
     {
       "path": "Worker/Batch/batch-loop.js",

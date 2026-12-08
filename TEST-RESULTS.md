@@ -101,3 +101,5 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 
 ## RC.12
 - PR #20 integrated head 75a92212ffb17cf0c548211f9d5c3e10d825e9c0: 354/354 Node tests passed, all five checks successful. Final version-only packaging requires its own CI. Live tests and separate updater refresh remain pending.
+
+- RC.12 owner screenshot: 8/8 sampled acceptance and healthy managed supervisor; updater separately installed. Added resource admission regressions; live opt-in policy tests pending.
