@@ -124,3 +124,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - UI refinement acceptance: Shell at normal and resized game windows (internal output scrolling, pinned command bar and footer); Clear/quick button/input/select/link keyboard focus in BAF colors, no global game changes; Help and `help rollback` descriptions and unsafe command rejection; About on both pages, dynamic version and explicit link clicks, Back; Shell → Dashboard → Shell; retain existing filters and negative financial styling. Check only after reviewed runtime update.
 
 - About portrait: verify monospaced ASCII layout, readable biography and no overlap at narrow viewport; no external image dependency. Check on Dashboard and Shell.
+
+- RC.18: verify Modules has separate launch and observed runtime error columns; use an isolated test save and a harmless registered module error if available, never induce real losses or modify the only save. Verify negative finance values red when naturally observed; keyboard focus, help, About/ASCII and navigation in one UI pass. Record limitations of bounded runtime log visibility rather than asserting full crash capture.

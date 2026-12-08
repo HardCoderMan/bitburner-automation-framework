@@ -22,7 +22,7 @@ export function createLogger(ns, moduleName = 'SYSTEM', options = {}) {
         const legacy = `${timestamps ? colorize(timestamp(), PALETTE.timestamp, colors) + ' | ' : ''}${colorize(badge, color, colors)} | ${colorize(module, PALETTE.module, colors)} | ${colorize(message, label === severity ? PALETTE.text : color, colors)}`;
         const clock = timeFormat === 'utc' ? timestamp() : new Date().toLocaleTimeString('en-GB', {hour12:false});
         const line = format === 'legacy' ? legacy : [timestamps ? colorize(clock, PALETTE.timestamp, colors) + ' |' : '', colorize(`${icons ? ICONS[label] + ' ' : ''}${label}`, color, colors), colorize(module, PALETTE.module, colors) + ' |', colorize(message, label === severity ? 'white' : color, colors)].filter(Boolean).join(' ');
-        if (output === 'log' || output === 'both') ns.print(line);
+        if (output === 'log' || output === 'both' || (output === 'terminal' && severity === 'ERROR' && typeof ns.print === 'function')) ns.print(line);
         if (output === 'terminal' || output === 'both') ns.tprint(line);
         return true;
     }

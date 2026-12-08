@@ -204,3 +204,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - RC.17 Dashboard visual acceptance checkpoint recorded. Owner proposed About / developer attribution as part of existing Dashboard/Shell UI, not a new numbered scope item. Pending confirmation of copy/design and implementation; Shell round trip and remaining UI checks still open.
 
 - UI candidate: Shell responsive output/focus/help and About on Dashboard/Shell implemented; verify actual viewport resizing, keyboard access, help safety, links and round-trip navigation. No new numbered contract heading.
+
+- RC.18 UI packaged: responsive Shell, focus, help, About and ASCII portrait, bounded observed runtime error telemetry. Final checks and one consolidated live acceptance pass; preserve 26-heading contract and existing defaults.

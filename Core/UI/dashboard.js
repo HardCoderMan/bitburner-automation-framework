@@ -1,4 +1,5 @@
-import {statusTone,valueTone,moduleTiming,seriesDomain} from './presentation.js';
+import {MODULES} from '../Registry/modules.js';
+import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors} from './presentation.js';
 import {backdoorStatus} from './network-status.js';
 import {filterProcesses,canStop,stopProcess,capabilityInfo} from './control.js';
 import {moduleRows,groupProcesses} from './console-model.js';
@@ -61,7 +62,7 @@ function Dashboard({initial,bridge}){
  const meter=(u,m)=>h('div',{style:{minWidth:110}},h('span',null,usage(u,m)),h('div',{style:{color:theme.muted,fontSize:11}},ramDetail(u,m)),h('div',{style:{height:5,background:theme.border,borderRadius:4,marginTop:5}},h('div',{style:{height:'100%',width:`${m>0?Math.min(100,100*u/m):0}%`,background:m>0&&u/m>.9?theme.warning:theme.success,borderRadius:4}})));
  const pages={
  Health:()=>h('div',null,grid(card('Process health',health?(health.healthy?'PASS':'CHECK REQUIRED'):'UNKNOWN','Income not verified by process health'),card('Supervisor instances',String(health?.supervisors??'—')),card('Legacy processes',String(health?.legacy??'—')),card('Safety pause',health?(health.paused?'ACTIVE':'OFF'):'UNKNOWN'),card('Cloud processes',String(cloud.reduce((n,r)=>n+r.processes.length,0))),card('Cloud RAM',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Diagnostics'),h('p',{style:{color:(health?.conflict||health?.duplicates.length)?theme.error:theme.muted}},health?`Legacy conflict: ${health.conflict?'YES':'NO'} · Missing eligible services: ${health.missing.join(', ')||'none'} · Duplicate managed services: ${health.duplicates.join(', ')||'none'}`:'Health unavailable'),h('p',{style:{color:theme.muted}},'This is a live read-only snapshot. Use income measurements to verify throughput.')) ,
- Modules:()=>h('div',null,grid(card('Active',String(modules.filter(m=>m.status==='ACTIVE').length)),card('Scheduled',String(modules.filter(m=>m.status==='SCHEDULED').length)),card('Locked',String(modules.filter(m=>m.status==='LOCKED').length)),card('Profile',data.profile?.status??'unknown')),h('h2',null,'Module registry'),table(['Module','Type','Status','Requirements / reason','Last launch','Last launch error','Next eligible'],modules.map(m=>{const t=moduleTiming(m,data.schedule,data.errors,data.paused);return [m.id,m.kind,h('span',{style:{color:theme[statusTone(m.status)]}},m.status),m.reason||(m.requires??[]).join(', ')||'—',date(t.last),t.error?`${date(t.error.time)}: ${t.error.message}`:'—',date(t.next)];})),h('p',{style:{color:theme.muted}},'Managed services are protected. Launch telemetry is supervisor-only; next eligible is not a guaranteed start. Runtime errors are not captured here.')),
+ Modules:()=>h('div',null,grid(card('Active',String(modules.filter(m=>m.status==='ACTIVE').length)),card('Scheduled',String(modules.filter(m=>m.status==='SCHEDULED').length)),card('Locked',String(modules.filter(m=>m.status==='LOCKED').length)),card('Profile',data.profile?.status??'unknown')),h('h2',null,'Module registry'),table(['Module','Type','Status','Requirements / reason','Last launch','Last launch error','Last observed runtime error','Next eligible'],modules.map(m=>{const t=moduleTiming(m,data.schedule,data.errors,data.paused);return [m.id,m.kind,h('span',{style:{color:theme[statusTone(m.status)]}},m.status),m.reason||(m.requires??[]).join(', ')||'—',date(t.last),t.error?`${date(t.error.time)}: ${t.error.message}`:'—',data.runtimeErrors?.[m.id]?h('span',{style:{color:theme.error}},`${date(data.runtimeErrors[m.id].time)} · PID ${data.runtimeErrors[m.id].pid}: ${data.runtimeErrors[m.id].message}`):'—',date(t.next)];})),h('p',{style:{color:theme.muted}},'Managed services are protected. Launch telemetry is supervisor-only; next eligible is not a guaranteed start. Runtime error column shows explicit BAF ERROR log entries observed in this dashboard session; bounded game log history may miss errors. Observation time is not error occurrence time.')),
  Overview:()=>h('div',null,grid(card('Cash',money(data.cash)),card('Liquid wealth',data.stock?money(data.cash+data.stock.value):'N/A','Cash + liquidation value'),card('Hacking',String(data.hacking)),card('Hacking income',rate(rates?.hacking),'Measured over rolling window'),card('Home RAM',usage(home.used,home.max),`${ram(home.used)} / ${ram(home.max)} · ${ram(Math.max(0,home.max-home.used))} free`),card('Cloud servers',`${cloud.filter(r=>r.processes.length).length} / ${cloud.length}`,'With running processes'),card('Network root',`${root.length} / ${data.network.length}`),card('Hacknet',data.hacknet?String(data.hacknet.count):'N/A')),h('h2',null,'Hacking income'),h('div',{style:panel},chart()),h('h2',null,'System processes'),table(['Service','PID','Threads'],home.processes.map(p=>[p.filename,String(p.pid),String(p.threads)]))),
  Network:()=>h('div',null,grid(card('Discovered',String(data.network.length)),card('Rooted',String(root.length)),card('Usable RAM hosts',String(usable.length)),card('Network RAM',usage(sum(usable,'used'),sum(usable,'max')),ramDetail(sum(usable,'used'),sum(usable,'max')))),h('h2',null,'Server inventory'),table(['Host','Root','Backdoor','RAM used','Processes'],data.network.map(r=>[r.host,status(r.root,r.root?'YES':'NO'),h('span',{style:{color:r.backdoor==='INSTALLED'?theme.success:r.backdoor==='MISSING'?theme.warning:theme.muted}},r.backdoor),h('div',null,`${ram(r.used)} / ${ram(r.max)}`,meter(r.used,r.max)),String(r.processes.length)]))),
  Cloud:()=>h('div',null,grid(card('Servers',String(cloud.length)),card('Total RAM',ram(sum(cloud,'max'))),card('RAM usage',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Cloud assignments'),table(['Host','Target','RAM usage','Processes'],cloud.map(r=>[r.host,String(r.target??'—'),meter(r.used,r.max),String(r.processes.length)]))),
@@ -77,13 +78,24 @@ export async function main(ns){
  const bridge={mounted:false,publish:null,pid:ns.pid,stop:p=>{try{return stopProcess(ns,p);}catch(e){return String(e);}}};
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))){ns.tprint('BAF Dashboard already running. Close its page or stop its process first.');return;}
  const compact=({time,reset,cash,stock,source})=>({time,reset,cash,stock,source});
- const initial=snapshot(ns);let samples=[compact(initial)],history=[];
+ let runtimeErrors={},lastErrorPoll=-Infinity;
+ const modulePaths=new Set(MODULES.map(m=>m.script));
+ const withErrors=data=>{
+  if(data.time-lastErrorPoll>=15000){
+   lastErrorPoll=data.time;
+   const recent=safe(()=>ns.getRecentScripts(),[]).filter(p=>p.server==='home'&&modulePaths.has(p.filename.replace(/^\//,''))).reverse();
+   const active=(data.network.find(r=>r.host==='home')?.processes??[]).filter(p=>modulePaths.has(p.filename.replace(/^\//,''))).map(p=>({...p,server:'home',logs:safe(()=>ns.getScriptLogs(p.pid),[])}));
+   runtimeErrors=observeModuleErrors(MODULES,[...recent,...active],runtimeErrors,data.time);
+  }
+  return {...data,runtimeErrors};
+ };
+ const initial=withErrors(snapshot(ns));let samples=[compact(initial)],history=[];
  ns.ui.renderPage(React.createElement(Dashboard,{initial,bridge}));
  for(let i=0;i<20&&!bridge.mounted;i++)await ns.sleep(100);
  while(bridge.mounted){
   if(bridge.navigate){bridge.navigate=false;const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
   await ns.sleep(2000);if(!bridge.mounted)break;
-  const data=snapshot(ns);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  const data=withErrors(snapshot(ns));samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
   const rates=incomeRates(samples[0],data);if(rates)history=[...history,{...rates,time:data.time}].slice(-60);
   bridge.publish?.(data,rates,history);
  }
