@@ -229,7 +229,7 @@ export async function main(ns) {
             try{
                 const now=Date.now(), signature=JSON.stringify([...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort());
                 const rows=new Map();
-                for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
+                for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
                 let delta=0;for(const [pid,amount] of rows){delta+=Math.max(0,amount-(seen.get(pid)??0));seen.set(pid,amount);}
                 for(const pid of seen.keys())if(!rows.has(pid))seen.delete(pid);
                 if(measurement&&measurement.signature===signature&&now-measurement.at>=20000&&now-measurement.at<=90000&&active===machines.length&&failed===0){
