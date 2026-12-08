@@ -188,7 +188,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "04b41f22"
+      "checksum": "4ae071e4"
     },
     {
       "path": "Core/UI/control.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "c8f42b3e"
+      "checksum": "94ed325e"
     },
     {
       "path": "Core/UI/theme.js",

@@ -30,3 +30,15 @@ test('structured help describes every admitted flag and only shows valid example
  assert.equal(shellHelpDetails('rollback')[0].parameters[0].name,'--list');
  assert.equal(shellHelpDetails('help')[0].parameters[0].name,'command');
 });
+
+test('help presentation uses bare command titles and unprefixed parameter labels',()=>{
+ for(const c of shellHelpDetails()){
+  assert.equal(c.title,c.name);
+  for(const p of c.parameters)assert.equal(p.label,p.name+(p.default?' (default)':''));
+ }
+ const r=shellHelpDetails('rollback')[0];
+ assert.equal(r.title,'rollback');
+ assert.deepEqual(r.parameters.map(p=>p.label),['--list (default)','--check']);
+ assert.equal(r.usage,'rollback [--list|--check]');
+ assert.deepEqual(parseConsole('rollback'),{command:'rollback',args:['--list']});
+});

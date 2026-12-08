@@ -66,5 +66,5 @@ const PARAMETER_HELP=Object.freeze({
  rollback:{'--list':'List available recovery journals without restoring files.','--check':'Preview the latest rollback without restoring files.'}
 });
 export function shellHelpDetails(command){
- return shellHelp(command).map(c=>({...c,parameters:Object.entries(PARAMETER_HELP[c.name]??{}).map(([name,description])=>({name,description,default:c.args[0]===name})),examples:c.name==='help'?['help','help rollback']:c.args.length?c.args.map(a=>c.name+' '+a):[c.name]}));
+ return shellHelp(command).map(c=>({...c,title:c.name,parameters:Object.entries(PARAMETER_HELP[c.name]??{}).map(([name,description])=>({name,description,default:c.args[0]===name,label:name+(c.args[0]===name?' (default)':'')})),examples:c.name==='help'?['help','help rollback']:c.args.length?c.args.map(a=>c.name+' '+a):[c.name]}));
 }
