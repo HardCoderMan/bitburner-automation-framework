@@ -3,9 +3,9 @@ export function batchQuota(processBudget, hosts) {
     if (!Number.isSafeInteger(processBudget) || processBudget < 100 || !Number.isSafeInteger(hosts) || hosts < 1) throw Error('Invalid batch process budget');
     return Math.min(128, Math.max(1, Math.floor(processBudget / (4 * hosts))));
 }
-export function waveLimit(quota, window, capacity, required) {
-    if (![quota,window,capacity,required].every(Number.isFinite) || required <= 0) return 0;
-    return Math.max(0, Math.min(128, Math.floor(quota), Math.floor(window), Math.floor(capacity / required)));
+export function waveLimit(quota, waveSlots, capacity, required) {
+    if (![quota,waveSlots,capacity,required].every(Number.isFinite) || required <= 0) return 0;
+    return Math.max(0, Math.min(128, Math.floor(quota), Math.floor(waveSlots), Math.floor(capacity / required)));
 }
 
 /** Distribute a global wave process cap using deterministic largest remainder.

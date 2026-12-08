@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.29 candidate
+## Current owner-facing status — RC.30 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -196,3 +196,5 @@ RC.26 owner evidence: terminal WAITING RAM for contracts, batch and share; capac
 RC.27 live CLI memory measurement: 5.25 GB vs 10.45 GB; system 7 GB, health 5 GB. 13.25 GB free on 32 GB with hacking/notes active. RC.28 time-slices notes/contracts on home; distributed manager placement and actual clean 8 GB acceptance remain open.
 
 RC.28 live idle RAM and periodic notes launches verified; contracts 24.25 GB, batch manager 40.05 GB (including 25 GB window), income analyzer 10.85 GB measured. Ten-minute hacking income stall is an open critical blocker. RC.29 candidate changes starter action policy and adds diagnostics; live income recovery not yet established.
+
+RC.29 live 120s income acceptance: global hacking delta $379,741.84; seven positive worker counters total $379,741.83; cash delta $379,741.84. Observed income stall resolved in this sample. RC.30 candidate removes misleading local window identifiers from batch score and wave budget; live RAM measurement pending. No aggregate gate changes without remaining evidence.

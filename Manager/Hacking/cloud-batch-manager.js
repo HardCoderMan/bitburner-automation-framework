@@ -107,7 +107,7 @@ export async function main(ns) {
         const cap = Math.floor((machine.ram - loopRam) / batchRam);
         const effect = ns.weakenAnalyze(1,cores);
         if (!(fraction > 0 && chance > 0 && wt > 0 && effect > 0 && cap > 0)) return 0;
-        const window = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
+        const waveSlots = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
         let best = 0;
         const values=curve?Array(129).fill(0):null;
         for (const desired of [0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.7,0.8]) {
@@ -120,7 +120,7 @@ export async function main(ns) {
             const w2 = Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(g,undefined,cores)/effect));
             const required = h+g+w1+w2;
             if (!Number.isFinite(required) || required > cap) continue;
-            const rate=q=>{const count=waveLimit(q,window,cap,required);if(count<1)return 0;const duration=wt+LEAD+(count-1)*GAP*4+3*GAP;return s.moneyMax*stolen*chance*count/(duration/1000);};
+            const rate=q=>{const count=waveLimit(q,waveSlots,cap,required);if(count<1)return 0;const duration=wt+LEAD+(count-1)*GAP*4+3*GAP;return s.moneyMax*stolen*chance*count/(duration/1000);};
             if(curve){for(let q=1;q<=128;q++)values[q]=Math.max(values[q],rate(q));}
             else best=Math.max(best,rate(quota));
         }
