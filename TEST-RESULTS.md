@@ -107,3 +107,6 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - Added live migration policy tests; real performance and wave-boundary validation pending.
 
 - Added freshness and cross-module payback regressions; actual game sampling and investment outcomes not verified.
+
+## RC.14
+- Hosted CI on PR #28 head 58a5ebd22de8802d653bc47b426fd7f4e771abb4: 368/368 Node tests passed, zero failures. Manifest check successful. Version-only packaging requires its own CI. No CodeQL result was available on this PR; the BAF checks workflow runs Node tests and manifest validation only. Real gameplay and opt-in policy acceptance remain pending.
