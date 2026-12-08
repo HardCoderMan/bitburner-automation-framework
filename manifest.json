@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.23",
+  "version": "1.0.0-rc.24",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -60,7 +60,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "d7780242"
+      "checksum": "49d233c8"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -92,7 +92,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "797ca65b"
+      "checksum": "faeec9b5"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -116,7 +116,7 @@
     },
     {
       "path": "Core/Resources/command-reserve.js",
-      "checksum": "2022ff1e"
+      "checksum": "5f688a9e"
     },
     {
       "path": "Core/Resources/coordinator.js",
@@ -168,11 +168,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "34ccffa2"
+      "checksum": "177ba74a"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "a89a486b"
+      "checksum": "26889428"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "cca751f4"
+      "checksum": "39b69213"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "db8b942e"
+      "checksum": "7fed507e"
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",

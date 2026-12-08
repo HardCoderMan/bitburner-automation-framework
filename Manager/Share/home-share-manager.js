@@ -8,7 +8,7 @@ import {loadConfig} from '../../Core/Config/config.js';
 export function shareThreads(max,used,own,ram,reserve){
  if(![max,used,own,ram,reserve].every(Number.isFinite)||max<0||used<0||used>max+0.001||
  !Number.isSafeInteger(own)||own<0||ram<=0||reserve<0||own*ram>used+0.001)return 0;
- return Math.max(0,Math.floor((max-Math.max(0,used-own*ram)-Math.min(max,Math.max(Math.min(reserve,max*0.1),Math.min(64,max*0.5))))/ram));
+ return Math.max(0,Math.floor((max-Math.max(0,used-own*ram)-Math.min(max,Math.max(reserve,Math.min(64,max*0.5))))/ram));
 }
 export function reconcileHomeShare(ns,{script,tag,ram,reserve,allowed,check=false}){
  const host='home',owns=p=>p.filename.replace(/^\//,'')===script&&p.args?.length===1&&p.args[0]===tag;
