@@ -10,7 +10,7 @@ export function bootstrapConflict(processes,self){
  return processes.some(p=>p.pid!==self&&!ownsBootstrap(p)&&(legacyNames.has(norm(p.filename))||/^(Core\/Supervisor\/|Core\/Bootstrap\/|Manager\/|Booster\/|Worker\/)/.test(norm(p.filename))));
 }
 export function bootstrapRows(ns,hosts){
- return hosts.filter(h=>h!=='home').map(host=>({host,rooted:ns.hasRootAccess(host),max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),reserve:0,occupied:ns.ps(host).some(p=>norm(p.filename)===WORKER)}));
+ return hosts.filter(h=>h!=='home'&&ns.hasRootAccess(h)).map(host=>({host,rooted:ns.hasRootAccess(host),max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),reserve:0,occupied:ns.ps(host).some(p=>norm(p.filename)===WORKER)}));
 }
 export async function deployBootstrap(ns,host,ram,allowed){
  if(!allowed()||!ns.hasRootAccess(host)||ns.ps(host).some(p=>norm(p.filename)===WORKER))return 0;
@@ -51,7 +51,7 @@ export async function main(ns){
    const pid=ns.exec(SYSTEM,'home',1,'start','--bootstrap-handoff');
    if(pid){
     while(ns.isRunning(pid))await ns.sleep(1000);
-    if(ns.ps('home').some(p=>norm(p.filename)===SUP&&p.args?.includes('--managed'))return ns.tprint('BAF bootstrap handed off to managed Supervisor');
+    if(ns.ps('home').some(p=>norm(p.filename)===SUP&&p.args?.includes('--managed')))return ns.tprint('BAF bootstrap handed off to managed Supervisor');
    }
   }
   await ns.sleep(15000);
