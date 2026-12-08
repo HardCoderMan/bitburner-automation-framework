@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.33 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.34 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -64,9 +64,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.33 candidate)
+## Current status (RC.34 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc33-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc34-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
@@ -84,3 +84,5 @@ Early program progression (RC.31 candidate): `--invest` authorizes TOR and port-
 RC.31 live evidence: automatic TOR, BruteSSH, FTPCrack and first Hacknet node purchased; idle Home 15.20/32 GB; Batch Manager 15.05 GB (25 GB saved); cloud seed 7.85 GB; Bootstrap 18.00 GB including unexpected 10 GB codingcontract.attempt RAM charge. RC.32 removes suspect local identifiers, separates lightweight root planning and bootstrap ownership and schedules root every 60s. Actual corrected RAM and cloud/clean-start acceptance remain pending.
 
 RC.33: read-only early faction advisor and Dashboard Factions tab; default managed advice and RAM-checked sequential bootstrap advice phase. `--advanced` explicitly enables existing faction automation (preserves city-group and player-work safeguards); augmentation purchases/resets retain separate permissions. No real 8 GB or faction acceptance yet.
+
+RC.34: RC.33 live mem confirmed Bootstrap 8.00 GB, faction phase 7.75 GB, Home advisor 4.55 GB, 12 newly rooted hosts, CyberSec recommendation and 15.20 GB idle Home. Prioritize Scheduler, independently schedule Home buyer, add first-cloud fallback under existing investment permission and protect program reserve, rename Hacknet local attempt identifier. Actual clean 8 GB start, purchases and income remain open.

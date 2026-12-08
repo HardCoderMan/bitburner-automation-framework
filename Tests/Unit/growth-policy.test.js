@@ -22,7 +22,7 @@ test('notification is once per observed RAM level, invalid state fails closed',(
 });
 test('managed growth is explicitly opted in and uses periodic passes',()=>{
  const off=profileFor([]).enabled,on=profileFor(['--invest']).enabled;
- for(const id of ['hacknet','hacknet-seed','cloud']){assert.equal(off[id],false);assert.equal(on[id],true);assert.equal(MODULES.find(m=>m.id===id).kind,'periodic');}
+ for(const id of ['hacknet','hacknet-seed','cloud','cloud-seed','home-auto-ram']){assert.equal(off[id],false);assert.equal(on[id],true);assert.equal(MODULES.find(m=>m.id===id).kind,'periodic');}
  assert.equal(on['home-growth'],true);assert.equal(on.programs,true);assert.equal(off.programs,false);assert.equal(on.backdoor,false);assert.equal(on.stock,false);assert.equal(on['aug-reset'],false);
  assert.ok(growthFraction(32,'cloud')>growthFraction(512,'cloud'));
 });

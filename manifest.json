@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.33",
+  "version": "1.0.0-rc.34",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "522cb07f"
+      "checksum": "30424594"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "8a56dd28"
+      "checksum": "ccf84ab1"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -300,7 +300,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "5873851f"
+      "checksum": "78e474d8"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -336,7 +336,11 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "f915ada0"
+      "checksum": "db3bba28"
+    },
+    {
+      "path": "Manager/Cloud/cloud-seed.js",
+      "checksum": "be2def4e"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -376,7 +380,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "2a8aa133"
+      "checksum": "f0083bfe"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
@@ -388,7 +392,7 @@
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",
-      "checksum": "6826ddf6"
+      "checksum": "d7eda572"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
@@ -396,7 +400,7 @@
     },
     {
       "path": "Manager/Home/home-growth.js",
-      "checksum": "e38d3d44"
+      "checksum": "1644beb4"
     },
     {
       "path": "Manager/Home/home-manager.js",

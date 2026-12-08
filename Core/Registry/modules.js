@@ -1,10 +1,10 @@
 // Pilot modules are opt-in until the legacy supervisor has been retired.
 export const MODULES = Object.freeze([
-  Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:60000,enabled:false}),
   Object.freeze({id:'hacking',script:'Manager/Hacking/scheduler.js',kind:'service',enabled:false}),
+  Object.freeze({id:'root',script:'Manager/Root/root-manager.js',kind:'periodic',intervalMs:60000,enabled:false}),
   Object.freeze({id:'faction-advice',script:'Manager/Faction/faction-advice.js',kind:'periodic',intervalMs:120000,args:['--once'],enabled:false}),
+  Object.freeze({id:'home-auto-ram',script:'Manager/Home/auto-ram-upgrade.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'home-growth',script:'Manager/Home/home-growth.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false}),
-  Object.freeze({id:'home-auto-ram',script:'Manager/Home/auto-ram-upgrade.js',kind:'manual',enabled:false,requires:['singularity']}),
   Object.freeze({id:'programs',script:'Manager/Programs/program-manager.js',kind:'periodic',intervalMs:60000,args:['--apply','--scheduled'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'hacknet-seed',script:'Manager/Hacknet/hacknet-seed.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['hacknet']}),
   Object.freeze({id:'gang',script:'Manager/Gang/gang-manager.js',kind:'periodic',intervalMs:60000,args:['--recruit'],enabled:false,requires:['gang']}),
@@ -17,6 +17,7 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'periodic',intervalMs:120000,args:['--once'],enabled:false}),
   Object.freeze({id:'hacknet',script:'Manager/Hacknet/hacknet-manager.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['hacknet']}),
   Object.freeze({id:'cloud',script:'Manager/Cloud/cloud-manager.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['cloud']}),
+  Object.freeze({id:'cloud-seed',script:'Manager/Cloud/cloud-seed.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['cloud']}),
   Object.freeze({id:'batch',script:'Manager/Hacking/cloud-batch-manager.js',kind:'service',enabled:false,requires:['cloud']}),
   Object.freeze({id:'stock',script:'Manager/Stock/stock-manager.js',kind:'service',enabled:false,requires:['tix','fourS']}),
   Object.freeze({id:'share',script:'Manager/Share/home-share-manager.js',kind:'service',enabled:false}),

@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.33 candidate
+## Current owner-facing status — RC.34 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -208,3 +208,5 @@ RC.31 program progression follow-up: adds starter TOR/port priority, manual remi
 RC.31 owner live sample: successful TOR, BruteSSH, FTPCrack and first Hacknet node; Batch Manager reduction 40.05 -> 15.05 GB; idle Home 15.20 GB; cloud seed 7.85 GB. Bootstrap 18 GB fails 8 GB admission (unexpected codingcontract.attempt charge). RC.32 fixes suspect identifiers and shared module boundaries; corrected mem, cloud purchase/income, automatic home upgrade and clean 8 GB acceptance remain pending.
 
 RC.33 adds read-only faction progression and bounded bootstrap advice, Dashboard tab and explicit advanced faction enablement. Real memory costs, invitations, work, UI and notifications remain unverified. No gate count changes.
+
+RC.34: RC.33 live mem confirmed Bootstrap 8.00 GB, faction phase 7.75 GB, Home advisor 4.55 GB, 12 newly rooted hosts, CyberSec recommendation and 15.20 GB idle Home. Prioritize Scheduler, independently schedule Home buyer, add first-cloud fallback under existing investment permission and protect program reserve, rename Hacknet local attempt identifier. Actual clean 8 GB start, purchases and income remain open.
