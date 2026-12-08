@@ -13,24 +13,26 @@ export async function main(ns){
  if(apply&&['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
  const cfg=loadConfig(ns);
- // Early managed progression: one port unlock per pass, no $1m floor.
+ // Early managed progression: bounded affordable port unlocks, no $1m floor.
  // Manual/general utility purchase behavior retains its existing budget.
  if(apply&&ns.args.includes('--scheduled')){
   if(fullSession(ns)||maintenanceActive(ns.ps('home')))return;
-  const step=portStep(ns);
-  if(step){
-   let ok=false;
+  for(let i=0;i<6;i++){
+   const step=portStep(ns);if(!step)break;
+   let ok=false,reason='unknown';
    try{
     const cost=step.kind==='tor'?TOR_COST:ns.singularity.getDarkwebProgramCost(step.id);
     const remaining=spendingLimit(ns.getServerMoneyAvailable('home'),cfg);
-    if(Number.isFinite(cost)&&cost>0&&cost<=remaining){
-     const r=purchaseWithinPolicy(ns,cfg,cost,()=>step.kind==='tor'?ns.singularity.purchaseTor():ns.singularity.purchaseProgram(step.id),{remaining});
-     ok=r.ok&&r.result===true;
-     if(ok)log.success('Purchased '+step.id);else log.warn('Port progression deferred: '+step.id+' ('+(r.reason??'API rejected')+')');
-    }
-   }finally{await writeState(ns,'program-attempt',{id:step.id,ok,at:Date.now()});}
-   return;
+    if(!Number.isFinite(cost)||cost<=0)reason='invalid quote';
+    else if(cost>remaining)reason='budget: need $'+cost+'; available $'+Math.floor(remaining);
+    else if(fullSession(ns)||maintenanceActive(ns.ps('home')))reason='paused';
+    else {const r=purchaseWithinPolicy(ns,cfg,cost,()=>step.kind==='tor'?ns.singularity.purchaseTor():ns.singularity.purchaseProgram(step.id),{remaining});ok=r.ok&&r.result===true;reason=r.reason??'API rejected';}
+    if(ok)log.success('Purchased '+step.id);else log.info('Port progression deferred: '+step.id+' ('+reason+')');
+   }finally{await writeState(ns,'program-attempt',{id:step.id,ok,reason:ok?'purchased':reason,at:Date.now()});}
+   if(!ok)return;
+   if(portStep(ns)?.id===step.id)return log.warn('Purchase not yet reflected; retry next pass');
   }
+  if(portStep(ns))return;
  }
  let remaining=Math.min(budget(ns.getServerMoneyAvailable('home')),spendingLimit(ns.getServerMoneyAvailable('home'),cfg,{extraReserve:1e6}));
  if(!ns.hasTorRouter()){log.info('TOR router required ($200k)');if(!apply||remaining<200000)return;const tor=purchaseWithinPolicy(ns,cfg,200000,()=>ns.singularity.purchaseTor(),{remaining,extraReserve:1e6});if(!tor.ok||!tor.result)return log.warn('TOR purchase deferred: '+(tor.reason??'API rejected'));remaining-=200000;log.success('TOR purchased');}

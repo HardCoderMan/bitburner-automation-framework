@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.34",
+  "version": "1.0.0-rc.35",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -176,7 +176,7 @@
     },
     {
       "path": "Core/Resources/growth-policy.js",
-      "checksum": "38c6c922"
+      "checksum": "420581ce"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -196,7 +196,7 @@
     },
     {
       "path": "Core/Resources/program-priority.js",
-      "checksum": "384212d3"
+      "checksum": "bb40575c"
     },
     {
       "path": "Core/Resources/resources.js",
@@ -300,7 +300,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "78e474d8"
+      "checksum": "a981db65"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -336,11 +336,11 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "db3bba28"
+      "checksum": "819d1bba"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
-      "checksum": "be2def4e"
+      "checksum": "e945abc6"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -380,11 +380,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "f0083bfe"
+      "checksum": "8c444994"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "989edd0d"
+      "checksum": "0e7222da"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
@@ -432,7 +432,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "0fef061c"
+      "checksum": "b25b845f"
     },
     {
       "path": "Manager/Progression/progression.js",

@@ -1,3 +1,4 @@
+import {portStep,growthProgramReserve} from '../../Core/Resources/program-priority.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -26,6 +27,7 @@ export async function main(ns) {
     while (true) {
         if(f.check){moduleOutput(ns,'HACKNET')(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
         if(!pilotAllowed(ns,["hacknet-manager.js"])) {moduleOutput(ns,'HACKNET')("BAF HACKNET: legacy or duplicate process active");return;} 
+        if(f.once&&ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Manager/Hacknet/hacknet-seed.js'))return;
         const count = h.numNodes();
         if(fullSession(ns)){if(f.once)return;await ns.sleep(10000);continue;}
         if (hashMode(ns)) {
@@ -68,7 +70,8 @@ export async function main(ns) {
         const cash = money();
         const full = cash >= fullAt;
         const reserve = cashCapacity(cash,config).reserve;
-        const surplus = Math.max(0, cash - reserve);
+        const earmark=f.once?growthProgramReserve(portStep(ns),Math.max(0,cash-reserve)):0;
+        const surplus = Math.max(0, cash - reserve-earmark);
         let budget = Math.min(surplus, surplus * fraction);
         if (count === 0 && fraction > 0) {
             const firstCost = h.getPurchaseNodeCost();
@@ -141,7 +144,7 @@ export async function main(ns) {
                 case "ram": ok = h.upgradeRam(best.index,best.n); break;
                 case "core": ok = h.upgradeCore(best.index,best.n); break;
             }
-            return ok;},{remaining:budget,roiOffer});
+            return ok;},{remaining:budget,extraReserve:reserve+earmark,roiOffer});
             if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
