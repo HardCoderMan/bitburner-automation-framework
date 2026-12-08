@@ -1,10 +1,13 @@
+import {availableWorkerThreads} from '../../Core/Resources/resources.js';
+import {commandReserve} from '../../Core/Resources/command-reserve.js';
+import {loadConfig} from '../../Core/Config/config.js';
 import {managedFullReady,suspendIncome} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {isLocked} from '../../Core/State/state.js';
 /** @param {NS} ns */
 export async function main(ns) {
     const WORKER='Worker/XP/xp-worker.js', STATE='/BAF/xp-booster-state.txt', STOP='/BAF/xp-booster-stop.txt';
-    const TAG='XPBOOST-V3', RESERVE=128, CHECK=10000;
+    const TAG='XPBOOST-V3', CHECK=10000;
     const supervisors=['startup.js','scheduler.js','cloud-batch-manager.js','home-share-manager.js'];
     const workers=new Set(['worker.js','batch-loop.js','batch-worker.js','Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','share-ram.js']);
     if(ns.args.includes('--check')) {moduleOutput(ns,'HACKER')('BAF BOOSTER CHECK: adaptive pilot; no workers started');return;}
@@ -38,6 +41,7 @@ export async function main(ns) {
     if(other().length||ns.fileExists(STATE,'home')||ns.fileExists('/BAF/rep-booster-state.txt','home')||ns.ps('home').some(p=>['rep-booster.js','Booster/Rep/rep-booster.js'].includes(p.filename.replace(/^\//,'')))){moduleOutput(ns,'HACKER')('BLOCKED: active booster or recovery file.');return;}
     if(!Number.isFinite(goal)||goal<1||!['adaptive','full'].includes(mode)){moduleOutput(ns,'HACKER')('Invalid goal or mode.');return;}
     if(ns.getHackingLevel()>=goal){moduleOutput(ns,'HACKER')('Goal already reached.');return;}
+    const config=loadConfig(ns);
     const ram=ns.getScriptRam(WORKER,'home');if(!(ram>0)){moduleOutput(ns,'HACKER')('Missing xp-worker.js');return;}
     function bestTarget(){let best=null, score=-1;const player=ns.getPlayer(), formulas=ns.fileExists('Formulas.exe','home');for(const h of discover()){
         if(h==='home'||!ns.hasRootAccess(h)||ns.getServerMaxMoney(h)<=0||ns.getServerRequiredHackingLevel(h)>ns.getHackingLevel())continue;
@@ -60,10 +64,10 @@ export async function main(ns) {
             let total=0, machines=0;
             for(const h of hosts()){
                 if(mode==='adaptive'&&ns.cloud.getServerNames().includes(h))continue;
-                const free=ns.getServerMaxRam(h)-ns.getServerUsedRam(h)-(h==='home'?RESERVE:0);
-                const n=Math.max(0,Math.floor(free/ram));
-                if(n>0&&(h==='home'||await ns.scp(WORKER,h,'home'))){
-                    ns.exec(WORKER,h,n,target,TAG,ns.pid,++serial);
+                const reserve=h==='home'?commandReserve(ns,config.resources.homeReserveGb):0;
+                if(availableWorkerThreads(ns,h,ram,reserve)>0&&(h==='home'||await ns.scp(WORKER,h,'home'))){
+                    const n=availableWorkerThreads(ns,h,ram,reserve);
+                    if(n>0&&!ns.fileExists(STOP,'home')&&!isLocked(ns,'augmentation-lock'))ns.exec(WORKER,h,n,target,TAG,ns.pid,++serial);
                 }
                 const count=ns.ps(h).filter(boost).reduce((sum,p)=>sum+p.threads,0);if(count){machines++;total+=count;}
             }

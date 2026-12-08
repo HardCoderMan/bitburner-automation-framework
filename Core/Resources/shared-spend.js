@@ -9,7 +9,7 @@ export function nextSpend(record,{epoch,now,surplus,cost,fraction,windowMs}){
  if(record&&record.epoch===epoch&&now<record.start)return {ok:false,reason:'shared budget clock reversed'};
  const r=!record||record.epoch!==epoch||now-record.start>=windowMs?{tag:TAG,epoch,start:now,limit:surplus*fraction,spent:0}:record;
  // A falling balance must never leave an obsolete cash allowance usable.
- const available=Math.max(0,Math.min(r.limit-r.spent,surplus));
+ const available=Math.max(0,Math.min(r.limit-r.spent,surplus,surplus*fraction));
  if(cost>available)return {ok:false,reason:'shared spending budget',available};
  return {ok:true,record:{...r,spent:r.spent+cost},available};
 }
