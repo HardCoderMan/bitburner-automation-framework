@@ -1,5 +1,6 @@
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
 import {replacementCapacity} from '../Resources/resources.js';
+import {controlPlaneReserve,commandReserve} from '../Resources/command-reserve.js';
 import {fullSession,createOrphanRecovery} from '../Resources/engine.js';
 import { loadConfig } from '../Config/config.js';
 import { createLogger } from '../Logger/logger.js';
@@ -56,10 +57,17 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const used=ns.getServerUsedRam('home');
             if(![max,used].every(Number.isFinite)||max<0||used<0||used>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
             const free = Math.max(0,max-used);
-            // Scale reserve on small machines; reserve no more than 10% of capacity.
-            const reserve = Math.min(config.resources.homeReserveGb,max*0.1);
+            // Preserve enough RAM for the control plane, even on small machines.
+            const reserve = controlPlaneReserve(ns,config.resources.homeReserveGb);
             let capacity = Math.max(0,free-reserve);
             if (!(ram>0) || !Number.isFinite(ram)) {events.push({id:m.id,status:'invalid-ram'});continue;}
+            // Do not pay for an idle share manager unless at least one share
+            // worker could run while respecting its own headroom policy.
+            if(m.id==='share'){
+                const worker=ns.getScriptRam('Worker/Share/share-ram.js','home');
+                const keep=Math.max(commandReserve(ns,config.resources.homeReserveGb),Math.min(64,max*.5));
+                if(!(worker>0)||!Number.isFinite(worker)||free-keep<ram+worker){events.push({id:m.id,status:'wait-ram'});continue;}
+            }
             if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
                 const latest=ns.getServerUsedRam('home');

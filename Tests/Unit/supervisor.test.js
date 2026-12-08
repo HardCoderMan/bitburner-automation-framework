@@ -53,3 +53,19 @@ test('coordinated supervisor admits ready service after reclaiming idle share RA
  assert.deepEqual(f.calls,['root.js']);
  assert.equal(f.ps.some(p=>p.pid===99),false);
 });
+
+test('32 GB preserves measured CLI reserve and defers idle share manager',()=>{
+ const entries=[
+  {id:'root',script:'root.js',kind:'periodic',intervalMs:300000,enabled:true},
+  {id:'hacking',script:'hack.js',kind:'service',enabled:true},
+  {id:'notes',script:'notes.js',kind:'service',enabled:true},
+  {id:'share',script:'share.js',kind:'service',enabled:true}];
+ const ram={'root.js':2.6,'hack.js':7.2,'notes.js':3.55,'share.js':4.95,'Core/Commands/commands.js':10.45,'Core/Supervisor/system.js':7,'Core/Diagnostics/health.js':5,'Worker/Share/share-ram.js':2};
+ const f=fixture(entries,32);
+ f.ns.getScriptRam=p=>ram[p]??0;
+ f.ns.getServerUsedRam=()=>8+f.ps.reduce((n,p)=>n+ram[p.filename],0);
+ const events=f.tick();
+ assert.deepEqual(f.calls,['root.js','hack.js','notes.js']);
+ assert.equal(events.find(x=>x.id==='share').status,'wait-ram');
+ assert.ok(32-f.ns.getServerUsedRam()>=10.45);
+});
