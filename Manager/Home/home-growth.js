@@ -16,13 +16,13 @@ export async function main(ns){
  const r=homeUpgradeOpportunity(ram,cash,reserve,ns.getResetInfo().currentNode);
  if(!r||!r.affordable)return;
  const profile=readState(ns,'system-profile');
- const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true;
+ const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true&&profile.data?.enabled?.['home-auto-ram']===true;
  const cost=ns.getScriptRam(BUY,'home'),free=ram-ns.getServerUsedRam('home');
  const upgradeRetryRecord=readState(ns,'home-growth-attempt');
- const retry=upgradeRetryRecord.status==='missing'||upgradeRetryRecord.status==='stale'||(upgradeRetryRecord.status==='active'&&(upgradeRetryRecord.data?.ram!==ram||Date.now()-upgradeRetryRecord.data?.time>=300000));
- if(auto&&retry&&singularityAccess(ns)===true&&cost>0&&free-controlPlaneReserve(ns,cfg.resources.homeReserveGb)>=cost&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY)){
-  if(ns.exec(BUY,'home',1,'--once'))return;
- }
+ const failed=upgradeRetryRecord.status==='active'&&upgradeRetryRecord.data?.ram===ram;
+ const buyerRunning=ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY);
+ const standaloneFree=free+ns.getScriptRam('Manager/Home/home-growth.js','home')-controlPlaneReserve(ns,cfg.resources.homeReserveGb);
+ if(auto&&singularityAccess(ns)===true&&cost>0&&(buyerRunning||(!failed&&standaloneFree>=cost)))return;
  const notice=readState(ns,KEY);
  if(!noticeDue(notice,ram))return;
  await writeState(ns,KEY,{ram,estimatedCost:r.cost});

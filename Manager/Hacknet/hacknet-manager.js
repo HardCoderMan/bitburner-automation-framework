@@ -134,7 +134,7 @@ export async function main(ns) {
             if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
             let roiOffer=null;if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};roiOffer=offer;await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
             if(fullSession(ns)||freshHacknetQuote(h,best,maxNodes)===null){if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason='stale quote or paused';break;}
-            const attempt=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
+            const purchaseResult=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {
                 case "buy": ok = h.purchaseNode() >= 0; break;
                 case "level": ok = h.upgradeLevel(best.index,best.n); break;
@@ -142,7 +142,7 @@ export async function main(ns) {
                 case "core": ok = h.upgradeCore(best.index,best.n); break;
             }
             return ok;},{remaining:budget,roiOffer});
-            if (!attempt.ok||!attempt.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
+            if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
