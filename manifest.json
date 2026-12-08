@@ -148,7 +148,7 @@
     },
     {
       "path": "Core/Resources/spending-roi.js",
-      "checksum": "60f985b8"
+      "checksum": "ed088c9c"
     },
     {
       "path": "Core/Resources/spending.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "0427d991"
+      "checksum": "e20efa8c"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -284,7 +284,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "9f22035d"
+      "checksum": "6e32158e"
     },
     {
       "path": "Manager/Hacking/scheduler.js",

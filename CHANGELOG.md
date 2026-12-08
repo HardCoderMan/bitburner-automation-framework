@@ -127,3 +127,5 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 - Add optional bounded live HWGW target rebalancing.
 
 - Add opt-in measured cloud revenue feedback and comparable Hacknet/Cloud investment offers.
+
+- RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.

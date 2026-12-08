@@ -166,3 +166,5 @@ Optional `batch.liveRebalance` selects one idle-wave host every five minutes for
 
 ### Unreleased — coordinated investment feedback
 Opt-in `resources.coordinatedRoi` compares fresh money-mode Hacknet and Cloud offers by modeled payback. Cloud uses sampled direct hack revenue and a conservative 25% RAM scaling assumption; bounded recent history can miss jobs. No stock forecast is treated as guaranteed cash flow. Samples and offers are reset scoped, not a transactional global auction. Existing defaults unchanged.
+
+- RC.14 development: coordinated live migration requires fresh matching cloud revenue and observed/model ratio >= 0.5; unstable observations invalidate the sample. Coordinated cloud investment permits one cheapest affordable bootstrap purchase on an empty fleet and rejects revenue from a different RAM inventory. Existing opt-in defaults unchanged; live acceptance and full arbitration remain open.

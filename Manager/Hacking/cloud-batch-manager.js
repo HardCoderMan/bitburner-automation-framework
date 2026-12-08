@@ -1,5 +1,5 @@
-import {measuredRatio} from '../../Core/Resources/spending-roi.js';
-import {writeState} from '../../Core/State/state.js';
+import {measuredRatio,migrationFeedbackReady} from '../../Core/Resources/spending-roi.js';
+import {writeState,readState} from '../../Core/State/state.js';
 import {jointRoi,selectColdJointPlan,selectLiveMove} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
 import {compareAssignments,optimizeAssignments} from '../../Core/Resources/target-assignment.js';
@@ -110,7 +110,7 @@ export async function main(ns) {
         }
         const targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
         const machines = cloudNames.filter(h=>ns.hasRootAccess(h)).map(host=>({host,ram:capacity(host),cores:ns.getServer(host).cpuCores})).sort((a,b)=>b.ram-a.ram || a.host.localeCompare(b.host,undefined,{numeric:true}));
-        const policy=loadConfig(ns).batch;
+        const config=loadConfig(ns), policy=config.batch;
         const cloudPlan = planCloudCapacity(policy.processBudget,machines.map(m=>{
             const external=ns.ps(m.host).filter(p=>!MANAGED.has(p.filename.replace(/^\//,''))).length;
             const feasible=formulas?m.ram>=loopRam+4*batchRam:m.ram>=normalRam;
@@ -193,11 +193,14 @@ export async function main(ns) {
         }
         if (!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
+        const measurementSignature=()=>JSON.stringify([formulas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host)]).sort(),[...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort()]);
         // Opt-in single-host migration, only at an observed idle wave boundary.
         if(policy.liveRebalance&&formulas&&Date.now()>=nextMigration){
             nextMigration=Date.now()+300000;
             const idleParents=machines.filter(m=>{const ps=managed(m.host);return ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(m.host)?.target;});
-            const move=selectLiveMove(idleParents,targets,assignments,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,m.quota),(_m,t)=>Math.max(0,ns.getWeakenTime(t)/1000)*3+60);
+            const snapshot=config.resources.coordinatedRoi?readState(ns,'cloud-income-sample'):null;
+            const feedbackOk=!config.resources.coordinatedRoi||(snapshot.status==='active'&&migrationFeedbackReady(snapshot.data,measurementSignature(),Date.now()));
+            const move=feedbackOk?selectLiveMove(idleParents,targets,assignments,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,m.quota),(_m,t)=>Math.max(0,ns.getWeakenTime(t)/1000)*3+60):null;
             if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target&&ns.kill(ps[0].pid)){assignments.set(move.host,{target:move.target,value:move.value});log.info(`Live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
         }
         // Stop stale assignments across ALL clouds before starting any new ones.
@@ -225,19 +228,21 @@ export async function main(ns) {
             moduleOutput(ns,'HACKING','log')("DEPLOY v"+VERSION+" | "+m.host+" -> "+a.target+" | est. $"+fmt(a.value)+"/s");
         }
         const total = machines.reduce((s,m)=>s+ns.getServerMaxRam(m.host),0);
-        if(loadConfig(ns).resources.coordinatedRoi||policy.liveRebalance){
+        if(config.resources.coordinatedRoi||policy.liveRebalance){
             try{
-                const now=Date.now(), signature=JSON.stringify([...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort());
+                const now=Date.now(), signature=measurementSignature();
+                const stable=formulas&&active>0&&active===assignments.size&&keep.size===active&&failed===0;
                 const rows=new Map();
                 for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
                 let delta=0;for(const [pid,amount] of rows){delta+=Math.max(0,amount-(seen.get(pid)??0));seen.set(pid,amount);}
                 for(const pid of seen.keys())if(!rows.has(pid))seen.delete(pid);
-                if(measurement&&measurement.signature===signature&&now-measurement.at>=20000&&now-measurement.at<=90000&&active===machines.length&&failed===0){
+                if(stable&&measurement&&measurement.signature===signature&&now-measurement.at>=20000&&now-measurement.at<=90000){
                     const rate=delta*1000/(now-measurement.at);const sample={at:now,rate,model:estimate,ram:total,signature};
                     await writeState(ns,'cloud-income-sample',sample);
                     log.info(`Sampled cloud ${fmt(rate)}/s; model ratio ${measuredRatio(sample,now)??'N/A'}`);
                 }
-                measurement={at:now,signature};
+                else {const previous=readState(ns,'cloud-income-sample');if(previous.status==='active'&&previous.data)await writeState(ns,'cloud-income-sample',null);}
+                measurement=stable?{at:now,signature}:null;
             }catch(e){log.warn('Cloud income sample unavailable: '+String(e));measurement=null;seen.clear();}
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
