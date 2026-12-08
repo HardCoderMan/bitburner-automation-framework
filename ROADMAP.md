@@ -1,6 +1,6 @@
-# Current roadmap — RC.21
+# Current roadmap — RC.23 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc21). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc23-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -229,3 +229,7 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 
 - RC.21 live config-edit incident and recovery: creating an empty config file while running caused Supervisor JSON.parse to throw. Command entry-point subsequently failed RAM import resolution; direct updater check against 8dc8094ce016b8fc1e0dc765f86fdb542d71ec6a found commands.js differed (one changed, zero missing). Root cause of that separate source divergence is unknown. Direct updater correctly refused incomplete managed system. Owner ran direct system stop (5627 BAF processes, zero legacy), pinned updater repaired one file, then baf start resumed saved profile (PID 4598771); health PASS and acceptance 8/8, 42/42 entry points, 61 committed/3 restored journals, 4865/6400 sampled cloud processes. Config accepted; cold-start joint plan selected, modeled 1.474t/s to 2.278t/s (+54.48%), 6397/6400 planned. Baseline measured 447.632t/300s (1.492t/s); optimized sustained result pending. Do not infer throughput from the model or mark general recovery closed.
 - RC.22 candidate: Supervisor catches invalid configuration at startup and during ticks, reports one warning per invalid episode, pauses its automatic launches and retries at five-second intervals without replacing the file or falling back to defaults. Existing services may continue or independently reject invalid config; this is not a fleet-wide config transaction. Strict validation stays unchanged. Live edit/recovery test pending; no new numbered requirement.
+
+## RC.23 candidate
+Owner BN4.1 RC.22 live scheduler: seven of seven remote worker hosts, 25 threads, zero failed launches, foodnstuff target, hacking level 4. Home 32 GB; scheduler 7.20 GB. This confirms manual early-node distribution only, not a clean 8 GB installation or automatic managed transition.
+Reduce Supervisor RAM by eliminating non-Netscript identifier collisions and excluding the manual IPvGO board probe from automatic admission. Actual RAM and automated handoff pending; no new gate closed.

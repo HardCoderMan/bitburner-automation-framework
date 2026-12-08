@@ -179,3 +179,7 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 ## 1.0.0-rc.22 — config recovery candidate
 - Prevent Supervisor termination on malformed configuration: pause new launches and retry strict validation, without overwriting user settings. Three regression tests added; CI and live validation pending.
 - Document RC.21 direct repair and joint ROI activation. Source divergence cause remains unknown; no default policy change.
+
+## 1.0.0-rc.23 — low-RAM Supervisor candidate
+- Remove accidental `attempt` and `share` identifier collisions from Supervisor call paths and avoid manual IPvGO board probe during automatic module admission. Full diagnostics retain the probe. No RAM override or authorization changes.
+- Three regression tests; live RAM and managed handoff pending.

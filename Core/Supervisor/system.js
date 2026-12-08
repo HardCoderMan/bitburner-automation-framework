@@ -3,7 +3,7 @@ import {fullSession} from '../Resources/engine.js';
 import {MODULES} from '../Registry/modules.js';
 import {readState,writeState,isLocked} from '../State/state.js';
 import {createLogger} from '../Logger/logger.js';
-import {collectCapabilities} from '../Capabilities/capabilities.js';
+import {collectAutomationCapabilities} from '../Capabilities/capabilities.js';
 const SUP='Core/Supervisor/supervisor.js';
 const LEGACY=['startup.js','root-manager.js','note-scanner.js','contract-solver.js','hacknet-manager.js','cloud-manager.js','scheduler.js','cloud-batch-manager.js','stock-manager.js','home-share-manager.js'];
 const OLD_WORK=['worker.js','batch-loop.js','batch-worker.js','share-ram.js'];
@@ -41,7 +41,7 @@ export async function main(ns){
  const saved=readState(ns,'takeover'),profile=readState(ns,'system-profile');
  const all=inventory(ns); const old=all.filter(legacy),current=all.filter(managed);
  log.info(`Legacy: ${old.length} processes; BAF: ${current.length} processes; recovery: ${saved.status}`);
- if(action==='status'){if(!current.some(p=>p.filename===SUP))log.warn('Supervisor STOPPED; use baf start to resume saved profile');if(old.length&&current.length)log.error('Legacy/BAF conflict detected; stop legacy automation before restarting');const caps=collectCapabilities(ns);for(const m of moduleRows(current,profile,caps).filter(m=>m.kind!=='manual')){const message=`${m.id}: ${m.status}${m.reason?' — '+m.reason:''}`;if(m.status==='ACTIVE')log.success(message);else if(['LOCKED','UNKNOWN','NOT RUNNING'].includes(m.status))log.warn(message);else log.info(message);}return;}
+ if(action==='status'){if(!current.some(p=>p.filename===SUP))log.warn('Supervisor STOPPED; use baf start to resume saved profile');if(old.length&&current.length)log.error('Legacy/BAF conflict detected; stop legacy automation before restarting');const caps=collectAutomationCapabilities(ns);for(const m of moduleRows(current,profile,caps).filter(m=>m.kind!=='manual')){const message=`${m.id}: ${m.status}${m.reason?' — '+m.reason:''}`;if(m.status==='ACTIVE')log.success(message);else if(['LOCKED','UNKNOWN','NOT RUNNING'].includes(m.status))log.warn(message);else log.info(message);}return;}
  if(args.includes('--check')||args.includes('--dry-run')){log.info(`Preview: ${action}; no changes.`);return;}
  if(action==='restore'&&!args.includes('--yes')&&!await ns.prompt('Restore legacy automation and stop BAF?',{type:'boolean'}))return log.info('Cancelled');
  if(['invalid','unknown'].includes(saved.status)||['invalid','unknown'].includes(profile.status))return log.error('Unsafe recovery state');
@@ -60,7 +60,7 @@ export async function main(ns){
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
  let next=old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean)?profileFor(args):profile.data;
  if(args.includes('--darknet')||args.includes('--invest')||args.includes('--live-stock')||args.includes('--advanced')||args.includes('--progression')||args.includes('--augmentations')||args.includes('--auto-reset')){next={...next,enabled:{...next.enabled},stockArgs:[...next.stockArgs]};if(args.includes('--darknet'))next.enabled.darknet=true;if(args.includes('--invest'))next.enabled.cloud=next.enabled.hacknet=true;if(args.includes('--advanced'))next.enabled.programs=next.enabled.backdoor=true;if(args.includes('--live-stock')){next.enabled.stock=true;next.stockArgs=['--mode','live','--confirm-live'];}if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)next.enabled[id]=true;if(args.includes('--augmentations'))next.enabled['aug-purchase']=true;if(args.includes('--auto-reset'))next.enabled['aug-reset']=true;}
- const caps=collectCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
+ const caps=collectAutomationCapabilities(ns);for(const m of MODULES.filter(m=>next.enabled[m.id])){if(!ns.fileExists(m.script,'home')||!(ns.getScriptRam(m.script,'home')>0))throw Error(`Missing/invalid ${m.script}`);if((m.requires??[]).some(k=>caps.flags[k]!==true))log.info(`Deferred capability: ${m.id}`);}
  for(const w of NEW_WORK)if(!ns.fileExists(w,'home'))throw Error(`Missing ${w}`);
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');
