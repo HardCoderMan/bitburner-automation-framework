@@ -12,7 +12,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "a3376505"
+      "checksum": "1ee9897b"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -20,7 +20,7 @@
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "21671ee2"
+      "checksum": "a96f5543"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",

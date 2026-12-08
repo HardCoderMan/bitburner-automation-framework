@@ -75,7 +75,7 @@ export async function main(ns) {
         }
         let failed=false;
         for (const p of plan) {
-            if (ns.ps('home').some(x => x.filename.replace(/^\\//,'') === p.filename && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
+            if (ns.ps('home').some(x => (x.filename.startsWith('/')?x.filename.slice(1):x.filename) === p.filename && JSON.stringify(x.args) === JSON.stringify(p.args))) continue;
             const pid = ns.exec(p.filename,'home',p.threads,...p.args);
             if (!pid) { failed = true; moduleOutput(ns,'REP')('RESTORE FAILED: '+p.filename); }
             else moduleOutput(ns,'REP')('RESTORED: '+p.filename);

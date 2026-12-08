@@ -184,3 +184,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Resource/HWGW: unified replacement-capacity validation, reserved scheduler fallback and post-copy idle-wave verification. Defaults retained; no measured gain claimed.
 
 - Resource/Booster: recovery plan preflight and spending input validation implemented. Live stop/restore, measured booster benefit and remaining global cash/RAM policy validation still open.
+
+- Resource acceptance: existing performance analyzer now reports network-wide observed ownership, target conflict, RAM validity and cloud process-budget checks. Live evidence pending; no new feature scope or config defaults.

@@ -113,3 +113,5 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - RC.16 source rollback/reapply completed. Next: export and verify independent original save, then clean BN1 8 GB installer/bootstrap test. No fresh-game reset of the only save. Other recovery scenarios remain pending.
 
 - Resource target ownership: on disposable BN1 with active cloud income, record target assignments; run adaptive XP with a reachable goal above current skill, confirm reserved target is distinct from scheduler and cloud targets and stop/restore succeeds. Confirm no unrelated workers killed. Repeat full mode separately with explicit approval and compare health and income after stop. Do not change production profile for this test.
+
+- PR #38 live resource gate: after the integrated candidate is reviewed and installed, run baf performance and record RESOURCE OWNERSHIP status; verify no target overlap, invalid RAM or cloud budget violation. Repeat during adaptive XP and after stop/restore. Compare equal-duration income windows under comparable conditions; snapshot PASS alone does not certify global resource coordination.

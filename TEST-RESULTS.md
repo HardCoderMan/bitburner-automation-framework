@@ -135,3 +135,5 @@ Node 22.16.0: 321/321 tests passed (3 new). Joint model feasibility, input prese
 - PR #38 first target-ownership head 428211cb83315c8900e33316825b915a90809432: hosted CI run 48058262627, 447/447 tests passed. Shared capacity and idle-wave tests added; new CI pending.
 
 - PR #38 second head 91f1963c43b6fd4ae594e7bccace81606ee9de7d: CI run 48058726434, 450/450 passed. New booster recovery and cash input regression tests pending CI.
+
+- PR #38 third head b2577152e059cee85c5f7fed0bfa8acdfa3bfdb6: CI run 48059146640 failed because REP recovery had an incorrectly escaped regex (two test modules could not import; 441/443 reported tests passed). Replaced the problematic line with string normalization and added three resource audit tests; new CI pending.
