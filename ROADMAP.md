@@ -182,3 +182,5 @@ MIT owner-approved; provenance review still open. Contribution and security poli
 - Resource coordination integration: shared XP target reservation and scheduler/cloud admission; no intentional adaptive XP overlap with active income targets. Live ownership/booster validation and remaining RAM/cash arbitration are open.
 
 - Resource/HWGW: unified replacement-capacity validation, reserved scheduler fallback and post-copy idle-wave verification. Defaults retained; no measured gain claimed.
+
+- Resource/Booster: recovery plan preflight and spending input validation implemented. Live stop/restore, measured booster benefit and remaining global cash/RAM policy validation still open.

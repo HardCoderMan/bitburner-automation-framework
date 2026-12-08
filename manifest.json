@@ -16,11 +16,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "32ea1184"
+      "checksum": "af6d3928"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "7dcbc7dd"
+      "checksum": "21671ee2"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -124,7 +124,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "d5de84b4"
+      "checksum": "df917bbe"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/spending.js",
-      "checksum": "a493d8c4"
+      "checksum": "22746529"
     },
     {
       "path": "Core/Resources/target-assignment.js",
