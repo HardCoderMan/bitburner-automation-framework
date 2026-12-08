@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "ce5cb617"
+      "checksum": "a3d55581"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Resources/joint-roi.js",
-      "checksum": "5d82e042"
+      "checksum": "3fefc767"
     },
     {
       "path": "Core/Resources/player-work.js",
@@ -284,7 +284,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "ab533fd4"
+      "checksum": "adabb016"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
