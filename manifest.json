@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.36",
+  "version": "1.0.0-rc.37",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "25cd4030"
+      "checksum": "66eefaa5"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -185,6 +185,10 @@
     {
       "path": "Core/Resources/joint-roi.js",
       "checksum": "3fefc767"
+    },
+    {
+      "path": "Core/Resources/manager-placement.js",
+      "checksum": "d46992fa"
     },
     {
       "path": "Core/Resources/placement.js",
@@ -252,7 +256,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "6d3a9447"
+      "checksum": "5239bdb5"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -304,7 +308,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0b21937e"
+      "checksum": "6f1fc9c3"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -347,8 +351,12 @@
       "checksum": "e945abc6"
     },
     {
+      "path": "Manager/Contract/contract-broker.js",
+      "checksum": "b0272124"
+    },
+    {
       "path": "Manager/Contract/contract-solver.js",
-      "checksum": "823abe13"
+      "checksum": "8619d689"
     },
     {
       "path": "Manager/Contract/extra-solvers.js",
@@ -475,6 +483,10 @@
       "checksum": "1a9a4474"
     },
     {
+      "path": "Worker/Contract/contract-job.js",
+      "checksum": "db7682c5"
+    },
+    {
       "path": "Worker/Darknet/explorer.js",
       "checksum": "f543ad20"
     },
@@ -494,7 +506,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "70048242"
+      "checksum": "daf3c989"
     },
     {
       "path": "Tools/Rollback/rollback.js",
