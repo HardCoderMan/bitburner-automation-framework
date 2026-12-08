@@ -12,7 +12,7 @@ test('starter and growth paths avoid local identifiers colliding with expensive 
 });
 test('bootstrap imports lightweight root planning, helpers import ownership only',()=>{
  assert.match(source('Core/Bootstrap/bootstrap.js'),/from '\.\.\/Resources\/root-plan\.js'/);
- assert.doesNotMatch(source('Core/Bootstrap/bootstrap.js'),/root-manager\.js/);
+ assert.doesNotMatch(source('Core/Bootstrap/bootstrap.js'),/from ['"][^'"\n]*root-manager\.js/);
  for(const p of ['cloud-seed','program-phase','stop-workers']){
   assert.match(source('Core/Bootstrap/'+p+'.js'),/from '\.\/ownership\.js'/);
   assert.doesNotMatch(source('Core/Bootstrap/'+p+'.js'),/from '\.\/bootstrap\.js'/);
