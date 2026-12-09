@@ -1,6 +1,6 @@
 # Current roadmap — RC.79 candidate
 
-Current 26-gate status: **7 complete / 18 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc78-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 18 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc79-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 

@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.78 candidate
+## Current owner-facing status — RC.79 candidate
 
 **7 complete / 18 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -25,7 +25,7 @@
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
-| 20 | Dashboard / Shell | Partial | Owner accepts RC.78 Dashboard appearance and RC.75 Processes filtering; navigation dispatch observed in RC.77. Detailed signed values, time/metric controls, grouping/sorting, Help, genuine error and link interactions not independently confirmed. No further cosmetic work planned. |
+| 20 | Dashboard / Shell | Partial | Owner accepts RC.78 Dashboard appearance and RC.75 Processes filtering; navigation dispatch observed in RC.77. RC.79 live Logs and investment histories accepted by owner. Detailed signed values, time/metric controls, grouping/sorting, Help, genuine error and link interactions not independently confirmed. No further cosmetic work planned. |
 | 21 | Fresh account / 8 GB | Partial | Clean BN1 8 GB install, bootstrap/root/income and automatic managed handoff to 32 GB verified; 32 GB 120s positive income and conflict-free health. Separate 16 GB observation, ownership-safe stop/recovery and remaining low-RAM diagnostics pending |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
@@ -342,3 +342,7 @@ Owner evidence, 2026-12-09, Steam 3.0.2 (5b36fe2), RC.78 disposable fresh save: 
 ## RC.79 requested log visibility and BN1 growth evidence
 
 RC.78 clean BN1 owner evidence: 64 GB Home 31.25 used / 32.75 free, Batch ACTIVE, Cloud/Hacknet scheduled; later Dashboard shows 25/25 Cloud, 1.41 TB, 97.6% RAM, 4–256 GB range; five Hacknet nodes level 88–117, RAM 4–32 GB, cores 1–2. Managed health one Supervisor, no legacy conflict, EARNING, only share waiting RAM. This confirms actual investment and deployment on BN1 after explicit opt-in; not comparative ROI or proof of each upgrade path. RC.79 new requested log viewer and investment histories require live RAM and interaction acceptance. No new gate closure.
+
+## RC.79 live Log Viewer acceptance
+
+RC.79 live owner acceptance (2026-12-10 local 00:06–00:12, BN1, game 3.0.2): Logs page and process selector render, 111 selectable process identities, Supervisor PID 700 shows 51 live lines with SUCCESS colors, remote Worker PID 703 shows 37 live starter lines including positive hack results. Owner confirms these checks are satisfactory. Cloud/Hacknet histories render on the central Logs page and respective module pages: 27 retained Cloud actions/$62.92m and 200 retained Hacknet actions/$18.44m; these are retained-history sums, not lifetime spend. Fleet 25/25, 3.31 TB, 98.6% utilization; seven Hacknet nodes, level 137–168, RAM 32–64 GB, cores 4–5. Existing source update committed 10 files, managed core resumed; share capacity-limited. PR #109 tool-only correction passed PR and main checks; existing installed updater still needs verified refresh and live resume retest. No further cosmetic work planned. Specific process drilldown/filter, recent-ended logs, measured incremental RAM, signed chart controls and other original UI criteria not separately evidenced. Gate 20 stays partial under original contract; new Log Viewer scope accepted. No gate count changes.
