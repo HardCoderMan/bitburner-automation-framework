@@ -17,4 +17,18 @@ export function eligible(rows,owned,budget,{allowNeuroFlux=true}={}){
  return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||priority(b.name)-priority(a.name)||b.price-a.price||a.name.localeCompare(b.name));
 }
 export function queuedAugmentations(all,installed){const count=new Map();for(const n of installed)count.set(n,(count.get(n)??0)+1);return all.filter(n=>{const k=count.get(n)??0;if(k){count.set(n,k-1);return false;}return true;});}
-export function factionTargets(rows,owned,budget=Infinity){const have=new Set(owned);return rows.filter(r=>validOffer(r)&&!have.has(r.name)&&r.name!=='NeuroFlux Governor'&&r.name!=='The Red Pill'&&r.prereqs.every(p=>have.has(p))&&r.price<=budget&&r.required>r.rep).map(r=>({...r,deficit:r.required-r.rep}));}
+export function factionTargets(rows,owned,budget=Infinity,{includeRedPill=false}={}){const have=new Set(owned);return rows.filter(r=>validOffer(r)&&!have.has(r.name)&&r.name!=='NeuroFlux Governor'&&(includeRedPill||r.name!=='The Red Pill')&&r.prereqs.every(p=>have.has(p))&&r.price<=budget&&r.required>r.rep).map(r=>({...r,deficit:r.required-r.rep}));}
+// Red Pill reputation is a progression goal, never an automatic purchase.
+// Once its reputation requirement is met, report readiness independently
+// of unrelated augmentation offers or the purchase budget.
+export function endgameOffer(rows,owned){
+ const candidates=rows.filter(r=>validOffer(r)&&r.name==='The Red Pill'&&!owned.includes(r.name)&&r.prereqs.every(p=>owned.includes(p)));
+ return candidates.sort((a,b)=>Math.max(0,a.required-a.rep)-Math.max(0,b.required-b.rep)||a.price-b.price||String(a.faction).localeCompare(String(b.faction)))[0]??null;
+}
+export function progressionFactionTarget(rows,owned,budget){
+ const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true});
+ const pill=endgameOffer(rows,owned);
+ if(pill&&pill.required>pill.rep)return {...pill,deficit:pill.required-pill.rep};
+ const affordable=targets.filter(r=>r.price<=budget);
+ return (affordable.length?affordable:targets).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;
+}
