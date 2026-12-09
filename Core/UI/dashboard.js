@@ -1,5 +1,5 @@
 import {MODULES} from '../Registry/modules.js';
-import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors} from './presentation.js';
+import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors,runtimeLabels} from './presentation.js';
 import {backdoorStatus} from './network-status.js';
 import {filterProcesses,canStop,stopProcess,capabilityInfo} from './control.js';
 import {readAdviceRows} from '../Resources/faction-advice.js';
@@ -7,6 +7,8 @@ import {moduleRows,groupProcesses} from './console-model.js';
 import {readState,isLocked} from '../State/state.js';
 import {fullSession} from '../Resources/engine.js';
 import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
+import {maintenanceActive} from '../Supervisor/recovery-policy.js';
+import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
 import {inspectHealth} from '../Diagnostics/health.js';
 import {theme,focusCss} from './theme.js';
 import {About,Attribution} from './about.js';
@@ -28,16 +30,18 @@ export function snapshot(ns){
  const cash=ns.getServerMoneyAvailable('home');
  const stock=safe(()=>{if(!ns.stock.hasTixApiAccess())return null;let value=0,positions=0;for(const sym of ns.stock.getSymbols()){const [l,,s]=ns.stock.getPosition(sym);if(l>0){value+=ns.stock.getSaleGain(sym,l,'L');positions++;}if(s>0){value+=ns.stock.getSaleGain(sym,s,'S');positions++;}}return {value,positions};});
  const hacknet=safe(()=>{const count=ns.hacknet.numNodes();let production=0;for(let i=0;i<count;i++)production+=ns.hacknet.getNodeStats(i).production;return {count,production};});
- return {factionAdvice:safe(()=>readState(ns,'faction-advice')),paused:safe(()=>fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))),profile:safe(()=>readState(ns,'system-profile')),admission:safe(()=>readState(ns,ADMISSION_KEY)),schedule:safe(()=>readState(ns,'supervisor').data,{}),errors:safe(()=>readState(ns,'supervisor-errors').data,{}),time:Date.now(),cash,hacking:ns.getHackingLevel(),network,stock,hacknet,source:safe(()=>ns.getMoneySources().sinceInstall),reset:safe(()=>ns.getResetInfo().lastAugReset),capabilities:safe(()=>collectCapabilities(ns))};
+ return {factionAdvice:safe(()=>readState(ns,'faction-advice')),runtime:safe(()=>readState(ns,RUNTIME_KEY)),paused:safe(()=>maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))),profile:safe(()=>readState(ns,'system-profile')),admission:safe(()=>readState(ns,ADMISSION_KEY)),schedule:safe(()=>readState(ns,'supervisor').data,{}),errors:safe(()=>readState(ns,'supervisor-errors').data,{}),time:Date.now(),cash,hacking:ns.getHackingLevel(),network,stock,hacknet,source:safe(()=>ns.getMoneySources().sinceInstall),reset:safe(()=>ns.getResetInfo().lastAugReset),capabilities:safe(()=>collectCapabilities(ns))};
 }
 export function incomeRates(a,b){
- if(!a||!b||a.reset===null||a.reset!==b.reset||b.time<=a.time)return null;
+ if(!a||!b||!Number.isFinite(a.reset)||a.reset<0||a.reset!==b.reset||![a.time,b.time].every(Number.isFinite)||b.time<=a.time)return null;
  const seconds=(b.time-a.time)/1000;
- const delta=k=>Number.isFinite(a.source?.[k])&&Number.isFinite(b.source?.[k])?(b.source[k]-a.source[k])/seconds:null;
- const cash=(b.cash-a.cash)/seconds;
- const wealth=a.stock&&b.stock?(b.cash+b.stock.value-a.cash-a.stock.value)/seconds:null;
+ const finite=v=>Number.isFinite(v)?v:null;
+ const change=(before,after)=>[before,after].every(Number.isFinite)?finite((after-before)/seconds):null;
+ const delta=k=>change(a.source?.[k],b.source?.[k]);
+ const cash=change(a.cash,b.cash),stockValue=change(a.stock?.value,b.stock?.value);
+ const wealth=cash!==null&&stockValue!==null?finite(cash+stockValue):null;
  const stock=delta('stock');
- return {seconds,hacking:delta('hacking'),hacknet:delta('hacknet'),contracts:delta('codingcontract'),cash,wealth,stock:stock!==null&&a.stock&&b.stock?stock+(b.stock.value-a.stock.value)/seconds:null};
+ return {seconds,hacking:delta('hacking'),hacknet:delta('hacknet'),contracts:delta('codingcontract'),cash,wealth,stock:stock!==null&&stockValue!==null?finite(stock+stockValue):null};
 }
 function Dashboard({initial,bridge}){
  const h=React.createElement;
@@ -63,10 +67,11 @@ function Dashboard({initial,bridge}){
  const ramDetail=(u,m)=>`${ram(u)} used / ${ram(m)} total · ${ram(Math.max(0,m-u))} free`;
  const health=data.profile&&data.capabilities&&data.paused!==null?inspectHealth(procs.map(p=>({...p,filename:p.filename.replace(/^\//,'')})),data.profile,data.capabilities,data.paused,waiting):null;
  const meter=(u,m)=>h('div',{style:{minWidth:110}},h('span',null,usage(u,m)),h('div',{style:{color:theme.muted,fontSize:11}},ramDetail(u,m)),h('div',{style:{height:5,background:theme.border,borderRadius:4,marginTop:5}},h('div',{style:{height:'100%',width:`${m>0?Math.min(100,100*u/m):0}%`,background:m>0&&u/m>.9?theme.warning:theme.success,borderRadius:4}})));
+ const runtime=runtimeLabels(readRuntimeStatus(data.runtime,procs,data.time));
  const factionRows=readAdviceRows(data.factionAdvice,data.time);
  const pages={
  Factions:()=>h('div',null,h('h2',null,'Faction progression'),h('p',{style:{color:theme.muted}},factionRows.length?'Read-only conditions; invitations and augmentation offers may be unknown.':'No fresh faction snapshot. Run the advisor or inspect module RAM.'),table(['Faction','Status','Requirements / next step'],factionRows.map(r=>[r.faction,r.status,r.action??r.detail])),factionRows.length&&data.factionAdvice?.data?.work?h('p',null,data.factionAdvice.data.work):null),
- Health:()=>h('div',null,grid(card('Process health',health?(health.healthy?'PASS':health.capacityLimited?'CAPACITY LIMITED':'CHECK REQUIRED'):'UNKNOWN','Income not verified by process health'),card('Supervisor instances',String(health?.supervisors??'—')),card('Legacy processes',String(health?.legacy??'—')),card('Safety pause',health?(health.paused?'ACTIVE':'OFF'):'UNKNOWN'),card('Cloud processes',String(cloud.reduce((n,r)=>n+r.processes.length,0))),card('Cloud RAM',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Diagnostics'),h('p',{style:{color:(health?.conflict||health?.duplicates.length)?theme.error:theme.muted}},health?`Legacy conflict: ${health.conflict?'YES':'NO'} · Waiting RAM: ${health.deferred.join(', ')||'none'} · Missing eligible services: ${health.unexpected.join(', ')||'none'} · Duplicate managed services: ${health.duplicates.join(', ')||'none'}`:'Health unavailable'),h('p',{style:{color:theme.muted}},'This is a live read-only snapshot. Use income measurements to verify throughput.')) ,
+ Health:()=>h('div',null,grid(card('Process health',health?(health.healthy?'PASS':health.capacityLimited?'CAPACITY LIMITED':'CHECK REQUIRED'):'UNKNOWN','Income not verified by process health'),card('Supervisor instances',String(health?.supervisors??'—')),card('Legacy processes',String(health?.legacy??'—')),card('Safety pause',health?(health.paused?'ACTIVE':'OFF'):'UNKNOWN'),card('Income counter',runtime.income),card('Admission recovery',runtime.admission,runtime.detail),card('Cloud processes',String(cloud.reduce((n,r)=>n+r.processes.length,0))),card('Cloud RAM',usage(sum(cloud,'used'),sum(cloud,'max')),ramDetail(sum(cloud,'used'),sum(cloud,'max')))),h('h2',null,'Diagnostics'),h('p',{style:{color:(health?.conflict||health?.duplicates.length)?theme.error:theme.muted}},health?`Legacy conflict: ${health.conflict?'YES':'NO'} · Waiting RAM: ${health.deferred.join(', ')||'none'} · Missing eligible services: ${health.unexpected.join(', ')||'none'} · Duplicate managed services: ${health.duplicates.join(', ')||'none'}`:'Health unavailable'),h('p',{style:{color:theme.muted}},'This is a live read-only snapshot. Use income measurements to verify throughput.')) ,
  Modules:()=>h('div',null,grid(card('Active',String(modules.filter(m=>m.status==='ACTIVE').length)),card('Scheduled',String(modules.filter(m=>m.status==='SCHEDULED').length)),card('Locked',String(modules.filter(m=>m.status==='LOCKED').length)),card('Profile',data.profile?.status??'unknown')),h('h2',null,'Module registry'),table(['Module','Type','Status','Requirements / reason','Last launch','Last launch error','Last observed runtime error','Next eligible'],modules.map(m=>{const t=moduleTiming(m,data.schedule,data.errors,data.paused);return [m.id,m.kind,h('span',{style:{color:theme[statusTone(m.status)]}},m.status),m.reason||(m.requires??[]).join(', ')||'—',date(t.last),t.error?`${date(t.error.time)}: ${t.error.message}`:'—',data.runtimeErrors?.[m.id]?h('span',{style:{color:theme.error}},`${date(data.runtimeErrors[m.id].time)} · PID ${data.runtimeErrors[m.id].pid}: ${data.runtimeErrors[m.id].message}`):'—',date(t.next)];})),h('p',{style:{color:theme.muted}},'Managed services are protected. Launch telemetry is supervisor-only; next eligible is not a guaranteed start. Runtime error column shows explicit BAF ERROR log entries observed in this dashboard session; bounded game log history may miss errors. Observation time is not error occurrence time.')),
  Overview:()=>h('div',null,grid(card('Cash',money(data.cash)),card('Liquid wealth',data.stock?money(data.cash+data.stock.value):'N/A','Cash + liquidation value'),card('Hacking',String(data.hacking)),card('Hacking income',rate(rates?.hacking),'Measured over rolling window'),card('Home RAM',usage(home.used,home.max),`${ram(home.used)} / ${ram(home.max)} · ${ram(Math.max(0,home.max-home.used))} free`),card('Cloud servers',`${cloud.filter(r=>r.processes.length).length} / ${cloud.length}`,'With running processes'),card('Network root',`${root.length} / ${data.network.length}`),card('Hacknet',data.hacknet?String(data.hacknet.count):'N/A')),h('h2',null,'Hacking income'),h('div',{style:panel},chart()),h('h2',null,'System processes'),table(['Service','PID','Threads'],home.processes.map(p=>[p.filename,String(p.pid),String(p.threads)]))),
  Network:()=>h('div',null,grid(card('Discovered',String(data.network.length)),card('Rooted',String(root.length)),card('Usable RAM hosts',String(usable.length)),card('Network RAM',usage(sum(usable,'used'),sum(usable,'max')),ramDetail(sum(usable,'used'),sum(usable,'max')))),h('h2',null,'Server inventory'),table(['Host','Root','Backdoor','RAM used','Processes'],data.network.map(r=>[r.host,status(r.root,r.root?'YES':'NO'),h('span',{style:{color:r.backdoor==='INSTALLED'?theme.success:r.backdoor==='MISSING'?theme.warning:theme.muted}},r.backdoor),h('div',null,`${ram(r.used)} / ${ram(r.max)}`,meter(r.used,r.max)),String(r.processes.length)]))),
