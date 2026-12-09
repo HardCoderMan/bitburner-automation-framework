@@ -1,6 +1,6 @@
-# Current roadmap — RC.61 candidate
+# Current roadmap — RC.62 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc61-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc62-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -374,3 +374,6 @@ RC.60 integrated acceptance candidate: extend the existing eight-check snapshot 
 
 
 RC.61: reject duplicate starter process identities and invalid worker RAM quotes in remote placement; re-sample capacity and ownership before each reclaim and after the final mutation; multiple active contract brokers fail closed even without a lease record. No general remote-manager migration, cross-process atomicity, new permissions or live acceptance claimed. Existing gate counts unchanged.
+
+
+RC.62: apply the current productive reserve only once at stock purchase admission; compare competing productive offers against shared surplus instead of the requesting manager's private budget, while enforcing its actual fraction and reserve; reject temporally inconsistent published offers. Existing coordinated ROI opt-in unchanged. Published competitor quotes remain estimates with bounded freshness, not atomic commitments; live comparative ROI, global allocation and stock profitability remain pending. Gate counts unchanged.

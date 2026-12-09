@@ -24,7 +24,7 @@ export function purchaseWithinPolicy(ns,config,cost,action,options={}) {
    if(options.roiOffer){
     const offer=options.roiOffer;
     if(!['cloud','hacknet'].includes(offer.module)||offer.id!==offer.module||offer.cost!==cost||
-       !competingOffer(ns,offer.module,offer,cash,reserve,Math.min(options.remaining??Infinity,Math.max(0,cash-reserve)),now))return {ok:false,reason:'productive ROI priority'};
+       !competingOffer(ns,offer.module,offer,cash,reserve,spendingLimit(cash,config,options),now))return {ok:false,reason:'productive ROI priority'};
    }else{
     effective={...options,extraReserve:productiveCashReserve(pendingProductiveOffers(ns,null,now),cash,reserve,now)};
    }
