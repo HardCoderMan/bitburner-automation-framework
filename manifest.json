@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.39",
+  "version": "1.0.0-rc.40",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
-      "checksum": "0788a10a"
+      "checksum": "ad246ee6"
     },
     {
       "path": "Analyzer/Income/starter-income.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "badf0419"
+      "checksum": "d8c6778c"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -181,6 +181,10 @@
     {
       "path": "Core/Resources/growth-policy.js",
       "checksum": "d81041a7"
+    },
+    {
+      "path": "Core/Resources/income-worker.js",
+      "checksum": "abd3c845"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -264,7 +268,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "5239bdb5"
+      "checksum": "c9df207f"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -316,7 +320,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "57c6cb79"
+      "checksum": "deeb1315"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -455,8 +459,12 @@
       "checksum": "50a45d3f"
     },
     {
+      "path": "Manager/Programs/program-create.js",
+      "checksum": "92e86813"
+    },
+    {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "96937f21"
+      "checksum": "94071207"
     },
     {
       "path": "Manager/Progression/progression.js",

@@ -14,12 +14,13 @@ export async function main(ns){
  if(apply&&['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
  const cfg=loadConfig(ns),scheduled=apply&&ns.args.includes('--scheduled');
+ const creating=id=>{if(!scheduled)return false;const w=ns.singularity.getCurrentWork();return w?.type==='CREATE_PROGRAM'&&w.programName===id;};
  // Early managed progression: bounded affordable port unlocks, no $1m floor.
  // Manual/general utility purchase behavior retains its existing budget.
  if(scheduled){
   if(fullSession(ns)||maintenanceActive(ns.ps('home')))return;
   for(let i=0;i<6;i++){
-   const step=portStep(ns);if(!step)break;
+   const step=portStep(ns);if(!step)break;if(creating(step.id)){log.info('Port creation in progress: '+step.id);break;}
    let ok=false,reason='unknown';
    try{
     const cost=step.kind==='tor'?TOR_COST:ns.singularity.getDarkwebProgramCost(step.id);
@@ -39,7 +40,7 @@ export async function main(ns){
  let remaining=utilityLimit();
  if(!ns.hasTorRouter()){log.info('TOR router required ($200k)');if(!apply||remaining<200000)return;const tor=purchaseWithinPolicy(ns,cfg,200000,()=>ns.singularity.purchaseTor(),{remaining,extraReserve:1e6});if(!tor.ok||!tor.result)return log.warn('TOR purchase deferred: '+(tor.reason??'API rejected'));remaining-=200000;log.success('TOR purchased');}
  const programs=ns.singularity.getDarkwebPrograms().filter(p=>!ns.fileExists(p,'home')&&(!scheduled||!PORT_PROGRAMS.some(x=>x.id===p))).map(p=>({p,cost:ns.singularity.getDarkwebProgramCost(p)})).filter(x=>Number.isFinite(x.cost)&&x.cost>0).sort((a,b)=>a.cost-b.cost);
- for(const {p,cost} of programs){log.info(`${p}: $${ns.format.number(cost)}`);if(apply&&cost<=remaining&&cost<=utilityLimit()){if(scheduled&&(fullSession(ns)||maintenanceActive(ns.ps('home'))))return;const quote=ns.singularity.getDarkwebProgramCost(p);if(!Number.isFinite(quote)||quote<=0||quote>utilityLimit())continue;const purchase=purchaseWithinPolicy(ns,cfg,quote,()=>ns.singularity.purchaseProgram(p),{remaining:Math.min(remaining,utilityLimit()),extraReserve:1e6});if(purchase.ok&&purchase.result){remaining-=quote;log.success(`Purchased ${p}`);}else log.warn(`Purchase deferred: ${p} (${purchase.reason??'API rejected'})`);}}
+ for(const {p,cost} of programs){log.info(`${p}: $${ns.format.number(cost)}`);if(apply&&!creating(p)&&cost<=remaining&&cost<=utilityLimit()){if(scheduled&&(fullSession(ns)||maintenanceActive(ns.ps('home'))))return;const quote=ns.singularity.getDarkwebProgramCost(p);if(!Number.isFinite(quote)||quote<=0||quote>utilityLimit())continue;const purchase=purchaseWithinPolicy(ns,cfg,quote,()=>ns.singularity.purchaseProgram(p),{remaining:Math.min(remaining,utilityLimit()),extraReserve:1e6});if(purchase.ok&&purchase.result){remaining-=quote;log.success(`Purchased ${p}`);}else log.warn(`Purchase deferred: ${p} (${purchase.reason??'API rejected'})`);}}
  if(!ns.args.includes('--scheduled')||programs.length)log.success(apply?'Purchase pass completed':'Preview complete; no purchases');
  }catch(e){log.error(String(e));}
 }

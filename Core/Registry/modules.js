@@ -9,6 +9,7 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'home-auto-ram',script:'Manager/Home/auto-ram-upgrade.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'home-growth',script:'Manager/Home/home-growth.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false}),
   Object.freeze({id:'programs',script:'Manager/Programs/program-manager.js',kind:'periodic',intervalMs:60000,args:['--apply','--scheduled'],enabled:false,requires:['singularity']}),
+  Object.freeze({id:'program-create',script:'Manager/Programs/program-create.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'hacknet',script:'Manager/Hacknet/hacknet-manager.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['hacknet']}),
   Object.freeze({id:'hacknet-seed',script:'Manager/Hacknet/hacknet-seed.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['hacknet']}),
   Object.freeze({id:'gang',script:'Manager/Gang/gang-manager.js',kind:'periodic',intervalMs:60000,args:['--recruit'],enabled:false,requires:['gang']}),

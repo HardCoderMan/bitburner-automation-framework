@@ -1,3 +1,4 @@
+import {cloudIncomeKind} from '../../Core/Resources/income-worker.js';
 import {createProgress} from '../../Core/UI/progress.js';
 import {clock,timing,duration} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
@@ -27,19 +28,19 @@ export async function main(ns) {
         return {time: Date.now(), cash, value, cost, sources: source()};
     }
     // Only direct hacking workers; never count the supervising loop.
-    const seen = new Map(), totals = new Map(), samples = new Map();
+    const seen = new Map(), totals = new Map(), samples = new Map(), modes = new Map();
     const clouds = ns.cloud.getServerNames();
     const cloudSet = new Set(clouds), targets = new Map();
     function collect(baseline = false) {
         const rows = new Map();
         function add(r, host) {
             if (!r || !cloudSet.has(host) || !Number.isFinite(r.pid)) return;
-            if (!['batch-worker.js','Worker/Batch/batch-worker.js'].includes(r.filename.replace(/^\//,'')) || r.args?.[1] !== 'hack') return;
+            const kind=cloudIncomeKind(r);if(!kind)return;
             const amount = Number(r.onlineMoneyMade);
             if (!Number.isFinite(amount) || amount < 0) return;
             const key = `${host}:${r.pid}`;
             const old = rows.get(key);
-            if (!old || amount > old.amount) rows.set(key, {host, amount});
+            if (!old || amount > old.amount) rows.set(key, {host, amount, kind});
         }
         for (const p of ns.getRecentScripts()) add(p, p.server);
         for (const host of clouds) {
@@ -48,21 +49,20 @@ export async function main(ns) {
             const loop = processes.find(p => ['batch-loop.js','Worker/Batch/batch-loop.js'].includes(p.filename.replace(/^\//,'')));
             if (loop) targets.set(host, String(loop.args[0]));
             for (const p of processes) {
-                if (['batch-worker.js','Worker/Batch/batch-worker.js'].includes(p.filename.replace(/^\//,'')) && p.args[1] === 'hack')
-                    add(ns.getRunningScript(p.pid), host);
+                if (cloudIncomeKind(p)) {targets.set(host,String(p.args[0]));add(ns.getRunningScript(p.pid), host);}
             }
             if (!baseline) {
                 const stat = samples.get(host) ?? {n:0, ram:0, hack:0};
                 stat.n++;
                 stat.ram += 100 * ns.getServerUsedRam(host) / Math.max(1, ns.getServerMaxRam(host));
-                stat.hack += Number(processes.some(p => ['batch-worker.js','Worker/Batch/batch-worker.js'].includes(p.filename.replace(/^\//,'')) && p.args[1] === 'hack'));
+                stat.hack += Number(processes.some(p => cloudIncomeKind(p)!==null));
                 samples.set(host, stat);
             }
         }
         for (const [key, r] of rows) {
             const previous = seen.get(key) ?? 0;
             const next = Math.max(previous, r.amount);
-            if (!baseline) totals.set(r.host, (totals.get(r.host) ?? 0) + next - previous);
+            if (!baseline) {const delta=next-previous;totals.set(r.host,(totals.get(r.host)??0)+delta);modes.set(r.kind,(modes.get(r.kind)??0)+delta);}
             seen.set(key, next);
         }
     }
@@ -101,7 +101,7 @@ export async function main(ns) {
         row('STOCK NET CONTRIBUTION EST.', diff('stock') + b.value-a.value);
         lines.push(`PORTFOLIO LIQUIDATION VALUE | ${money(b.value)}`, `OPEN POSITION EST. PNL | ${money(b.value-b.cost)}`, `LIQUID WEALTH | ${money(b.cash+b.value)}`);
     } else lines.push('PORTFOLIO | TIX unavailable');
-    lines.push('', 'CLOUD | TARGET | SAMPLED DIRECT HACK | /SEC | AVG RAM | HACK ACTIVE SAMPLES');
+    lines.push('', 'CLOUD | TARGET | SAMPLED DIRECT HACK | /SEC | AVG RAM | INCOME WORKER PRESENT SAMPLES');
     if (cloudError) lines.push(`CLOUD SAMPLE ERROR: ${cloudError}`);
     else {
         let sum = 0;
@@ -113,11 +113,12 @@ export async function main(ns) {
             lines.push(`${host} | ${targets.get(host)??'-'} | ${money(n)} | ${money(n/elapsed)} | ${avg} | ${active}`);
         }
         row('CLOUD SAMPLED TOTAL',sum);
+        for(const kind of ['starter','normal','batch'])row('CLOUD '+kind.toUpperCase(),modes.get(kind)??0);
         const global = diff('hacking');
         lines.push(`CLOUD/GLOBAL | ${global > 0 ? (100*sum/global).toFixed(2)+'%' : 'N/A'}`);
         lines.push(`RECONCILIATION | ${!Number.isFinite(global) || global < 0 ? 'UNAVAILABLE' : sum > global + Math.max(1, global*0.001) ? 'INVALID: sampled cloud exceeds global; do not use for targeting' : 'PLAUSIBLE ONLY: not an exact ledger'}`);
     }
-    lines.push('', 'NOTES: Global counters are authoritative for this window; hourly rates are extrapolations. Cloud sampling counts only direct batch hack workers by host/PID and monotonic money counters. Recent history is bounded; missed jobs and boundary effects remain possible. Zero sampled income is not proof of zero actual income. Stock net contribution estimates cash accounting plus liquidation-value change, not realized profit. No processes are modified.');
+    lines.push('', 'NOTES: Global counters are authoritative for this window; hourly rates are extrapolations. Cloud sampling counts direct starter, normal and batch hack workers by host/PID and monotonic money counters, not parent loops. Presence samples show a worker is present, not that its current action is hack. Recent history is bounded; missed jobs and boundary effects remain possible. Zero sampled income is not proof of zero actual income. Stock net contribution estimates cash accounting plus liquidation-value change, not realized profit. No processes are modified.');
     const report=`STATUS: COMPLETED\n${header} | Finished: ${clock(b.time,a.time)}\n${lines.join('\n')}`;
     await ns.write('/BAF/income-last-completed.txt',report,'w');
     await ns.write(reportPath,report,'w');
