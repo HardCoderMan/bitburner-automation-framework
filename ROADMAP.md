@@ -1,6 +1,6 @@
-# Current roadmap — RC.76 candidate
+# Current roadmap — RC.77 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc76-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc77-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -416,3 +416,6 @@ RC.75 corrective candidate: RC.74 live update and saved-profile restart passed; 
 
 
 RC.76 owner-requested UI and program priority corrective candidate: restore normal/starter Cloud target labels; TIX locked is not a pending measurement; pin dashboard header, navigation and attribution with scrollable content; add Cloud sorting, live API fleet limits, exact build Hacknet node/server limits and Home cap versus early target, plus Shell capacity tones. Scheduled auxiliary program purchases respect existing savings; established Formulas acquisition uses the priority path and records attempts. No module filter added, no new spending permission, no change to early growth policy. Live UI evidence RC.75: tabs rendered, time/value axes, RAM details and status labels visible, Shell health/performance/status rendered; Processes filtering accepted by owner on RC.75; reciprocal navigation click, grouping/sorting, real error, negative values and link activation not fully evidenced. Live RC.76 and automatic program acquisition remain pending.
+
+
+RC.77 corrective candidate: RC.76 live 8/8 acceptance, 95/95 rooted hosts, 25/25 Cloud at 97.38%, SQLInject no longer missing, Formulas only $5b remaining; $184.574m of $184.574m available was earmarked, leaving no managed growth cash. While established enabled Cloud has a known host below 128 GB (or actual API cap if lower), retain 50% of available cash for distant Formulas and release the other half to existing investment limits. At $4b available, or when the fleet reaches this milestone, resume full saving. No change to SQL priority, base reserve, investment authorization or early Home target; maximum configuration is not a mandatory investment goal. Separate Dashboard header/content/footer and a compact last-attempt panel; no raw budget-number overflow. Two new regression tests and extended integration fixture. Live savings/growth and UI layout acceptance pending; no gate closure inferred.

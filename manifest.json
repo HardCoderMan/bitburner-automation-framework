@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.76",
+  "version": "1.0.0-rc.77",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -244,7 +244,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "6ef59f13"
+      "checksum": "9d93a08e"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "cbd0a297"
+      "checksum": "64da6fce"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "76eb2a90"
+      "checksum": "a2d2bc23"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "196b3b42"
+      "checksum": "eeaf2217"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -504,7 +504,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "3c56856c"
+      "checksum": "72f79f54"
     },
     {
       "path": "Manager/Progression/progression.js",

@@ -1,3 +1,7 @@
+# RC.76 live acceptance — 2026-12-09
+
+Game 3.0.2 (5b36fe2), merged SHA cc9f902916671a854fe927d3d70d8aeb5ed3668d. Six files updated, saved-profile Supervisor resumed PID 3187. 15:23:30 local: 8/8 PASS, 51/51 entry points, 79 committed/3 restored journals, 56.65/128 GB free, 30/30 registered contracts, no missing or duplicate services. Resource ownership PASS: 95 rooted hosts, 17 targets, 25/25 Cloud, 97.38% RAM, 12 starter + 13 normal, 0 batch. Programs preview only Formulas $5b; available $184.574m of cash $205.082m, all earmarked. SQLInject ownership implied by verified port progression and preview; acquisition path not observed. Dashboard RC.76 screenshot shows Overview layout issue, 95/95 root, 25/25 active, $26.84k/s rolling hacking estimate; no comparable completed RC.76 income window supplied. User reports rest generally okay; detailed UI interactions remain unverified. RC.77 addresses growth starvation and layout; no live RC.77 result yet. Gate counts unchanged.
+
 # RC.75 Processes filter acceptance — 2026-12-09
 
 Owner explicitly confirmed that Processes filtering works (RC.75); mark this UI subcriterion PASS. No new independent evidence for grouping/sorting or the remaining Dashboard/Shell criteria. Gate 20 remains Partial. RC.76 initial CI: 658 passed, four test files failed to load due to corrupted program-manager preview string; corrected source and runtime manifest checksum, rerun pending.

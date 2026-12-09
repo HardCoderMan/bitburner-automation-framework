@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.76 candidate
+## Current owner-facing status — RC.77 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -323,3 +323,6 @@ The specific idle-Cloud regression is accepted: after runtime update, 25/25 Clou
 
 
 RC.76 owner-requested UI and program priority corrective candidate: restore normal/starter Cloud target labels; TIX locked is not a pending measurement; pin dashboard header, navigation and attribution with scrollable content; add Cloud sorting, live API fleet limits, exact build Hacknet node/server limits and Home cap versus early target, plus Shell capacity tones. Scheduled auxiliary program purchases respect existing savings; established Formulas acquisition uses the priority path and records attempts. No module filter added, no new spending permission, no change to early growth policy. Live UI evidence RC.75: tabs rendered, time/value axes, RAM details and status labels visible, Shell health/performance/status rendered; Processes filtering accepted by owner on RC.75; reciprocal navigation click, grouping/sorting, real error, negative values and link activation not fully evidenced. Live RC.76 and automatic program acquisition remain pending.
+
+
+RC.77 corrective candidate: RC.76 live 8/8 acceptance, 95/95 rooted hosts, 25/25 Cloud at 97.38%, SQLInject no longer missing, Formulas only $5b remaining; $184.574m of $184.574m available was earmarked, leaving no managed growth cash. While established enabled Cloud has a known host below 128 GB (or actual API cap if lower), retain 50% of available cash for distant Formulas and release the other half to existing investment limits. At $4b available, or when the fleet reaches this milestone, resume full saving. No change to SQL priority, base reserve, investment authorization or early Home target; maximum configuration is not a mandatory investment goal. Separate Dashboard header/content/footer and a compact last-attempt panel; no raw budget-number overflow. Two new regression tests and extended integration fixture. Live savings/growth and UI layout acceptance pending; no gate closure inferred.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scheduledUtilityBudget} from '../../Manager/Programs/program-manager.js';
-import {establishedPortReserve,establishedProgramReserve} from '../../Core/Resources/program-savings.js';
+import {establishedPortReserve,establishedProgramReserve,cloudGrowthPending} from '../../Core/Resources/program-savings.js';
 import {nextPortStep} from '../../Core/Resources/program-priority.js';
 const sql=nextPortStep(true,['BruteSSH.exe','FTPCrack.exe','relaySMTP.exe','HTTPWorm.exe']);
 test('unaffordable SQL does not block affordable utility purchases',()=>{
@@ -36,4 +36,17 @@ test('scheduled utility budget cannot consume protected SQL or Formulas savings'
  assert.equal(scheduledUtilityBudget(225e6,null,225e6),0);
  assert.equal(scheduledUtilityBudget(6e9,null,5e9),1e9);
  assert.equal(scheduledUtilityBudget(50e6,sql,0),50e6);
+});
+
+test('distant Formulas savings leave a growth budget only for a known small fleet',()=>{
+ const ready={homeRam:128,cloudCount:25,cloudLimit:25,programsEnabled:true,cloudGrowthPending:true};
+ assert.equal(establishedProgramReserve(null,184574000,ready,false),92287000);
+ assert.equal(establishedProgramReserve(null,3999999999,ready,false),1999999999.5);
+ assert.equal(establishedProgramReserve(null,4e9,ready,false),4e9);
+ assert.equal(establishedProgramReserve(null,5e9,ready,false),5e9);
+ assert.equal(establishedProgramReserve(sql,199e6,ready,false),199e6);
+ assert.equal(establishedProgramReserve(null,184574000,{...ready,cloudGrowthPending:false},false),184574000);
+ assert.equal(establishedProgramReserve(null,184574000,ready,true),0);
+ assert.equal(cloudGrowthPending([16,128],1048576),true);assert.equal(cloudGrowthPending([128,256],1048576),false);
+ assert.equal(cloudGrowthPending([64],64),false);assert.equal(cloudGrowthPending([NaN,16],1048576),false);
 });

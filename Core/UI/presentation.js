@@ -75,3 +75,14 @@ export function hacknetCapacity(nodes,slots){
 export function portfolioRateLabel(stockAvailable,value,format){
  return stockAvailable===false?'LOCKED':stockAvailable!==true?'N/A':Number.isFinite(value)?format(value):'Measuring…';
 }
+
+// Format only the verified structured budget reason; unknown reasons remain
+// text. This is a recorded attempt, not a live balance or a completion claim.
+export function programAttemptSummary(record,format){
+ if(record?.status!=='active'||typeof record.data?.id!=='string')return null;
+ const d=record.data,reason=typeof d.reason==='string'?d.reason:'No recorded reason';
+ const match=reason.match(/^budget: need \$(\d+(?:\.\d+)?); available \$(\d+(?:\.\d+)?)$/);
+ const amounts=match?match.slice(1).map(Number):[];
+ const budget=amounts.length===2&&amounts.every(Number.isFinite)&&amounts[0]>0&&amounts[1]>=0;
+ return {id:d.id,at:Number.isFinite(d.at)?d.at:null,status:d.ok===true?'PURCHASED':budget?'WAITING BUDGET':'DEFERRED',detail:budget?'Available '+format(amounts[1])+' / '+format(amounts[0])+' required':reason};
+}
