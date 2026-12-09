@@ -13,7 +13,8 @@ export const ROUTES = Object.freeze({
     programs:'/Manager/Programs/program-manager.js', backdoor:'/Manager/Backdoor/backdoor-manager.js', darknet:'/Manager/Darknet/darknet-manager.js', ipvgo:'/Manager/IPvGO/ipvgo-manager.js',
     start:'/Core/Supervisor/system.js', stop:'/Core/Supervisor/system.js', status:'/Core/Supervisor/system.js', restart:'/Core/Supervisor/system.js', restore:'/Core/Supervisor/system.js',
     bootstrap:'/Core/Bootstrap/bootstrap.js', doctor: '/Core/Diagnostics/readiness.js', dashboard: '/Core/UI/dashboard.js', shell: '/Core/UI/shell.js',
-    update: '/Tools/Updater/updater.js',
+    update: '/Tools/Updater/updater.js', upgrade: '/Tools/Updater/updater.js',
+    check: '/Core/Diagnostics/check.js',
     rollback: '/Tools/Rollback/rollback.js',
     capabilities: '/Core/Capabilities/capabilities.js',
 });
