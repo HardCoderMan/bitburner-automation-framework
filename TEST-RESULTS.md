@@ -243,3 +243,7 @@ RC.35 update 14 changed, 3 added; start failed Missing/invalid Manager/Faction/f
 ## RC.36 — live startup recovery
 
 RC.36 installed; managed Supervisor PID 469 and Scheduler PID 470, 32 BAF processes, zero legacy, 15.20 GB used / 16.80 GB free. Faction manager valid at 42.15 GB, backdoor manager 17.95 GB (4 GB reduction verified). Displayed cash increased from approximately $1.099m to $1.140m; no formal throughput sample. Capacity-limited progression remains open.
+
+## RC.37 — live distributed contract and economic growth
+
+RC.37 update applied 4 changed/3 added. Supervisor PID 572 and Scheduler PID 573; initial Home 15.20/32 GB used. Broker 7.65 GB, remote job 25.05 GB. Logs show inspect with temporary starter reclaim and submit on iron-gym; hong-fang-tea RLE contract solved, $25m reward. Local solver later earned $50m each from catalyst, omnitek and kuai-gong and $25m from fulcrumassets, plus faction reputation rewards. Automatic Home upgrades 32→64 GB ($10,082,898.41), 64→128 GB ($31,861,958.97), relaySMTP and HTTPWorm purchased, CSEC backdoor successful, CyberSec hacking work confirmed, Hacknet fallback 12 actions/pass reaching four nodes, 8+13 new roots. SQLInject deferred at $250m quote against available ~$67m. Manual upgrade and port reminders preceded automatic success. No direct evidence of reclaimed worker restoration, cloud ownership or actual 8 GB clean startup.

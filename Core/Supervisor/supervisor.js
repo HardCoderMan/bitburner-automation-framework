@@ -51,6 +51,10 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
             if (ns.ps('home').some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
+            if(m.id==='hacknet-seed'&&enabled.hacknet===true){
+                const fullLaunch=history.get('hacknet');
+                if(Number.isFinite(fullLaunch)&&now-fullLaunch<60000)continue;
+            }
             const last = history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
             const ram = ns.getScriptRam(m.script,'home');
