@@ -1,3 +1,7 @@
+# Current evidence — RC.74 candidate
+
+RC.73 corrected candidate PR #97 (head 941bd2b8516670b3869a08fae28f977bf835271e): 659/659 Node tests and required CodeQL checks passed; squash merged as a513258f7fbc8ec2f4c519c815f0b289ec8ddc3f. Initial RC.73 658/659 was corrected to recognize the documented separately installed Installer dependency. RC.74 CI and live acceptance are not recorded as passed here. Use [RC.74 acceptance runbook](Docs/RC74-ACCEPTANCE.md); append actual candidate evidence when obtained. Historical records below are not RC.74 results.
+
 # Test results — beta.1 integration candidate
 
 Date: 2026-12-07. Runtime: Node.js 22.16.0, local container. No Bitburner runtime or GitHub publication available in this test environment.

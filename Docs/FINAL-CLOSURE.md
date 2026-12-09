@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.73 candidate
+## Current owner-facing status — RC.74 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -33,9 +33,9 @@
 | 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
 | 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
 
-## RC.60 integrated acceptance
+## RC.74 integrated acceptance
 
-See [RC.60 acceptance checklist](RC60-ACCEPTANCE.md). This candidate supplies test context and readiness evidence, not actual in-game results. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.
+See [RC.74 acceptance runbook](RC74-ACCEPTANCE.md) and [RC.73 architecture review](RC73-CLOSURE-AUDIT.md). This candidate supplies test context and readiness evidence, not actual in-game results. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.
 
 ## Historical integration log context
 
