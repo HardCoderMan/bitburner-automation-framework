@@ -1,4 +1,4 @@
-import {managedProgramReserve} from '../../Core/Resources/program-savings.js';
+import {managedProgramReserve,managedGrowthCash} from '../../Core/Resources/program-savings.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -32,10 +32,11 @@ export async function main(ns) {
         if(fullSession(ns)){if(f.once)return;await ns.sleep(10000);continue;}
         if (hashMode(ns)) {
             const cash=money(), reserve=cashCapacity(cash,config).reserve;
-            let budget=availableBudget(cash,reserve,fraction);
-            if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-reserve)budget=Math.max(budget,h.getPurchaseNodeCost());
+            const protectedCash=f.once?managedGrowthCash(ns,config).protectedCash:reserve;
+            let budget=availableBudget(cash,protectedCash,fraction);
+            if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-protectedCash)budget=Math.max(budget,h.getPurchaseNodeCost());
             const now=Date.now();
-            const authorize=(cost,action,roiOffer=null)=>{const r=purchaseWithinPolicy(ns,config,cost,action,{remaining:budget,roiOffer});return r.ok&&r.result;};
+            const authorize=(cost,action,roiOffer=null)=>{const r=purchaseWithinPolicy(ns,config,cost,action,{remaining:budget,extraReserve:f.once?Math.max(protectedCash,managedGrowthCash(ns,config).protectedCash):0,roiOffer});return r.ok&&r.result;};
             let result;
             if(!config.resources.coordinatedRoi)result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity,authorize);
             else{
@@ -144,7 +145,7 @@ export async function main(ns) {
                 case "ram": ok = h.upgradeRam(best.index,best.n); break;
                 case "core": ok = h.upgradeCore(best.index,best.n); break;
             }
-            return ok;},{remaining:budget,extraReserve:reserve+earmark,roiOffer});
+            return ok;},{remaining:budget,extraReserve:f.once?Math.max(reserve+earmark,managedGrowthCash(ns,config).protectedCash):reserve+earmark,roiOffer});
             if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}

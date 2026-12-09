@@ -1,3 +1,4 @@
+import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
 import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
@@ -49,7 +50,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
         const nextWaiting=new Map(),markWaiting=id=>nextWaiting.set(id,waitingSince.get(id)??now);
         const burstLimit=managedAdmission?periodicBurstLimit(ns.getServerMaxRam('home')):Infinity;
-        let periodicStarted=0;
+        let periodicStarted=0,investmentStarted=false;
         for (const item of managedAdmission?admissionOrder(plan,waitingSince):plan) {
             const m = item.module;
             if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
@@ -66,6 +67,11 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             // Queue a due periodic job without pretending its RAM is unavailable.
             // Services are never subject to this transient-job burst limit.
             if(m.kind==='periodic'&&periodicStarted>=burstLimit){markWaiting(m.id);continue;}
+            // A previous buyer can have awaited IO; do not start another buyer
+            // until that process exits. Age queued work rather than consuming
+            // its interval. Explicit coordinated ROI mode retains its offer workflow.
+            const exclusiveBuyer=managedAdmission&&!config.resources.coordinatedRoi&&investmentBuyer(m.id);
+            if(exclusiveBuyer&&(investmentStarted||investmentBusy(modules,ns.ps('home')))){markWaiting(m.id);continue;}
             const ram = ns.getScriptRam(m.script,'home');
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
@@ -94,7 +100,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             try {
                 if(m.kind === "service") recovery.recordLaunchAttempt(m.id);
                 const pid = ns.exec(m.script,'home',1,...m.args);
-                if (pid>0) {history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid});}
+                if (pid>0) {if(exclusiveBuyer)investmentStarted=true;history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid});}
                 else {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed'});}
             } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}

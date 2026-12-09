@@ -1,8 +1,8 @@
 import {loadConfig} from '../../Core/Config/config.js';
 import {readState,isLocked} from '../../Core/State/state.js';
-import {cashCapacity} from '../../Core/Resources/resources.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
-import {portStep,programEarmark,growthProgramReserve} from '../../Core/Resources/program-priority.js';
+import {programEarmark} from '../../Core/Resources/program-priority.js';
+import {managedGrowthCash} from '../../Core/Resources/program-savings.js';
 import {cloudSeedRam,isCloudStarter} from '../../Core/Resources/cloud-starter.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -24,15 +24,15 @@ export async function main(ns){
   const cfg=loadConfig(ns),workerRam=ns.getScriptRam('Worker/Hacking/worker.js','home'),minimum=cloudSeedRam(workerRam);
   if(minimum===null||minimum>max)return;
   if(hosts.length&&(cfg.resources.coordinatedRoi||hosts.some(h=>!ns.ps(h).some(isCloudStarter)||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)>=workerRam)))return;
-  const {available,reserve}=cashCapacity(ns.getServerMoneyAvailable('home'),cfg),step=portStep(ns),earmark=growthProgramReserve(step,available);
-  const budget=Math.max(0,available-earmark)*.25;
+  const growth=managedGrowthCash(ns,cfg);
+  const budget=growth.surplus*.25;
   let ram=minimum,quote=ns.cloud.getServerCost(ram);
   if(!Number.isFinite(quote)||quote<=0||quote>budget){ns.print('CLOUD | WAIT BUDGET: $'+Math.floor(budget)+' / $'+quote);return;}
   while(ram*2<=max){const next=ns.cloud.getServerCost(ram*2);if(!Number.isFinite(next)||next<=0||next>budget)break;ram*=2;quote=next;}
   let i=0;while(ns.serverExists('cloud-worker-'+i))i++;
   const name='cloud-worker-'+i;
   if(!allowed()||ns.cloud.getServerNames().length>=limit||ns.cloud.getServerCost(ram)!==quote)return;
-  const r=purchaseWithinPolicy(ns,cfg,quote,()=>ns.cloud.purchaseServer(name,ram),{remaining:budget,extraReserve:reserve+earmark});
+  const r=purchaseWithinPolicy(ns,cfg,quote,()=>ns.cloud.purchaseServer(name,ram),{remaining:budget,extraReserve:Math.max(growth.protectedCash,managedGrowthCash(ns,cfg).protectedCash)});
   ns.tprint(r.ok&&r.result===name?'BAF CLOUD | Purchased '+name+' '+ram+' GB for $'+quote:'BAF CLOUD | Deferred: '+(r.reason??'API rejected'));
  }catch(e){ns.tprint('BAF CLOUD | Starter unavailable: '+String(e));}
 }
