@@ -1,3 +1,7 @@
+# Current acceptance — RC.74
+
+Use [RC.74 integrated acceptance](Docs/RC74-ACCEPTANCE.md) as the active runbook. All older sections below are historical; do not follow their obsolete deployment instructions over the current runbook.
+
 # Beta.1 acceptance plan
 
 ## Before publish

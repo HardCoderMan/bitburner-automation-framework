@@ -1,6 +1,6 @@
-# Current roadmap — RC.73 candidate
+# Current roadmap — RC.74 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc73-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc74-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -24,7 +24,7 @@ Gate 17 (Infiltration) requires a scope decision because gameplay has no support
 
 ## Current acceptance phase
 
-Follow [RC.60 integrated acceptance](Docs/RC60-ACCEPTANCE.md); record current-account evidence before further tuning. Clean-save and API-locked tests remain separate.
+Follow [RC.74 integrated acceptance](Docs/RC74-ACCEPTANCE.md). Planned feature work is frozen; record current-account evidence first, then separate clean-save and unlocked API tests. Remaining implementation gaps require explicit assessment; Stable remains blocked.
 
 ## Historical beta integration status and remaining acceptance
 

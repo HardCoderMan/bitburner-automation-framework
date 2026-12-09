@@ -248,3 +248,9 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.73 — architecture and closure audit
 
 - RC.73: add CI architecture regression checks for released file checksums, package-local static imports, route overrides, registered capabilities, default permissions and closure ledger consistency. See the [architecture and closure audit](Docs/RC73-CLOSURE-AUDIT.md) for remaining implementation and live-evidence blockers. No feature scope or gate counts changed. Stable remains blocked.
+
+## 1.0.0-rc.74 — integrated acceptance candidate
+
+- Freeze planned feature work and consolidate previously merged changes for one immutable-SHA update.
+- Current acceptance runbook, baseline and post-update checks, separate clean-save/unlocked API scenarios, evidence-driven closure. Correct stale README deployment guidance.
+- No new gameplay changes, default permissions or gate closures. Stable remains blocked pending evidence and remaining implementation/scope decisions.
