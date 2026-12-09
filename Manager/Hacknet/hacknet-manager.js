@@ -1,3 +1,4 @@
+import {persistInvestments,hacknetObservation,hacknetEvent} from '../../Core/Logger/investments.js';
 import {managedProgramReserve,managedGrowthCash} from '../../Core/Resources/program-savings.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
@@ -28,7 +29,7 @@ export async function main(ns) {
         if(f.check){moduleOutput(ns,'HACKNET')(`BAF HACKNET CHECK: ${h.numNodes()} nodes; cash $${fmt(money())}; no purchases`);return;}
         if(!pilotAllowed(ns,["hacknet-manager.js"])) {moduleOutput(ns,'HACKNET')("BAF HACKNET: legacy or duplicate process active");return;} 
         if(f.once&&ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Manager/Hacknet/hacknet-seed.js'))return;
-        const count = h.numNodes();
+        const count = h.numNodes(),events=[];
         if(fullSession(ns)){if(f.once)return;await ns.sleep(10000);continue;}
         if (hashMode(ns)) {
             const cash=money(), reserve=cashCapacity(cash,config).reserve;
@@ -38,7 +39,8 @@ export async function main(ns) {
             const now=Date.now();
             const authorize=(cost,action,roiOffer=null)=>{const r=purchaseWithinPolicy(ns,config,cost,action,{remaining:budget,extraReserve:f.once?Math.max(protectedCash,managedGrowthCash(ns,config).protectedCash):0,roiOffer});return r.ok&&r.result;};
             let result;
-            if(!config.resources.coordinatedRoi)result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity,authorize);
+            const track=(a,action,offer=null)=>{const index=a.type==='buy'?h.numNodes():a.index,before=hacknetObservation(h,a,index);const ok=authorize(a.cost,action,offer);if(ok)events.push(hacknetEvent(h,a,index,before));return ok;};
+            if(!config.resources.coordinatedRoi)result=hashCycle(h,now>=nextHashInvestment?budget:0,userMax||Infinity,authorize,track);
             else{
                 const sale=sellHashes(h,money);
                 if(sale.unit!==null)hashConversion={unit:sale.unit,at:now,cost:h.hashCost('Sell for Money')};
@@ -52,19 +54,20 @@ export async function main(ns) {
                             best=hashRoiOptions(h,budget,userMax||Infinity,rate,hashConversion.unit).find(o=>o.cost/o.gainPerSecond<=roi)??null;
                         }catch{best=null;}
                     }
-                    if(bootstrap){await publishOffer(ns,'hacknet',null);if(!fullSession(ns)&&freshHacknetQuote(h,bootstrap,userMax||Infinity)!==null&&authorize(bootstrap.cost,()=>applyHashUpgrade(h,bootstrap)))result.spent=bootstrap.cost;}
+                    if(bootstrap){await publishOffer(ns,'hacknet',null);if(!fullSession(ns)&&freshHacknetQuote(h,bootstrap,userMax||Infinity)!==null&&track(bootstrap,()=>applyHashUpgrade(h,bootstrap)))result.spent=bootstrap.cost;}
                     else if(best){
                         const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gainPerSecond,sampledAt:Date.now()};
                         await publishOffer(ns,'hacknet',offer);
                         const fresh=money();
                         if(competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){
-                            if(!fullSession(ns)&&freshHacknetQuote(h,best,userMax||Infinity)!==null&&authorize(best.cost,()=>applyHashUpgrade(h,best),offer))result.spent=best.cost;
+                            if(!fullSession(ns)&&freshHacknetQuote(h,best,userMax||Infinity)!==null&&track(best,()=>applyHashUpgrade(h,best),offer))result.spent=best.cost;
                             await publishOffer(ns,'hacknet',null);
                         }
                     }else await publishOffer(ns,'hacknet',null);
                 }
             }
             if(now>=nextHashInvestment)nextHashInvestment=now+30000;
+            await persistInvestments(ns,'investment-hacknet-manager',events);
             moduleOutput(ns,'HACKNET','log')(`HASH | sold ${result.sold} lots | spent $${fmt(result.spent)} | balance ${fmt(h.numHashes())}`);
             if(f.once)return;await ns.sleep(1000);continue;
         }
@@ -138,6 +141,7 @@ export async function main(ns) {
             if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
             let roiOffer=null;if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};roiOffer=offer;await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
             if(fullSession(ns)||freshHacknetQuote(h,best,maxNodes)===null){if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason='stale quote or paused';break;}
+            const index=best.type==='buy'?h.numNodes():best.index,before=hacknetObservation(h,best,index);
             const purchaseResult=purchaseWithinPolicy(ns,config,best.cost,()=>{let ok=false;
             switch(best.type) {
                 case "buy": ok = h.purchaseNode() >= 0; break;
@@ -147,10 +151,11 @@ export async function main(ns) {
             }
             return ok;},{remaining:budget,extraReserve:f.once?Math.max(reserve+earmark,managedGrowthCash(ns,config).protectedCash):reserve+earmark,roiOffer});
             if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
-            budget -= best.cost; spent += best.cost; actions++;
+            budget -= best.cost; spent += best.cost; actions++;events.push(hacknetEvent(h,best,index,before));
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }
+        await persistInvestments(ns,'investment-hacknet-manager',events);
         let production = 0, finished = 0;
         for(let i=0;i<h.numNodes();i++) {
             const s=h.getNodeStats(i); production+=s.production;
