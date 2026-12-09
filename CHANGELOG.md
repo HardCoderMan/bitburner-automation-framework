@@ -221,3 +221,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.67: revalidate Faction invitations and city membership before each join; reject unknown or externally changed player work, and prefer affordable reputation targets over unaffordable existing managed work only when auto-switch is already allowed. Respect maintenance and existing safety locks. Refresh exact Augmentation membership, price, reputation, prerequisites and ownership before buying, retaining existing NeuroFlux and Red Pill restrictions. Existing opt-in and reset permissions unchanged. Live progression, purchase and reset acceptance remain pending. Gate counts unchanged.
 - Three regression tests for fresh augmentation offers, work transitions and reachable faction targets.
+
+## 1.0.0-rc.68 — corporation and gang development
+
+- RC.68: verify current corporate profitability for office/factory expansion and product development; reject invalid accounting, stale staffing plans and changed product inventory. Gang development pauses during active/unknown warfare, excludes territory members from ascension/equipment, refreshes ascension eligibility and exact equipment quotes, rejects invalid equipment multipliers. Conservative development policy only; no new permissions, explicit warfare policy changes or quantified profitability claim. Live corporation/gang strategy comparison remains pending. Gate counts unchanged.
+- Five regression cases for accounting, profitability, staffing, warfare and ascension.

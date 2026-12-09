@@ -55,12 +55,20 @@ export function bestAscension(api,names,hacking){
  const score=r=>hacking?r.hack:Math.min(r.str,r.def,r.dex,r.agi);
  return rows.sort((a,b)=>score(b.result)-score(a.result)||a.name.localeCompare(b.name))[0]?.name??null;
 }
-export function equipmentScore(hacking,stats){const keys=hacking?['hack']:['str','def','dex','agi'];return keys.reduce((sum,k)=>sum+Math.max(0,(stats[k]??1)-1),0);}
+export function equipmentScore(hacking,stats){const keys=hacking?['hack']:['str','def','dex','agi'];if(!stats||keys.some(k=>stats[k]!==undefined&&(!Number.isFinite(stats[k])||stats[k]<=0)))return 0;return keys.reduce((sum,k)=>sum+Math.max(0,(stats[k]??1)-1),0);}
+export function gangDevelopmentReady(g){return typeof g?.isHacking==='boolean'&&g.territoryWarfareEngaged===false&&Number.isFinite(g.wantedPenalty)&&g.wantedPenalty>=0&&g.wantedPenalty<=1;}
+export function safeAscensionCandidate(api,g,names){
+ if(!gangDevelopmentReady(g)||g.wantedPenalty<.95||!Array.isArray(names)||names.length<6||new Set(names).size!==names.length)return null;
+ const eligible=names.filter(name=>{const m=api.getMemberInformation(name);return typeof m?.task==='string'&&m.task!=='Territory Warfare';});
+ return bestAscension(api,eligible,g.isHacking);
+}
 export function developGang(ns,g,log){const api=ns.gang,cfg=loadConfig(ns);let remaining=spendingLimit(ns.getServerMoneyAvailable('home'),cfg,{fraction:.01}),bought=0,ascended=0;
  const names=api.getMemberNames();
- if(g.territoryWarfareEngaged!==true&&g.wantedPenalty>=.95&&names.length>=6){const best=bestAscension(api,names,g.isHacking);if(best&&api.getMemberInformation(best).task!=='Territory Warfare'&&api.ascendMember(best))ascended++;}
- for(const name of names){const m=api.getMemberInformation(name),owned=new Set([...(m.upgrades??[]),...(m.augmentations??[])]);const candidates=api.getEquipmentNames().filter(n=>!owned.has(n)).map(n=>({n,cost:api.getEquipmentCost(n),score:equipmentScore(g.isHacking,api.getEquipmentStats(n))})).filter(x=>x.score>0&&x.cost>0&&Number.isFinite(x.cost)).sort((a,b)=>b.score/b.cost-a.score/a.cost);
- for(const x of candidates){const quote=api.getEquipmentCost(x.n);if(!Number.isFinite(quote)||quote<=0)continue;const p=purchaseWithinPolicy(ns,cfg,quote,()=>api.purchaseEquipment(name,x.n),{remaining});if(p.ok&&p.result){remaining-=quote;bought++;break;}}
+ if(!gangDevelopmentReady(g))return {ascended,bought};
+ const best=safeAscensionCandidate(api,g,names);
+ if(best){const fresh=api.getGangInformation(),member=api.getMemberInformation(best);if(gangDevelopmentReady(fresh)&&fresh.isHacking===g.isHacking&&fresh.wantedPenalty>=.95&&api.getMemberNames().includes(best)&&typeof member?.task==='string'&&member.task!=='Territory Warfare'&&ascensionWorthwhile(g.isHacking,api.getAscensionResult(best))&&api.ascendMember(best))ascended++;}
+ for(const name of names){if(!gangDevelopmentReady(api.getGangInformation()))break;const m=api.getMemberInformation(name);if(typeof m?.task!=='string'||m.task==='Territory Warfare')continue;const owned=new Set([...(m.upgrades??[]),...(m.augmentations??[])]);const candidates=api.getEquipmentNames().filter(n=>!owned.has(n)).map(n=>({n,cost:api.getEquipmentCost(n),score:equipmentScore(g.isHacking,api.getEquipmentStats(n))})).filter(x=>x.score>0&&x.cost>0&&Number.isFinite(x.cost)).sort((a,b)=>b.score/b.cost-a.score/a.cost);
+ for(const x of candidates){const quote=api.getEquipmentCost(x.n),current=api.getMemberInformation(name);if(!gangDevelopmentReady(api.getGangInformation()))break;if(!Number.isFinite(quote)||quote<=0||quote!==x.cost||typeof current?.task!=='string'||current.task==='Territory Warfare'||[...(current.upgrades??[]),...(current.augmentations??[])].includes(x.n))continue;const p=purchaseWithinPolicy(ns,cfg,quote,()=>api.purchaseEquipment(name,x.n),{remaining});if(p.ok&&p.result){remaining-=quote;bought++;break;}}
  }
  log.info(`${ascended} ascension; ${bought} equipment purchases; warfare unchanged`);return {ascended,bought};}
 /** Explicit one-pass territory decision, with a fail-closed opponent check. */

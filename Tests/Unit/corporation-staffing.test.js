@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {staffingPlan,assignUnassigned,corporationPassBudget,officeCare} from '../../Manager/Corporation/corporation-manager.js';
+import {staffingPlan,assignUnassigned,corporationPassBudget,officeCare,corporationBudget,profitableCorporation,developProduct} from '../../Manager/Corporation/corporation-manager.js';
 const jobs={Operations:5,Engineer:0,Business:1,'Research & Development':0,Unassigned:4};
 test('new staff fill deficits without reducing existing assignments',()=>{
  const office={numEmployees:10,employeeJobs:jobs};
@@ -27,4 +27,21 @@ test('numeric failure does not count as spend success; quoted budget is still re
 test('empty offices and already capped energy/morale do not need care',()=>{
  assert.deepEqual(officeCare({numEmployees:0,avgEnergy:0,avgMorale:0},1e10),{tea:false,party:false});
  assert.deepEqual(officeCare({numEmployees:5,avgEnergy:80,maxEnergy:80,avgMorale:90,maxMorale:90},1e10),{tea:false,party:false});
+});
+
+test('invalid corporate accounts do not authorize discretionary growth',()=>{
+ for(const patch of [{funds:-1},{expenses:-1},{expenses:NaN},{funds:Infinity}]){
+  const c={funds:10e9,expenses:0,revenue:1e9,...patch};
+  assert.equal(corporationBudget(c),0);assert.equal(profitableCorporation(c),false);
+ }
+ assert.equal(profitableCorporation({funds:1e10,revenue:1,expenses:2}),false);
+});
+test('product development stops when current company profitability is lost',()=>{
+ let calls=0;
+ const c={getCorporation:()=>({funds:1e12,revenue:++calls===1?100:0,expenses:10,divisions:['D']}),getDivision:()=>({maxProducts:3,products:[],cities:['C']}),hasWarehouse:()=>true,getOffice:()=>({numEmployees:5}),makeProduct:()=>assert.fail('unprofitable')};
+ assert.equal(developProduct(c,{info(){}},{available:()=>1e11,spend:()=>assert.fail('unprofitable')}),false);
+});
+test('staffing changes are rejected when the fresh plan no longer matches',()=>{
+ let reads=0;const c={getOffice:()=>++reads===1?{numEmployees:10,employeeJobs:jobs}:{numEmployees:10,employeeJobs:{...jobs,Business:4,Unassigned:1}},setJobAssignment:()=>assert.fail('stale assignment')};
+ assert.equal(assignUnassigned(c,'D','C'),0);
 });
