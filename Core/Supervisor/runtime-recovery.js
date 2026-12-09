@@ -14,8 +14,8 @@ export function createIncomeWatch({clock=Date.now,stallMs=600000}={}){
   return {status:idleMs>=stallMs?'stalled':earned?'earning':'observing',idleMs};
  };
 }
-// Only recover the scheduling pass; do not retry authoritative state writes,
-// stop workers, or replay a purchase. Each new pass inspects fresh processes.
+// Recover scheduling passes without replaying a purchase or worker stop.
+// Pending schedule snapshots are persisted separately before further admission.
 export function createTickGuard({clock=Date.now}={}){
  let failures=0,next=0,message=null;
  return run=>{
@@ -38,4 +38,20 @@ export function readRuntimeStatus(record,processes,now=Date.now()){
  const owners=processes.filter(p=>p.host==='home'&&String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
  if(owners.length!==1||owners[0].pid!==d.pid||!['disabled','paused','unavailable','observing','earning','stalled'].includes(d.income?.status)||!(d.income.idleMs===null||Number.isFinite(d.income.idleMs)&&d.income.idleMs>=0)||!['ok','failed','backoff'].includes(d.tick?.status)||!Number.isSafeInteger(d.tick.failures)||d.tick.failures<0||d.tick.failures>100||!Number.isFinite(d.tick.next)||!(d.tick.message===null||typeof d.tick.message==='string'&&d.tick.message.length<=500))return null;
  return d;
+}
+
+/** Retain pending schedule snapshots until verified persistence succeeds.
+ * A failed write pauses new admissions; it never replays a game mutation. */
+export function createScheduleCheckpoint(persist){
+ const pending=new Map();
+ return {
+  stage(key,data){pending.set(key,data);},
+  async flush(){
+   for(const [key,data] of pending){
+    try{await persist(key,data);pending.delete(key);}
+    catch(e){return (key+': '+String(e)).slice(0,500);}
+   }
+   return null;
+  }
+ };
 }

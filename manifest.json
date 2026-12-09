@@ -28,7 +28,7 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "43461991"
+      "checksum": "c85fa01b"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
@@ -100,7 +100,7 @@
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
-      "checksum": "2130a3e0"
+      "checksum": "eefc1978"
     },
     {
       "path": "Core/Diagnostics/check.js",
@@ -300,11 +300,11 @@
     },
     {
       "path": "Core/Supervisor/runtime-recovery.js",
-      "checksum": "632364cc"
+      "checksum": "8c661ac0"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "95a0252d"
+      "checksum": "a3f861dd"
     },
     {
       "path": "Core/Supervisor/system.js",

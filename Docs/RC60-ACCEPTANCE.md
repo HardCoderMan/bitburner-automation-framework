@@ -62,3 +62,7 @@ Send complete terminal output and reports. If a diagnostic cannot fit in Home RA
 Use `baf capabilities` and the new `modules` field in the acceptance report to choose available tests. A LOCKED or UNKNOWN API is blocked, not failed or passed. An AVAILABLE flag is only an access estimate; the required membership/account and runtime APIs must still be verified. DISABLED and ON_DEMAND are not errors. WAITING_RAM is not proof of functional acceptance. For eligible modules start with `--check` (augmentation uses `--status`); any mutation or reset test is separately authorized. No automatic gate closure is performed.
 
 Record results in TEST-RESULTS.md and update FINAL-CLOSURE.md only when evidence supports the original criteria. Remaining code gaps and locked features are not waived by this checklist.
+
+## Schedule persistence and invalid RAM regression
+
+On a disposable save only, exercise an interrupted schedule write and verify Supervisor remains active, existing income workers survive, new admissions pause, acceptance reports a fresh admission failure, and verified persistence restores normal scheduling without replaying an action. Record actual Home RAM during bootstrap handoff. Never corrupt the original save. Node regression tests do not certify this scenario.

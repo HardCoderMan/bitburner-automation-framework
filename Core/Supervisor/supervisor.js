@@ -1,4 +1,4 @@
-import {RUNTIME_KEY,createIncomeWatch,createTickGuard} from './runtime-recovery.js';
+import {RUNTIME_KEY,createIncomeWatch,createTickGuard,createScheduleCheckpoint} from './runtime-recovery.js';
 import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
 import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
@@ -161,6 +161,8 @@ export async function main(ns) {
     let supervisor;try{supervisor=createSupervisor(ns,registry,{initial,retryInitial:savedRetries.status==='active'?savedRetries.data:{}});}catch(e){ns.tprint('BAF Supervisor: invalid retry history: '+String(e));return;}
     const incomeWatch=createIncomeWatch(), tickGuard=createTickGuard(), recoverOrphan=createOrphanRecovery();
     let lastIncome=null,runtimeError=false;
+    const checkpoint=createScheduleCheckpoint((key,data)=>writeState(ns,key,data));
+    let lastCheckpointError=null;
     let lastConflict=false;
     const admission=createAdmissionReporter();let admissionError=false;
     const previousErrors=readState(ns,'supervisor-errors');
@@ -177,9 +179,10 @@ export async function main(ns) {
         if(conflict&&!lastConflict) log.error("Legacy conflict: automatic launches paused; stop legacy scripts, then inspect baf health");
         if(!conflict&&lastConflict) log.success("Legacy conflict cleared; supervision resumed");
         lastConflict=conflict;
-        const orphan=recoverOrphan(ns,managed&&!conflict&&!maintenanceActive(ns.ps('home'))&&!isLocked(ns,'augmentation-lock')&&!isLocked(ns,'rep-booster-lock')&&!isLocked(ns,'xp-booster-lock'));
+        let checkpointError=await checkpoint.flush();
+        const orphan=recoverOrphan(ns,managed&&!checkpointError&&!conflict&&!maintenanceActive(ns.ps('home'))&&!isLocked(ns,'augmentation-lock')&&!isLocked(ns,'rep-booster-lock')&&!isLocked(ns,'xp-booster-lock'));
         if(orphan)(orphan.pid?log.info:log.warn)(`Booster orphan recovery | ${orphan.kind} | attempt ${orphan.attempts}/3 | ${orphan.pid?'restore launched':'restore launch failed'}`);
-        const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
+        const paused=Boolean(checkpointError)||conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         let income={status:'disabled',idleMs:null};
         if(managed){
             let value=null;
@@ -193,12 +196,18 @@ export async function main(ns) {
             }
         }
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        const cycle=tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}}));
+        let cycle=checkpointError?{events:[],status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError}:tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}}));
         const events=cycle.events;
-        if(cycle.status==='failed')log.warn('Admission pass failed; retry with fresh inventory after cooldown: '+cycle.message);
+        if(cycle.status==='failed'&&!checkpointError)log.warn('Admission pass failed; retry with fresh inventory after cooldown: '+cycle.message);
         if(cycle.recovered)log.success('Admission pass recovered; process health still requires verification');
-        if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
-        if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)await writeState(ns,'supervisor-retries',supervisor.retrySnapshot());
+        if (JSON.stringify(supervisor.snapshot())!==before) checkpoint.stage(STATE_KEY,supervisor.snapshot());
+        if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)checkpoint.stage('supervisor-retries',supervisor.retrySnapshot());
+        if(!checkpointError)checkpointError=await checkpoint.flush();
+        if(checkpointError){
+            if(checkpointError!==lastCheckpointError)log.error('Schedule persistence blocked; new admissions paused until verified: '+checkpointError);
+            cycle={...cycle,status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError};
+        }else if(lastCheckpointError)log.success('Schedule persistence recovered; admission can resume');
+        lastCheckpointError=checkpointError;
         let changed=false;
         for(const event of events) if(['failed','invalid-ram'].includes(event.status)){errors[event.id]={time:Date.now(),message:event.error??event.status};changed=true;}
         if(changed&&!['invalid','unknown'].includes(previousErrors.status)) try{await writeState(ns,'supervisor-errors',errors);}catch(e){log.warn('Launch telemetry unavailable: '+String(e));}
