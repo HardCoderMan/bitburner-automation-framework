@@ -57,7 +57,7 @@ export async function main(ns){
  if(mode==='--explore'||mode==='--watch'||mode==='--service'){
   if(host!=='home')return log.warn('Start exploration on home');
   if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
-  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Core\/Supervisor\/system\.js$)/.test(p.filename.replace(/^\//,''))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Core\/Supervisor\/system\.js$)/.test(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
   // Reserve the next rotation before exploration so interrupted passes advance fairly.
   const reserveRound=async()=>{const round=nextDarknetRound(readState(ns,'darknet-rotation'));await writeState(ns,'darknet-rotation',{nextRound:(round+1)%1001});return round;};
   const visitLedger=createVisitLedger(readState(ns,'darknet-visits'));
