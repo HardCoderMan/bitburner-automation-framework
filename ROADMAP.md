@@ -1,6 +1,6 @@
-# Current roadmap — RC.72 candidate
+# Current roadmap — RC.73 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc72-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc73-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -407,3 +407,6 @@ RC.71: Dashboard and Shell health use the same maintenance pause classification 
 
 
 RC.72: validate fresh phase replacement RAM across Bootstrap and sequential advice/investment helpers; reject impossible self RAM, missing scripts and stale free capacity. Scheduler validates worker PID/thread identity and confirms termination before replacement. If an adopted single bootstrap worker's managed launch returns failure, attempt to restore its exact protocol at no more than its original threads, only while the host and original target remain eligible. This is best-effort, not atomic recovery; failed or unsafe restoration remains reported for subsequent inspection. No permission/profile changes. Actual clean 8 GB RAM and handoff acceptance remain pending on a separate save. Four regression tests; gate counts unchanged.
+
+
+RC.73: add CI architecture regression checks for released file checksums, package-local static imports, route overrides, registered capabilities, default permissions and closure ledger consistency. See the [architecture and closure audit](Docs/RC73-CLOSURE-AUDIT.md) for remaining implementation and live-evidence blockers. No feature scope or gate counts changed. Stable remains blocked.
