@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.49 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.50 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -65,14 +65,34 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.46 candidate)
+## Current status (RC.50 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc49-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc50-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
 
 For measured income use `baf income 300`; for a read-only modeled target/quota comparison use `run /Manager/Hacking/cloud-batch-manager.js --check --joint-check` (see current manager usage). Low RAM utilization alone is not a throughput failure: batch count is bounded by process quota, timing and RAM. Do not raise the budget solely to fill RAM.
+
+## Planned implementation and acceptance milestones
+
+This is a proposed sequence, not a completion promise or release deadline. Each candidate needs CI/security and appropriate game acceptance before closing a work gate.
+
+| Candidate target | Scope | Work gates |
+|---|---|---|
+| RC.50 | Shared remote placement and diagnostics; expand distributed manager infrastructure | 1, 3 |
+| RC.51 | Income feedback and investment optimization | 2, 4 |
+| RC.52 | Darknet | 6 |
+| RC.53 | IPvGO | 7 |
+| RC.54 | Stock | 8 |
+| RC.55 | Faction and augmentation | 9, 10, 16 |
+| RC.56 | Corporation | 11 |
+| RC.57 | Gang | 12 |
+| RC.58 | Bladeburner | 13 |
+| RC.59 | Sleeve and Stanek | 14, 15 |
+| RC.60 | Integrated acceptance, clean 8 GB and UI/lifecycle checks | 18, 20, 21, 26 |
+
+Gate 17 (Infiltration) requires a scope decision because gameplay has no supported automation API. No automatic reset, new spending permission or unsupported game action is implied by this plan.
 
 ## Release history and policy guidance
 
@@ -121,3 +141,5 @@ RC.47 candidate: low-RAM `baf start` (Home <=16 GB) selects Bootstrap only when 
 RC.48 candidate: when Formulas becomes available, preserve verified singleton normal/starter workers on Cloud hosts below the minimum four-child HWGW RAM threshold; retain their process budget and reserve exclusive normal targets from batch assignments. Existing ownership and staged deployment checks remain; small-host fallback does not create new workers or move active waves. Disable mixed-fleet batch-only ROI feedback rather than publish misleading fleet rates. Normal target ranking uses the standard worker's actual 0.5% hack-thread cap (minimum one thread), not its entire allocated thread count; this remains a heuristic, not measured income. Live mixed-fleet transition, throughput and optimization gates remain open.
 
 RC.49 candidate: Supervisor distinguishes disabled/paused/unavailable/observing/earning/stalled hacking counter states, handles an unavailable counter without exiting, and resets observation on counter decrease. Scheduling-pass exceptions retry against fresh inventory using bounded exponential delay (15–300s); authoritative schedule and retry writes retain fail-closed behavior. No worker kills or automatic reset on a stalled counter. Reset-scoped PID/freshness-checked runtime telemetry appears in baf health, separate from process health. Existing service restart and safety locks retained. Live failure injection/recovery and throughput validation pending; gate 18 remains partial. No contract count changes.
+
+RC.50 candidate: extract reusable remote host capacity inventory and guarded starter-only reclaim from Contract Broker; recheck current cloud membership, server/root status and live lease before mutation, and report active reservation in baf health. Contract Broker remains the only remote job coordinator; no additional stateful manager has been migrated. Shared infrastructure and tests do not establish general migration or live restoration. Update current README status and planned RC.50–60 milestones; preserve historical evidence and unchanged 7/17/2 counts.

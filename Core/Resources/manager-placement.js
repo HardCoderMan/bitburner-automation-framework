@@ -10,3 +10,31 @@ export function managerPlacement(rows,required){
  return out.sort((a,b)=>Number(a.needsReclaim)-Number(b.needsReclaim)||(a.needsReclaim?a.reclaim-b.reclaim:0)||b.max-b.used-(a.max-a.used)||a.host.localeCompare(b.host));
 }
 export function sameWorker(a,b){return starterOwned(a)&&starterOwned(b)&&a.pid===b.pid&&a.threads===b.threads&&JSON.stringify(a.args)===JSON.stringify(b.args);}
+
+// Shared remote placement adapter. Only exact scheduler-owned starter RAM
+// is reclaimable; no arbitrary eviction or pooled multi-host RAM.
+export function remoteHostRows(ns,hosts,cloudHosts){
+ const cloud=new Set(cloudHosts);
+ return [...new Set(hosts)].filter(h=>h!=='home'&&!cloud.has(h)).map(host=>{
+  const rooted=ns.hasRootAccess(host),max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
+  const own=rooted?ns.ps(host).filter(starterOwned):[];
+  const reclaim=own.reduce((sum,p)=>sum+p.threads*ns.getScriptRam(p.filename,host),0);
+  return {host,rooted,cloud:false,max,used,reclaim,own};
+ });
+}
+// Revalidate the host and ownership before each synchronous mutation.
+// The caller supplies its live lease and policy guard.
+export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts}){
+ const eligible=()=>allowed()&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host);
+ if(!eligible())return {ok:false,reason:'blocked'};
+ const live=managerPlacement(remoteHostRows(ns,[host],cloudHosts()),required)[0];
+ if(!live)return {ok:false,reason:'capacity'};
+ let reclaimed=0;
+ for(const p of live.own){
+  if(ns.getServerMaxRam(host)-ns.getServerUsedRam(host)>=required)break;
+  if(!eligible()||!ns.ps(host).some(x=>sameWorker(x,p))||!ns.kill(p.pid))return {ok:false,reason:'ownership changed',reclaimed};
+  reclaimed++;
+ }
+ if(!eligible()||ns.getServerMaxRam(host)-ns.getServerUsedRam(host)<required)return {ok:false,reason:'capacity changed',reclaimed};
+ return {ok:true,reclaimed};
+}
