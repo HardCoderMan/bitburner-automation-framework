@@ -65,6 +65,8 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.79 candidate)
 
+Clean BN1 128 GB: acceptance 8/8 before and after ordinary stop/restart, 62 managed processes stopped, saved profile resumed, share admitted automatically and a real Compression I contract solved. Remaining low-RAM and fault/reset acceptance is separate.
+
 Clean BN1 64 GB live acceptance: 7 PASS / 0 FAIL / 0 WARN / 1 PENDING (share WAITING RAM); 300-second hacking $29.896m, Hacknet gross $4.642m, net cash -$3.550m after investments. Combined gross extrapolation $414.449m/h, Cloud sampled contribution 52.09% of hacking. Not a controlled ROI comparison or full stable certification. See TEST-RESULTS for evidence and remaining criteria.
 
 RC.79 live Logs and investment histories accepted by owner. Tool-only updater correction reviewed and merged; live refreshed-tool resume test remains pending.
