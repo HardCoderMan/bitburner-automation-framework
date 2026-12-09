@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.38 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.39 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -64,9 +64,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.38 candidate)
+## Current status (RC.39 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc38-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc39-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
@@ -96,3 +96,7 @@ RC.37 candidate: initial distributed manager implementation for contracts only. 
 RC.38: RC.37 live acceptance confirms remote contract inspection/submission on iron-gym (25.05 GB job, 7.65 GB home broker), $25m remote reward, local contract rewards ($175m cash), automatic Home 32→64→128 GB, relaySMTP and HTTPWorm purchases, CSEC backdoor, CyberSec hacking work, Hacknet growth to four nodes and 21 additional roots. Manual purchase/upgrade advice was emitted shortly before successful automated purchases. Add reset-scoped 120s grace for affordable managed purchase opportunities before manual fallback; recheck current ownership, price estimate/cash and running buyer. No API/permission retains immediate manual advice. Bootstrap unchanged, Home 128 GB early cap unchanged, Cloud ownership/throughput and reclaimed-worker restoration still unverified. No gate count change.
 
 RC.38 follow-up: observed unnecessary faction work advice while CyberSec work was active. Managed advisor now separates join/work guidance and suppresses work popup if current work is active or unknown. Backdoor permits matching reset-scoped managed faction work without stopping it (3.0.2 Singularity.installBackdoor does not terminate current work); other work and Bladeburner protections retained. Full Hacknet manager precedes fallback; suppress fallback for a full-manager launch interval; ordinary fallback cap 48 rather than 12, 15% surplus fraction retained through 128 GB with same 24h ROI and cash/program protections. Managed Cloud successful purchases now print to terminal. Actual Cloud ownership, capacity and income still need read-only verification; no increase to Cloud spending. No new augmentation/reset permissions.
+
+RC.39 candidate: RC.38 live snapshot confirms 128 GB home, 25 purchased Cloud hosts, 12 logged Cloud upgrades, avmnite-02h backdoor success while CyberSec work continued, healthy process snapshot. Performance audit flagged Cloud starter workers (25 observed / 9 planned), no batch children at sample time. Preserve existing starter workers when Batch cannot assign unique targets; Scheduler may resize an exact retained starter on managed cloud hosts, never claim an empty or batch-owned host while Batch runs. Audit counts legitimate managed starters in Scheduler target domain and includes them in process budget, retains conflict/unknown checks; mode line distinguishes starter, managed normal and batch parents. Full distributed Manager extension deferred. Actual throughput, migration/resize race, remaining idle capacity and clean 8 GB startup need live verification.
+
+RC.39 follow-up: owner screenshot showed SQLInject ($250m) blocking all utility program purchases despite $51–56m balance, and Cloud upgrades spending down cash. Scheduled program passes no longer abort utility buying when a port step is unaffordable; use actual available balance after configured reserve and $1m minimum reserve, preserve affordable port earmark, keep manual 25% policy unchanged, and exclude port programs from the scheduled utility loop. With Home >=128 GB and all Cloud slots filled, enabled program automation temporarily saves for missing SQLInject ahead of managed Cloud upgrades and ordinary Hacknet investments (hash branch unchanged). Existing income workers continue; early infrastructure growth remains unchanged. No automated program creation or augmentation permissions added. Real purchases and recovery of investment cadence remain pending.

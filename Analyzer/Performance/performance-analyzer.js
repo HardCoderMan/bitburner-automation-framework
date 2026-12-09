@@ -1,3 +1,4 @@
+import {isCloudStarter,managedStarterControllers} from '../../Core/Resources/cloud-starter.js';
 import {xpTargetReservation} from '../../Core/Resources/engine.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {loadConfig} from '../../Core/Config/config.js';
@@ -11,6 +12,7 @@ export function summarize(rows){
 export function inspectResourceOwnership(rows,cloudHosts,budget,reservation){
  const cloud=new Set(cloudHosts),issues=[],targets=new Map(),parents=new Map(),seen=new Set();
  let observed=0,planned=0,foreign=0;
+ const managedStarter=managedStarterControllers(rows.find(r=>r.host==='home')?.processes??[]);
  const norm=name=>name.startsWith('/')?name.slice(1):name;
  const own=(host,p,domain)=>{
   const t=p.args[0];if(!targets.has(t))targets.set(t,new Set());
@@ -39,6 +41,7 @@ export function inspectResourceOwnership(rows,cloudHosts,budget,reservation){
   }else if(name==='Worker/Hacking/worker.js'){
    const valid=a.length===2&&typeof a[0]==='string'&&a[1]===(isCloud?14:7);
    if(valid){own(r.host,p,isCloud?'cloud':'scheduler');if(isCloud)planned++;}
+   else if(isCloud&&managedStarter&&isCloudStarter(p)){own(r.host,p,'scheduler');planned++;}
    else if(a.length===2&&a[1]==='bootstrap'&&r.host==='home'){own(r.host,p,'bootstrap');}
    else issues.push('Unverified income worker: '+r.host+' PID '+p.pid);
   }else if(name==='Worker/XP/xp-worker.js'){
@@ -65,6 +68,9 @@ export async function main(ns){
  const rows=hosts.map(host=>{const ps=ns.ps(host);return {host,max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),processes:ps.length,batch:ps.filter(p=>p.filename.replace(/^\//,'')==='Worker/Batch/batch-worker.js').length,quota:ps.filter(p=>p.filename.replace(/^\//,'')==='Worker/Batch/batch-loop.js'&&Number.isSafeInteger(p.args[2])&&p.args[2]>0).reduce((n,p)=>n+p.args[2],0)};});
  const s=summarize(rows),budget=loadConfig(ns).batch.processBudget; const quota=rows.reduce((n,r)=>n+r.quota,0);
  log.info(`Cloud ${hosts.length} hosts; ${s.processes} processes; ${s.batch} batch workers; RAM ${s.utilization.toFixed(2)}%`);
+ const cloudProcesses=hosts.flatMap(h=>ns.ps(h));const starterCount=cloudProcesses.filter(isCloudStarter).length,normalCount=cloudProcesses.filter(p=>p.filename.replace(/^\//,'')==='Worker/Hacking/worker.js'&&p.args?.length===2&&p.args[1]===14).length,parentCount=cloudProcesses.filter(p=>p.filename.replace(/^\//,'')==='Worker/Batch/batch-loop.js').length;
+ const modeLine='Cloud mode: '+(ns.fileExists('Formulas.exe','home')?'Formulas available':'NORMAL fallback (Formulas.exe unavailable)')+' | starter '+starterCount+' | managed normal '+normalCount+' | batch parents '+parentCount;
+ log.info(modeLine);
  log.info(`Configured cloud process budget ${budget}; observed ${s.processes}/${budget}; running parent wave slots ${quota}; external jobs counted at planning time`);
  for(const r of rows.sort((a,b)=>b.batch-a.batch||a.host.localeCompare(b.host)))log.info(`${r.host}: ${r.batch} batch workers / ${r.processes} processes; RAM ${r.max?(100*r.used/r.max).toFixed(2):'0'}%`);
  const planned=rows.reduce((n,r)=>n+(r.quota>0?1+4*r.quota:0),0);
@@ -77,7 +83,7 @@ export async function main(ns){
  const audit=inspectResourceOwnership(network,hosts,budget,xpTargetReservation(ns));
  const auditLine='RESOURCE OWNERSHIP | '+audit.status+' | '+audit.hosts+' rooted hosts | '+audit.targets+' targets | cloud observed/planned '+audit.observed+'/'+audit.planned+' | other scripts '+audit.foreign;
  (audit.status==='PASS'?log.success:log.warn)(auditLine);for(const issue of audit.issues)log.warn(issue);
- const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, 'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.',auditLine,...audit.issues,'Ownership is a sampled cooperating-script protocol check, not proof of global atomicity.'];
+ const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, modeLine,'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.',auditLine,...audit.issues,'Ownership is a sampled cooperating-script protocol check, not proof of global atomicity.'];
  await ns.write('/BAF/performance-report.txt',report.join('\n'),'w');
  log.success('Read-only snapshot complete; no processes modified | /BAF/performance-report.txt');
 }
