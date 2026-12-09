@@ -2,7 +2,7 @@ import {homeUpgradeOpportunity} from '../../Core/Resources/growth-policy.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
-import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
+import {deferManualNotice} from '../../Core/Resources/notice-grace.js';
 import {readState,writeState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -14,18 +14,16 @@ export async function main(ns){
  if(fullSession(ns)||maintenanceActive(ns.ps('home'))||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return;
  const cfg=loadConfig(ns),ram=ns.getServerMaxRam('home'),cash=ns.getServerMoneyAvailable('home'),reserve=cashCapacity(cash,cfg).reserve;
  const r=homeUpgradeOpportunity(ram,cash,reserve,ns.getResetInfo().currentNode);
- if(!r||!r.affordable)return;
+ if(!r||!r.affordable){await deferManualNotice(ns,'home-notice-grace',null,false);return;}
  const profile=readState(ns,'system-profile');
  const auto=profile.status==='active'&&profile.data?.enabled?.['home-growth']===true&&profile.data?.enabled?.hacknet===true&&profile.data?.enabled?.['home-auto-ram']===true;
- const cost=ns.getScriptRam(BUY,'home'),free=ram-ns.getServerUsedRam('home');
- const upgradeRetryRecord=readState(ns,'home-growth-attempt');
- const failed=upgradeRetryRecord.status==='active'&&upgradeRetryRecord.data?.ram===ram;
  const buyerRunning=ns.ps('home').some(p=>p.filename.replace(/^\//,'')===BUY);
- const standaloneFree=free+ns.getScriptRam('Manager/Home/home-growth.js','home')-controlPlaneReserve(ns,cfg.resources.homeReserveGb);
- if(auto&&singularityAccess(ns)===true&&cost>0&&(buyerRunning||(!failed&&standaloneFree>=cost)))return;
+ const autoEnabled=auto&&singularityAccess(ns)===true&&ns.getScriptRam(BUY,'home')>0;
+ if(await deferManualNotice(ns,'home-notice-grace',String(ram),autoEnabled)||buyerRunning)return;
+ if(ns.getServerMaxRam('home')!==ram||!homeUpgradeOpportunity(ram,ns.getServerMoneyAvailable('home'),cashCapacity(ns.getServerMoneyAvailable('home'),cfg).reserve,ns.getResetInfo().currentNode)?.affordable)return;
  const notice=readState(ns,KEY);
  if(!noticeDue(notice,ram))return;
  await writeState(ns,KEY,{ram,estimatedCost:r.cost});
- ns.alert(`BAF: Home RAM ${ram} -> ${r.next} GB. Estimated price $${Math.ceil(r.cost).toLocaleString('en-US')}; enough cash after reserve. Automatic purchase unavailable (API access, RAM or profile). Open City > technology vendor > Upgrade 'home' RAM; verify actual price and restrictions. BAF detects the upgrade automatically.`);
+ ns.alert(`BAF: Home RAM ${ram} -> ${r.next} GB. Estimated price $${Math.ceil(r.cost).toLocaleString('en-US')}; enough cash after reserve. Automatic purchase has not completed (API access, RAM, profile or scheduling). Open City > technology vendor > Upgrade 'home' RAM; verify actual price and restrictions. BAF detects the upgrade automatically.`);
  ns.tprint(`BAF HOME | Manual RAM upgrade recommended: ${ram} -> ${r.next} GB (estimated $${Math.ceil(r.cost)})`);
 }

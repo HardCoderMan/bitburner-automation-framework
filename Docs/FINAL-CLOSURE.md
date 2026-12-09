@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.37 candidate
+## Current owner-facing status — RC.38 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -216,3 +216,5 @@ RC.37 candidate: managed program passes acquire up to six affordable port steps 
 RC.36 startup hotfix: RC.35 live update applied, but start rejected Manager/Faction/faction-manager.js as missing/invalid and no Supervisor or Scheduler remained. Bitburner 3.0.2 RamCalculations.ts resolves direct named re-export module references differently from regular imports; replace relative re-export with ordinary named import and local export. Rename local travel helper to avoid suspected 4 GB sleeve.travel RAM charge. Optional invalid modules no longer prevent ordinary core startup; retain explicit warning and strict core/legacy takeover validation. Game RAM and restored income must be verified. Distributed Manager architecture remains open.
 
 RC.37 candidate: initial distributed manager implementation for contracts only. Home broker uses a bounded remote inspection/submit job, selects one rooted non-cloud host by actual per-host RAM, may temporarily reclaim only exact scheduler-owned starter workers after staging, and retains authoritative failed-contract ledger on home before submission. Remote job revalidates contract identity, remaining tries and live broker/supervisor ownership. At most one candidate per 10-minute pass; no remote state/config writers, no migration of spending or player-work managers, no coordinated ROI reclamation. Manual/full home solver serialized against broker. Stop/update recognizes job path. Real RAM, remote placement, worker restoration, rewards and 8 GB execution remain unverified.
+
+RC.38: RC.37 live acceptance confirms remote contract inspection/submission on iron-gym (25.05 GB job, 7.65 GB home broker), $25m remote reward, local contract rewards ($175m cash), automatic Home 32→64→128 GB, relaySMTP and HTTPWorm purchases, CSEC backdoor, CyberSec hacking work, Hacknet growth to four nodes and 21 additional roots. Manual purchase/upgrade advice was emitted shortly before successful automated purchases. Add reset-scoped 120s grace for affordable managed purchase opportunities before manual fallback; recheck current ownership, price estimate/cash and running buyer. No API/permission retains immediate manual advice. Bootstrap unchanged, Home 128 GB early cap unchanged, Cloud ownership/throughput and reclaimed-worker restoration still unverified. No gate count change.
