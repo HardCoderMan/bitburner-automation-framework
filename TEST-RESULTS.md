@@ -261,3 +261,7 @@ RC.39 installed. Purchased ServerProfiler ($500k), DeepscanV1 ($500k), AutoLink 
 ## RC.39 — additional live savings evidence
 
 Owner terminal at 03:51–03:57 shows SQLInject available budget rising from $26,045,808 to $29,523,805 while cash reached $33.315m and hacking 231. Repeated port deferral, Formulas price and misleading success pass summaries emitted once per minute; no new program purchases shown in this interval. RC.42 addresses terminal noise; no throughput or eventual SQL purchase acceptance claimed.
+
+## RC.42 — live startup and cloud ownership
+
+Owner log: RC.42 update 7 changed / 2 added, Supervisor 1399 and Scheduler 1400, 59 managed processes, 0 legacy. Home 128 GB, 36.2 GB used including four concurrent CLI dispatchers, 91.8 GB available. Cloud 25/25 ownership PASS; 97.38% utilization, 37.7 GB free, all 25 starter workers, 0 batch parents/children. Health capacity limited, Cloud/seed/Batch/Share deferred in first admission snapshot. No later tick, sustained income, quiet notification interval or creation acceptance in this log.

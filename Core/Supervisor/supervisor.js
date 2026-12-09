@@ -1,3 +1,4 @@
+import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
 import {replacementCapacity} from '../Resources/resources.js';
@@ -36,27 +37,35 @@ export function reclaimHomeShare(ns,required,reserve){
 }
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));
+    let waitingSince=new Map();
     const recovery=createRecoveryPolicy({clock,initial:retryInitial});
     function snapshot() { return Object.fromEntries(history); }
-    function tick(config, capabilities, {paused = false, enabled = {}} = {}) {
+    function tick(config, capabilities, {paused = false, enabled = {}, managedAdmission=false} = {}) {
         const events = [], now = clock(), modules = registry.list();
         const processes = ns.ps('home');
         const activeIds = modules.filter(m => processes.some(p => same(p,m))).map(m=>m.id);
         // A process disappearing is not proof of successful completion.
         // Periodic dependencies are therefore not marked completed automatically.
         const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
-        for (const item of plan) {
+        const nextWaiting=new Map(),markWaiting=id=>nextWaiting.set(id,waitingSince.get(id)??now);
+        const burstLimit=managedAdmission?periodicBurstLimit(ns.getServerMaxRam('home')):Infinity;
+        let periodicStarted=0;
+        for (const item of managedAdmission?admissionOrder(plan,waitingSince):plan) {
             const m = item.module;
             if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
             if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
             if (ns.ps('home').some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
-            if(m.id==='hacknet-seed'&&enabled.hacknet===true){
-                const fullLaunch=history.get('hacknet');
+            const fullId=m.id==='hacknet-seed'?'hacknet':m.id==='cloud-seed'&&managedAdmission?'cloud':null;
+            if(fullId&&enabled[fullId]===true){
+                const fullLaunch=history.get(fullId);
                 if(Number.isFinite(fullLaunch)&&now-fullLaunch<60000)continue;
             }
             const last = history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
+            // Queue a due periodic job without pretending its RAM is unavailable.
+            // Services are never subject to this transient-job burst limit.
+            if(m.kind==='periodic'&&periodicStarted>=burstLimit){markWaiting(m.id);continue;}
             const ram = ns.getScriptRam(m.script,'home');
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
@@ -72,7 +81,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 const worker=ns.getScriptRam('Worker/Share/share-ram.js','home');
                 const keep=Math.max(commandReserve(ns,config.resources.homeReserveGb),Math.min(64,max*.5));
                 if(!(worker>0)||!Number.isFinite(worker)){events.push({id:m.id,status:'invalid-ram'});continue;}
-                if(free-keep<ram+worker){events.push({id:m.id,status:'wait-ram'});continue;}
+                if(free-keep<ram+worker){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             }
             if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
@@ -81,15 +90,16 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 capacity=Math.max(0,max-latest-reserve);
             }
             const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
-            if (!lease) {events.push({id:m.id,status:'wait-ram'});continue;}
+            if (!lease) {markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             try {
                 if(m.kind === "service") recovery.recordLaunchAttempt(m.id);
                 const pid = ns.exec(m.script,'home',1,...m.args);
-                if (pid>0) {history.set(m.id,now);if(m.kind==='periodic')recovery.clear(m.id);events.push({id:m.id,status:'started',pid});}
+                if (pid>0) {history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid});}
                 else {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed'});}
             } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
         }
+        waitingSince=nextWaiting;
         return events;
     }
     return Object.freeze({tick,snapshot,coordinator,retrySnapshot:()=>recovery.snapshot()});
@@ -164,7 +174,7 @@ export async function main(ns) {
         const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
         if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        const events=supervisor.tick(config,collectAutomationCapabilities(ns),{paused,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
+        const events=supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
         if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)await writeState(ns,'supervisor-retries',supervisor.retrySnapshot());
         let changed=false;
