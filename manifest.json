@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.78",
+  "version": "1.0.0-rc.79",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -32,7 +32,7 @@
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
-      "checksum": "4d1dca53"
+      "checksum": "a49122e0"
     },
     {
       "path": "Core/Bootstrap/faction-advice.js",
@@ -129,6 +129,10 @@
     {
       "path": "Core/Logger/icons.js",
       "checksum": "f507cd5f"
+    },
+    {
+      "path": "Core/Logger/investments.js",
+      "checksum": "d0def25f"
     },
     {
       "path": "Core/Logger/legacy-output.js",
@@ -332,7 +336,11 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "66443090"
+      "checksum": "94c8732f"
+    },
+    {
+      "path": "Core/UI/log-model.js",
+      "checksum": "74fc246c"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -360,7 +368,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "205a4a98"
+      "checksum": "50f7b125"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -396,11 +404,11 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "ffcdd10f"
+      "checksum": "263c34cb"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
-      "checksum": "665d2934"
+      "checksum": "74a74835"
     },
     {
       "path": "Manager/Contract/contract-broker.js",
@@ -448,15 +456,15 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "b6bf090e"
+      "checksum": "8f8812d6"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "d01ca544"
+      "checksum": "3475db5d"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
-      "checksum": "a99c4bcc"
+      "checksum": "273045cc"
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",

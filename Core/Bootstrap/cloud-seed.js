@@ -1,3 +1,4 @@
+import {investmentEvent,persistInvestments} from '../Logger/investments.js';
 import {canReplacePhase} from '../Resources/placement.js';
 import {bootstrapFlags} from './options.js';
 import {loadConfig} from '../Config/config.js';
@@ -25,6 +26,7 @@ export async function main(ns){
     if(allowed()&&Number.isFinite(cost)&&cost>0&&cost<=budget&&!ns.serverExists(NAME)){
      const result=purchaseWithinPolicy(ns,cfg,cost,()=>ns.cloud.purchaseServer(NAME,ram),{remaining:budget});
      done=result.ok&&result.result===NAME;
+     if(done)await persistInvestments(ns,'investment-bootstrap-cloud-seed',[investmentEvent('CLOUD','buy',NAME,cost,null,ram)]);
      ns.tprint(done?'BAF CLOUD | Bootstrap bought '+NAME+' '+ram+' GB for $'+cost:'BAF CLOUD | Bootstrap purchase deferred: '+(result.reason??'API rejected'));
     }
    }

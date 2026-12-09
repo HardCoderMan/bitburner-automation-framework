@@ -1,3 +1,4 @@
+import {investmentEvent,persistInvestments} from '../../Core/Logger/investments.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -33,6 +34,7 @@ export async function main(ns){
   const name='cloud-worker-'+i;
   if(!allowed()||ns.cloud.getServerNames().length>=limit||ns.cloud.getServerCost(ram)!==quote)return;
   const r=purchaseWithinPolicy(ns,cfg,quote,()=>ns.cloud.purchaseServer(name,ram),{remaining:budget,extraReserve:Math.max(growth.protectedCash,managedGrowthCash(ns,cfg).protectedCash)});
+  if(r.ok&&r.result===name)await persistInvestments(ns,'investment-cloud-seed',[investmentEvent('CLOUD','buy',name,quote,null,ram)]);
   ns.tprint(r.ok&&r.result===name?'BAF CLOUD | Purchased '+name+' '+ram+' GB for $'+quote:'BAF CLOUD | Deferred: '+(r.reason??'API rejected'));
  }catch(e){ns.tprint('BAF CLOUD | Starter unavailable: '+String(e));}
 }

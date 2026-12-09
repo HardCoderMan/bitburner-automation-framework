@@ -270,3 +270,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.78 — Dashboard chart and spacing polish
 
 - RC.78 owner-requested final chart polish: full-width responsive plot, compact current/min/max/sample-average, signed area/line and zero baseline, 2/5/10-minute session history, selectable Income metric, locked stock/wealth state, separation of scrolling content from fixed chrome. No new gameplay permission, dependency or investment change. Missing samples stay blank and reset clears history. Live layout, RAM and chart interactions require acceptance. RC.77 live growth restart verified; gate 2 remains partial pending sustained allocation/program acquisition. No gate counts changed.
+
+## RC.79
+- Central read-only selected-process log viewer with PID/host/script search, severity/text filters and bounded recent process logs; individual process drilldown. Cloud and Hacknet successful purchase/upgrade histories, per-writer reset-scoped journals, bounded retention, best-effort recording after each pass. No new spending or reset permission. Actual game RAM/rendering and journal persistence pending.
