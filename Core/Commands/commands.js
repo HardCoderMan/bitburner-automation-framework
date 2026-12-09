@@ -1,3 +1,4 @@
+import {bootstrapFlags,earlyStartPlan} from '../Bootstrap/options.js';
 import {ROUTES} from './routes.js';
 import {advancedAccess,ADVANCED} from '../Capabilities/advanced-access.js';
 import {singularityAccess} from '../Capabilities/access.js';
@@ -22,7 +23,8 @@ function dispatch(ns, log, command, args) {
     if(command==='income' && (args.length>1 || (args.length===1 && (!Number.isSafeInteger(Number(args[0])) || Number(args[0])<1)))) return log.warn('Usage: baf income [seconds]');
     let forwarded = [...args];
     if(['start','stop','status','restart','restore'].includes(command)) forwarded=[command,...args];
-    if (['capabilities','dashboard','shell','doctor','bootstrap'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
+    if(command==='bootstrap'&&!(args.length===1&&args[0]==='--stop')&&!bootstrapFlags(args))return log.warn('Usage: baf bootstrap [--invest] [--advanced] or --stop');
+    if (['capabilities','dashboard','shell','doctor'].includes(command) && args.length) { log.warn('Usage: baf capabilities'); return; }
     if (command === 'rollback' && (args.length > 2 || args.some(a => !['--check','--list','--apply','--dry-run','--yes'].includes(a)))) { log.warn('Usage: baf rollback [--check|--list|--yes]'); return; }
     if (command === 'update') {
         let mode = null, ref = null, live=false;
@@ -46,6 +48,12 @@ export function launchTool(ns,log,command,path,forwarded){
     const ram=ns.getScriptRam(path,'home');
     const own=ns.getRunningScript();
     const free=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+(own?.ramUsage||0)*(own?.threads||0);
+    if(command==='start'&&bootstrapFlags(forwarded.slice(1))){
+        const cost=p=>ns.getScriptRam(p,'home');
+        const bootstrap='/Core/Bootstrap/bootstrap.js';
+        const mode=earlyStartPlan({max:ns.getServerMaxRam('home'),free,system:ram,supervisor:cost('Core/Supervisor/supervisor.js'),scheduler:cost('Manager/Hacking/scheduler.js'),root:cost('Manager/Root/root-manager.js'),commands:Math.max(cost('Core/Commands/commands.js'),cost('Core/Diagnostics/health.js'),ram),bootstrap:cost(bootstrap),args:forwarded.slice(1)});
+        if(mode==='bootstrap'&&ns.fileExists(bootstrap,'home')){log.info('Low Home RAM: starting Bootstrap; managed handoff when capacity permits.');return ns.spawn(bootstrap,{threads:1,spawnDelay:0},...forwarded.slice(1));}
+    }
     if (!(ram>0) || !Number.isFinite(ram)) { log.error(`Invalid script or RAM estimate: ${path}`); return; }
     if(ram>free){log.error(`RAM required ${ram.toFixed(2)} GB; available ${free.toFixed(2)} GB; shortfall ${(ram-free).toFixed(2)} GB: ${path}`);return;}
     log.info(`${command.toUpperCase()}: Starting ${forwarded.join(' ') || 'report'}; results will appear in terminal.`);

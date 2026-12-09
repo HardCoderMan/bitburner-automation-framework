@@ -1,3 +1,4 @@
+import {bootstrapFlags} from './options.js';
 import {loadConfig} from '../Config/config.js';
 import {readState,writeState,isLocked} from '../State/state.js';
 import {purchaseWithinPolicy} from '../Resources/spending.js';
@@ -8,7 +9,8 @@ import {cloudSeedRam} from '../Resources/cloud-starter.js';
 import {bootstrapConflict} from './ownership.js';
 const BOOT='Core/Bootstrap/bootstrap.js',WORKER='Worker/Hacking/worker.js',NAME='cloud-worker-0',KEY='bootstrap-cloud-seed';
 export async function main(ns){
- if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--invest')return;
+ const flags=bootstrapFlags(ns.args);
+ if(ns.getHostname()!=='home'||!flags?.invest)return;
  const allowed=()=>!bootstrapConflict(ns.ps('home'),ns.pid)&&!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  if(!allowed())return ns.tprint('Bootstrap cloud seed blocked');
  try{
@@ -29,5 +31,6 @@ export async function main(ns){
   }
  }catch(e){ns.tprint('BAF CLOUD | Bootstrap purchase unavailable: '+String(e));}
  // Spawn releases this phase before resuming bootstrap; income workers were untouched.
- if(allowed())ns.spawn(BOOT,{threads:1,spawnDelay:0},'--invest');
+ if(allowed()&&ns.fileExists(BOOT,'home')&&ns.getScriptRam(BOOT,'home')>0&&ns.getScriptRam(BOOT,'home')<=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam('Core/Bootstrap/cloud-seed.js','home'))ns.spawn(BOOT,{threads:1,spawnDelay:0},...ns.args);
+ else ns.tprint('BAF CLOUD | Bootstrap resume blocked; inspect RAM and processes');
 }

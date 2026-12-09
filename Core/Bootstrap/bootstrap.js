@@ -1,3 +1,4 @@
+import {bootstrapFlags} from './options.js';
 import {planWorkerPlacement,canHandoff} from '../Resources/placement.js';
 import {rootPlan,discover} from '../Resources/root-plan.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
@@ -26,11 +27,12 @@ export async function deployBootstrap(ns,host,ram,allowed){
 }
 export async function main(ns){
  if(ns.getHostname()!=='home')return ns.tprint('Run on home');
- if(ns.args.length&&!(ns.args.length===1&&['--stop','--invest'].includes(ns.args[0])))return ns.tprint('Usage: run /'+BOOT+' [--stop|--invest]');
+ const stop=ns.args.length===1&&ns.args[0]==='--stop',flags=bootstrapFlags(ns.args);
+ if(!stop&&!flags)return ns.tprint('Usage: run /'+BOOT+' [--invest] [--advanced] or --stop');
  const all=()=>discover(ns).filter(h=>ns.hasRootAccess(h)).flatMap(h=>ns.ps(h));
  const allowed=()=>!bootstrapConflict(all(),ns.pid)&&!maintenanceActive(ns.ps('home'))&&!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  if(!allowed())return ns.tprint('Bootstrap blocked by other automation or safety lock');
- if(ns.args[0]==='--stop'){
+ if(stop){
   if(!ns.fileExists(STOP,'home')||ns.getScriptRam(STOP,'home')>ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam(BOOT,'home'))return ns.tprint('Bootstrap stop helper cannot fit');
   return ns.spawn(STOP,{threads:1,spawnDelay:0});
  }
@@ -62,7 +64,7 @@ export async function main(ns){
      const script=step.kind==='tor'?'Core/Bootstrap/tor-step.js':'Core/Bootstrap/port-step.js';
      const programRetryRecord=readState(ns,'bootstrap-program-attempt'),due=['missing','stale'].includes(programRetryRecord.status)||(programRetryRecord.status==='active'&&(programRetryRecord.data?.id!==step.id||(Number.isFinite(programRetryRecord.data?.at)&&Date.now()-programRetryRecord.data.at>=300000)));
      const phaseRam=cost(script);
-     if(ns.args[0]==='--invest'&&due&&available>=step.cost&&singularityAccess(ns)===true&&ns.fileExists(script,'home')&&phaseRam>0&&phaseRam<=max-ns.getServerUsedRam('home')+cost(BOOT)&&allowed())return ns.spawn(script,{threads:1,spawnDelay:0},'--invest');
+     if((flags.invest||flags.advanced)&&due&&available>=step.cost&&singularityAccess(ns)===true&&ns.fileExists(script,'home')&&phaseRam>0&&phaseRam<=max-ns.getServerUsedRam('home')+cost(BOOT)&&allowed())return ns.spawn(script,{threads:1,spawnDelay:0},...ns.args);
      await advisePort(ns,step,available);
     }
    }catch(e){ns.tprint('BAF PROGRAMS | Advice unavailable: '+String(e));}
@@ -75,11 +77,11 @@ export async function main(ns){
     if(ns.ps('home').some(p=>norm(p.filename)===SUP&&p.args?.includes('--managed')))return ns.tprint('BAF bootstrap handed off to managed Supervisor');
    }
   }
-  if(ns.args[0]==='--invest'&&allowed()&&ns.fileExists(SEED,'home')&&ns.getServerMoneyAvailable('home')>=1e6){
+  if(flags.invest&&allowed()&&ns.fileExists(SEED,'home')&&ns.getServerMoneyAvailable('home')>=1e6){
    const previous=readState(ns,'bootstrap-cloud-seed');
    const due=['missing','stale'].includes(previous.status)||(previous.status==='active'&&previous.data?.done===false&&Number.isFinite(previous.data.at)&&Date.now()-previous.data.at>=60000);
    const phaseRam=cost(SEED),available=max-ns.getServerUsedRam('home')+cost(BOOT);
-   if(due&&phaseRam>0&&phaseRam<=available)return ns.spawn(SEED,{threads:1,spawnDelay:0},'--invest');
+   if(due&&phaseRam>0&&phaseRam<=available)return ns.spawn(SEED,{threads:1,spawnDelay:0},...ns.args);
   }
   // Advice runs as a bounded sequential phase; do not import expensive APIs into bootstrap.
   const factionPhase='Core/Bootstrap/faction-advice.js',factionRecord=readState(ns,'faction-advice');

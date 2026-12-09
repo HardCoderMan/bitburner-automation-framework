@@ -1,3 +1,4 @@
+import {bootstrapFlags} from '../Bootstrap/options.js';
 import {ADMISSION_KEY,waitingRam} from './admission-status.js';
 import {moduleRows} from '../UI/console-model.js';
 import {fullSession} from '../Resources/engine.js';
@@ -71,7 +72,7 @@ export async function main(ns){
  if(action==='restart'){if(old.length||profile.status!=='active'||!Object.values(profile.data.enabled??{}).some(Boolean))throw Error('No active BAF profile or legacy running');stopBAF();await launch(profile.data);return;}
  const handoff=args.includes('--bootstrap-handoff');
  if(handoff){
-  const boot=current.filter(p=>p.filename===BOOT&&p.host==='home'&&(p.args?.length===0||(p.args?.length===1&&p.args[0]==='--invest')));
+  const boot=current.filter(p=>p.filename===BOOT&&p.host==='home'&&bootstrapFlags(p.args)!==null);
   if(old.length||boot.length!==1||current.some(p=>p.pid!==boot[0].pid&&!bootstrapWorker(p)))throw Error('Invalid bootstrap ownership; no handoff');
  }else if(current.length)throw Error('BAF already running; use restart');
  if(saved.status==='active'&&!saved.data.restored&&old.length)throw Error('Recovery snapshot exists; restore first');
@@ -82,7 +83,12 @@ export async function main(ns){
  if(!ns.fileExists(SUP,'home')||!(ns.getScriptRam(SUP,'home')>0))throw Error('Supervisor missing');
  if(old.length&&!old.some(p=>p.host==='home'&&LEGACY.includes(p.filename)))throw Error('Legacy workers found without recoverable manager snapshot');
  if(old.length){await writeState(ns,'takeover',{processes:old.filter(p=>p.host==='home'&&LEGACY.includes(p.filename)).map(({host,filename,threads,args})=>({host,filename,threads,args})),restored:false});takeoverStarted=true;stop(old.filter(p=>p.filename==='startup.js'));stop(inventory(ns).filter(p=>legacy(p)&&LEGACY.includes(p.filename)));stop(inventory(ns).filter(p=>OLD_WORK.includes(p.filename)));}
- if(handoff&&current.some(p=>p.filename===BOOT&&p.args?.[0]==='--invest'))next={...next,enabled:{...next.enabled,cloud:true,'cloud-seed':true,'home-auto-ram':true,hacknet:true,'hacknet-seed':true,'home-growth':true,programs:true}};
+ if(handoff){
+  const flags=bootstrapFlags(current.find(p=>p.filename===BOOT).args);
+  next={...next,enabled:{...next.enabled}};
+  if(flags.invest)Object.assign(next.enabled,{cloud:true,'cloud-seed':true,'home-auto-ram':true,hacknet:true,'hacknet-seed':true,'home-growth':true,programs:true});
+  if(flags.advanced)Object.assign(next.enabled,{programs:true,'program-create':true,backdoor:true,faction:true,'faction-join':true});
+ }
  if(handoff&&next.enabled.hacking!==true)throw Error('Saved profile disables hacking; bootstrap handoff refused');
  await launch(next);
  // Keep ordinary remote bootstrap income alive until Scheduler replaces it.
