@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.75 candidate
+## Current owner-facing status — RC.76 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -25,7 +25,7 @@
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
-| 20 | Dashboard / Shell | Partial | Final live Help labels, genuine error, negative styling and link clicks |
+| 20 | Dashboard / Shell | Partial | Processes filtering accepted on RC.75; RC.76 layout/capacity, Help, genuine error, negative styling, grouping/sorting and link/navigation interaction remain |
 | 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; distributed bootstrap/handoff candidate implemented; clean 8 GB and transition require live acceptance |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
@@ -320,3 +320,6 @@ RC.75 corrective candidate: RC.74 live update and saved-profile restart passed; 
 ## RC.75 live corrective acceptance
 
 The specific idle-Cloud regression is accepted: after runtime update, 25/25 Cloud hosts ran throughout a completed 120s sample, with 97.38% aggregate RAM and resource ownership PASS. 8/8 basic acceptance and saved-profile restart passed. Sampled net income was $63.180m/hour versus $55.752m/hour in RC.74; sustained/controlled improvement remains unverified. SQLInject and Formulas acquisition still pending; no new gate closures. See [test results](../TEST-RESULTS.md). This documentation change does not require a game update.
+
+
+RC.76 owner-requested UI and program priority corrective candidate: restore normal/starter Cloud target labels; TIX locked is not a pending measurement; pin dashboard header, navigation and attribution with scrollable content; add Cloud sorting, live API fleet limits, exact build Hacknet node/server limits and Home cap versus early target, plus Shell capacity tones. Scheduled auxiliary program purchases respect existing savings; established Formulas acquisition uses the priority path and records attempts. No module filter added, no new spending permission, no change to early growth policy. Live UI evidence RC.75: tabs rendered, time/value axes, RAM details and status labels visible, Shell health/performance/status rendered; Processes filtering accepted by owner on RC.75; reciprocal navigation click, grouping/sorting, real error, negative values and link activation not fully evidenced. Live RC.76 and automatic program acquisition remain pending.
