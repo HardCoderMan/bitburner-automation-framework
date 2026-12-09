@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.71",
+  "version": "1.0.0-rc.72",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -28,15 +28,15 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "c85fa01b"
+      "checksum": "2dac7258"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
-      "checksum": "9a740dfb"
+      "checksum": "4d1dca53"
     },
     {
       "path": "Core/Bootstrap/faction-advice.js",
-      "checksum": "aa9242da"
+      "checksum": "7912de0c"
     },
     {
       "path": "Core/Bootstrap/options.js",
@@ -52,7 +52,7 @@
     },
     {
       "path": "Core/Bootstrap/program-phase.js",
-      "checksum": "70f29c84"
+      "checksum": "631d4b22"
     },
     {
       "path": "Core/Bootstrap/stop-workers.js",
@@ -228,7 +228,7 @@
     },
     {
       "path": "Core/Resources/placement.js",
-      "checksum": "f3b47f48"
+      "checksum": "8bf15436"
     },
     {
       "path": "Core/Resources/player-work.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "84d3711d"
+      "checksum": "815cfe16"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -444,7 +444,7 @@
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "0694598d"
+      "checksum": "52499757"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",

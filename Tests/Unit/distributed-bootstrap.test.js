@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planWorkerPlacement,canHandoff} from '../../Core/Resources/placement.js';
+import {planWorkerPlacement,canHandoff,canReplacePhase} from '../../Core/Resources/placement.js';
 import {ownsBootstrap,bootstrapConflict,deployBootstrap,WORKER} from '../../Core/Bootstrap/bootstrap.js';
 const row=(host,max,used=0,reserve=0,rooted=true,occupied=false)=>({host,max,used,reserve,rooted,occupied});
 test('placement uses per-host free RAM, prioritizes remote, excludes invalid and occupied hosts',()=>{
@@ -45,4 +45,17 @@ test('managed scheduler adopts only exact bootstrap workers and stages copy befo
  assert.deepEqual(calls,[['kill',5],[WORKER,'food',4,'n00dles',7]]);
  ps=[{filename:WORKER,args:['food','bootstrap'],threads:4,pid:6}];
  assert.equal((await reconcileSchedulerHost(ns,{...options,adoptBootstrap:true})).status,'foreign-worker');
+});
+
+test('8 GB phase replacement only admits verified self RAM and fresh free capacity',()=>{
+ const s={max:8,used:7,current:6,next:7};
+ assert.equal(canReplacePhase(s),true);
+ assert.equal(canReplacePhase({...s,used:8}),false);
+ for(const patch of [{current:0},{current:8},{used:9},{next:0},{max:NaN}])assert.equal(canReplacePhase({...s,...patch}),false);
+});
+test('failed managed launch restores one eligible bootstrap worker without increasing threads',async()=>{
+ let ps=[{filename:WORKER,args:['n00dles','bootstrap'],threads:3,pid:5}],calls=[];
+ const ns={ps:()=>ps,getScriptRam:()=>2,getServerMaxRam:()=>8,getServerUsedRam:()=>ps.length?6:0,scp:async()=>true,kill:()=>{ps=[];return true;},exec:(...a)=>{calls.push(a);return calls.length===1?0:9;}};
+ const r=await reconcileSchedulerHost(ns,{host:'food',script:WORKER,version:7,targets:['n00dles'],preferredTarget:'n00dles',ramCost:2,allowed:()=>true,adoptBootstrap:true});
+ assert.equal(r.status,'bootstrap-restored');assert.deepEqual(calls,[[WORKER,'food',4,'n00dles',7],[WORKER,'food',3,'n00dles','bootstrap']]);
 });

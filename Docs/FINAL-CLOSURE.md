@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.71 candidate
+## Current owner-facing status — RC.72 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -306,3 +306,6 @@ RC.70: validate complete Source-File inventory before unlock advice, reject cont
 
 
 RC.71: Dashboard and Shell health use the same maintenance pause classification as terminal health and display verified Supervisor income/admission status. Reject contradictory runtime telemetry and invalid income samples; neutral unknown/measuring and warning recovery states remain distinct. Retain a newer checkpoint staged during asynchronous persistence. Four regression tests. Existing read-only Shell permissions unchanged; live UI clicks, actual interruption and throughput acceptance still pending. Gate counts unchanged.
+
+
+RC.72: validate fresh phase replacement RAM across Bootstrap and sequential advice/investment helpers; reject impossible self RAM, missing scripts and stale free capacity. Scheduler validates worker PID/thread identity and confirms termination before replacement. If an adopted single bootstrap worker's managed launch returns failure, attempt to restore its exact protocol at no more than its original threads, only while the host and original target remain eligible. This is best-effort, not atomic recovery; failed or unsafe restoration remains reported for subsequent inspection. No permission/profile changes. Actual clean 8 GB RAM and handoff acceptance remain pending on a separate save. Four regression tests; gate counts unchanged.

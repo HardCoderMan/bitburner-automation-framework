@@ -21,6 +21,7 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
         const workers=ns.ps(host).filter(p=>p.filename.replace(/^\//,'')===script);
         if(workers.some(p=>!isSchedulerWorker(p,script,version)&&!(adoptBootstrap&&isBootstrapWorker(p,script))))return {status:'foreign-worker'};
         const own=workers;
+        if(own.some(p=>!Number.isSafeInteger(p.pid)||p.pid<=0||!Number.isSafeInteger(p.threads)||p.threads<=0)||new Set(own.map(p=>p.pid)).size!==own.length)return {status:'invalid-ram'};
         const target=own.find(p=>targets.includes(p.args[0]))?.args[0]??preferredTarget;
         if(!targets.includes(target))return {status:'blocked'};
         const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
@@ -42,12 +43,21 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
     const remoteRam=ns.getScriptRam(script,host);
     if(!Number.isFinite(remoteRam)||remoteRam<=0||remoteRam!==ramCost)return {status:'invalid-ram'};
     for(const p of plan.own){
-        if(!ns.kill(p.pid))return {status:'stop-failed'};
+        if(!ns.kill(p.pid)||ns.ps(host).some(x=>x.pid===p.pid))return {status:'stop-failed'};
     }
+    if(!allowed(host)||ns.ps(host).some(p=>p.filename.replace(/^\//,'')===script))return {status:'blocked'};
     const threads=workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),remoteRam,reserve);
     if(threads<1)return {status:'no-capacity'};
     const pid=ns.exec(script,host,threads,plan.target,version);
-    return pid>0?{status:'started',pid,threads,target:plan.target}:{status:'launch-failed'};
+    if(pid>0)return {status:'started',pid,threads,target:plan.target};
+    // Best-effort restoration of one exact bootstrap worker. No new target,
+    // no ownership override, no restoration if the old target is no longer safe.
+    const prior=plan.own.length===1&&isBootstrapWorker(plan.own[0],script)?plan.own[0]:null;
+    if(prior&&adoptBootstrap&&targets.includes(prior.args[0])&&allowed(host)&&!ns.ps(host).some(p=>p.filename.replace(/^\//,'')===script)){
+        const restoreThreads=Math.min(prior.threads,workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),remoteRam,reserve));
+        if(restoreThreads>0){const restored=ns.exec(script,host,restoreThreads,...prior.args);if(restored>0)return {status:'bootstrap-restored',pid:restored,threads:restoreThreads,target:prior.args[0]};}
+    }
+    return {status:'launch-failed'};
 }
 
 /** @param {NS} ns */

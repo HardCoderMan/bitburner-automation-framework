@@ -1,3 +1,4 @@
+import {canReplacePhase} from '../Resources/placement.js';
 import {bootstrapFlags} from './options.js';
 import {loadConfig} from '../Config/config.js';
 import {readState,writeState,isLocked} from '../State/state.js';
@@ -27,6 +28,6 @@ export async function runProgramPhase(ns,kind,quote,buy){
   }
  }catch(e){ns.tprint('BAF PROGRAMS | '+String(e));}
  if(step)try{await writeState(ns,'bootstrap-program-attempt',{id:step.id,at:Date.now(),ok});}catch(e){ns.tprint('BAF PROGRAMS | Attempt state unavailable: '+String(e));}
- if(allowed()&&ns.fileExists(BOOT,'home')&&ns.getScriptRam(BOOT,'home')<=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam(ns.getScriptName(),'home'))ns.spawn(BOOT,{threads:1,spawnDelay:0},...ns.args);
+ if(allowed()&&ns.fileExists(BOOT,'home')&&canReplacePhase({max:ns.getServerMaxRam('home'),used:ns.getServerUsedRam('home'),current:ns.getScriptRam(ns.getScriptName(),'home'),next:ns.getScriptRam(BOOT,'home')}))ns.spawn(BOOT,{threads:1,spawnDelay:0},...ns.args);
  else ns.tprint('BAF PROGRAMS | Bootstrap resume blocked; inspect processes and RAM');
 }

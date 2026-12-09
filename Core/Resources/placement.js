@@ -15,3 +15,9 @@ export function planWorkerPlacement(rows,ram){
 export function canHandoff({max,free,bootstrap,system,supervisor,scheduler,root,commands}){
  return [max,free,bootstrap,system,supervisor,scheduler,root,commands].every(x=>Number.isFinite(x)&&x>0)&&free<=max&&free+bootstrap<=max+1e-6&&free>=system+supervisor&&free+bootstrap>=supervisor+scheduler+root+commands;
 }
+
+// A spawned phase releases the current single-thread controller first.
+// Do not count a missing script or impossible self RAM as reclaimable.
+export function canReplacePhase({max,used,current,next}){
+ return [max,used,current,next].every(Number.isFinite)&&max>0&&used>=0&&used<=max+1e-6&&current>0&&current<=used+1e-6&&next>0&&next<=max-Math.max(0,used-current)+1e-6;
+}

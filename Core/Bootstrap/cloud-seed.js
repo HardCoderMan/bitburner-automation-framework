@@ -1,3 +1,4 @@
+import {canReplacePhase} from '../Resources/placement.js';
 import {bootstrapFlags} from './options.js';
 import {loadConfig} from '../Config/config.js';
 import {readState,writeState,isLocked} from '../State/state.js';
@@ -31,6 +32,6 @@ export async function main(ns){
   }
  }catch(e){ns.tprint('BAF CLOUD | Bootstrap purchase unavailable: '+String(e));}
  // Spawn releases this phase before resuming bootstrap; income workers were untouched.
- if(allowed()&&ns.fileExists(BOOT,'home')&&ns.getScriptRam(BOOT,'home')>0&&ns.getScriptRam(BOOT,'home')<=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam('Core/Bootstrap/cloud-seed.js','home'))ns.spawn(BOOT,{threads:1,spawnDelay:0},...ns.args);
+ if(allowed()&&ns.fileExists(BOOT,'home')&&canReplacePhase({max:ns.getServerMaxRam('home'),used:ns.getServerUsedRam('home'),current:ns.getScriptRam('Core/Bootstrap/cloud-seed.js','home'),next:ns.getScriptRam(BOOT,'home')}))ns.spawn(BOOT,{threads:1,spawnDelay:0},...ns.args);
  else ns.tprint('BAF CLOUD | Bootstrap resume blocked; inspect RAM and processes');
 }
