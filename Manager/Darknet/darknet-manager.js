@@ -38,11 +38,20 @@ export function createVisitLedger(record,clock=Date.now){
  };
 }
 export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null,visitLedger=null,saveVisits=null}={}){
- let failures=0;
+ let failures=0,visitsPending=false;
  for(let round=0;round<rounds;round++) {
   if(!permitted()){report('Exploration paused by safety lock');if(rounds!==Infinity)return;await ns.sleep(15000);continue;}
   report(`Exploration pass ${round+1}/${rounds}`);
-  try{const rotation=reserveRound?await reserveRound():round%1001;if(!permitted())continue;await explore(ns,{depth,round:rotation},report,permitted,visitLedger??{});if(saveVisits)await saveVisits();failures=0;}catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
+  try{
+   // Retry the previous observation checkpoint before reserving another pass.
+   if(visitsPending){await saveVisits();visitsPending=false;}
+   if(!permitted())continue;
+   const rotation=reserveRound?await reserveRound():round%1001;
+   if(!permitted())continue;
+   try{await explore(ns,{depth,round:rotation},report,permitted,visitLedger??{});}
+   finally{if(saveVisits){visitsPending=true;await saveVisits();visitsPending=false;}}
+   failures=0;
+  }catch(e){failures=Math.min(5,failures+1);report(`Pass deferred: ${String(e)}`);}
   if(round+1<rounds)await ns.sleep(darknetRetryDelay(failures));
  }
 }
