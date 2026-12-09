@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {install,checksum} from '../../Tools/Installer/installer.js';
+import {install,checksum,setupStartPlan} from '../../Tools/Installer/installer.js';
 const core='Core/Test/a.js', tools=['Tools/Updater/updater.js','Tools/Rollback/rollback.js'];
 function mock({bad=false,conflict=false,missing=false}={}){
  const remote=new Map([core,...tools].map(p=>[p,`// ${p}`]));
@@ -16,3 +16,18 @@ test('setup check writes no installed files',async()=>{const ns=mock();assert.eq
 test('setup rejects corrupt tools before installation',async()=>{const ns=mock({bad:true});await assert.rejects(install(ns,{setup:true}),/Checksum/);assert.equal(ns.files.size,0);});
 test('setup preserves conflicting tools',async()=>{const ns=mock({conflict:true});await assert.rejects(install(ns,{setup:true}),/Existing file differs/);assert.deepEqual([...ns.files.values()],['custom']);});
 test('setup requires tool manifest',async()=>{const ns=mock({missing:true});await assert.rejects(install(ns,{setup:true}),/release tools/);assert.equal(ns.files.size,0);});
+
+test('setup reports verified and installed counts without changing preview behavior',async()=>{
+ const ns=mock(),events=[];await install(ns,{setup:true,check:true,onProgress:e=>events.push(e)});
+ assert.deepEqual(events,[{phase:'VERIFYING',done:0,total:3},{phase:'VERIFYING',done:3,total:3}]);assert.equal(ns.files.size,0);
+ events.length=0;await install(ns,{setup:true,onProgress:e=>events.push(e)});
+ assert.deepEqual(events.slice(-2),[{phase:'INSTALLING',done:0,total:3},{phase:'INSTALLING',done:3,total:3}]);
+});
+test('auto-start uses replacement RAM and refuses existing installations or occupied Home',()=>{
+ const ready={installed:true,missing:141,total:141,processes:[{pid:1}],pid:1,max:8,used:3.5,current:3.5,next:8};
+ assert.equal(setupStartPlan(ready),null);
+ assert.match(setupStartPlan({...ready,missing:0}),/fresh/);
+ assert.match(setupStartPlan({...ready,processes:[{pid:1},{pid:2}]}),/idle/);
+ assert.match(setupStartPlan({...ready,next:8.1}),/RAM/);
+ assert.match(setupStartPlan({...ready,next:NaN}),/RAM/);
+});

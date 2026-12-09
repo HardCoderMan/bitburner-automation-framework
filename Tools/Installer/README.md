@@ -2,6 +2,18 @@
 
 Run `npm run manifest` and `npm test` before publishing. The installer downloads and verifies all manifest-listed runtime scripts; `--setup` also installs the updater and rollback tools and registers missing aliases without replacing user aliases. Existing differing files are refused. FNV-1a checks accidental corruption, not authenticity; trust the repository. Main is mutable; a reviewed commit can optionally be pinned with `--ref`.
 
+## Quick install (one terminal line)
+
+For a new game, copy the following complete line into the Bitburner terminal. Replace both REVIEWED_REF values with the same reviewed immutable SHA or published release tag. Do not use an unreviewed moving branch. This downloads the canonical installer, verifies and installs the manifest and tools, registers aliases without replacing existing aliases, then explicitly requests a fresh idle-Home bootstrap.
+
+```text
+home; wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/REVIEWED_REF/Tools/Installer/installer.js /Tools/Installer/installer.js; run /Tools/Installer/installer.js --setup --start --ref REVIEWED_REF
+```
+
+Verification and installation counts appear every ten files. `--check` remains an optional read-only preview; "to install" is not an error. Omit `--start` for install only. The bootstrap does not authorize automatic spending; installation and startup require adequate RAM. On an existing installation use `baf update`; auto-start is refused if any manifest file was already installed or Home is busy. A completed install is not rolled back for a startup failure. Verify the terminal reports `BAF bootstrap active` before treating startup as successful. If auto-start is skipped, inspect the reason and use `run /Core/Bootstrap/bootstrap.js` when safe. A fresh game has no BAF alias until installation.
+
+## Manual acceptance path
+
 On a disposable fresh save, execute one command at a time:
 
 ```text

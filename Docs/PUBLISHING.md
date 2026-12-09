@@ -28,3 +28,7 @@ In Settings > Pages choose GitHub Actions. In Actions run **BAF project site** o
 ## Acceptance before stable
 
 RC.1 live snapshot: 8 PASS / 0 FAIL / 0 WARN / 0 PENDING, 42/42 entry points, 30/30 contract names. Rollback list and check passed. This is not a completed live acceptance. See TEST-PLAN.md for disposable fresh save, unlocked APIs, actual rollback, reset and sustained throughput. Record version, game build, test evidence, outcomes and remaining limitations in a reviewed `Docs/RELEASE-ACCEPTANCE.md` before stable. No destructive tests on the user's working save.
+
+## Quick-start publication
+
+After the exact release revision is reviewed, replace both REVIEWED_REF placeholders in the public one-line setup command with the published immutable release tag (or tested commit SHA). Do not advertise automatic startup until the revised installer and bootstrap have passed on the disposable 8 GB save. Existing installations continue using the updater. The installer is independently distributed and is not part of the runtime manifest payload.
