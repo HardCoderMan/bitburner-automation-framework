@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.38",
+  "version": "1.0.0-rc.39",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -16,7 +16,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "1ee9897b"
+      "checksum": "478e3c29"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -152,7 +152,7 @@
     },
     {
       "path": "Core/Resources/cloud-starter.js",
-      "checksum": "49f05dc9"
+      "checksum": "99d3ad8a"
     },
     {
       "path": "Core/Resources/command-reserve.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "d0d61e7c"
+      "checksum": "57c6cb79"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -396,7 +396,7 @@
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "6d871e26"
+      "checksum": "9b833616"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
