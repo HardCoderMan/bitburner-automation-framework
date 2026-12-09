@@ -51,3 +51,14 @@ test('live migration blocks an already active wave before staging',async()=>{
  const {state,ns,opts}=fixture();state.a=[parent,child];
  assert.equal((await stageCloudFleet(ns,{...opts,idleRequired:['a']})).reason,'active-wave');assert.deepEqual(state.calls,[]);
 });
+
+test('invalid process identities and parent thread counts cannot authorize fleet stops',async()=>{
+ for(const bad of [[parent,parent],[{...parent,threads:2}],[{...normal(1),threads:0}]]){
+  const {state,ns,opts}=fixture();state.a=bad;
+  assert.equal((await stageCloudFleet(ns,opts)).reason,'foreign-worker');
+  assert.deepEqual(state.calls,[]);
+ }
+ const {state,ns,opts}=fixture();
+ assert.equal((await stageCloudFleet(ns,{...opts,replace:['a','a']})).reason,'duplicate-host');
+ assert.deepEqual(state.calls,[]);
+});

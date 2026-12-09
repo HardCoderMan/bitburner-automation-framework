@@ -24,3 +24,24 @@ export function selectSmallCloudFallbacks(machines,processes,{formulas,minimum,t
  }
  return keep;
 }
+
+/** Existing large-host starters may keep earning only within the remaining
+ * process budget after actual assigned parents, waves and small fallbacks. */
+export function retainedStarterHosts(machines,processes,{assignments,fallback,quotas,external,budget,formulas,starterAllowed,adoptStarter}){
+ const keep=new Set();
+ if(!adoptStarter||!Number.isSafeInteger(external)||external<0||!Number.isSafeInteger(budget)||budget<0)return keep;
+ let planned=external;
+ for(const host of assignments.keys()){
+  const q=quotas.get(host);
+  if(!Number.isSafeInteger(q)||q<1||q>128)return new Set();
+  planned+=formulas?1+4*q:1;
+ }
+ for(const m of machines){
+  if(planned>=budget)break;
+  if(assignments.has(m.host)||fallback.has(m.host)||keep.has(m.host))continue;
+  const ps=processes(m.host);
+  if(ps.length!==1||!isCloudStarter(ps[0])||!Number.isSafeInteger(ps[0].pid)||ps[0].pid<1||!Number.isSafeInteger(ps[0].threads)||ps[0].threads<1||!starterAllowed(ps[0].args[0]))continue;
+  keep.add(m.host);planned++;
+ }
+ return keep;
+}

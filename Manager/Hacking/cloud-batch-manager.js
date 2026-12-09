@@ -1,10 +1,10 @@
-import {fleetFeedbackIdentity} from '../../Core/Resources/cloud-feedback.js';
-import {normalIncomeEstimate,selectSmallCloudFallbacks} from '../../Core/Resources/cloud-fallback.js';
+import {fleetFeedbackIdentity,currentMigrationFeedback} from '../../Core/Resources/cloud-feedback.js';
+import {normalIncomeEstimate,selectSmallCloudFallbacks,retainedStarterHosts} from '../../Core/Resources/cloud-fallback.js';
 import {isCloudStarter} from '../../Core/Resources/cloud-starter.js';
 import {replacementCapacity} from '../../Core/Resources/resources.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
-import {measuredRatio,migrationFeedbackReady} from '../../Core/Resources/spending-roi.js';
+import {measuredRatio} from '../../Core/Resources/spending-roi.js';
 import {writeState,readState} from '../../Core/State/state.js';
 import {jointRoi,selectColdJointPlan,selectLiveMove} from '../../Core/Resources/joint-roi.js';
 import {optimizeQuotas,quotaGain} from '../../Core/Resources/roi-quota.js';
@@ -23,10 +23,11 @@ const cloudPaths=new Set(['Worker/Batch/batch-loop.js','Worker/Batch/batch-worke
 const cloudName=p=>p.filename.replace(/^\//,'');
 export function cloudWorkerPlan(processes,{adoptStarter=false}={}){
  const relevant=processes.filter(p=>cloudPaths.has(cloudName(p)));
+ if(new Set(relevant.map(p=>p.pid)).size!==relevant.length||relevant.some(p=>!Number.isSafeInteger(p.threads)||p.threads<1))return null;
  const parents=relevant.filter(p=>cloudName(p)!=='Worker/Batch/batch-worker.js');
  const valid=parents.every(p=>Number.isSafeInteger(p.pid)&&p.pid>0&&((adoptStarter&&isCloudStarter(p))||(typeof p.args?.[0]==='string'&&p.args[0].length>0&&p.args[1]===14&&
    (cloudName(p)==='Worker/Hacking/worker.js'?p.args.length===2:
-   p.args.length===3&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128))));
+   p.threads===1&&p.args.length===3&&Number.isSafeInteger(p.args[2])&&p.args[2]>=1&&p.args[2]<=128))));
  const children=relevant.filter(p=>cloudName(p)==='Worker/Batch/batch-worker.js');
  if(!valid||children.some(p=>!Number.isSafeInteger(p.pid)||p.pid<1||p.args?.length!==5||
    !['hack','grow','weaken'].includes(p.args[1])||typeof p.args[3]!=='string'||
@@ -37,6 +38,7 @@ export function cloudWorkerPlan(processes,{adoptStarter=false}={}){
 // Stage all replacements first; no process mutation until the complete fleet
 // plan has been revalidated. Any failed stop prevents all new launches.
 export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>true,verify=()=>true,externalLimit,idleRequired=[],adoptStarter=false}){
+ if(new Set(hosts).size!==hosts.length||new Set(replace).size!==replace.length)return {ok:false,reason:'duplicate-host'};
  const idle=new Set(idleRequired);
  if([...idle].some(h=>!replace.includes(h)))return {ok:false,reason:'invalid-idle-host'};
  const initial=new Map();
@@ -229,6 +231,7 @@ export async function main(ns) {
             }
         }
         if(check){
+            const retained=retainedStarterHosts(machines,managed,{assignments,fallback,quotas,external:cloudPlan.external,budget:policy.processBudget,formulas,starterAllowed:validStarter,adoptStarter});
             if(jointCheck&&formulas&&assignments.size){
                 const slots=machines.filter(m=>assignments.has(m.host)).reduce((n,m)=>n+m.quota,0);
                 const joint=jointRoi(machines,targets,assignments,slots,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,128,true));
@@ -238,26 +241,27 @@ export async function main(ns) {
             }else if(jointCheck)log.warn('Joint ROI requires formulas and eligible assignments');
             const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
             const comparison=compareAssignments(assignments,ideal);
-            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments, ${fallback.size} retained small-host workers; total planned ${cloudPlan.external+[...quotas.values()].reduce((n,q)=>n+(formulas?1+4*q:1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
+            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments, ${fallback.size+retained.size} retained workers; total planned ${cloudPlan.external+retained.size+[...assignments.keys()].reduce((n,h)=>n+(formulas?1+4*quotas.get(h):1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
             log.info(`Estimated preserved plan $${fmt(comparison.baseline)}/s; unconstrained reassignment $${fmt(comparison.candidate)}/s; delta ${comparison.gainPercent===null?'N/A':comparison.gainPercent.toFixed(2)+'%'}; ${comparison.changes.length} changed hosts`);
             for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
             log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;
         }
         if (fullSession(ns)||maintenanceActive(ns.ps('home'))||!pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js']) || isLocked(ns,'augmentation-lock') || isLocked(ns,'rep-booster-lock') || isLocked(ns,'xp-booster-lock')) {log.warn('Legacy system or safety lock active');return;}
         if (discover().some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>['worker.js','batch-loop.js','batch-worker.js','xp-worker.js'].includes(p.filename.replace(/^\//,''))))) {log.warn('Legacy workers still active; migration blocked');return;}
-        const idleRequired=[];
+        const idleRequired=[];let migrationEvidence=null;
         const measurementSignature=()=>JSON.stringify([formulas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host)]).sort(),[...assignments].map(([h,a])=>[h,a.target,quotas.get(h)]).sort()]);
         // Opt-in single-host migration, only at an observed idle wave boundary.
         if(policy.liveRebalance&&formulas&&Date.now()>=nextMigration){
             nextMigration=Date.now()+300000;
             const idleParents=machines.filter(m=>{const ps=managed(m.host);return ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(m.host)?.target;});
             const snapshot=config.resources.coordinatedRoi?readState(ns,'cloud-income-sample'):null;
-            const feedbackOk=!config.resources.coordinatedRoi||(snapshot.status==='active'&&migrationFeedbackReady(snapshot.data,measurementSignature(),Date.now()));
+            const feedbackOk=!config.resources.coordinatedRoi||(snapshot.status==='active'&&currentMigrationFeedback(ns,snapshot.data,measurementSignature(),Date.now()));
             const move=feedbackOk?selectLiveMove(idleParents,targets,assignments,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,m.quota),(_m,t)=>Math.max(0,ns.getWeakenTime(t)/1000)*3+60):null;
-            if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target){idleRequired.push(move.host);assignments.set(move.host,{target:move.target,value:move.value});log.info(`Proposed live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
+            if(move){const ps=managed(move.host);if(ps.length===1&&ps[0].filename.replace(/^\//,'')===LOOP&&ps[0].args[0]===assignments.get(move.host)?.target){if(config.resources.coordinatedRoi)migrationEvidence={sample:snapshot.data,signature:measurementSignature()};idleRequired.push(move.host);assignments.set(move.host,{target:move.target,value:move.value});log.info(`Proposed live ROI migration: ${move.host} -> ${move.target}; modeled gain ${move.gain.toFixed(1)}%`);}}
         }
         // Stop stale assignments across ALL clouds before starting any new ones.
         const keep = new Set(), replace=[];
+        const retained=retainedStarterHosts(machines,managed,{assignments,fallback,quotas,external:cloudPlan.external,budget:policy.processBudget,formulas,starterAllowed:validStarter,adoptStarter});
         for (const m of machines) {
             if(fallback.has(m.host))continue;
             const a = assignments.get(m.host), ps = managed(m.host);
@@ -265,7 +269,7 @@ export async function main(ns) {
             const p = parents[0];
             if (a && parents.length===1 && p.filename.replace(/^\//,'')===expected && p.args[0]===a.target && p.args[1]===VERSION && (!formulas || p.args[2]===m.quota) && (formulas || (ps.length===1 && p.threads===Math.floor(m.ram/normalRam)))) {
                 keep.add(m.host);
-            } else if(!a&&adoptStarter&&ps.length===1&&isCloudStarter(ps[0])){ /* keep earning until a valid batch assignment exists */ }
+            } else if(retained.has(m.host)){ /* keep earning within the remaining process budget */ }
             else {if(ps.length||a)replace.push(m.host);}
         }
         const allowed=h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.cloud.getServerNames().includes(h)&&
@@ -283,6 +287,8 @@ export async function main(ns) {
                     (!formulas||ns.getScriptRam(BATCH,h)===batchRam)&&planned.quota>0;
             },
             verify:()=>{
+                if(migrationEvidence&&!currentMigrationFeedback(ns,migrationEvidence.sample,migrationEvidence.signature))return false;
+                if([...retained].some(h=>{const ps=managed(h);return ps.length!==1||!isCloudStarter(ps[0])||!validStarter(ps[0].args[0]);}))return false;
                 const fresh=ns.cloud.getServerNames();
                 if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
                 if([...fallback.values()].some(a=>a.kind==='starter'?!validStarter(a.target):!incomeTargetAllowed(ns,a.target)))return false;
@@ -330,7 +336,7 @@ export async function main(ns) {
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
         const statusLog=createLogger(ns,'HACKING',{output:'log'});
-        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Retained small-host normal/starter "+fallback.size+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Retained normal/starter "+(fallback.size+retained.size)+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fleetFeedbackIdentity,trustedCloudRate,chooseCloudInvestment} from '../../Core/Resources/cloud-feedback.js';
+import {fleetFeedbackIdentity,trustedCloudRate,chooseCloudInvestment,currentMigrationFeedback} from '../../Core/Resources/cloud-feedback.js';
 const parent=(pid,target)=>({filename:'Worker/Batch/batch-loop.js',pid,threads:1,args:[target,14,4]});
 const hosts=['b','a'],ps={a:[parent(1,'alpha')],b:[parent(2,'beta')]};
 const identity=(rows=ps,ram=64)=>fleetFeedbackIdentity(hosts,()=>ram,h=>rows[h]);
@@ -29,4 +29,16 @@ test('managed bootstrap exemption applies to cheapest viable first server only',
  assert.deepEqual(chooseCloudInvestment([a,b],1,true,3),{best:b,bootstrap:false});
  assert.deepEqual(chooseCloudInvestment([a,b],0,true,Infinity),{best:null,bootstrap:false});
  assert.deepEqual(chooseCloudInvestment([a,b],0,false,3),{best:b,bootstrap:false});
+});
+
+test('migration needs current fleet identity, owner and matching assignment model',()=>{
+ const id=identity(),s={at:100000,rate:12,model:20,ram:id.ram,fleetSignature:id.signature,signature:'model',ownerPid:99,windowMs:30000};
+ let current=ps,home=[owner];
+ const ns={cloud:{getServerNames:()=>hosts},getServerMaxRam:()=>64,ps:h=>h==='home'?home:current[h]};
+ assert.equal(currentMigrationFeedback(ns,s,'model',100001),true);
+ assert.equal(currentMigrationFeedback(ns,s,'changed',100001),false);
+ current={...ps,a:[parent(8,'alpha')]};
+ assert.equal(currentMigrationFeedback(ns,s,'model',100001),false);
+ current=ps;home=[{...owner,pid:100}];
+ assert.equal(currentMigrationFeedback(ns,s,'model',100001),false);
 });
