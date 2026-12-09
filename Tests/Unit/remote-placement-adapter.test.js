@@ -19,3 +19,25 @@ test('fresh cloud membership and revoked policy prevent eviction',()=>{
  const f=fixture();f.setCloud(['a']);assert.equal(prepareRemoteCapacity(f.ns,'a',12,f.options).ok,false);
  f.setCloud([]);f.block();assert.equal(prepareRemoteCapacity(f.ns,'a',12,f.options).ok,false);assert.deepEqual(f.killed,[]);
 });
+
+test('duplicate or invalid starter RAM accounting cannot authorize eviction',()=>{
+ for(const bad of ['duplicate','zero','nan','negative']){
+  const f=fixture();
+  if(bad==='duplicate')f.ns.ps=()=>[worker,worker];
+  else f.ns.getScriptRam=()=>bad==='zero'?0:bad==='negative'?-2:NaN;
+  assert.equal(prepareRemoteCapacity(f.ns,'a',12,f.options).ok,false);
+  assert.deepEqual(f.killed,[]);
+ }
+});
+test('invalid live RAM after reclaim cannot be mistaken for sufficient free capacity',()=>{
+ const f=fixture(),kill=f.ns.kill;
+ f.ns.kill=pid=>{const ok=kill(pid);f.ns.getServerUsedRam=()=>NaN;return ok;};
+ assert.equal(prepareRemoteCapacity(f.ns,'a',12,f.options).ok,false);
+ assert.deepEqual(f.killed,[7]);
+});
+test('fresh capacity is checked again before any reclaim',()=>{
+ const f=fixture();let n=0;
+ f.ns.getServerUsedRam=()=>++n===1?12:NaN;
+ assert.equal(prepareRemoteCapacity(f.ns,'a',12,f.options).ok,false);
+ assert.deepEqual(f.killed,[]);
+});

@@ -186,3 +186,8 @@ Based on 0.12.1-dev (`4720d0784a7f289e49b55393be8ac2eb0f05c777`).
 
 
 RC.60 recovery hardening: retain pending schedule checkpoints on persistence failure, pause new admissions without stopping existing workers, report active admission failure in acceptance, re-sample handoff RAM after awaited operations and reject invalid RAM usage. No new permissions; live fault injection and actual 8 GB acceptance remain pending.
+
+## 1.0.0-rc.61 — remote resource admission
+
+- RC.61: reject duplicate starter process identities and invalid worker RAM quotes in remote placement; re-sample capacity and ownership before each reclaim and after the final mutation; multiple active contract brokers fail closed even without a lease record. No general remote-manager migration, cross-process atomicity, new permissions or live acceptance claimed. Existing gate counts unchanged.
+- Four regression cases for stale/invalid capacity, invalid ownership accounting and duplicate broker owners.

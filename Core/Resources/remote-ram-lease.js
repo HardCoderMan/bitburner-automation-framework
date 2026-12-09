@@ -8,8 +8,10 @@ const norm=p=>String(p.filename).replace(/^\//,'');
 const brokers=ps=>ps.filter(p=>norm(p)===BROKER&&p.args?.length===1&&p.args[0]==='--once'&&Number.isSafeInteger(p.pid)&&p.pid>0);
 export function inspectRemoteLease(record,processes,now=Date.now()){
  const owners=brokers(processes);
- if(!owners.length||['missing','stale'].includes(record?.status))return {status:'idle'};
- if(record?.status!=='active'||owners.length!==1)return {status:'unknown'};
+ if(!owners.length)return {status:'idle'};
+ if(owners.length!==1)return {status:'unknown'};
+ if(['missing','stale'].includes(record?.status))return {status:'idle'};
+ if(record?.status!=='active')return {status:'unknown'};
  const d=record.data;
  if(d?.lease===null)return {status:'idle'};
  const l=d?.lease;

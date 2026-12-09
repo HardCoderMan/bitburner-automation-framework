@@ -32,3 +32,10 @@ test('scheduler revalidates a newly reserved host after staging without killing 
  assert.equal((await reconcileSchedulerHost(ns,options)).status,'blocked');assert.deepEqual(killed,[]);
  blocked=false;ns.scp=async()=>true;assert.equal((await reconcileSchedulerHost(ns,options)).status,'started');assert.deepEqual(killed,[2]);assert.equal(ps[0].threads,4);
 });
+
+test('multiple broker owners fail closed even before any lease record exists',()=>{
+ const owners=[owner,{...owner,pid:10}];
+ for(const status of ['missing','stale','invalid'])assert.equal(inspectRemoteLease({status},owners,1001).status,'unknown');
+ assert.equal(schedulerLeaseAllows({status:'missing'},owners,'iron-gym',1001),false);
+ assert.equal(schedulerLeaseAllows({status:'missing'},[owner],'iron-gym',1001),true);
+});
