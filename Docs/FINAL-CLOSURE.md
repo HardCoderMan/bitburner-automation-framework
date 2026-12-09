@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.52 candidate
+## Current owner-facing status — RC.53 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -12,7 +12,7 @@
 | 4 | HWGW optimization | Partial | Measured dynamic optimization |
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
 | 6 | Darknet | Partial | Bounded exploration, rotation, cooldown and session revalidation; additional puzzle models, topology and live recovery/cache acceptance pending |
-| 7 | IPvGO | Partial | Strategy and measured win rate |
+| 7 | IPvGO | Partial | Legal move scoring, conservative eye protection and observed result counters; comparative live win rate and strategy acceptance pending |
 | 8 | Stock | Partial | Risk and order management |
 | 9 | Faction / Singularity | Partial | Unlocked API and progression acceptance |
 | 10 | Augmentation / reset | Partial | Authorized live reset/resume |
@@ -250,3 +250,5 @@ RC.50 candidate: extract reusable remote host capacity inventory and guarded sta
 RC.51 candidate: coordinated Cloud ROI now requires a fresh whole-fleet HWGW income sample with the same live Batch Manager PID, exact per-host batch parent identity/target/quota and RAM, and a 20–90 second stable observation window. Mixed/idle fleets and old samples cannot authorize modeled reinvestment; recheck the sample after awaited offer publication. Invalidate feedback on failed staging/sampling when state remains writable. The first-server exemption now selects the exact feasible bootstrap purchase (minimum worker RAM for managed mode). Existing default growth policy and opt-in permissions unchanged. Recent-script sampling remains bounded and the 25% marginal scaling is a heuristic, not a guarantee or comparative ROI proof. Gate 2/4 remain partial; live feedback and purchase acceptance pending.
 
 RC.52 candidate: Darknet exploration distinguishes game authentication timeout, disconnected target and lost PID-scoped session; revalidate connection/session before staging and again before worker launch. Bound each explorer to eight inspected neighbors and two child launches per pass, retaining existing depth/deadline limits and rotating eligibility. Managed exploration pauses during full booster sessions and package/system operations as well as existing safety locks. Only the already supported empty-password game puzzle remains automatic; additional puzzle models, deeper topology and live cache/recovery acceptance remain open. No new spending, destructive network actions or automatic resets. Source API checked against Bitburner 3.0.2 (5b36fe2), NetscriptFunctions/Darknet.ts and DarkNet/Enums.ts. Gate 6 remains partial.
+
+RC.53 candidate: IPvGO uses a conservative friendly-eye preservation heuristic while preserving existing capture/rescue priority and game-provided move legality. Invalid board/legality data stops mutation, not an automatic pass. Explicit play/cycle may pass if no suitable non-eye move exists; apply remains no-auto-pass. Observe per-opponent wins/losses via game stats before/after the requested run, including early stop; distinguish new boards from completed games and report N/A for missing/reset counters or no completed matches. No new automatic scheduling or cheat actions. Heuristic is not a complete life/death or search solver; comparative live win rate and strategy acceptance pending. Gate 7 remains partial.
