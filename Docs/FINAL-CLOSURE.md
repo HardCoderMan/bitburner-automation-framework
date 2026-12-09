@@ -2,7 +2,7 @@
 
 ## Current owner-facing status — RC.79 candidate
 
-**7 complete / 18 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
+**8 complete / 17 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; ordinary 128 GB stop/restart passed (62 -> 0 -> 8/8); fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
-| 20 | Dashboard / Shell | Partial | Owner accepts RC.78 Dashboard appearance and RC.75 Processes filtering; navigation dispatch observed in RC.77. RC.79 live Logs and investment histories accepted by owner. Detailed signed values, time/metric controls, grouping/sorting, Help, genuine error and link interactions not independently confirmed. No further cosmetic work planned. |
+| 20 | Dashboard / Shell | Complete | Owner acceptance RC.79: live layout, Logs/investments, chart windows/metric, process controls, Help and navigation; negative sign color accepted by source review, no live negative sample; genuine runtime error/external About link not separately demonstrated. |
 | 21 | Fresh account / 8 GB | Partial | Clean BN1 8 GB install, bootstrap/root/income and automatic managed handoff to 32 GB verified; 32 GB 120s positive income and conflict-free health. Separate 16 GB observation, ownership-safe stop/recovery and remaining low-RAM diagnostics pending |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
@@ -358,3 +358,7 @@ Refreshed updater preview at 00:16:21 against reviewed tool fix 8a57ed5ace0dbe3c
 ## RC.79 128 GB ordinary lifecycle acceptance
 
 RC.79 BN1 128 GB owner evidence, 2026-12-10 local: at 00:32:06 acceptance 8 PASS / 0 FAIL / 0 WARN / 0 PENDING; 51/51 entry points, 30/30 registered contract types, one managed Supervisor, zero legacy/duplicates/missing, 58.40 GB free, share RUNNING, one committed journal, 25/6400 Cloud processes. Stop preview at 00:35:04 reported 62 BAF processes and no changes. Actual stop at 00:35:56 succeeded; status at 00:36:09 showed zero BAF and legacy processes, Supervisor stopped, Cloud/Hacknet still enabled in saved profile. Restart without new flags at 00:36:22; PID 1078 active at 00:36:27, share initially deferred. At 00:36:48 acceptance again 8/8 with no missing/duplicate/legacy processes, share RUNNING and 74.40 GB free / 128 GB. At 00:36:52 actual neo-net Compression I: RLE Compression solved, 92 reputation each for NiteSec, Sector-12 and Netburners. Ordinary stop/restart, saved-profile continuity, automatic share admission and actual contract reward passed at 128 GB. No unrelated test process was present, so this is not proof of preservation of unrelated scripts. No injected fault/reset or corrected updater apply tested. Gate 18 remains partial; Gate 21 low-RAM 8/16/32 stop/recovery, separate 16 GB observation and diagnostics still require a separate disposable save. No gate count changes.
+
+## RC.79 Dashboard / Shell owner closure (gate 20)
+
+RC.79 owner UI acceptance, 2026-12-10: owner confirmed five remaining checklist items (2/5/10-minute chart windows; process filtering/sorting/grouping; View Logs; Shell Help/command links; Dashboard/Shell round trip). Cash change 10m screenshot at 00:46:20 shows correct selected metric, 58.3s rolling rate, 196 valid samples, current +$173.52k/s, min +$16.01k/s, max +$189.92k/s, sample average +$109.20k/s, positive green trace, missing initial history blank, locked stock/wealth. No negative sample present. Reviewed RC.79 chart code uses a zero-baseline sign gradient and per-point negative color; owner explicitly accepts source review instead of live negative-color reproduction and reports no further color/axis/title issue. Gate 20 CLOSED on owner acceptance; genuine runtime error reproduction and any external About-link behavior not separately demonstrated, not claimed as live-tested. This is scoped owner acceptance, not independent verification of every possible UI scenario. Gate ledger now 8 complete / 17 partial / 1 open (26 unchanged). No runtime, profile or other gate changes.

@@ -65,6 +65,8 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.79 candidate)
 
+Dashboard / Shell gate 20 accepted by owner (live controls and positive chart; negative color accepted by source review). No further cosmetic work planned.
+
 Clean BN1 128 GB: acceptance 8/8 before and after ordinary stop/restart, 62 managed processes stopped, saved profile resumed, share admitted automatically and a real Compression I contract solved. Remaining low-RAM and fault/reset acceptance is separate.
 
 Clean BN1 64 GB live acceptance: 7 PASS / 0 FAIL / 0 WARN / 1 PENDING (share WAITING RAM); 300-second hacking $29.896m, Hacknet gross $4.642m, net cash -$3.550m after investments. Combined gross extrapolation $414.449m/h, Cloud sampled contribution 52.09% of hacking. Not a controlled ROI comparison or full stable certification. See TEST-RESULTS for evidence and remaining criteria.
@@ -73,7 +75,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **7 complete / 18 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc79-candidate).
+- **8 complete / 17 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc79-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Remaining 16 GB and low-RAM recovery acceptance, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
