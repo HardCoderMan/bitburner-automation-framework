@@ -1,3 +1,4 @@
+import {fleetFeedbackIdentity} from '../../Core/Resources/cloud-feedback.js';
 import {normalIncomeEstimate,selectSmallCloudFallbacks} from '../../Core/Resources/cloud-fallback.js';
 import {isCloudStarter} from '../../Core/Resources/cloud-starter.js';
 import {replacementCapacity} from '../../Core/Resources/resources.js';
@@ -292,7 +293,7 @@ export async function main(ns) {
                     (MANAGED.has(cloudName(p))||['worker.js','batch-loop.js','batch-worker.js'].includes(cloudName(p)))&&assigned.has(p.args?.[0])));
             }
         });
-        if(!staged.ok){log.warn('Cloud deployment deferred: '+staged.reason);measurement=null;seen.clear();await ns.sleep(INTERVAL);continue;}
+        if(!staged.ok){log.warn('Cloud deployment deferred: '+staged.reason);measurement=null;seen.clear();if(config.resources.coordinatedRoi||policy.liveRebalance)try{await writeState(ns,'cloud-income-sample',null);}catch{}await ns.sleep(INTERVAL);continue;}
         let active=0, failed=0, idle=0, estimate=0;
         for (const m of machines) {
             if(fallback.has(m.host))continue;
@@ -312,19 +313,20 @@ export async function main(ns) {
         if(config.resources.coordinatedRoi||policy.liveRebalance){
             try{
                 const now=Date.now(), signature=measurementSignature();
-                const stable=formulas&&fallback.size===0&&active>0&&active===assignments.size&&keep.size===active&&failed===0;
+                const identity=formulas?fleetFeedbackIdentity(cloudNames,h=>ns.getServerMaxRam(h),h=>ns.ps(h)):null;
+                const stable=Boolean(identity)&&fallback.size===0&&active>0&&active===machines.length&&active===assignments.size&&keep.size===active&&failed===0;
                 const rows=new Map();
                 for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
                 let delta=0;for(const [pid,amount] of rows){delta+=Math.max(0,amount-(seen.get(pid)??0));seen.set(pid,amount);}
                 for(const pid of seen.keys())if(!rows.has(pid))seen.delete(pid);
-                if(stable&&measurement&&measurement.signature===signature&&now-measurement.at>=20000&&now-measurement.at<=90000){
-                    const rate=delta*1000/(now-measurement.at);const sample={at:now,rate,model:estimate,ram:total,signature};
+                if(stable&&measurement&&measurement.signature===signature&&measurement.fleetSignature===identity.signature&&now-measurement.at>=20000&&now-measurement.at<=90000){
+                    const windowMs=now-measurement.at,rate=delta*1000/windowMs;const sample={at:now,rate,model:estimate,ram:total,signature,fleetSignature:identity.signature,ownerPid:ns.pid,windowMs};
                     await writeState(ns,'cloud-income-sample',sample);
                     log.info(`Sampled cloud ${fmt(rate)}/s; model ratio ${measuredRatio(sample,now)??'N/A'}`);
                 }
                 else {const previous=readState(ns,'cloud-income-sample');if(previous.status==='active'&&previous.data)await writeState(ns,'cloud-income-sample',null);}
-                measurement=stable?{at:now,signature}:null;
-            }catch(e){log.warn('Cloud income sample unavailable: '+String(e));measurement=null;seen.clear();}
+                measurement=stable?{at:now,signature,fleetSignature:identity.signature}:null;
+            }catch(e){log.warn('Cloud income sample unavailable: '+String(e));measurement=null;seen.clear();try{await writeState(ns,'cloud-income-sample',null);}catch{}}
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
         const statusLog=createLogger(ns,'HACKING',{output:'log'});
