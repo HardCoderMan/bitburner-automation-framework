@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reconcileRecovery,assignFactionGoals,assignIdleFaction} from '../../Manager/Sleeve/sleeve-manager.js';
+import {reconcileRecovery,assignFactionGoals,assignIdleFaction,sleevePurchases} from '../../Manager/Sleeve/sleeve-manager.js';
 import {chargeExisting,effectiveCharge,chargeCandidates,fragmentOrder} from '../../Manager/Stanek/stanek-manager.js';
 test('sleeve recovery preserves running work and checks new assignments',()=>{
  const rows=[{shock:20,sync:100},{shock:0,sync:50},{shock:1,sync:100},{shock:10,sync:100}];
@@ -42,4 +42,9 @@ test('ambiguous Stanek coordinates and malformed fragment definitions fail close
  assert.equal(await chargeExisting({activeFragments:()=>[a,b],chargeFragment:async()=>assert.fail('ambiguous')},[a]),0);
  const defs=[{id:1,power:2,shape:[[true]]},{id:1,power:3,shape:[[true]]},{id:2,power:NaN,shape:[[true]]},{id:3,power:1,shape:[[false]]},{id:4,power:1,shape:[[true],[true,false]]}];
  assert.deepEqual(fragmentOrder(defs).map(x=>x.id),[1]);
+});
+
+test('sleeve purchase stops when a fresh health check detects new shock',()=>{
+ const ns={getHostname:()=> 'home',fileExists:()=>false,getResetInfo:()=>({currentNode:10,lastNodeReset:0,lastAugReset:0}),getServerMoneyAvailable:()=>1e12,sleeve:{getSleeve:()=>({shock:1,sync:100}),getSleevePurchasableAugs:()=>assert.fail('unhealthy sleeve quote'),purchaseSleeveAug:()=>assert.fail('unhealthy sleeve purchase')}};
+ assert.equal(sleevePurchases(ns,[{shock:0,sync:100}]),0);
 });
