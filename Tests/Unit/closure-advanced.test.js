@@ -28,11 +28,12 @@ test('Sleeve recovery does not mutate unknown or impossible stats',()=>{
  assert.deepEqual(recoveryPlan([{shock:NaN,sync:100},{shock:0,sync:101},{shock:1,sync:100},{shock:0,sync:99}]),[{i:2,task:'shock'},{i:3,task:'sync'}]);
 });
 test('Stanek charging stops after lock appears during an awaited charge',async()=>{
- const f=[{id:1,x:0,y:0,numCharge:0},{id:2,x:1,y:0,numCharge:1}];let allowed=true;
- const api={activeFragments:()=>f,chargeFragment:async()=>{allowed=false;}};
+ const f=[{id:1,x:0,y:0,rotation:0,numCharge:0,highestCharge:0},{id:2,x:1,y:0,rotation:0,numCharge:1,highestCharge:1}];let allowed=true;const calls=[];
+ const api={activeFragments:()=>f.map(x=>({...x})),chargeFragment:async(x)=>{calls.push(x);f[x].numCharge++;f[x].highestCharge=1;allowed=false;}};
  assert.equal(await chargeExisting(api,f,()=>allowed),1);
+ assert.deepEqual(calls,[0]);assert.equal(f[1].numCharge,1);
 });
 test('Stanek skips fragments moved or replaced after snapshot',async()=>{
- const f=[{id:1,x:0,y:0,numCharge:0}];
+ const f=[{id:1,x:0,y:0,rotation:0,numCharge:0,highestCharge:0}];
  assert.equal(await chargeExisting({activeFragments:()=>[{...f[0],id:2}],chargeFragment:async()=>assert.fail('unexpected charge')},f),0);
 });
