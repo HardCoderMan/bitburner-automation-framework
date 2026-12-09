@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.47 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.48 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -67,7 +67,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.46 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc47-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc48-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
@@ -117,3 +117,5 @@ RC.46 candidate: expose `baf upgrade` as an alias of the existing staged updater
 RC.46 candidate: managed early economy (Home RAM, program purchases, Hacknet and Cloud including fallbacks) admits at most one buyer per Supervisor tick and waits for any previous buyer to exit; queued buyers retain age and do not consume their interval or create false RAM errors. Manual/pilot scheduling and explicitly enabled coordinated ROI offer workflow remain unchanged. Apply the same reset-scoped program savings policy to hash server investments (hash sales continue), Cloud seed and fresh ordinary Hacknet purchase checks; preserve prior pass reserve if stricter. No automatic port allocation, global atomic cash budget, or new spending permissions. Advanced economy managers remain outside this serialization. Actual growth, hash conversion and contention acceptance pending; contract gates 2/3 remain partial.
 
 RC.47 candidate: low-RAM `baf start` (Home <=16 GB) selects Bootstrap only when measured core capacity cannot fit and the Bootstrap itself fits after dispatcher exit. Accept and preserve explicit --invest / --advanced flags across isolated Bootstrap phases and managed handoff; no automatic destructive permissions, and unsupported flags do not silently redirect. Cloud seed checks resume capacity before spawning Bootstrap. Direct Bootstrap entry remains available. Existing measured 8.00 GB Bootstrap was RC.33, not RC.47; actual clean 8 GB install, current RAM and income/handoff acceptance still open. No gate count changes.
+
+RC.48 candidate: when Formulas becomes available, preserve verified singleton normal/starter workers on Cloud hosts below the minimum four-child HWGW RAM threshold; retain their process budget and reserve exclusive normal targets from batch assignments. Existing ownership and staged deployment checks remain; small-host fallback does not create new workers or move active waves. Disable mixed-fleet batch-only ROI feedback rather than publish misleading fleet rates. Normal target ranking uses the standard worker's actual 0.5% hack-thread cap (minimum one thread), not its entire allocated thread count; this remains a heuristic, not measured income. Live mixed-fleet transition, throughput and optimization gates remain open.

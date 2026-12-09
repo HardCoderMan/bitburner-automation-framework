@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.47",
+  "version": "1.0.0-rc.48",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -161,6 +161,10 @@
     {
       "path": "Core/Resources/cloud-capacity.js",
       "checksum": "ce91d13d"
+    },
+    {
+      "path": "Core/Resources/cloud-fallback.js",
+      "checksum": "766c948e"
     },
     {
       "path": "Core/Resources/cloud-starter.js",
@@ -340,7 +344,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "93830f9a"
+      "checksum": "cdb0da4d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -420,7 +424,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "f517ee52"
+      "checksum": "58446a50"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
