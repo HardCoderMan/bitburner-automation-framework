@@ -1,3 +1,4 @@
+import {remoteRamAvailableToScheduler} from '../../Core/Resources/remote-ram-lease.js';
 import {starterCloudHostAllowed} from '../../Core/Resources/cloud-starter.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -148,7 +149,7 @@ export async function main(ns) {
                 host,script:WORKER,version:VERSION,targets,preferredTarget:targets[i % targets.length],
                 adoptBootstrap:ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'))&&!ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Core/Bootstrap/bootstrap.js'),
                 ramCost,reserve:host==="home"?HOME_RESERVE:0,
-                allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&
+                allowed:h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&remoteRamAvailableToScheduler(ns,h)&&
                     (!ns.cloud.getServerNames().includes(h)||starterCloudHostAllowed(ns.ps('home'),ns.ps(h)))&&
                     xpTargetReservation(ns).ok&&targets.every(t=>incomeTargetAllowed(ns,t))&&
                     pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.43",
+  "version": "1.0.0-rc.44",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -223,6 +223,10 @@
       "checksum": "8108fc2a"
     },
     {
+      "path": "Core/Resources/remote-ram-lease.js",
+      "checksum": "c255f6bf"
+    },
+    {
       "path": "Core/Resources/resources.js",
       "checksum": "5e71f644"
     },
@@ -324,7 +328,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "fb74d26e"
+      "checksum": "31c413d1"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -368,7 +372,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "41f6815b"
+      "checksum": "e82b4827"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -408,7 +412,7 @@
     },
     {
       "path": "Manager/Hacking/scheduler.js",
-      "checksum": "9b833616"
+      "checksum": "0694598d"
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
