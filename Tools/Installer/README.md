@@ -38,3 +38,7 @@ baf update --check
 ```
 
 Only apply `baf update` after a successful preview. The updater imports its repository URL from the installer; the framework update does not replace this separate tool. Do not reinstall or remove `/BAF` state or journals. Verify `baf acceptance` after applying. The old owner URL is not a trusted long-term update source.
+
+### RC.79 capacity-limited resume
+
+A committed source update and service resume verification are separate outcomes. Fresh, matching managed-Supervisor RAM admission may defer optional services without failing a source update; missing hacking, unexplained missing eligible services, and duplicates remain errors. Refresh the separately distributed updater from the exact reviewed commit after confirming no package operation is running; verify the current source version and journal first. Do not rollback or restart blindly on a resume warning. This tool-only fix does not change runtime version or require runtime reinstallation.

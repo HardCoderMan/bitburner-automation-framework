@@ -570,7 +570,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "daf3c989"
+      "checksum": "743c1120"
     },
     {
       "path": "Tools/Rollback/rollback.js",

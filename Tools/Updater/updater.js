@@ -2,6 +2,7 @@ import {collectCapabilities} from '../../Core/Capabilities/capabilities.js';
 import {MODULES} from '../../Core/Registry/modules.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
+import {ADMISSION_KEY,waitingRam} from '../../Core/Supervisor/admission-status.js';
 function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:p.filename.replace(/^\//,'')})));}
 const SUP='Core/Supervisor/supervisor.js';
 const workers=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js','Worker/Contract/contract-job.js'];
@@ -37,11 +38,24 @@ export async function resumeAfterUpdate(ns){
  if(!ns.isRunning(pid))throw Error('Update installed; Supervisor exited. Run baf doctor');
  return pid;
 }
-export function verifyResumedServices(ns){
- const profile=readState(ns,'system-profile'),caps=collectCapabilities(ns),running=ns.ps('home');
- if(profile.status!=='active')throw Error('Saved profile unavailable after restart');
- const missing=MODULES.filter(m=>m.kind==='service'&&profile.data.enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&!running.some(p=>p.filename.replace(/^\//,'')===m.script)).map(m=>m.id);
- if(missing.length)throw Error('Supervisor resumed but eligible services missing: '+missing.join(', ')+'; inspect baf health');
+// A fresh, PID-bound supervisor admission record can explain optional services
+// deferred by RAM. Never excuse missing primary hacking or a real launch failure.
+export function classifyResumedServices(profile,caps,running,admission,pid,now=Date.now()){
+ if(profile.status!=='active'||!profile.data?.enabled)throw Error('Saved profile unavailable after restart');
+ const processes=running.map(p=>({...p,host:'home',filename:p.filename.replace(/^\//,'')}));
+ const supervisors=processes.filter(p=>p.filename===SUP);
+ if(supervisors.length!==1||supervisors[0].pid!==pid||!supervisors[0].args?.includes('--managed'))throw Error('Managed Supervisor identity mismatch after restart');
+ const waiting=waitingRam(admission,processes,now);
+ const missing=MODULES.filter(m=>m.kind==='service'&&profile.data.enabled[m.id]&&(m.requires??[]).every(k=>caps.flags[k]===true)&&!processes.some(p=>p.filename===m.script)).map(m=>m.id);
+ const duplicates=MODULES.filter(m=>m.kind==='service'&&processes.filter(p=>p.filename===m.script).length>1).map(m=>m.id);
+ if(duplicates.length)throw Error('Duplicate services after restart: '+duplicates.join(', '));
+ const deferred=missing.filter(id=>id!=='hacking'&&waiting.includes(id));
+ const unexpected=missing.filter(id=>!deferred.includes(id));
+ if(unexpected.length)throw Error('Supervisor resumed but eligible services missing: '+unexpected.join(', ')+'; inspect baf health');
+ return {deferred};
+}
+export function verifyResumedServices(ns,pid){
+ return classifyResumedServices(readState(ns,'system-profile'),collectCapabilities(ns),ns.ps('home'),readState(ns,ADMISSION_KEY),pid);
 }
 
 
@@ -138,6 +152,22 @@ export async function main(ns) {
     const flags=ns.flags([['ref','main'],['apply',false],['check',false],['live',true]]);
     if(flags._.length || (flags.apply&&flags.check)){ns.tprint('Usage: run /Tools/Updater/updater.js [--check | --apply] [--ref main]');return;}
     const p=createProgress(ns,flags.apply?'framework update':'update check',{mutation:flags.apply,live:flags.live});
-    let paused=false;try {const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report,beforeApply:()=>{p.report('Pausing managed services');paused=pauseForUpdate(ns);}}); if(paused){p.report('Restarting Supervisor');const pid=await resumeAfterUpdate(ns);verifyResumedServices(ns);ns.tprint(`BAF Supervisor resumed (PID ${pid}) with saved profile; eligible services verified`);}p.done(!r.paths.length?`Already up to date (${r.version}, ref ${r.ref})`:`${r.version}: ${r.changed} changed, ${r.added} added${flags.apply?' (applied)':' (available)'}`);for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));if(r.journal)ns.tprint(`${colorize('Backup:','mutedCyan')} ${colorize(r.journal,'mutedGray')}`);}
-    catch(e){p.fail(e);if(paused)ns.tprint('BAF maintenance interrupted; inspect baf status and rollback history before restarting.');}
+    let paused=false,committed=null;
+    try {
+        const r=await update(ns,{ref:flags.ref,apply:flags.apply,progress:p.report,beforeApply:()=>{p.report('Pausing managed services');paused=pauseForUpdate(ns);}});
+        if(r.journal){committed=r;ns.tprint('BAF SOURCE COMMITTED | '+r.version+' | '+r.changed+' changed, '+r.added+' added');ns.tprint(colorize('Backup:','mutedCyan')+' '+colorize(r.journal,'mutedGray'));}
+        let deferred=[];
+        if(paused){
+            p.report('Restarting Supervisor');
+            const pid=await resumeAfterUpdate(ns);
+            ({deferred}=verifyResumedServices(ns,pid));
+            ns.tprint('BAF Supervisor resumed (PID '+pid+') with saved profile; '+(deferred.length?'core services verified; WAITING RAM: '+deferred.join(', '):'eligible services verified'));
+        }
+        p.done(!r.paths.length?'Already up to date ('+r.version+', ref '+r.ref+')':r.version+': '+r.changed+' changed, '+r.added+' added'+(flags.apply?' (applied)':' (available)')+(deferred.length?' | CAPACITY LIMITED':''));
+        for(const f of r.files)ns.tprint(formatUpdateFile(f,flags.apply));
+    }catch(e){
+        p.fail(e);
+        if(committed)ns.tprint('BAF SOURCE COMMITTED | '+committed.version+' | resume verification failed; inspect baf health / baf rollback --list. Do not blindly restart or reapply.');
+        else if(paused)ns.tprint('BAF maintenance interrupted before source commit; inspect baf status and rollback history before restarting.');
+    }
 }

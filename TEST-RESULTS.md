@@ -1,3 +1,7 @@
+# RC.79 live update checkpoint — resume capacity
+
+Owner preview passed (8 changed, 2 added); apply reported Supervisor resumed but eligible services missing: share. Source commit precedes resume verification; actual local version, journal and health still require confirmation. Earlier clean BN1 health showed share WAITING RAM. Correct separately distributed updater to recognize only fresh, matching Supervisor RAM admission for optional services, never missing hacking, stale telemetry or duplicates. Distinguish committed source from failed resume, and label successful capacity-limited resume. Three regression tests; actual update/resume retest pending. No new spending permissions, runtime version or contract gate changes.
+
 # RC.79 candidate — RC.78 BN1 investment evidence
 
 RC.78 clean BN1 owner evidence: 64 GB Home 31.25 used / 32.75 free, Batch ACTIVE, Cloud/Hacknet scheduled; later Dashboard shows 25/25 Cloud, 1.41 TB, 97.6% RAM, 4–256 GB range; five Hacknet nodes level 88–117, RAM 4–32 GB, cores 1–2. Managed health one Supervisor, no legacy conflict, EARNING, only share waiting RAM. This confirms actual investment and deployment on BN1 after explicit opt-in; not comparative ROI or proof of each upgrade path. RC.79 new requested log viewer and investment histories require live RAM and interaction acceptance. No new gate closure.
