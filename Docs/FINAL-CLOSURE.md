@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.56 candidate
+## Current owner-facing status — RC.57 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -17,7 +17,7 @@
 | 9 | Faction / Singularity | Partial | Reachable endgame reputation priority; unlocked API and live work/progression acceptance pending |
 | 10 | Augmentation / reset | Partial | Scheduled purchase permission and program savings guard, queued status; authorized live purchase/reset/resume pending |
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; unlocked API strategy, actual profitability and acceptance pending |
-| 12 | Gang | Partial | Unlocked API strategy and acceptance |
+| 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; unlocked API and comparative live acceptance pending |
 | 13 | Bladeburner | Partial | Unlocked API strategy and acceptance |
 | 14 | Sleeve | Partial | Unlocked API strategy and acceptance |
 | 15 | Stanek | Partial | Unlocked API strategy and acceptance |
@@ -258,3 +258,5 @@ RC.54 candidate: Stock Manager validates combined long/short share capacity and 
 RC.55 candidate: The Red Pill becomes an explicit reachable faction reputation priority (still never auto-purchased); check reports rep readiness separately. Existing manual work and default auto-switch-off behavior remain intact; enabled switching may prioritize a reachable endgame reputation goal. Scheduled augmentation purchase requires saved profile permission, config permission and a unique managed Supervisor, checks exclusive operations and protects current program savings. Status displays actual queued augmentations when Singularity is available. No automatic endgame purchase, new reset permission or BitNode transition. Live faction work, purchase and reset/resume acceptance remain pending; gates 9/10/16 stay partial.
 
 RC.56 candidate: Corporation management assigns only unassigned employees into existing staffing deficits, including after office expansion; never reduce existing assignments. Validate employee counts, verify job/office/warehouse/factory upgrade results, and defer office expansion while unassigned staff remain. Treat numeric zero/failure as a rejected discretionary spend (quoted budget remains charged conservatively). Office care avoids empty offices and respects actual energy/morale caps. Use the documented Division.industry field (legacy type fallback). Existing management permissions, company-only budget and no founding/product deletion/share actions retained. Unlocked corporation API and actual profit/staffing acceptance pending; gate 11 remains partial.
+
+RC.57 candidate: Gang Manager coordinates wanted reduction at team level, retaining current reducers until penalty recovery, escalating by one member per normal pass (full emergency response below 80%), and prioritizing respect-generating eligible tasks while recruitment is incomplete. Preserve territory warfare assignments and skip ascension during active warfare; revalidate task changes and report observed per-cycle wanted/respect/money data. Task difficulty and base-gain rankings remain heuristics rather than formula-backed yield predictions. Existing explicit warfare and spending permissions unchanged. Unlocked gang API and comparative live income/recruitment/recovery acceptance pending; gate 12 remains partial.
