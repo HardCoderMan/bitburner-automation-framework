@@ -4,7 +4,7 @@ This is a pre-acceptance review for the integrated release candidate, not Stable
 
 ## Package checks
 
-CI regenerates the manifest, checks the diff and runs Node tests. The RC.73 architecture test additionally checks exact file checksums, package-local static import targets, canonical command routes plus explicit dispatcher overrides, registered capability names, default mutation permissions and consistency of the 26-gate ledger. These checks are not a full JavaScript parser, dynamic exec-path audit, Netscript RAM measurement, end-to-end game execution or proof of all module interactions.
+CI regenerates the manifest, checks the diff and runs Node tests. The RC.73 architecture test additionally checks exact file checksums, package-local static import targets, canonical command routes plus explicit dispatcher overrides, registered capability names, default mutation permissions and consistency of the 26-gate ledger. The Updater's import of the separately installed Installer is the one explicit packaging exception: the install instructions and dependency source must exist. The runtime update intentionally does not overwrite that tool. These checks are not a full JavaScript parser, dynamic exec-path audit, Netscript RAM measurement, end-to-end game execution or proof of all module interactions.
 
 ## Outstanding gates: evidence and implementation
 

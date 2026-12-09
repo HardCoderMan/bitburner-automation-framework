@@ -26,7 +26,11 @@ test('relative static runtime imports resolve within the released package',()=>{
   for(const match of source.matchAll(pattern)){
    const spec=match[1];if(!spec.startsWith('.')&&!spec.startsWith('/'))continue;
    const target=spec.startsWith('/')?spec.slice(1):posix.normalize(posix.join(posix.dirname(entry.path),spec));
-   assert.ok(paths.has(target),entry.path+' -> '+target);edges++;
+   // The installer is downloaded separately before setup and is never runtime-updated.
+   const separateInstaller=entry.path==='Tools/Updater/updater.js'&&target==='Tools/Installer/installer.js';
+   assert.ok(paths.has(target)||separateInstaller,entry.path+' -> '+target);
+   if(separateInstaller){assert.ok(read(target).includes('export function validateManifest'));assert.ok(read('Tools/Installer/README.md').includes('/Tools/Installer/installer.js'));}
+   edges++;
   }
  }
  assert.ok(edges>0);
