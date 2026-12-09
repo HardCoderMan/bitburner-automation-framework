@@ -34,9 +34,12 @@ export function createTickGuard({clock=Date.now}={}){
 }
 export function readRuntimeStatus(record,processes,now=Date.now()){
  const d=record?.status==='active'?record.data:null;
- if(!d||!Number.isSafeInteger(d.pid)||d.pid<1||!Number.isFinite(d.at)||d.at>now||!Number.isFinite(d.interval)||d.interval<1000||now-d.at>Math.min(300000,Math.max(30000,2*d.interval+5000)))return null;
+ if(!Array.isArray(processes)||!Number.isFinite(now)||!d||!Number.isSafeInteger(d.pid)||d.pid<1||!Number.isFinite(d.at)||d.at>now||!Number.isFinite(d.interval)||d.interval<1000||now-d.at>Math.min(300000,Math.max(30000,2*d.interval+5000)))return null;
  const owners=processes.filter(p=>p.host==='home'&&String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
  if(owners.length!==1||owners[0].pid!==d.pid||!['disabled','paused','unavailable','observing','earning','stalled'].includes(d.income?.status)||!(d.income.idleMs===null||Number.isFinite(d.income.idleMs)&&d.income.idleMs>=0)||!['ok','failed','backoff'].includes(d.tick?.status)||!Number.isSafeInteger(d.tick.failures)||d.tick.failures<0||d.tick.failures>100||!Number.isFinite(d.tick.next)||!(d.tick.message===null||typeof d.tick.message==='string'&&d.tick.message.length<=500))return null;
+ if(d.tick.status==='ok'?(d.tick.failures!==0||d.tick.next!==0||d.tick.message!==null):(d.tick.failures<1||d.tick.next<=0||typeof d.tick.message!=='string'||!d.tick.message))return null;
+ const idleKnown=['observing','earning','stalled'].includes(d.income.status);
+ if(idleKnown!==(d.income.idleMs!==null))return null;
  return d;
 }
 
@@ -48,7 +51,7 @@ export function createScheduleCheckpoint(persist){
   stage(key,data){pending.set(key,data);},
   async flush(){
    for(const [key,data] of pending){
-    try{await persist(key,data);pending.delete(key);}
+    try{await persist(key,data);if(pending.get(key)===data)pending.delete(key);}
     catch(e){return (key+': '+String(e)).slice(0,500);}
    }
    return null;

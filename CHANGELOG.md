@@ -236,3 +236,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.70: validate complete Source-File inventory before unlock advice, reject contradictory entries and invalid daemon root/skill observations. Infiltration rejects malformed or duplicate locations and invalid ranking rows, adds non-dominated alternatives by difficulty, clearance count and requested total reward. Both remain read-only advisory; no BitNode reset, infiltration minigame execution or automatic reward collection is enabled. No measured success probability or runtime acceptance claim. Gate counts unchanged; Infiltration gameplay remains open pending supported API or explicit scope decision.
 - Five regression tests for Source-File inventory, daemon checks, location validation, ranking and tradeoffs.
+
+## 1.0.0-rc.71 — runtime and UI coherence
+
+- RC.71: Dashboard and Shell health use the same maintenance pause classification as terminal health and display verified Supervisor income/admission status. Reject contradictory runtime telemetry and invalid income samples; neutral unknown/measuring and warning recovery states remain distinct. Retain a newer checkpoint staged during asynchronous persistence. Four regression tests. Existing read-only Shell permissions unchanged; live UI clicks, actual interruption and throughput acceptance still pending. Gate counts unchanged.

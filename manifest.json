@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.70",
+  "version": "1.0.0-rc.71",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -300,7 +300,7 @@
     },
     {
       "path": "Core/Supervisor/runtime-recovery.js",
-      "checksum": "8c661ac0"
+      "checksum": "3d43236f"
     },
     {
       "path": "Core/Supervisor/supervisor.js",
@@ -332,7 +332,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "1a289ee0"
+      "checksum": "fd9f2db8"
     },
     {
       "path": "Core/UI/network-status.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "c0186133"
+      "checksum": "fcca716b"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -352,7 +352,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "a2a65a8b"
+      "checksum": "a8e6b268"
     },
     {
       "path": "Core/UI/theme.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ef1fdf70"
+      "checksum": "84d3711d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

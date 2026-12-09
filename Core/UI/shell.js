@@ -1,4 +1,4 @@
-import {statusTone} from './presentation.js';
+import {statusTone,runtimeLabels} from './presentation.js';
 import {collectCapabilities} from '../Capabilities/capabilities.js';
 import {theme,focusCss} from './theme.js';
 import {About,Attribution} from './about.js';
@@ -8,6 +8,8 @@ import {readState,isLocked} from '../State/state.js';
 import {fullSession} from '../Resources/engine.js';
 import {inventory} from '../Supervisor/system.js';
 import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
+import {maintenanceActive} from '../Supervisor/recovery-policy.js';
+import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
 import {inspectHealth} from '../Diagnostics/health.js';
 import {capabilityInfo} from './control.js';
 export const parseShell=parseConsole;
@@ -31,7 +33,7 @@ export function report(ns,command,emit){
  const caps=collectCapabilities(ns);
  if(command==='capabilities'){emit('info',`BitNode ${caps.currentNode??'?'}`);for(const [k,v] of Object.entries(caps.flags))emit(v===true?'success':v===false?'warning':'info',`${k}: ${v===true?'AVAILABLE':v===false?'LOCKED':'UNKNOWN'} — ${capabilityInfo[k]?.join(' / ')??''}`);return;}
  const rows=inventory(ns),profile=readState(ns,'system-profile'),waiting=waitingRam(readState(ns,ADMISSION_KEY),rows);
- if(command==='health'){const r=inspectHealth(rows,profile,caps,fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waiting);emit(r.healthy?'success':r.capacityLimited?'info':'warning',r.healthy?'Process health check passed':r.capacityLimited?'Capacity limited; full health pending RAM':'System requires inspection');emit('detail',`Supervisors: ${r.supervisors} · Legacy: ${r.legacy} · Conflict: ${r.conflict?'YES':'NO'} · Paused: ${r.paused?'YES':'NO'}`);if(r.deferred.length)emit('info','WAITING RAM: '+r.deferred.join(', '));if(r.unexpected.length)emit('warning','Missing: '+r.unexpected.join(', '));if(r.duplicates.length)emit('warning','Duplicate managed services: '+r.duplicates.join(', '));emit('info','Income throughput not verified.');return;}
+ if(command==='health'){const r=inspectHealth(rows,profile,caps,maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waiting);emit(r.healthy?'success':r.capacityLimited?'info':'warning',r.healthy?'Process health check passed':r.capacityLimited?'Capacity limited; full health pending RAM':'System requires inspection');emit('detail',`Supervisors: ${r.supervisors} · Legacy: ${r.legacy} · Conflict: ${r.conflict?'YES':'NO'} · Paused: ${r.paused?'YES':'NO'}`);if(r.deferred.length)emit('info','WAITING RAM: '+r.deferred.join(', '));if(r.unexpected.length)emit('warning','Missing: '+r.unexpected.join(', '));if(r.duplicates.length)emit('warning','Duplicate managed services: '+r.duplicates.join(', '));const runtime=runtimeLabels(readRuntimeStatus(readState(ns,RUNTIME_KEY),rows));emit(['STALLED','UNAVAILABLE'].includes(runtime.income)?'warning':'info','Income counter: '+runtime.income);emit(['FAILED','BACKOFF'].includes(runtime.admission)?'warning':'info','Admission recovery: '+runtime.admission+' · '+runtime.detail);emit('info','Income throughput not verified.');return;}
  if(command==='performance'){const hosts=ns.cloud.getServerNames();let max=0,used=0;for(const host of hosts){max+=ns.getServerMaxRam(host);used+=ns.getServerUsedRam(host);}emit('info',`${hosts.length} cloud hosts · RAM ${max? (100*used/max).toFixed(2):'0'}% · ${rows.filter(p=>hosts.includes(p.host)&&norm(p.filename)==='Worker/Batch/batch-worker.js').length} batch workers`);for(const host of hosts)emit('detail',`${host}: ${rows.filter(p=>p.host===host).length} processes · RAM ${ns.getServerMaxRam(host)?(100*ns.getServerUsedRam(host)/ns.getServerMaxRam(host)).toFixed(2):'0'}%`);return;}
  emit('info',`Profile: ${profile.status} · Network processes: ${rows.length}`);for(const m of moduleRows(rows,profile,caps,waiting).filter(m=>command==='modules'||m.kind!=='manual'))emit(statusTone(m.status)==='success'?'success':statusTone(m.status)==='warning'?'warning':statusTone(m.status)==='accent'?'info':'detail',`${m.id}: ${m.status}${m.reason?' — '+m.reason:''}`);
 }

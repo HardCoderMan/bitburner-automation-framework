@@ -1,6 +1,6 @@
-# Current roadmap — RC.70 candidate
+# Current roadmap — RC.71 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc70-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc71-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -401,3 +401,6 @@ RC.69: preserve existing Bladeburner operations even during low stamina, reject 
 
 
 RC.70: validate complete Source-File inventory before unlock advice, reject contradictory entries and invalid daemon root/skill observations. Infiltration rejects malformed or duplicate locations and invalid ranking rows, adds non-dominated alternatives by difficulty, clearance count and requested total reward. Both remain read-only advisory; no BitNode reset, infiltration minigame execution or automatic reward collection is enabled. No measured success probability or runtime acceptance claim. Gate counts unchanged; Infiltration gameplay remains open pending supported API or explicit scope decision.
+
+
+RC.71: Dashboard and Shell health use the same maintenance pause classification as terminal health and display verified Supervisor income/admission status. Reject contradictory runtime telemetry and invalid income samples; neutral unknown/measuring and warning recovery states remain distinct. Retain a newer checkpoint staged during asynchronous persistence. Four regression tests. Existing read-only Shell permissions unchanged; live UI clicks, actual interruption and throughput acceptance still pending. Gate counts unchanged.

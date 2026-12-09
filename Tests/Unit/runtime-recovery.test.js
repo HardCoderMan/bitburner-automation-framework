@@ -36,3 +36,12 @@ test('schedule checkpoint retains failed snapshot and does not repeat successful
  fail=false;assert.equal(await c.flush(),null);assert.equal(await c.flush(),null);
  assert.deepEqual(writes,[['schedule',{root:100}],['retry',{root:2}],['retry',{root:2}]]);
 });
+
+test('runtime telemetry rejects contradictory admission and income states',()=>{
+ const data={pid:12,at:1000,interval:15000,income:{status:'earning',idleMs:0},tick:{status:'ok',failures:0,next:0,message:null}},ps=[{host:'home',filename:'Core/Supervisor/supervisor.js',args:['--managed'],pid:12}];
+ for(const patch of [{tick:{...data.tick,failures:1}},{tick:{...data.tick,status:'failed'}},{income:{status:'paused',idleMs:0}},{income:{status:'earning',idleMs:null}}])assert.equal(readRuntimeStatus({status:'active',data:{...data,...patch}},ps,1001),null);
+ assert.equal(readRuntimeStatus({status:'active',data},null,1001),null);
+});
+test('checkpoint retains a newer snapshot staged while persistence is pending',async()=>{
+ let c;const writes=[];c=createScheduleCheckpoint(async(key,data)=>{writes.push(data);if(data===1)c.stage(key,2);});c.stage('schedule',1);await c.flush();await c.flush();assert.deepEqual(writes,[1,2]);
+});
