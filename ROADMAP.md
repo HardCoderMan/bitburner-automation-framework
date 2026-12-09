@@ -1,6 +1,6 @@
-# Current roadmap — RC.66 candidate
+# Current roadmap — RC.67 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc66-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc67-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -389,3 +389,6 @@ RC.65: IPvGO scores the worst immediate shared-liberty capture threat across fri
 
 
 RC.66: recompute stock purchase budget from fresh current cash, position values, reserve and concentration limits for each buy. Reject malformed or short-containing portfolios and nonfinite exposure; reduce an oversized purchase using bounded actual execution-quote search and recheck its cost. Existing forecast and friction guards, live opt-in, locked/open-order and long-only policy retained. No new trading permission or live profitability claim; actual game acceptance remains pending. Gate counts unchanged.
+
+
+RC.67: revalidate Faction invitations and city membership before each join; reject unknown or externally changed player work, and prefer affordable reputation targets over unaffordable existing managed work only when auto-switch is already allowed. Respect maintenance and existing safety locks. Refresh exact Augmentation membership, price, reputation, prerequisites and ownership before buying, retaining existing NeuroFlux and Red Pill restrictions. Existing opt-in and reset permissions unchanged. Live progression, purchase and reset acceptance remain pending. Gate counts unchanged.

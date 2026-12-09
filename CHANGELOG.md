@@ -216,3 +216,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.66: recompute stock purchase budget from fresh current cash, position values, reserve and concentration limits for each buy. Reject malformed or short-containing portfolios and nonfinite exposure; reduce an oversized purchase using bounded actual execution-quote search and recheck its cost. Existing forecast and friction guards, live opt-in, locked/open-order and long-only policy retained. No new trading permission or live profitability claim; actual game acceptance remains pending. Gate counts unchanged.
 - Three regression tests for fresh portfolio budget, malformed exposure and execution quote sizing.
+
+## 1.0.0-rc.67 — progression coordination
+
+- RC.67: revalidate Faction invitations and city membership before each join; reject unknown or externally changed player work, and prefer affordable reputation targets over unaffordable existing managed work only when auto-switch is already allowed. Respect maintenance and existing safety locks. Refresh exact Augmentation membership, price, reputation, prerequisites and ownership before buying, retaining existing NeuroFlux and Red Pill restrictions. Existing opt-in and reset permissions unchanged. Live progression, purchase and reset acceptance remain pending. Gate counts unchanged.
+- Three regression tests for fresh augmentation offers, work transitions and reachable faction targets.

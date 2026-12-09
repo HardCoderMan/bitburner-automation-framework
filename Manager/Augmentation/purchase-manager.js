@@ -7,7 +7,7 @@ import {cashCapacity} from '../../Core/Resources/resources.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
-import {collectOffers,eligible} from './augmentation-policy.js';
+import {collectOffers,eligible,freshAugmentationOffer} from './augmentation-policy.js';
 export {eligible};
 export function autoPurchaseAllowed(profile,policy,processes){return policy?.autoPurchaseAugmentations===true&&profile?.status==='active'&&profile.data?.enabled?.['aug-purchase']===true&&processes.filter(p=>String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed')).length===1;}
 export async function main(ns){
@@ -28,7 +28,10 @@ export async function main(ns){
  if(mode==='--check'){for(const r of candidates)log.info(`${r.name} @ ${r.faction}: $${ns.format.number(r.price)}`);return log.info(`${candidates.length} eligible unique offers; no purchases`);}
  const r=candidates[0];if(!r)return log.info('No eligible purchase within remaining budget');
  if(!permitted()||(mode==='--auto'&&!authorized()))return log.warn('Purchase permission changed; stopped');
- const purchase=purchaseWithinPolicy(ns,cfg,r.price,()=>s.purchaseAugmentation(r.faction,r.name),{remaining:budget,extraReserve:mode==='--auto'?managedGrowthCash(ns,cfg).protectedCash:0});
+ const fresh=freshAugmentationOffer(s,ns.getPlayer().factions,r,{allowNeuroFlux:mode!=='--auto'||loadConfig(ns).automation.autoNeuroFlux});
+ if(!fresh)return log.warn(`Purchase deferred: ${r.name} (quote, ownership or requirements changed)`);
+ if(!permitted()||(mode==='--auto'&&!authorized()))return log.warn('Purchase permission changed; stopped');
+ const purchase=purchaseWithinPolicy(ns,cfg,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining:budget,extraReserve:mode==='--auto'?managedGrowthCash(ns,cfg).protectedCash:0});
  if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);
  budget-=r.price;log.success(`Purchased ${r.name} from ${r.faction}`);
  }

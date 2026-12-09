@@ -18,3 +18,22 @@ test('full Hacknet manager preferred and early investment remains enabled at 128
  assert.equal(growthFraction(128,'hacknet'),.15);
  assert.equal(growthFraction(512,'hacknet'),.01);
 });
+
+import {factionWorkTransition,retainFactionWork} from '../../Manager/Faction/faction-manager.js';
+test('faction switching fails closed on unknown and externally changed work',()=>{
+ const work={type:'FACTION',factionName:'CyberSec',factionWorkType:'hacking'},record={status:'active',data:{faction:'CyberSec',kind:'hacking'}};
+ assert.equal(factionWorkTransition(null,null,record,false),true);
+ assert.equal(factionWorkTransition(null,undefined,record,true),false);
+ assert.equal(factionWorkTransition(undefined,null,record,true),false);
+ assert.equal(factionWorkTransition(work,work,record,true),true);
+ assert.equal(factionWorkTransition(work,work,record,false),false);
+ assert.equal(factionWorkTransition(work,{...work,factionName:'NiteSec'},record,true),false);
+ assert.equal(factionWorkTransition(null,work,record,true),false);
+});
+test('existing managed faction is retained only within the reachable priority class',()=>{
+ const work={factionName:'CyberSec'},a={faction:'CyberSec',name:'A',price:1000},b={faction:'NiteSec',name:'B',price:100};
+ assert.equal(retainFactionWork(work,[a,b],b,100),false);
+ assert.equal(retainFactionWork(work,[a,b],b,1000),true);
+ assert.equal(retainFactionWork(work,[a,b],b,0),true);
+ assert.equal(retainFactionWork(work,[a,b],{...b,name:'The Red Pill'},1000),false);
+});
