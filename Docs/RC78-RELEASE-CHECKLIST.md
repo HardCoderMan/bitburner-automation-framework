@@ -37,3 +37,13 @@ The original 26-gate contract remains unchanged. Stable v1.0.0 is blocked by rem
 ### Clean setup progress
 
 Initial installer apply passed on 8 GB: 4.75 GB installer, 141 files verified/added, both aliases ready, bootstrap active. The new standalone installer presentation needs visual and actual RAM verification; no runtime change. Next capture ps, free, remote worker inventory and income; then verify 16/32 GB handoff. Do not restart the clean save solely because the initial installation was successful.
+
+### Actual 8 GB -> 32 GB checkpoint
+
+Owner evidence, 2026-12-09, Steam 3.0.2 (5b36fe2), RC.78 disposable fresh save: 8.00/8.00 GB used, one Bootstrap PID 157, seven zero-port hosts rooted; owner reported nearly $30m before manual upgrades. At 32 GB, 16.20 GB used / 15.80 GB free, Supervisor PID 293 --managed and Scheduler PID 294, Bootstrap absent. Health 22:36:56: one managed Supervisor, zero legacy processes, no conflict, EARNING, faction advice/contracts/batch/share WAITING RAM. Three concurrent CLI invocations caused RAM admission refusal for status/income; sequential income succeeded. Completed report ID 1796845187659-353, 22:39:47–22:41:47 local, hacking and net cash +$1.961m, $1.511m -> $3.472m, extrapolated $58.841m/h, all other source counters zero, TIX unavailable, Cloud sampled zero (not proof of absent actual income). No controlled comparison or uninterrupted per-host PID trace. Separate 16 GB Home snapshot, ownership-safe stop/recovery, low-RAM read-only diagnostics and latest standalone installer visual/RAM verification pending. Gate 21 advances Open -> Partial; no full gate closed. Ledger 7 complete / 18 partial / 1 open. No new runtime or permission changes.
+
+- [x] Actual 8 GB install and bootstrap startup (installer revision 6074d876bc81028723208ab926148f116eb7ac41).
+- [x] Seven initial rooted hosts and positive owner-reported balance before upgrades.
+- [x] Automatic managed handoff observed at 32 GB and positive 120-second income.
+- [ ] Separate 16 GB Home snapshot, worker ownership/stop/recovery and remaining low-RAM diagnostics.
+- [ ] Branded installer from merged 015b9587a15da73fdcc944ef831d6de922114073: measure RAM, inspect read-only setup preview rendering; actual clean apply of that presentation revision still pending.
