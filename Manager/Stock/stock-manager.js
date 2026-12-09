@@ -1,4 +1,4 @@
-import {liveOrderStatus,validPosition,longShareCapacity,stockAdmission} from '../../Core/Resources/stock-exposure.js';
+import {liveOrderStatus,validPosition,longShareCapacity,stockAdmission,stockPurchaseBudget,affordableStockQuote} from '../../Core/Resources/stock-exposure.js';
 import {pendingProductiveOffers,productiveCashReserve} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -14,7 +14,8 @@ export function stockRiskQuote({forecast,vol,ask,bid,shares,fee=100000}){
  // A conservative heuristic: 20 ticks of directional edge, minus spread and
  // both commissions, and one tick of volatility as a risk buffer.
  const edge=(2*forecast-1)*vol;
- const friction=(ask-bid)/ask+2*fee/(shares*ask);
+ const notional=shares*ask;if(!Number.isFinite(notional)||notional<=0)return null;
+ const friction=(ask-bid)/ask+2*fee/notional;
  const net=20*edge-friction-vol;
  return {edge,friction,net,score:net/Math.max(vol,0.000001)};
 }
@@ -52,7 +53,6 @@ export async function main(ns) {
     if (ns.ps("home").some(p => p.filename === ns.getScriptName() && p.pid !== ns.pid)) { moduleOutput(ns,'STOCK')("BLOCKED: Another stock manager is running"); return; }
     if (!ns.stock.hasTixApiAccess()) { moduleOutput(ns,'STOCK')("ERROR: TIX API required"); return; }
     if (!f.liquidate && !ns.stock.has4SDataTixApi()) { moduleOutput(ns,'STOCK')("ERROR: Buy 4S Market Data TIX API Access first"); return; }
-    const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
     const reserve = Number(f.reserve), fraction = Number(f["capital-fraction"]), perStock = Number(f["per-stock-fraction"]), maxPositions = Math.floor(Number(f["max-positions"]));
     if (![reserve,fraction,perStock,maxPositions,Number(f["paper-cash"])].every(Number.isFinite) || reserve < 0 || fraction <= 0 || fraction > 1 || perStock <= 0 || perStock > 1 || maxPositions < 1 || Number(f["paper-cash"]) < 0) { moduleOutput(ns,'STOCK')("ERROR: Invalid configuration"); return; }
     const config=live?loadConfig(ns):null;
@@ -97,13 +97,21 @@ export async function main(ns) {
         const current=cash(), base=Math.max(reserve,cashCapacity(current,config).reserve);
         return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
     }
-    function buy(p,shares,cost,budget) {
-        const pos=position(p.s);if(!validPosition(pos)||shares>longShareCapacity(ns.stock.getMaxShares(p.s),pos))return;
-        const [old,entry] = pos;
-        if(live&&!stockAdmission(liveOrderStatus(ns,symbols),symbols.map(position)).buy)return;
-        const fresh=market(p.s);
-        const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):shares*fresh.ask+fee;
-        if(!Number.isFinite(quote)||quote<=fee||quote>budget)return;
+    function buy(p) {
+        if(live&&locked())return;
+        const rows=symbols.map(symbol=>({symbol,position:position(symbol),bid:ns.stock.getBidPrice(symbol)}));
+        if(live&&!stockAdmission(liveOrderStatus(ns,symbols),rows.map(r=>r.position)).buy)return;
+        const current=cash(),keep=live?investmentReserve():0;
+        const budget=stockPurchaseBudget(rows,p.s,{cash:current,reserve:keep,fraction:Math.min(fraction,live?config.stock.capitalFraction:1),perStock,maxPositions});
+        if(budget<fee*100)return;
+        const pos=rows.find(r=>r.symbol===p.s)?.position;if(!validPosition(pos))return;
+        const [old,entry]=pos,fresh=market(p.s);
+        if(!Number.isFinite(fresh.ask)||fresh.ask<=0)return;
+        const maxShares=Math.min(longShareCapacity(ns.stock.getMaxShares(p.s),pos),Math.floor((budget-fee)/fresh.ask));
+        const quoteFor=n=>live?ns.stock.getPurchaseCost(p.s,n,'L'):n*fresh.ask+fee;
+        const order=affordableStockQuote(maxShares,budget,quoteFor,fee);if(!order)return;
+        const {shares}=order,quote=quoteFor(shares);
+        if(quote!==order.cost||quote>budget)return;
         // Live execution quotes include size-related price impact; don't rank
         // a large purchase using only the displayed unit ask.
         const risk=stockRiskQuote({...fresh,ask:Math.max(fresh.ask,(quote-fee)/shares),shares,fee});
@@ -132,24 +140,11 @@ export async function main(ns) {
         }
         if ((live || paper)&&admission.sell) {
             for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
-            const keep = live ? investmentReserve() : 0;
-            const equity = cash()+exposure();
-            const limit = Math.max(0,equity-keep)*Math.min(fraction,live?config.stock.capitalFraction:1);
             for (const p of picks) {
                 if(!admission.buy)break;
                 if (p.forecast < 0.60 || p.score <= 0) continue;
-                const owned = position(p.s)[0];
-                if (!owned && symbols.filter(s => position(s)[0]>0).length >= maxPositions) continue;
-                const remaining = Math.max(0,limit-exposure());
-                const currentKeep = live ? investmentReserve() : 0;
-                const budget = Math.min(cash()-currentKeep,remaining,Math.max(0,limit*perStock-owned*p.bid));
-                if (budget < fee*100) continue;
-                const shares = Math.min(longShareCapacity(ns.stock.getMaxShares(p.s),position(p.s)),Math.floor((budget-fee)/p.ask));
-                if (shares<1) continue;
-                const cost = live ? ns.stock.getPurchaseCost(p.s,shares,"L") : shares*p.ask+fee;
-                if (!Number.isFinite(cost) || cost>budget || cost>cash()-currentKeep) continue;
                 if (live && locked()) return;
-                buy(p,shares,cost,budget);
+                buy(p);
             }
         }
         state.ticks++;

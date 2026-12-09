@@ -211,3 +211,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.65: IPvGO scores the worst immediate shared-liberty capture threat across friendly chains, penalizes newly exposed losses, avoids nonpositive-scoring legal moves (apply stops; play/cycle uses existing pass policy), and rejects unsafe aggregate result counters. This remains a bounded tactical heuristic, not a full Go solver or measured win-rate improvement. No automatic scheduling or permission changes; live comparative acceptance remains pending. Gate counts unchanged.
 - Four regression tests for shared liberties, low-value moves, positive openings and result overflow.
+
+## 1.0.0-rc.66 — Stock capital admission
+
+- RC.66: recompute stock purchase budget from fresh current cash, position values, reserve and concentration limits for each buy. Reject malformed or short-containing portfolios and nonfinite exposure; reduce an oversized purchase using bounded actual execution-quote search and recheck its cost. Existing forecast and friction guards, live opt-in, locked/open-order and long-only policy retained. No new trading permission or live profitability claim; actual game acceptance remains pending. Gate counts unchanged.
+- Three regression tests for fresh portfolio budget, malformed exposure and execution quote sizing.

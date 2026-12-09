@@ -26,3 +26,34 @@ export function stockAdmission(orders,positions){
  if(positions.some(p=>p[2]>0))return {sell:true,buy:false,reason:'existing short positions'};
  return {sell:true,buy:true,reason:orders.status==='locked'?'order API locked; book unverified':null};
 }
+
+/** Recompute the actual portfolio budget for each purchase, not once per tick.
+ * All quantities are player cash and current long market value. */
+export function stockPurchaseBudget(rows,symbol,{cash,reserve,fraction,perStock,maxPositions}){
+ if(!Array.isArray(rows)||!rows.length||![cash,reserve,fraction,perStock].every(Number.isFinite)||cash<0||reserve<0||fraction<=0||fraction>1||perStock<=0||perStock>1||!Number.isSafeInteger(maxPositions)||maxPositions<1)return 0;
+ const seen=new Set();let exposure=0,owned=0,positions=0;
+ for(const r of rows){
+  if(!r||typeof r.symbol!=='string'||!r.symbol||seen.has(r.symbol)||!validPosition(r.position)||r.position[2]>0||!Number.isFinite(r.bid)||r.bid<=0)return 0;
+  seen.add(r.symbol);
+  const value=r.position[0]*r.bid;
+  exposure+=value;
+  if(r.position[0]>0)positions++;
+  if(r.symbol===symbol)owned=value;
+ }
+ if(!seen.has(symbol)||(!owned&&positions>=maxPositions)||!Number.isFinite(cash+exposure))return 0;
+ const limit=Math.max(0,cash+exposure-reserve)*fraction;
+ return Math.max(0,Math.min(cash-reserve,limit-exposure,limit*perStock-owned));
+}
+/** Size an order using actual execution quotes. If the initial share count
+ * exceeds the budget, search downwards. Never accept an unverified quote. */
+export function affordableStockQuote(maxShares,budget,quote,fee=100000){
+ if(!Number.isSafeInteger(maxShares)||maxShares<1||!Number.isFinite(budget)||!Number.isFinite(fee)||fee<0||budget<=fee||typeof quote!=='function')return null;
+ let lo=1,hi=maxShares,best=null;
+ for(let i=0;i<54&&lo<=hi;i++){
+  const shares=i===0?hi:lo+Math.floor((hi-lo)/2),cost=quote(shares);
+  if(!Number.isFinite(cost)||cost<=fee)return null;
+  if(cost<=budget){best={shares,cost};if(shares===hi)break;lo=shares+1;}
+  else hi=shares-1;
+ }
+ return best;
+}
