@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.58",
+  "version": "1.0.0-rc.59",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "6c79918a"
+      "checksum": "db6a18bf"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -516,11 +516,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "1da692ed"
+      "checksum": "8d036b9c"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "55190c29"
+      "checksum": "287ba0d9"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
