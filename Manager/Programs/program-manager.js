@@ -55,28 +55,8 @@ export async function main(ns){
  for(const {p,cost} of programs){detail.info(`${p}: $${ns.format.number(cost)}`);if(apply&&!creating(p)&&cost<=remaining&&cost<=utilityLimit()){if(scheduled&&(fullSession(ns)||maintenanceActive(ns.ps('home'))))return;const quote=ns.singularity.getDarkwebProgramCost(p);if(!Number.isFinite(quote)||quote<=0||quote>utilityLimit())continue;const purchase=purchaseWithinPolicy(ns,cfg,quote,()=>ns.singularity.purchaseProgram(p),{remaining:Math.min(remaining,utilityLimit()),extraReserve:1e6});if(purchase.ok&&purchase.result){remaining-=quote;purchased++;log.success(`Purchased ${p}`);}else log.warn(`Purchase deferred: ${p} (${purchase.reason??'API rejected'})`);}}
  if(!apply){
   const cash=ns.getServerMoneyAvailable('home'),available=spendingLimit(cash,cfg),step=scheduledProgramStep(ns),saved=managedProgramReserve(ns,available);
-  log.info('Cash 
- else if(!scheduled) (purchased?log.success:log.info)(purchased?'Purchase pass completed: '+purchased+' purchased':'No purchases completed');
- else detail.info('Purchase pass completed: '+purchased+' purchased');
- }catch(e){log.error(String(e));}
-}
-+ns.format.number(cash)+' | available after reserve 
- else if(!scheduled) (purchased?log.success:log.info)(purchased?'Purchase pass completed: '+purchased+' purchased':'No purchases completed');
- else detail.info('Purchase pass completed: '+purchased+' purchased');
- }catch(e){log.error(String(e));}
-}
-+ns.format.number(available)+' | protected program savings 
- else if(!scheduled) (purchased?log.success:log.info)(purchased?'Purchase pass completed: '+purchased+' purchased':'No purchases completed');
- else detail.info('Purchase pass completed: '+purchased+' purchased');
- }catch(e){log.error(String(e));}
-}
-+ns.format.number(saved));
-  if(step)log.info('Scheduled priority: '+step.id+' | target 
- else if(!scheduled) (purchased?log.success:log.info)(purchased?'Purchase pass completed: '+purchased+' purchased':'No purchases completed');
- else detail.info('Purchase pass completed: '+purchased+' purchased');
- }catch(e){log.error(String(e));}
-}
-+ns.format.number(step.kind==='tor'?TOR_COST:ns.singularity.getDarkwebProgramCost(step.id)));
+  log.info('Cash $'+ns.format.number(cash)+' | available after reserve $'+ns.format.number(available)+' | protected program savings $'+ns.format.number(saved));
+  if(step)log.info('Scheduled priority: '+step.id+' | target $'+ns.format.number(step.kind==='tor'?TOR_COST:ns.singularity.getDarkwebProgramCost(step.id)));
   log.info('Preview complete; no purchases');
  }
  else if(!scheduled) (purchased?log.success:log.info)(purchased?'Purchase pass completed: '+purchased+' purchased':'No purchases completed');

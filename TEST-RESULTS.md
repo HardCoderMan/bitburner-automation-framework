@@ -1,3 +1,7 @@
+# RC.75 Processes filter acceptance — 2026-12-09
+
+Owner explicitly confirmed that Processes filtering works (RC.75); mark this UI subcriterion PASS. No new independent evidence for grouping/sorting or the remaining Dashboard/Shell criteria. Gate 20 remains Partial. RC.76 initial CI: 658 passed, four test files failed to load due to corrupted program-manager preview string; corrected source and runtime manifest checksum, rerun pending.
+
 # RC.75 UI review — 2026-12-09
 
 Owner screenshots show all dashboard tabs and About, live Health PASS/EARNING/OK, 25 Cloud processes, 97.4% RAM, module last launch and next eligible, graph time/value axes, network RAM detail, group controls and Shell read-only health/performance/status. Cloud target column incorrectly displays dashes in normal mode; unavailable TIX portfolio rates misleadingly say Measuring; dashboard controls/credit scroll away. Cash $249.76m and hacking 266 at 14:06:56 local: below the $250m SQL quote even before configured reserve; scheduled purchase not verified. Owner reports some purchases but exact programs not confirmed. RC.76 candidate corrects UI and scheduled auxiliary savings path; no RC.76 live result yet. Gate 20 stays Partial; no new gate closure.
