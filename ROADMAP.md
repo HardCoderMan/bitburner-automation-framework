@@ -1,6 +1,6 @@
-# Current roadmap — RC.64 candidate
+# Current roadmap — RC.65 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc64-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc65-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -383,3 +383,6 @@ RC.63: account for retained unassigned large-host starter workers inside the clo
 
 
 RC.64: checkpoint home-neighbor visit observations even on traversal failure; retry pending checkpoints before further passes in the same manager invocation. Recheck cancellation after server details and before child launch. Verify child termination after interruption, record deferred visits and end the pass if cleanup cannot be verified. Existing sessions and empty-password game puzzles only; no additional puzzle models, complete tree cleanup, persistence across a failed write plus process exit, or live acceptance claimed. Existing opt-in and gate counts unchanged.
+
+
+RC.65: IPvGO scores the worst immediate shared-liberty capture threat across friendly chains, penalizes newly exposed losses, avoids nonpositive-scoring legal moves (apply stops; play/cycle uses existing pass policy), and rejects unsafe aggregate result counters. This remains a bounded tactical heuristic, not a full Go solver or measured win-rate improvement. No automatic scheduling or permission changes; live comparative acceptance remains pending. Gate counts unchanged.

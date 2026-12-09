@@ -19,6 +19,20 @@ export function immediateLoss(board,x,y){
  // This is a local risk estimate, not a proof of opponent legality (ko).
  return lost;
 }
+// A single opponent reply can capture several separate chains sharing one
+// liberty. This is a conservative tactical estimate; ko remains API-owned.
+export function worstCaptureThreat(board){
+ const seen=new Set(),atari=new Map();
+ for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){
+  if(board[x][y]!=='X'||seen.has(x+','+y))continue;
+  const g=group(board,x,y);
+  for(const [a,b] of g.stones)seen.add(a+','+b);
+  if(g.lib.size!==1)continue;
+  const liberty=[...g.lib][0];
+  atari.set(liberty,(atari.get(liberty)??0)+g.stones.length);
+ }
+ return Math.max(0,...atari.values());
+}
 // Conservative eye heuristic: all orthogonal neighbors belong to the same
 // friendly chain, with at least two liberties; exclude offline-node borders.
 // This is not a full life-and-death solver.
@@ -36,9 +50,9 @@ export function protectedEye(board,x,y){
 export function validBoard(board,valid){
  return Array.isArray(board)&&board.length>0&&board.length<=13&&board.every((r,x)=>(typeof r==='string'||Array.isArray(r))&&r.length===board.length&&[...r].every(v=>['X','O','.','#'].includes(v))&&Array.isArray(valid?.[x])&&valid[x].length===board.length&&valid[x].every(v=>typeof v==='boolean'));
 }
-export function chooseMove(board,valid){if(!validBoard(board,valid))return null;let best=null;for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){if(board[x][y]!=='.'||valid[x]?.[y]!==true)continue;const b=board.map(r=>Array.from(r));b[x][y]='X';let captured=0;for(const [a,c] of adjacent(b,x,y))if(b[a][c]==='O'){const g=group(b,a,c);if(!g.lib.size){captured+=g.stones.length;for(const [i,j] of g.stones)b[i][j]='.';}}const own=group(b,x,y);let saved=0;const counted=new Set();for(const [a,c] of adjacent(board,x,y)){if(board[a][c]!=='X')continue;const prior=group(board,a,c);const key=prior.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(prior.lib.size===1&&!counted.has(key)&&own.lib.size>1){saved+=prior.stones.length;counted.add(key);}}
+export function chooseMove(board,valid){if(!validBoard(board,valid))return null;const baselineThreat=worstCaptureThreat(board);let best=null;for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){if(board[x][y]!=='.'||valid[x]?.[y]!==true)continue;const b=board.map(r=>Array.from(r));b[x][y]='X';let captured=0;for(const [a,c] of adjacent(b,x,y))if(b[a][c]==='O'){const g=group(b,a,c);if(!g.lib.size){captured+=g.stones.length;for(const [i,j] of g.stones)b[i][j]='.';}}const own=group(b,x,y);let saved=0;const counted=new Set();for(const [a,c] of adjacent(board,x,y)){if(board[a][c]!=='X')continue;const prior=group(board,a,c);const key=prior.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(prior.lib.size===1&&!counted.has(key)&&own.lib.size>1){saved+=prior.stones.length;counted.add(key);}}
 if(own.lib.size===0||(!captured&&!saved&&protectedEye(board,x,y)))continue;
-let score=captured*20+saved*14+Math.min(own.lib.size,6)*2-(own.lib.size<=1?12+own.stones.length*5:0)-immediateLoss(b,x,y)*12;const threatened=new Set(),friends=new Set();for(const [a,c] of adjacent(b,x,y)){if(b[a][c]==='O'){const g=group(b,a,c),key=g.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(!threatened.has(key)){threatened.add(key);if(g.lib.size===1)score+=4+Math.min(g.stones.length,5);}}if(board[a][c]==='X'){const g=group(board,a,c);friends.add(g.stones.map(([i,j])=>`${i},${j}`).sort().join(';'));}}score+=Math.max(0,friends.size-1)*3;score+=Math.min(x,y,board.length-1-x,board[x].length-1-y)*0.2;if(!best||score>best.score)best={x,y,score};}return best;}
+let score=captured*20+saved*14+Math.min(own.lib.size,6)*2-(own.lib.size<=1?12+own.stones.length*5:0)-Math.max(immediateLoss(b,x,y),Math.max(0,worstCaptureThreat(b)-baselineThreat))*12;const threatened=new Set(),friends=new Set();for(const [a,c] of adjacent(b,x,y)){if(b[a][c]==='O'){const g=group(b,a,c),key=g.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(!threatened.has(key)){threatened.add(key);if(g.lib.size===1)score+=4+Math.min(g.stones.length,5);}}if(board[a][c]==='X'){const g=group(board,a,c);friends.add(g.stones.map(([i,j])=>`${i},${j}`).sort().join(';'));}}score+=Math.max(0,friends.size-1)*3;score+=Math.min(x,y,board.length-1-x,board[x].length-1-y)*0.2;if(score>0&&(!best||score>best.score))best={x,y,score};}return best;}
 // Counters are read from the game; a new board or turn limit is not a win.
 export function goCounterSnapshot(stats){
  if(!stats||typeof stats!=='object'||Array.isArray(stats))return null;
@@ -59,6 +73,7 @@ export function goCounterDelta(before,after){
   if(wins+losses)rows.push({opponent,wins,losses});
  }
  const wins=rows.reduce((n,r)=>n+r.wins,0),losses=rows.reduce((n,r)=>n+r.losses,0);
+ if(!Number.isSafeInteger(wins+losses))return null;
  return {wins,losses,completed:wins+losses,winRate:wins+losses?wins/(wins+losses):null,rows};
 }
 function readCounters(ns){try{return goCounterSnapshot(ns.go.analysis.getStats());}catch{return null;}}
