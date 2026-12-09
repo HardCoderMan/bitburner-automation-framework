@@ -1,3 +1,4 @@
+import {liveOrderStatus,validPosition,longShareCapacity,stockAdmission} from '../../Core/Resources/stock-exposure.js';
 import {pendingProductiveOffers,productiveCashReserve} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -73,10 +74,13 @@ export async function main(ns) {
         return {s,forecast,vol,ask,bid,score:edge - (ask-bid)/ask/20};
     }
     function sell(s) {
-        const [shares,entry] = position(s);
+        if(live){const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return;}
+        const pos=position(s);if(!validPosition(pos))return;
+        const [shares,entry] = pos;
         if (!shares) return;
         const price = live ? ns.stock.sellStock(s,shares) : ns.stock.getBidPrice(s);
-        if (!(price > 0)) return;
+        if (!(price > 0)||!Number.isFinite(price)) return;
+        if (paper&&state.cash+shares*price-fee<0)return;
         if (paper) { state.cash += shares*price-fee; delete state.positions[s]; }
         const pnl = shares*(price-entry)-2*fee;
         state.realized += pnl; state.trades++;
@@ -85,7 +89,7 @@ export async function main(ns) {
     if (f.liquidate) {
         for (const s of symbols) sell(s);
         const remaining = symbols.filter(s => position(s)[0]>0);
-        moduleOutput(ns,'STOCK')(remaining.length ? "WARNING: Remaining longs: " + remaining.join(", ") : "All long positions sold. Cash: " + money(cash()));
+        moduleOutput(ns,'STOCK')(remaining.length ? "WARNING: Remaining longs: " + remaining.join(", ") : "No remaining long positions. Short positions and open orders are not liquidated. Cash: " + money(cash()));
         return;
     }
     function exposure() { return symbols.reduce((sum,s) => sum+position(s)[0]*ns.stock.getBidPrice(s),0); }
@@ -94,38 +98,51 @@ export async function main(ns) {
         return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
     }
     function buy(p,shares,cost,budget) {
-        const [old,entry] = position(p.s);
-        const fresh=market(p.s),risk=stockRiskQuote({...fresh,shares,fee});
-        if(!risk||fresh.forecast<0.60||risk.net<=0)return;
+        const pos=position(p.s);if(!validPosition(pos)||shares>longShareCapacity(ns.stock.getMaxShares(p.s),pos))return;
+        const [old,entry] = pos;
+        if(live&&!stockAdmission(liveOrderStatus(ns,symbols),symbols.map(position)).buy)return;
+        const fresh=market(p.s);
         const quote=live?ns.stock.getPurchaseCost(p.s,shares,'L'):shares*fresh.ask+fee;
-        if(!Number.isFinite(quote)||quote<=0||quote>budget)return;
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
+        if(!Number.isFinite(quote)||quote<=fee||quote>budget)return;
+        // Live execution quotes include size-related price impact; don't rank
+        // a large purchase using only the displayed unit ask.
+        const risk=stockRiskQuote({...fresh,ask:Math.max(fresh.ask,(quote-fee)/shares),shares,fee});
+        if(!risk||fresh.forecast<0.60||risk.net<=0)return;
+        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:Math.max(reserve,investmentReserve())}):null;
         const price = live ? (attempt.ok?attempt.result:0) : fresh.ask;
-        if (!(price > 0)) return;
+        if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
         state.trades++;
         moduleOutput(ns,'STOCK','log')("BUY " + p.s + " | " + shares + " | " + money(shares*price+fee));
     }
     moduleOutput(ns,'STOCK')("STOCK MANAGER v2.2 | " + mode.toUpperCase() + " | 4S | long only");
     if (live) moduleOutput(ns,'STOCK')("Managing all existing long positions. Reserve: " + money(reserve));
+    let lastMarketNotice=null;
     while (true) {
         if (!pilotAllowed(ns,["stock-manager.js"])) return;
         if (live && locked()) { moduleOutput(ns,'STOCK')("STOCK PAUSED: Augmentation lock"); return; }
         const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && Number.isFinite(p.forecast) && p.forecast>=0 && p.forecast<=1 && Number.isFinite(p.vol) && p.vol>=0 && p.vol<=1 && p.ask>0 && p.bid>0 && p.bid<=p.ask).sort((a,b)=>b.score-a.score);
-        if (live || paper) {
+        const admission=live?stockAdmission(liveOrderStatus(ns,symbols),symbols.map(position)):{sell:true,buy:true,reason:null};
+        if(live&&admission.reason!==lastMarketNotice){
+            if(admission.reason)moduleOutput(ns,'STOCK')('Stock guard: '+admission.reason+'; '+(admission.buy?'ordinary TIX trading allowed':'new buys paused'));
+            else if(lastMarketNotice)moduleOutput(ns,'STOCK')('Stock guard cleared');
+            lastMarketNotice=admission.reason;
+        }
+        if ((live || paper)&&admission.sell) {
             for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
             const keep = live ? investmentReserve() : 0;
             const equity = cash()+exposure();
             const limit = Math.max(0,equity-keep)*Math.min(fraction,live?config.stock.capitalFraction:1);
             for (const p of picks) {
+                if(!admission.buy)break;
                 if (p.forecast < 0.60 || p.score <= 0) continue;
                 const owned = position(p.s)[0];
                 if (!owned && symbols.filter(s => position(s)[0]>0).length >= maxPositions) continue;
                 const remaining = Math.max(0,limit-exposure());
-                const currentKeep = live ? Math.max(reserve,cashCapacity(cash(),config).reserve) : 0;
+                const currentKeep = live ? investmentReserve() : 0;
                 const budget = Math.min(cash()-currentKeep,remaining,Math.max(0,limit*perStock-owned*p.bid));
                 if (budget < fee*100) continue;
-                const shares = Math.min(ns.stock.getMaxShares(p.s)-owned,Math.floor((budget-fee)/p.ask));
+                const shares = Math.min(longShareCapacity(ns.stock.getMaxShares(p.s),position(p.s)),Math.floor((budget-fee)/p.ask));
                 if (shares<1) continue;
                 const cost = live ? ns.stock.getPurchaseCost(p.s,shares,"L") : shares*p.ask+fee;
                 if (!Number.isFinite(cost) || cost>budget || cost>cash()-currentKeep) continue;
