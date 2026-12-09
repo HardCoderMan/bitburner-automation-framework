@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.46",
+  "version": "1.0.0-rc.47",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -28,15 +28,19 @@
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
-      "checksum": "d05bd176"
+      "checksum": "43461991"
     },
     {
       "path": "Core/Bootstrap/cloud-seed.js",
-      "checksum": "d82467d6"
+      "checksum": "9a740dfb"
     },
     {
       "path": "Core/Bootstrap/faction-advice.js",
-      "checksum": "9145acf8"
+      "checksum": "aa9242da"
+    },
+    {
+      "path": "Core/Bootstrap/options.js",
+      "checksum": "408ae32c"
     },
     {
       "path": "Core/Bootstrap/ownership.js",
@@ -48,7 +52,7 @@
     },
     {
       "path": "Core/Bootstrap/program-phase.js",
-      "checksum": "e6ee6165"
+      "checksum": "70f29c84"
     },
     {
       "path": "Core/Bootstrap/stop-workers.js",
@@ -76,7 +80,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "2017a32a"
+      "checksum": "bc42ac0f"
     },
     {
       "path": "Core/Commands/routes.js",
@@ -284,7 +288,7 @@
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "c9df207f"
+      "checksum": "c929dc9b"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -336,7 +340,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "47898f8f"
+      "checksum": "93830f9a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
