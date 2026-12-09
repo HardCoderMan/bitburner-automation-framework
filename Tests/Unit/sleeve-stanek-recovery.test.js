@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reconcileRecovery,assignFactionGoals} from '../../Manager/Sleeve/sleeve-manager.js';
-import {chargeExisting,effectiveCharge,chargeCandidates} from '../../Manager/Stanek/stanek-manager.js';
+import {reconcileRecovery,assignFactionGoals,assignIdleFaction} from '../../Manager/Sleeve/sleeve-manager.js';
+import {chargeExisting,effectiveCharge,chargeCandidates,fragmentOrder} from '../../Manager/Stanek/stanek-manager.js';
 test('sleeve recovery preserves running work and checks new assignments',()=>{
  const rows=[{shock:20,sync:100},{shock:0,sync:50},{shock:1,sync:100},{shock:10,sync:100}];
  const tasks=[{type:'RECOVERY'},null,null,null],calls=[];
@@ -11,7 +11,7 @@ test('sleeve recovery preserves running work and checks new assignments',()=>{
 });
 test('idle sleeve faction planning prioritizes endgame without displacing active work',()=>{
  const calls=[],tasks=[null,{type:'FACTION',factionName:'Busy'}];
- const api={getTask:i=>tasks[i],setToFactionWork:(i,faction,work)=>{tasks[i]={type:'FACTION',factionName:faction};calls.push(faction);return true;}};
+ const api={getSleeve:()=>({shock:0,sync:100}),getTask:i=>tasks[i],setToFactionWork:(i,faction,work)=>{tasks[i]={type:'FACTION',factionName:faction};calls.push(faction);return true;}};
  assert.equal(assignFactionGoals(api,[{shock:0,sync:100},{shock:0,sync:100}],[{name:'Small',faction:'A',deficit:1},{name:'The Red Pill',faction:'Daedalus',deficit:1000}],null),1);
  assert.deepEqual(calls,['Daedalus']);assert.equal(tasks[1].factionName,'Busy');
 });
@@ -28,4 +28,18 @@ test('charge verification handles normalization, unchanged charge and failure wi
  assert.equal(await chargeExisting(api,fs,()=>true,s=>reports.push(s)),1);
  assert.deepEqual(calls,[1,0,2,3]);assert.equal(reports.length,3);
  assert.equal(await chargeExisting(api,fs,()=>false),0);
+});
+
+test('fresh sleeve health and verified faction assignment are mandatory',()=>{
+ const rows=[{shock:0,sync:100}],api={getSleeve:()=>({shock:1,sync:100}),getTask:()=>null,setToFactionWork:()=>assert.fail('shocked sleeve')};
+ assert.equal(assignIdleFaction(api,rows,['A'],'A','hacking'),false);
+ api.getSleeve=()=>rows[0];api.setToFactionWork=()=>true;
+ assert.equal(assignIdleFaction(api,rows,['A'],'A','hacking'),false);
+});
+test('ambiguous Stanek coordinates and malformed fragment definitions fail closed',async()=>{
+ const a=fragment(1,0,0,0),b=fragment(2,0,0,0);
+ assert.deepEqual(chargeCandidates([a,b]),[]);
+ assert.equal(await chargeExisting({activeFragments:()=>[a,b],chargeFragment:async()=>assert.fail('ambiguous')},[a]),0);
+ const defs=[{id:1,power:2,shape:[[true]]},{id:1,power:3,shape:[[true]]},{id:2,power:NaN,shape:[[true]]},{id:3,power:1,shape:[[false]]},{id:4,power:1,shape:[[true],[true,false]]}];
+ assert.deepEqual(fragmentOrder(defs).map(x=>x.id),[1]);
 });

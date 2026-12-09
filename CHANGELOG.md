@@ -226,3 +226,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.68: verify current corporate profitability for office/factory expansion and product development; reject invalid accounting, stale staffing plans and changed product inventory. Gang development pauses during active/unknown warfare, excludes territory members from ascension/equipment, refreshes ascension eligibility and exact equipment quotes, rejects invalid equipment multipliers. Conservative development policy only; no new permissions, explicit warfare policy changes or quantified profitability claim. Live corporation/gang strategy comparison remains pending. Gate counts unchanged.
 - Five regression cases for accounting, profitability, staffing, warfare and ascension.
+
+## 1.0.0-rc.69 — advanced action admission
+
+- RC.69: preserve existing Bladeburner operations even during low stamina, reject unknown current actions and impossible BlackOp health/stamina, and refresh productive action eligibility before launch. Sleeve purchases and idle assignments require current health/synchronization, unchanged purchase quotes and verified faction/crime assignment. Stanek rejects malformed definitions and ambiguous charge coordinates, rechecking permission before each charge. No new default permissions or layout deletion; live acceptance and comparative strategy performance remain pending. Gate counts unchanged.
+- Four regression cases for action preservation, BlackOp bounds, sleeve assignment and Stanek identity; legacy sleeve fixtures updated.

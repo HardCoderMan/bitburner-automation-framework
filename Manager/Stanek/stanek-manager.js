@@ -1,7 +1,7 @@
 import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {advancedReady} from '../../Core/Resources/advanced-guard.js';
-export function fragmentOrder(defs){return defs.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&Array.isArray(f.shape)&&f.shape.length>0).sort((a,b)=>{const cells=f=>f.shape.flat().filter(Boolean).length;return (b.power??0)/Math.max(1,cells(b))-(a.power??0)/Math.max(1,cells(a))||a.id-b.id;});}
+export function fragmentOrder(defs){if(!Array.isArray(defs))return [];const seen=new Set();return defs.filter(f=>f&&Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&Number.isFinite(f.power)&&f.power>=0&&Array.isArray(f.shape)&&f.shape.length>0&&f.shape.every(r=>Array.isArray(r)&&r.length===f.shape[0].length&&r.every(v=>typeof v==='boolean'))&&f.shape.some(r=>r.includes(true))&&!seen.has(f.id)&&seen.add(f.id)).sort((a,b)=>{const cells=f=>f.shape.flat().filter(Boolean).length;return (b.power??0)/Math.max(1,cells(b))-(a.power??0)/Math.max(1,cells(a))||a.id-b.id;});}
 export function placeEmptyGift(api){if(api.activeFragments().length)return 0;const w=api.giftWidth(),h=api.giftHeight();if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<=0||h<=0||w*h>400)return 0;let n=0;for(const f of fragmentOrder(api.fragmentDefinitions())){let placed=false;for(let y=0;y<h&&!placed;y++)for(let x=0;x<w&&!placed;x++)for(let r=0;r<4&&!placed;r++){if(api.canPlaceFragment(x,y,r,f.id)&&api.placeFragment(x,y,r,f.id)){placed=true;n++;}}}return n;}
 /** Explicitly fill unused space without removing or moving existing fragments. */
 export function fillGift(api){
@@ -21,6 +21,7 @@ export function effectiveCharge(f){
  return Number.isFinite(total)?total:null;
 }
 export function chargeCandidates(fragments){
+ if(!Array.isArray(fragments)||fragments.some(f=>!f||typeof f!=='object')||new Set(fragments.map(f=>f.x+','+f.y)).size!==fragments.length)return [];
  return fragments.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&[f.x,f.y,f.rotation].every(n=>Number.isSafeInteger(n)&&n>=0)&&f.rotation<=3&&effectiveCharge(f)!==null).sort((a,b)=>effectiveCharge(a)-effectiveCharge(b)||a.id-b.id||a.x-b.x||a.y-b.y);
 }
 export async function chargeExisting(api,fragments,permitted=()=>true,report=()=>{}){
@@ -29,10 +30,12 @@ export async function chargeExisting(api,fragments,permitted=()=>true,report=()=
   if(!permitted())break;
   const match=x=>x.id===f.id&&x.x===f.x&&x.y===f.y&&x.rotation===f.rotation;
   try{
-   const before=effectiveCharge(api.activeFragments().find(match));
-   if(before===null)continue;
+   const current=api.activeFragments();
+   if(!Array.isArray(current)||current.filter(x=>x.x===f.x&&x.y===f.y).length!==1)continue;
+   const before=effectiveCharge(current.find(match));
+   if(before===null||!permitted())continue;
    await api.chargeFragment(f.x,f.y);
-   const after=effectiveCharge(api.activeFragments().find(match));
+   const live=api.activeFragments();const after=Array.isArray(live)&&live.filter(x=>x.x===f.x&&x.y===f.y).length===1?effectiveCharge(live.find(match)):null;
    if(after!==null&&after>before)n++;
    else report('Fragment '+f.id+' charge not verified; layout may have changed');
   }catch(e){report('Fragment '+f.id+' charge deferred: '+String(e));}
