@@ -1,6 +1,6 @@
-# Current roadmap — RC.60 candidate
+# Current roadmap — RC.61 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc60-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc61-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -371,3 +371,6 @@ RC.58 candidate: Bladeburner requires at least one complete remaining Contract/O
 RC.59 candidate: Sleeve recovery uses fresh stats and documented RECOVERY/SYNCHRO task identities; retain continuing tasks and verify new assignments. Idle faction planning prioritizes reachable Red Pill reputation without changing acquisition/reset permissions; augmentation buying samples current sleeve stats. Stanek charging ranks existing non-booster fragments by cumulative effective threads (numCharge × highestCharge), verifies observed charge increases even when normalization changes, and isolates individual failed/changed fragments while retaining the existing cancellation guard. No layout deletion or new spending permissions; charging observation is not exclusive attribution or proof of optimal layout. Live unlocked Sleeve and Stanek acceptance pending; gates 14/15 remain partial.
 
 RC.60 integrated acceptance candidate: extend the existing eight-check snapshot with reset epoch coherence, capability/source-file context, per-module profile/access/RAM/process readiness and static bootstrap/control RAM estimates. No additional live gate is marked complete by these observations. Add the integrated RC.43–60 deployment and acceptance checklist, preserving the existing 26 gate criteria, default permissions, and separately distributed package tools. Current save evidence, clean 8 GB, unlocked modules and comparative throughput remain pending. This is an acceptance candidate, not Stable certification.
+
+
+RC.61: reject duplicate starter process identities and invalid worker RAM quotes in remote placement; re-sample capacity and ownership before each reclaim and after the final mutation; multiple active contract brokers fail closed even without a lease record. No general remote-manager migration, cross-process atomicity, new permissions or live acceptance claimed. Existing gate counts unchanged.

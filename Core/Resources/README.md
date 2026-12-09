@@ -21,3 +21,6 @@ In `/BAF/State/config.txt`, under `resources`, add `sharedSpendPort` (0=off, 1â€
 `optimizeAssignments` computes maximum-weight matching over unassigned cloud hosts and unused targets using the existing estimated throughput score. Preserved valid assignments are excluded; no active wave is interrupted for score changes alone. Infeasible pairs remain unassigned.
 
 RC.11 also covers TOR and darkweb program purchases. The shared cash window remains optional and is not a global priority scheduler.
+
+
+RC.61: reject duplicate starter process identities and invalid worker RAM quotes in remote placement; re-sample capacity and ownership before each reclaim and after the final mutation; multiple active contract brokers fail closed even without a lease record. No general remote-manager migration, cross-process atomicity, new permissions or live acceptance claimed. Existing gate counts unchanged.
