@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {investmentBuyer,investmentBusy} from '../../Core/Resources/investment-admission.js';
+import {managedGrowthCash} from '../../Core/Resources/program-savings.js';
+import {createSupervisor} from '../../Core/Supervisor/supervisor.js';
+import {createRegistry} from '../../Core/Registry/registry.js';
+import {resolveConfig} from '../../Core/Config/config.js';
+import {writeState} from '../../Core/State/state.js';
+test('managed buyers are serialized, queued buyers age without spending their interval',()=>{
+ let now=1000;const ps=[],calls=[];
+ const entries=['programs','hacknet','cloud','notes'].map(id=>({id,script:id+'.js',kind:'periodic',intervalMs:1000,enabled:true}));
+ const ns={ps:()=>[...ps],fileExists:()=>true,getScriptRam:()=>2,getServerMaxRam:()=>128,getServerUsedRam:()=>ps.length*2,exec:(filename,h,t,...args)=>{calls.push(filename);ps.push({filename,args,pid:calls.length});return calls.length;}};
+ const s=createSupervisor(ns,createRegistry(entries),{clock:()=>now}),cfg=resolveConfig(),tick=()=>s.tick(cfg,{flags:{}},{managedAdmission:true});
+ assert.deepEqual(tick().map(x=>x.id),['programs','notes']);
+ assert.equal(Object.hasOwn(s.snapshot(),'hacknet'),false);
+ now+=15000;tick();assert.deepEqual(calls,['programs.js','notes.js']);
+ ps.length=0;now+=15000;assert.deepEqual(tick().map(x=>x.id),['hacknet','notes']);
+ ps.length=0;now+=15000;assert.deepEqual(tick().map(x=>x.id),['cloud','notes']);
+ assert.ok(investmentBuyer('cloud-seed'));assert.equal(investmentBuyer('notes'),false);
+ assert.ok(investmentBusy(entries,[{filename:'/cloud.js',args:['--manual']}]));
+});
+test('managed growth protects fresh SQL savings and releases them when owned',async()=>{
+ const files=new Map(),owned=new Set(['BruteSSH.exe','FTPCrack.exe','relaySMTP.exe','HTTPWorm.exe']);
+ let cash=50e6;
+ const ns={getHostname:()=> 'home',getResetInfo:()=>({currentNode:4,lastNodeReset:1,lastAugReset:2}),fileExists:p=>files.has(p)||owned.has(p),read:p=>files.get(p)??'',write:async(p,s)=>{files.set(p,s);},hasTorRouter:()=>true,getServerMoneyAvailable:()=>cash,getServerMaxRam:()=>128,cloud:{getServerNames:()=>Array(25).fill('host'),getServerLimit:()=>25}};
+ await writeState(ns,'system-profile',{enabled:{programs:true}});
+ const cfg=resolveConfig();
+ assert.equal(managedGrowthCash(ns,cfg).surplus,0);
+ cash=300e6;assert.equal(managedGrowthCash(ns,cfg).protectedCash,280e6);assert.equal(managedGrowthCash(ns,cfg).surplus,20e6);
+ owned.add('SQLInject.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,270e6);
+});

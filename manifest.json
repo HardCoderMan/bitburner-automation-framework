@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.45",
+  "version": "1.0.0-rc.46",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -195,6 +195,10 @@
       "checksum": "abd3c845"
     },
     {
+      "path": "Core/Resources/investment-admission.js",
+      "checksum": "37fb3a03"
+    },
+    {
       "path": "Core/Resources/joint-roi.js",
       "checksum": "3fefc767"
     },
@@ -224,7 +228,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "8108fc2a"
+      "checksum": "71a2e27a"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -276,7 +280,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "5bcad993"
+      "checksum": "8165ec0c"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -332,7 +336,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "f1269414"
+      "checksum": "47898f8f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -372,7 +376,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
-      "checksum": "e945abc6"
+      "checksum": "665d2934"
     },
     {
       "path": "Manager/Contract/contract-broker.js",
@@ -420,11 +424,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "c62dcd7e"
+      "checksum": "b6bf090e"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "95eba7af"
+      "checksum": "d01ca544"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
