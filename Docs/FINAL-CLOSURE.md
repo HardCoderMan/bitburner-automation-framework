@@ -35,7 +35,7 @@
 
 ## RC.74 integrated acceptance
 
-See [RC.74 acceptance runbook](RC74-ACCEPTANCE.md) and [RC.73 architecture review](RC73-CLOSURE-AUDIT.md). This candidate supplies test context and readiness evidence, not actual in-game results. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.
+See [RC.74 acceptance runbook](RC74-ACCEPTANCE.md) and [RC.73 architecture review](RC73-CLOSURE-AUDIT.md). RC.74 and RC.75 live results are recorded in [TEST-RESULTS.md](../TEST-RESULTS.md); this is scoped evidence, not Stable certification. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.
 
 ## Historical integration log context
 
@@ -315,3 +315,8 @@ RC.73: add CI architecture regression checks for released file checksums, packag
 
 
 RC.75 corrective candidate: RC.74 live update and saved-profile restart passed; 51/51 entry points, coherent 8/8 snapshot, BN4 128 GB Home, income window $1.858m/120s vs RC.42 $1.594m/120s. Fifteen Cloud hosts remained empty after restart (10 unique normal assignments; old starters removed by updater). Recover empty normal-mode hosts with Scheduler-domain starter protocol under process ceiling and verified ownership, without changing batch target exclusivity. Established infrastructure protects cash up to $5b for Formulas after final port ownership; early growth policy unchanged. Three regression tests; actual recovery and program acquisition remain pending. This can defer Cloud/Hacknet reinvestment until Formulas is obtained; free creation still requires idle player work. No gate count changes.
+
+
+## RC.75 live corrective acceptance
+
+The specific idle-Cloud regression is accepted: after runtime update, 25/25 Cloud hosts ran throughout a completed 120s sample, with 97.38% aggregate RAM and resource ownership PASS. 8/8 basic acceptance and saved-profile restart passed. Sampled net income was $63.180m/hour versus $55.752m/hour in RC.74; sustained/controlled improvement remains unverified. SQLInject and Formulas acquisition still pending; no new gate closures. See [test results](../TEST-RESULTS.md). This documentation change does not require a game update.

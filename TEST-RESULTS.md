@@ -1,3 +1,20 @@
+# RC.75 live acceptance — 2026-12-09
+
+Game 3.0.2 (5b36fe2), runtime commit d466dcb3c02bd7239e8c917cbce7f05af77f34ac. PR #99 and main CI/CodeQL passed (663 Node tests; initial 662/663 corrected for new SQL-to-Formulas savings policy). Preview and apply both showed four changed files, no additions. Saved profile resumed with Supervisor PID 2166. At 13:55:15 local, snapshot 8/8 PASS, 51/51 entry points, 78 committed/3 restored journals, no legacy or duplicate processes, 30/30 registered contract types, Home 128 GB. Full RC.75 JSON acceptance report was not supplied; do not infer its coherence flag. Program-attempt record shows BN4 and same reset epoch as RC.74 (1796756766859).
+
+| Observed | RC.42 | RC.74 | RC.75 |
+|---|---:|---:|---:|
+| Net 120s | $1.594m | $1.858m | $2.106m |
+| Net extrapolated/hour | $47.812m | $55.752m | $63.180m |
+| Hacking/hour | $47.720m | $55.659m | $63.087m |
+| Sampled Cloud/hour | $16.726m | $25.988m | $34.617m |
+| Active Cloud | 25/25 | 10/25 | 25/25 |
+| Cloud RAM | 97.38% | 71.94% | 97.38% |
+
+RC.75 completed window 10:55:38–10:57:38Z, all 25 Cloud workers present at all samples. Resource ownership PASS at 13:55:09 and 13:58:57 local, 66 rooted hosts, 14 targets, 25/25 observed/planned, 0 other scripts; 15 starter + 10 managed normal, no batch. The specific post-update idle-host regression is accepted on this account. Short-window throughput improvement is observed, not a controlled long-term causal gain. Contract Solver solved blade / Algorithmic Stock Trader II, awarding 555 reputation each to NiteSec, Sector-12 and CyberSec during the measurement. This is one real contract, not a new 30-type live suite.
+
+SQLInject still missing: fresh attempt required $250m, available $213,300,486 (shortfall $36,699,514); Formulas still missing, $5b quote. Cash rose $234.712m to $236.818m during completed window, with no Hacknet expense; actual automatic purchase/creation, transition to HWGW and savings handoff remain unverified. Bootstrap measured 8 GB static RAM, clean startup NOT_TESTED. UI interaction, unlocked advanced APIs, general manager migration, sustained throughput and controlled recovery remain outstanding. No full gate closure inferred; historical 7 complete / 17 partial / 2 open preserved.
+
 # RC.74 live acceptance — 2026-12-09
 
 Game 3.0.2 (5b36fe2), reviewed merged SHA dca526657b59e9f8977e768881e34e980fbd8c1d. Update RC.42 -> RC.74 applied 42 changes + 10 additions; resumed saved profile PID 1938. Acceptance at 10:38:53.996Z coherent=true, BN4, reset epoch 1796756766859; 8/8 sampled checks PASS, 51/51 entry points, 30/30 registered contract types, 77 committed/3 restored journals. Home 128 GB, free 66.4 GB in diagnostic, bootstrap static 8 GB; clean startup NOT_TESTED. No duplicate/legacy process. RC.42 remote contract solved before update; not RC.74 live contract acceptance.
@@ -11,7 +28,7 @@ Game 3.0.2 (5b36fe2), reviewed merged SHA dca526657b59e9f8977e768881e34e980fbd8c
 | Active Cloud hosts | 25/25 | 10/25 |
 | Cloud RAM at diagnostic | 97.38% | 71.94% |
 
-RC.74 window 10:42:48–10:44:48Z completed, 15 hosts zero worker presence throughout. Improvement is sampled, not causal or sustained throughput proof. SQLInject purchase attempt: required $250m, available $199,469,869; Formulas $5b missing. Program and create modules eligible; no verified creation attempt or work state. Darknet accessible but disabled; advanced locked APIs not tested. RC.75 proposes targeted fixes; no live RC.75 result yet. Existing gate scope/counts unchanged.
+RC.74 window 10:42:48–10:44:48Z completed, 15 hosts zero worker presence throughout. Improvement is sampled, not causal or sustained throughput proof. SQLInject purchase attempt: required $250m, available $199,469,869; Formulas $5b missing. Program and create modules eligible; no verified creation attempt or work state. Darknet accessible but disabled; advanced locked APIs not tested. RC.75 subsequently tested; see the newer evidence above. Existing gate scope/counts unchanged.
 
 # Current evidence — RC.74 candidate
 
