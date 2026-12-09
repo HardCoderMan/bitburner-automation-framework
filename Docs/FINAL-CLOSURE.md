@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.55 candidate
+## Current owner-facing status — RC.56 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -16,7 +16,7 @@
 | 8 | Stock | Partial | Long/short capacity, open-order guards and size-sensitive risk estimates; live order interaction and profit acceptance pending |
 | 9 | Faction / Singularity | Partial | Reachable endgame reputation priority; unlocked API and live work/progression acceptance pending |
 | 10 | Augmentation / reset | Partial | Scheduled purchase permission and program savings guard, queued status; authorized live purchase/reset/resume pending |
-| 11 | Corporation | Partial | Unlocked API strategy and acceptance |
+| 11 | Corporation | Partial | Company budget, staffing and upgrade verification; unlocked API strategy, actual profitability and acceptance pending |
 | 12 | Gang | Partial | Unlocked API strategy and acceptance |
 | 13 | Bladeburner | Partial | Unlocked API strategy and acceptance |
 | 14 | Sleeve | Partial | Unlocked API strategy and acceptance |
@@ -256,3 +256,5 @@ RC.53 candidate: IPvGO uses a conservative friendly-eye preservation heuristic w
 RC.54 candidate: Stock Manager validates combined long/short share capacity and position snapshots, pauses new live buys on existing shorts or visible open orders, avoids selling symbols with open orders, and blocks automatic live mutation when expected/unknown order access cannot be verified. Known locked limit/stop capability remains compatible with ordinary TIX long trading, explicitly labeled as an unverified book; no claim of an empty book. Actual size-sensitive purchase quote feeds the existing risk heuristic, and fresh productive cash reserve is preserved. Explicit long liquidation does not cancel orders or close shorts; affected symbols remain pending. Paper selling cannot create negative cash solely through commission. No real-money trading or new in-game permissions. Live risk/order interaction and comparative profit acceptance pending; gate 8 remains partial.
 
 RC.55 candidate: The Red Pill becomes an explicit reachable faction reputation priority (still never auto-purchased); check reports rep readiness separately. Existing manual work and default auto-switch-off behavior remain intact; enabled switching may prioritize a reachable endgame reputation goal. Scheduled augmentation purchase requires saved profile permission, config permission and a unique managed Supervisor, checks exclusive operations and protects current program savings. Status displays actual queued augmentations when Singularity is available. No automatic endgame purchase, new reset permission or BitNode transition. Live faction work, purchase and reset/resume acceptance remain pending; gates 9/10/16 stay partial.
+
+RC.56 candidate: Corporation management assigns only unassigned employees into existing staffing deficits, including after office expansion; never reduce existing assignments. Validate employee counts, verify job/office/warehouse/factory upgrade results, and defer office expansion while unassigned staff remain. Treat numeric zero/failure as a rejected discretionary spend (quoted budget remains charged conservatively). Office care avoids empty offices and respects actual energy/morale caps. Use the documented Division.industry field (legacy type fallback). Existing management permissions, company-only budget and no founding/product deletion/share actions retained. Unlocked corporation API and actual profit/staffing acceptance pending; gate 11 remains partial.

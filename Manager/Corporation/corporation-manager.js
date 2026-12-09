@@ -1,7 +1,10 @@
 import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {advancedReady} from '../../Core/Resources/advanced-guard.js';
-export function officeCare(office,funds){return {tea:office.avgEnergy<95&&funds>1e9,party:office.avgMorale<95&&office.numEmployees>0&&funds>1e9+office.numEmployees*100000};}
+export function officeCare(office,funds){
+ const valid=Number.isFinite(funds)&&Number.isSafeInteger(office?.numEmployees)&&office.numEmployees>0;
+ return {tea:valid&&Number.isFinite(office.avgEnergy)&&office.avgEnergy<Math.min(95,Number.isFinite(office.maxEnergy)?office.maxEnergy:95)&&funds>1e9,party:valid&&Number.isFinite(office.avgMorale)&&office.avgMorale<Math.min(95,Number.isFinite(office.maxMorale)?office.maxMorale:95)&&funds>1e9+office.numEmployees*100000};
+}
 // Use corporation funds only. Retain a conservative expense buffer and at least 80% of cash.
 export function corporationBudget(c){return Number.isFinite(c.funds)&&Number.isFinite(c.expenses)?Math.max(0,Math.min(c.funds*.2,c.funds-Math.max(1e9,Math.max(0,c.expenses)*100))):0;}
 // One shared discretionary spending ceiling for an entire management pass.
@@ -11,30 +14,51 @@ export function corporationPassBudget(c){
   spend(cost,fn){
    if(!Number.isFinite(cost)||cost<=0||cost>Math.min(remaining,corporationBudget(c.getCorporation())))return false;
    // Reserve the quoted amount even on rejection or exception.
-   remaining-=cost;return fn()!==false;
+   remaining-=cost;const result=fn();return result!==false&&(typeof result!=='number'||Number.isFinite(result)&&result>0);
   }};
 }
 export function jobPlan(n){if(!Number.isSafeInteger(n)||n<0)return null;const r=Math.floor(n*.2),b=Math.floor(n*.2),e=Math.floor(n*.3);return {'Operations':n-r-b-e,'Engineer':e,'Business':b,'Research & Development':r};}
+// Assign only unassigned staff, never reduce a filled job. This also
+// handles newly hired employees after an office size upgrade.
+export function staffingPlan(office){
+ const n=office?.numEmployees,jobs=office?.employeeJobs,desired=jobPlan(n);
+ if(!desired||!jobs||typeof jobs!=='object'||Array.isArray(jobs)||!Number.isSafeInteger(jobs.Unassigned)||jobs.Unassigned<0||!Object.keys(desired).every(k=>Number.isSafeInteger(jobs[k])&&jobs[k]>=0)||!Object.values(jobs).every(v=>Number.isSafeInteger(v)&&v>=0)||Object.values(jobs).reduce((a,b)=>a+b,0)!==n)return null;
+ let remaining=jobs.Unassigned;const result=[];
+ const deficits=Object.keys(desired).map(job=>({job,deficit:Math.max(0,desired[job]-jobs[job])})).sort((a,b)=>b.deficit-a.deficit||a.job.localeCompare(b.job));
+ for(const {job,deficit} of deficits){const add=Math.min(remaining,deficit);if(add>0){result.push({job,count:jobs[job]+add});remaining-=add;}}
+ return result;
+}
+export function assignUnassigned(c,name,city){
+ const plan=staffingPlan(c.getOffice(name,city));if(!plan)return 0;let actions=0;
+ for(const {job,count} of plan){
+  const current=c.getOffice(name,city),fresh=staffingPlan(current);
+  if(!fresh||current.employeeJobs[job]>=count||count-current.employeeJobs[job]>current.employeeJobs.Unassigned)break;
+  if(c.setJobAssignment(name,city,job,count)!==true)break;
+  const after=c.getOffice(name,city);
+  if(after.employeeJobs?.[job]!==count)break;
+  actions++;
+ }
+ return actions;
+}
 export function manageGrowth(c,log,budget=corporationPassBudget(c)){
  let actions=0,officeExpanded=false;
  const buy=(cost,fn)=>{if(!budget.spend(cost,fn))return false;actions++;return true;};
  const company=c.getCorporation();
  for(const name of company.divisions){const d=c.getDivision(name);for(const city of d.cities){const o=c.getOffice(name,city);
   if(o.numEmployees<o.size){for(let i=0;i<Math.min(3,o.size-o.numEmployees);i++){if(!c.hireEmployee(name,city,'Unassigned'))break;actions++;}}
-  const updated=c.getOffice(name,city);const jobs=updated.employeeJobs;
-  // Preserve existing player assignments; assign only when all employees are unassigned.
-  if(updated.numEmployees>0&&jobs?.Unassigned===updated.numEmployees){for(const [job,count] of Object.entries(jobPlan(updated.numEmployees)))if(count>0&&c.setJobAssignment(name,city,job,count)!==false)actions++;}
-  if(!officeExpanded&&company.revenue>company.expenses&&updated.numEmployees===updated.size&&updated.size>0&&typeof c.getOfficeSizeUpgradeCost==='function'){officeExpanded=buy(c.getOfficeSizeUpgradeCost(name,city,3),()=>c.upgradeOfficeSize(name,city,3));}
+  actions+=assignUnassigned(c,name,city);
+  const updated=c.getOffice(name,city);
+  if(!officeExpanded&&company.revenue>company.expenses&&updated.numEmployees===updated.size&&updated.size>0&&staffingPlan(updated)!==null&&updated.employeeJobs.Unassigned===0&&typeof c.getOfficeSizeUpgradeCost==='function'){officeExpanded=buy(c.getOfficeSizeUpgradeCost(name,city,3),()=>{c.upgradeOfficeSize(name,city,3);return c.getOffice(name,city).size===updated.size+3;});}
   if(c.hasWarehouse(name,city)){
-   const w=c.getWarehouse(name,city);if(w.size>0&&w.sizeUsed/w.size>.85)buy(c.getUpgradeWarehouseCost(name,city,1),()=>c.upgradeWarehouse(name,city,1));
+   const w=c.getWarehouse(name,city);if(Number.isFinite(w.size)&&w.size>0&&Number.isFinite(w.sizeUsed)&&w.sizeUsed/w.size>.85)buy(c.getUpgradeWarehouseCost(name,city,1),()=>{c.upgradeWarehouse(name,city,1);return c.getWarehouse(name,city).size>w.size;});
    if(c.hasUnlock('Smart Supply'))c.setSmartSupply(name,city,true);
    // Existing produced materials/products only; no new industry, no exports or discontinuation.
-   const industry=c.getIndustryData(d.type);
+   const industry=c.getIndustryData(d.industry??d.type);
    for(const material of industry.producedMaterials??[])c.sellMaterial(name,city,material,'MAX','MP');
    for(const product of d.products??[]){const p=c.getProduct(name,city,product);if(p.developmentProgress>=100)c.sellProduct(name,city,product,'MAX','MP',false);}
   }
  }}
- if(company.revenue>company.expenses){const upgrade='Smart Factories';buy(c.getUpgradeLevelCost(upgrade),()=>c.levelUpgrade(upgrade));}
+ if(company.revenue>company.expenses){const upgrade='Smart Factories';buy(c.getUpgradeLevelCost(upgrade),()=>{const old=c.getUpgradeLevel(upgrade);c.levelUpgrade(upgrade);return c.getUpgradeLevel(upgrade)>old;});}
  log.info(`${actions} staffing/investment actions; existing production sales configured; no industry/product creation`);return actions;
 }
 /** Create at most one product in an existing profitable division; never discontinue products. */
@@ -52,7 +76,7 @@ export function developProduct(c,log,budget=corporationPassBudget(c)){
  }return false;
 }
 /** Enable automatic market pricing only on existing completed products/materials with researched Market-TA.II. */
-export function applyMarketPricing(c,log){let n=0;for(const name of c.getCorporation().divisions){if(!c.hasResearched(name,'Market-TA.II'))continue;const d=c.getDivision(name),industry=c.getIndustryData(d.type);for(const city of d.cities){if(!c.hasWarehouse(name,city))continue;for(const material of industry.producedMaterials??[]){try{if(c.setMaterialMarketTA2(name,city,material,true)!==false)n++;}catch{}}}for(const product of d.products??[]){const city=d.cities.find(x=>c.hasWarehouse(name,x));if(!city)continue;try{if(c.getProduct(name,city,product).developmentProgress>=100&&c.setProductMarketTA2(name,product,true)!==false)n++;}catch{}}}log.info(`${n} Market-TA.II pricing settings applied`);return n;}
+export function applyMarketPricing(c,log){let n=0;for(const name of c.getCorporation().divisions){if(!c.hasResearched(name,'Market-TA.II'))continue;const d=c.getDivision(name),industry=c.getIndustryData(d.industry??d.type);for(const city of d.cities){if(!c.hasWarehouse(name,city))continue;for(const material of industry.producedMaterials??[]){try{if(c.setMaterialMarketTA2(name,city,material,true)!==false)n++;}catch{}}}for(const product of d.products??[]){const city=d.cities.find(x=>c.hasWarehouse(name,x));if(!city)continue;try{if(c.getProduct(name,city,product).developmentProgress>=100&&c.setProductMarketTA2(name,product,true)!==false)n++;}catch{}}}log.info(`${n} Market-TA.II pricing settings applied`);return n;}
 /** One conservative research purchase per explicit invocation; no product deletion. */
 export function researchDivision(c,log){
  for(const name of c.getCorporation().divisions){const d=c.getDivision(name),research=['Hi-Tech R&D Laboratory','Market-TA.I','Market-TA.II'].find(r=>!c.hasResearched(name,r));
