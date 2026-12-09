@@ -32,3 +32,12 @@ export function managedGrowthCash(ns,cfg){
  const earmark=managedProgramReserve(ns,available);
  return {available,reserve,earmark,surplus:Math.max(0,available-earmark),protectedCash:reserve+earmark};
 }
+
+// Separate acquisition priority from the ordinary utility purchase loop.
+export function scheduledProgramStep(ns){
+ const step=portStep(ns);
+ if(step)return step;
+ // A positive full-savings target with no port step is the established
+ // infrastructure Formulas policy; this does not add purchase permission.
+ return managedProgramReserve(ns,1)>0?{id:'Formulas.exe',kind:'program',cost:FORMULAS_COST}:null;
+}

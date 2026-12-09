@@ -1,3 +1,7 @@
+# RC.75 UI review — 2026-12-09
+
+Owner screenshots show all dashboard tabs and About, live Health PASS/EARNING/OK, 25 Cloud processes, 97.4% RAM, module last launch and next eligible, graph time/value axes, network RAM detail, group controls and Shell read-only health/performance/status. Cloud target column incorrectly displays dashes in normal mode; unavailable TIX portfolio rates misleadingly say Measuring; dashboard controls/credit scroll away. Cash $249.76m and hacking 266 at 14:06:56 local: below the $250m SQL quote even before configured reserve; scheduled purchase not verified. Owner reports some purchases but exact programs not confirmed. RC.76 candidate corrects UI and scheduled auxiliary savings path; no RC.76 live result yet. Gate 20 stays Partial; no new gate closure.
+
 # RC.75 live acceptance — 2026-12-09
 
 Game 3.0.2 (5b36fe2), runtime commit d466dcb3c02bd7239e8c917cbce7f05af77f34ac. PR #99 and main CI/CodeQL passed (663 Node tests; initial 662/663 corrected for new SQL-to-Formulas savings policy). Preview and apply both showed four changed files, no additions. Saved profile resumed with Supervisor PID 2166. At 13:55:15 local, snapshot 8/8 PASS, 51/51 entry points, 78 committed/3 restored journals, no legacy or duplicate processes, 30/30 registered contract types, Home 128 GB. Full RC.75 JSON acceptance report was not supplied; do not infer its coherence flag. Program-attempt record shows BN4 and same reset epoch as RC.74 (1796756766859).

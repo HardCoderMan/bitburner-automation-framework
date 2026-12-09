@@ -30,3 +30,10 @@ test('established program budget moves from SQL to Formulas and releases after o
  assert.equal(establishedProgramReserve(null,225e6,{...ready,programsEnabled:false},false),0);
  assert.equal(establishedProgramReserve(null,225e6,ready,null),0);
 });
+
+test('scheduled utility budget cannot consume protected SQL or Formulas savings',()=>{
+ assert.equal(scheduledUtilityBudget(199e6,sql,199e6),0);
+ assert.equal(scheduledUtilityBudget(225e6,null,225e6),0);
+ assert.equal(scheduledUtilityBudget(6e9,null,5e9),1e9);
+ assert.equal(scheduledUtilityBudget(50e6,sql,0),50e6);
+});

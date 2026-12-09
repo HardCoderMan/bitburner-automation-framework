@@ -1,5 +1,6 @@
+import {cloudIncomeKind} from '../Resources/income-worker.js';
 export function statusTone(status){return ({ACTIVE:'success',AVAILABLE:'success',LOCKED:'warning','NOT RUNNING':'warning',UNKNOWN:'warning',DISABLED:'muted','ON DEMAND':'muted',SCHEDULED:'accent','WAITING RAM':'accent'})[status]??'muted';}
-export function valueTone(value){return /^[-−]\$/.test(String(value))?'error':['CHECK REQUIRED','UNKNOWN','CAPACITY LIMITED','STALLED','UNAVAILABLE','BACKOFF','FAILED'].includes(value)?'warning':['N/A','—','Measuring…','OBSERVING','PAUSED','DISABLED'].includes(value)?'muted':'success';}
+export function valueTone(value){return /^[-−]\$/.test(String(value))?'error':['CHECK REQUIRED','UNKNOWN','LOCKED','CAPACITY LIMITED','STALLED','UNAVAILABLE','BACKOFF','FAILED'].includes(value)?'warning':['N/A','—','Measuring…','OBSERVING','PAUSED','DISABLED'].includes(value)?'muted':'success';}
 export function runtimeLabels(runtime){return {income:runtime?.income?.status?.toUpperCase()??'UNKNOWN',admission:runtime?.tick?.status?.toUpperCase()??'UNKNOWN',detail:runtime?.tick?.message??'No verified retry error'};}
 export function moduleTiming(module,history={},errors={},paused=false){const last=history[module.id];return {last:Number.isFinite(last)?last:null,error:errors[module.id]??null,next:!paused&&module.status==='SCHEDULED'&&Number.isFinite(last)?last+module.intervalMs:null};}
 export function seriesDomain(history){const rows=history.filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.hacking)).sort((a,b)=>a.time-b.time);if(rows.length<2||rows.at(-1).time===rows[0].time)return null;return {rows,start:rows[0].time,end:rows.at(-1).time,min:Math.min(0,...rows.map(x=>x.hacking)),max:Math.max(1,...rows.map(x=>x.hacking))};}
@@ -28,4 +29,49 @@ export function observeModuleErrors(modules,scripts,previous={},now=Date.now()){
   out[id]={pid:p.pid,time:now,message:e.message,seen:[...seen,key].slice(-64)};
  }
  return out;
+}
+
+// Verified against Bitburner 3.0.2 (5b36fe2), Server/data/Constants and
+// Hacknet/data/Constants. Cloud caps and node count are live API values.
+export const HOME_RAM_LIMIT=1073741824;
+export const HACKNET_NODE_LIMITS=Object.freeze({level:200,ram:64,cores:16});
+export const HACKNET_SERVER_LIMITS=Object.freeze({level:300,ram:8192,cores:128,cache:15});
+const validPositive=v=>Number.isFinite(v)&&v>0;
+export function cloudAssignment(processes){
+ const targets=new Set();
+ for(const p of processes){
+  const a=p?.args,name=String(p?.filename??'').replace(/^\//,'');
+  if(cloudIncomeKind(p)&&cloudIncomeKind(p)!=='batch'||name==='Worker/Batch/batch-loop.js'&&a?.length===3&&a[1]===14&&typeof a[0]==='string'&&a[0]&&Number.isSafeInteger(a[2])&&a[2]>=1&&a[2]<=128)targets.add(a[0]);
+ }
+ return targets.size?[...targets].sort().join(', '):null;
+}
+export function usageTone(used,max){
+ if(!validPositive(max)||!Number.isFinite(used)||used<0||used>max+.001)return 'muted';
+ return used===0?'muted':used/max>.9?'warning':'success';
+}
+export function capacitySummary(rows,limit,slots){
+ const values=rows.map(r=>r.max),valid=values.every(validPositive);
+ const known=valid&&validPositive(limit)&&values.every(v=>v<=limit);
+ const maxed=known?values.filter(v=>v===limit).length:null;
+ return {count:rows.length,limit:validPositive(limit)?limit:null,slots:Number.isSafeInteger(slots)&&slots>=0?slots:null,min:valid&&values.length?Math.min(...values):null,max:valid&&values.length?Math.max(...values):null,maxed,allExistingMaxed:known&&values.length>0&&maxed===values.length,fleetMaxed:known&&values.length>0&&maxed===values.length&&Number.isSafeInteger(slots)&&slots===values.length};
+}
+export function sortCloudRows(rows,key='host',descending=false){
+ const cmp=(a,b)=>String(a??'').localeCompare(String(b??''),undefined,{numeric:true});
+ const value=r=>key==='ram'?r.max:key==='usage'?(r.max>0?r.used/r.max:-1):key==='processes'?r.processes.length:key==='target'?r.target??'':r.host;
+ return [...rows].sort((a,b)=>{const x=value(a),y=value(b);return (typeof x==='number'&&typeof y==='number'?x-y:cmp(x,y))*(descending?-1:1)||cmp(a.host,b.host);});
+}
+export function hacknetCapacity(nodes,slots){
+ const valid=Array.isArray(nodes)&&nodes.every(s=>s&&['level','ram','cores'].every(k=>validPositive(s[k])));
+ if(!valid)return null;
+ const mode=nodes.length===0?'unknown':nodes.every(s=>Object.hasOwn(s,'cache'))?'server':nodes.every(s=>!Object.hasOwn(s,'cache'))?'node':'unknown';
+ const limits=mode==='server'?HACKNET_SERVER_LIMITS:mode==='node'?HACKNET_NODE_LIMITS:null;
+ const fields=limits?Object.keys(limits):['level','ram','cores'];
+ const known=Boolean(limits)&&nodes.every(s=>fields.every(k=>validPositive(s[k])&&s[k]<=limits[k]));
+ const ranges=Object.fromEntries(fields.map(k=>[k,nodes.length&&nodes.every(s=>validPositive(s[k]))?[Math.min(...nodes.map(s=>s[k])),Math.max(...nodes.map(s=>s[k]))]:null]));
+ const isMaxed=s=>known&&fields.every(k=>s[k]===limits[k]);
+ const maxed=known?nodes.filter(isMaxed).length:null;
+ return {count:nodes.length,slots:slots===Infinity?Infinity:Number.isSafeInteger(slots)&&slots>=0?slots:null,mode,limits,ranges,maxed,allExistingMaxed:known&&nodes.length>0&&maxed===nodes.length,fleetMaxed:known&&nodes.length>0&&maxed===nodes.length&&slots===nodes.length,nodes:nodes.map((s,i)=>({...s,index:i,maxed:known?isMaxed(s):null})),production:nodes.every(s=>Number.isFinite(s.production)&&s.production>=0)?nodes.reduce((n,s)=>n+s.production,0):null};
+}
+export function portfolioRateLabel(stockAvailable,value,format){
+ return stockAvailable===false?'LOCKED':stockAvailable!==true?'N/A':Number.isFinite(value)?format(value):'Measuring…';
 }
