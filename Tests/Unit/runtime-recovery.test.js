@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createIncomeWatch,createTickGuard,readRuntimeStatus} from '../../Core/Supervisor/runtime-recovery.js';
+test('income watch separates absent counters, stalls, recovery and intentional pause',()=>{
+ let now=1000;const watch=createIncomeWatch({clock:()=>now,stallMs:600000});
+ assert.equal(watch(100,true,false).status,'observing');now+=600000;
+ assert.equal(watch(100,true,false).status,'stalled');
+ assert.equal(watch(101,true,false).status,'earning');
+ assert.equal(watch(null,true,false).status,'unavailable');
+ assert.equal(watch(101,true,true).status,'paused');
+ now+=900000;assert.equal(watch(101,true,false).status,'observing');
+ assert.equal(watch(10,true,false).status,'observing');
+ assert.equal(watch(10,false,false).status,'disabled');
+});
+test('tick exception retries only after exponential cooldown and clears after successful pass',()=>{
+ let now=1000,calls=0;const guard=createTickGuard({clock:()=>now});
+ const bad=()=>{calls++;throw Error('temporary inventory failure');};
+ assert.equal(guard(bad).status,'failed');assert.equal(guard(bad).status,'backoff');assert.equal(calls,1);
+ now+=15000;assert.equal(guard(bad).next,now+30000);assert.equal(calls,2);
+ now+=30000;const r=guard(()=>[{id:'hacking',status:'started'}]);assert.equal(r.status,'ok');assert.equal(r.recovered,true);assert.equal(r.failures,0);assert.equal(r.events.length,1);
+});
+test('health accepts only fresh runtime observations from exact active supervisor',()=>{
+ const data={pid:12,at:1000,interval:15000,income:{status:'stalled',idleMs:600000},tick:{status:'ok',failures:0,next:0,message:null}};
+ const ps=[{host:'home',filename:'Core/Supervisor/supervisor.js',args:['--managed'],pid:12}];
+ const record={status:'active',data};
+ assert.equal(readRuntimeStatus(record,ps,1001),data);assert.equal(readRuntimeStatus(record,ps,40000),null);
+ assert.equal(readRuntimeStatus(record,[],1001),null);assert.equal(readRuntimeStatus(record,[{...ps[0],pid:13}],1001),null);
+ assert.equal(readRuntimeStatus({status:'active',data:{...data,income:{status:'fake'}}},ps,1001),null);
+});

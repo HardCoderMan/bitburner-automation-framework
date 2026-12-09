@@ -1,3 +1,4 @@
+import {RUNTIME_KEY,createIncomeWatch,createTickGuard} from './runtime-recovery.js';
 import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
 import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
@@ -158,7 +159,8 @@ export async function main(ns) {
     const savedRetries=readState(ns,'supervisor-retries');
     if(!['missing','stale','active'].includes(savedRetries.status)){ns.tprint('BAF Supervisor: unsafe retry state; recovery required');return;}
     let supervisor;try{supervisor=createSupervisor(ns,registry,{initial,retryInitial:savedRetries.status==='active'?savedRetries.data:{}});}catch(e){ns.tprint('BAF Supervisor: invalid retry history: '+String(e));return;}
-    const monitor=createRecoveryPolicy(), recoverOrphan=createOrphanRecovery();
+    const incomeWatch=createIncomeWatch(), tickGuard=createTickGuard(), recoverOrphan=createOrphanRecovery();
+    let lastIncome=null,runtimeError=false;
     let lastConflict=false;
     const admission=createAdmissionReporter();let admissionError=false;
     const previousErrors=readState(ns,'supervisor-errors');
@@ -178,14 +180,30 @@ export async function main(ns) {
         const orphan=recoverOrphan(ns,managed&&!conflict&&!maintenanceActive(ns.ps('home'))&&!isLocked(ns,'augmentation-lock')&&!isLocked(ns,'rep-booster-lock')&&!isLocked(ns,'xp-booster-lock'));
         if(orphan)(orphan.pid?log.info:log.warn)(`Booster orphan recovery | ${orphan.kind} | attempt ${orphan.attempts}/3 | ${orphan.pid?'restore launched':'restore launch failed'}`);
         const paused=conflict||maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(key=>isLocked(ns,key));
-        if(managed&&monitor.income(ns.getMoneySources().sinceInstall.hacking,!paused&&Boolean(profile.data.enabled.hacking||profile.data.enabled.batch))) log.warn("No hacking income for 10 minutes; inspect baf performance and baf health (no blind restart)");
+        let income={status:'disabled',idleMs:null};
+        if(managed){
+            let value=null;
+            if(!paused&&(profile.data.enabled.hacking||profile.data.enabled.batch))try{value=ns.getMoneySources().sinceInstall.hacking;}catch{}
+            income=incomeWatch(value,Boolean(profile.data.enabled.hacking||profile.data.enabled.batch),paused);
+            if(income.status!==lastIncome){
+                if(income.status==='stalled')log.warn('No hacking income for 10 minutes; inspect baf health / baf income (no blind restart)');
+                else if(income.status==='unavailable')log.warn('Hacking counter unavailable; supervision continues');
+                else if(income.status==='earning'&&['stalled','unavailable'].includes(lastIncome))log.success('Hacking income observed again');
+                lastIncome=income.status;
+            }
+        }
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        const events=supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}});
+        const cycle=tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}}));
+        const events=cycle.events;
+        if(cycle.status==='failed')log.warn('Admission pass failed; retry with fresh inventory after cooldown: '+cycle.message);
+        if(cycle.recovered)log.success('Admission pass recovered; process health still requires verification');
         if (JSON.stringify(supervisor.snapshot())!==before) await writeState(ns,STATE_KEY,supervisor.snapshot());
         if(JSON.stringify(supervisor.retrySnapshot())!==retryBefore)await writeState(ns,'supervisor-retries',supervisor.retrySnapshot());
         let changed=false;
         for(const event of events) if(['failed','invalid-ram'].includes(event.status)){errors[event.id]={time:Date.now(),message:event.error??event.status};changed=true;}
         if(changed&&!['invalid','unknown'].includes(previousErrors.status)) try{await writeState(ns,'supervisor-errors',errors);}catch(e){log.warn('Launch telemetry unavailable: '+String(e));}
+        if(managed)try{await writeState(ns,RUNTIME_KEY,{pid:ns.pid,at:Date.now(),interval:config.supervisor.intervalMs,income,tick:{status:cycle.status,failures:cycle.failures,next:cycle.next,message:cycle.message}});runtimeError=false;}
+        catch(e){if(!runtimeError)log.warn('Runtime telemetry unavailable: '+String(e));runtimeError=true;}
         const report=admission(events);
         if(managed)try{await writeState(ns,ADMISSION_KEY,{pid:ns.pid,time:Date.now(),interval:config.supervisor.intervalMs,waiting:report.waiting});admissionError=false;}
         catch(e){if(!admissionError)log.warn('Admission telemetry unavailable: '+String(e));admissionError=true;}
