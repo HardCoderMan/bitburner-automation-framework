@@ -86,3 +86,27 @@ export function programAttemptSummary(record,format){
  const budget=amounts.length===2&&amounts.every(Number.isFinite)&&amounts[0]>0&&amounts[1]>=0;
  return {id:d.id,at:Number.isFinite(d.at)?d.at:null,status:d.ok===true?'PURCHASED':budget?'WAITING BUDGET':'DEFERRED',detail:budget?'Available '+format(amounts[1])+' / '+format(amounts[0])+' required':reason};
 }
+
+// Each plotted value is a rolling rate, not an instantaneous transaction.
+// Preserve missing intervals; never connect across a reset or a sampling gap.
+export function chartSeries(history,metric,minutes=2){
+ if(!['hacking','hacknet','contracts','cash','stock','wealth'].includes(metric)||![2,5,10].includes(minutes)||!Array.isArray(history))return null;
+ const ordered=[...new Map(history.filter(r=>Number.isFinite(r?.time)).map(r=>[r.time,r])).values()].sort((a,b)=>a.time-b.time);
+ if(!ordered.length)return null;
+ const end=ordered.at(-1).time,start=end-minutes*60000;
+ const rows=ordered.filter(r=>r.time>=start),values=rows.filter(r=>Number.isFinite(r[metric]));
+ if(!values.length)return null;
+ const segments=[];let segment=[];
+ for(const r of rows){
+  if(!Number.isFinite(r[metric])||(segment.length&&r.time-segment.at(-1).time>10000)){
+   if(segment.length)segments.push(segment);segment=[];
+  }
+  if(Number.isFinite(r[metric]))segment.push({time:r.time,value:r[metric]});
+ }
+ if(segment.length)segments.push(segment);
+ const nums=values.map(r=>r[metric]),low=Math.min(...nums),high=Math.max(...nums),min=Math.min(0,low),max=Math.max(0,high);
+ // Mean of the observed rolling samples, not a total or time-weighted rate.
+ const avg=nums.reduce((n,v)=>n+v/nums.length,0);
+ if(!Number.isFinite(max-min)||!Number.isFinite(avg))return null;
+ return {start,end,min,max:max===min?min+1:max,low,high,avg,current:Number.isFinite(rows.at(-1)[metric])?rows.at(-1)[metric]:null,count:nums.length,segments};
+}

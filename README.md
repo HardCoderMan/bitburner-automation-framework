@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.77 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.78 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -53,9 +53,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.77 candidate)
+## Current status (RC.78 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc77-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc78-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
@@ -202,3 +202,6 @@ RC.76 owner-requested UI and program priority corrective candidate: restore norm
 
 
 RC.77 corrective candidate: RC.76 live 8/8 acceptance, 95/95 rooted hosts, 25/25 Cloud at 97.38%, SQLInject no longer missing, Formulas only $5b remaining; $184.574m of $184.574m available was earmarked, leaving no managed growth cash. While established enabled Cloud has a known host below 128 GB (or actual API cap if lower), retain 50% of available cash for distant Formulas and release the other half to existing investment limits. At $4b available, or when the fleet reaches this milestone, resume full saving. No change to SQL priority, base reserve, investment authorization or early Home target; maximum configuration is not a mandatory investment goal. Separate Dashboard header/content/footer and a compact last-attempt panel; no raw budget-number overflow. Two new regression tests and extended integration fixture. Live savings/growth and UI layout acceptance pending; no gate closure inferred.
+
+
+RC.78 owner-requested final chart polish: full-width responsive plot, compact current/min/max/sample-average, signed area/line and zero baseline, 2/5/10-minute session history, selectable Income metric, locked stock/wealth state, separation of scrolling content from fixed chrome. No new gameplay permission, dependency or investment change. Missing samples stay blank and reset clears history. Live layout, RAM and chart interactions require acceptance. RC.77 live growth restart verified; gate 2 remains partial pending sustained allocation/program acquisition. No gate counts changed.
