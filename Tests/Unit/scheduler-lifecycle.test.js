@@ -62,3 +62,13 @@ test('existing eligible target retained even when preferred target differs',asyn
 test('inconsistent RAM snapshot never stops workers',async()=>{
  const s=mock({other:16});assert.equal((await reconcileSchedulerHost(s.ns,s.opts)).status,'invalid-ram');assert.deepEqual(s.calls,[]);
 });
+
+test('scheduler refuses duplicate process identity or invalid worker threads',async()=>{
+ for(const workers of [[proc(1,undefined,1),proc(1,undefined,1)],[proc(1.5)],[proc(1,undefined,0)]]){
+  const s=mock({workers});assert.equal((await reconcileSchedulerHost(s.ns,s.opts)).status,'invalid-ram');assert.deepEqual(s.calls,[]);
+ }
+});
+test('reported successful kill is verified before launching a replacement',async()=>{
+ const s=mock();s.ns.kill=()=>true;
+ assert.equal((await reconcileSchedulerHost(s.ns,s.opts)).status,'stop-failed');assert.deepEqual(s.calls,['copy']);
+});
