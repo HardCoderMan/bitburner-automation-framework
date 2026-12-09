@@ -1,4 +1,4 @@
-import {singularityAccess} from '../../Core/Capabilities/access.js';
+import {singularityAccess,orderAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {setLock,isLocked,readState,writeState} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
@@ -7,7 +7,7 @@ const norm=p=>p.replace(/^\//,'');
 function readLock(ns){try{return JSON.parse(ns.read(LOCK)||'null');}catch{return null;}}
 function activeLock(ns){if(isLocked(ns,'augmentation-lock'))return true;if(!ns.fileExists(LOCK,'home'))return false;const l=readLock(ns);return !l||!Number.isFinite(l.lastAugReset)||l.lastAugReset>=ns.getResetInfo().lastAugReset;}
 // Limit/stop order access is separate from ordinary TIX trading. Never infer an empty book.
-export function orderAccess(ns){try{const r=ns.getResetInfo();if(r.currentNode===8)return true;const level=r.ownedSF.get(8)??0;return level>=3;}catch{return null;}}
+export {orderAccess};
 export function stockSnapshot(ns){
  try{
  if(!ns.stock.hasTixApiAccess())return {verified:ns.stock.hasWseAccount()===false,positions:[],orders:0,reason:'TIX unavailable; market account must be verified'};

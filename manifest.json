@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.53",
+  "version": "1.0.0-rc.54",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -64,7 +64,7 @@
     },
     {
       "path": "Core/Capabilities/access.js",
-      "checksum": "c48179e7"
+      "checksum": "5e6a1900"
     },
     {
       "path": "Core/Capabilities/advanced-access.js",
@@ -275,6 +275,10 @@
       "checksum": "22746529"
     },
     {
+      "path": "Core/Resources/stock-exposure.js",
+      "checksum": "bae73513"
+    },
+    {
       "path": "Core/Resources/target-assignment.js",
       "checksum": "e75c74b9"
     },
@@ -352,11 +356,11 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "d9802a99"
+      "checksum": "e9841676"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
-      "checksum": "d62b115b"
+      "checksum": "bbad5bb0"
     },
     {
       "path": "Manager/Augmentation/augmentation-policy.js",
@@ -520,7 +524,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "de41a23e"
+      "checksum": "15f22daa"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
