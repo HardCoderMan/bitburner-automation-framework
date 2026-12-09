@@ -239,3 +239,7 @@ RC.34: RC.33 live mem confirmed Bootstrap 8.00 GB, faction phase 7.75 GB, Home a
 ## RC.35 — live startup blocker
 
 RC.35 update 14 changed, 3 added; start failed Missing/invalid Manager/Faction/faction-manager.js. Health reported 0 managed Supervisors; no hacking workers running. Measured Hacknet Manager 12.15 GB, Hacknet Seed 8.65 GB, Cloud Seed 7.05 GB, Backdoor Manager 21.95 GB including sleeve.travel 4 GB, Faction Join 9.45 GB. No RC.35 progression acceptance. RC.36 fixes suspected import resolution and RAM identifier issues; live checks pending.
+
+## RC.36 — live startup recovery
+
+RC.36 installed; managed Supervisor PID 469 and Scheduler PID 470, 32 BAF processes, zero legacy, 15.20 GB used / 16.80 GB free. Faction manager valid at 42.15 GB, backdoor manager 17.95 GB (4 GB reduction verified). Displayed cash increased from approximately $1.099m to $1.140m; no formal throughput sample. Capacity-limited progression remains open.

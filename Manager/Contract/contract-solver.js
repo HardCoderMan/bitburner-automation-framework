@@ -75,7 +75,7 @@ export async function main(ns){
     const log=createLogger(ns,'CONTRACT',{output:'terminal'});
     if(ns.args.length && !(ns.args.length===1 && ['--check','--once'].includes(ns.args[0]))){log.warn('Usage: contract-solver.js [--check|--once]');return;}
     const check=ns.args.includes('--check');
-    if(!check && !pilotAllowed(ns,['contract-solver.js'])) {ns.tprint('BAF CONTRACT: legacy or duplicate process active');return;}
+    if(!check && !pilotAllowed(ns,['contract-solver.js','Manager/Contract/contract-broker.js'])) {ns.tprint('BAF CONTRACT: legacy or duplicate process active');return;}
     if(check){ns.tprint('BAF CONTRACT: read-only inventory');}
     const file='contract-solver-v2-failed.txt';
     let failed={};
