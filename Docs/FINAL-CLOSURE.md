@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.48 candidate
+## Current owner-facing status — RC.49 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -242,3 +242,5 @@ RC.46 candidate: managed early economy (Home RAM, program purchases, Hacknet and
 RC.47 candidate: low-RAM `baf start` (Home <=16 GB) selects Bootstrap only when measured core capacity cannot fit and the Bootstrap itself fits after dispatcher exit. Accept and preserve explicit --invest / --advanced flags across isolated Bootstrap phases and managed handoff; no automatic destructive permissions, and unsupported flags do not silently redirect. Cloud seed checks resume capacity before spawning Bootstrap. Direct Bootstrap entry remains available. Existing measured 8.00 GB Bootstrap was RC.33, not RC.47; actual clean 8 GB install, current RAM and income/handoff acceptance still open. No gate count changes.
 
 RC.48 candidate: when Formulas becomes available, preserve verified singleton normal/starter workers on Cloud hosts below the minimum four-child HWGW RAM threshold; retain their process budget and reserve exclusive normal targets from batch assignments. Existing ownership and staged deployment checks remain; small-host fallback does not create new workers or move active waves. Disable mixed-fleet batch-only ROI feedback rather than publish misleading fleet rates. Normal target ranking uses the standard worker's actual 0.5% hack-thread cap (minimum one thread), not its entire allocated thread count; this remains a heuristic, not measured income. Live mixed-fleet transition, throughput and optimization gates remain open.
+
+RC.49 candidate: Supervisor distinguishes disabled/paused/unavailable/observing/earning/stalled hacking counter states, handles an unavailable counter without exiting, and resets observation on counter decrease. Scheduling-pass exceptions retry against fresh inventory using bounded exponential delay (15–300s); authoritative schedule and retry writes retain fail-closed behavior. No worker kills or automatic reset on a stalled counter. Reset-scoped PID/freshness-checked runtime telemetry appears in baf health, separate from process health. Existing service restart and safety locks retained. Live failure injection/recovery and throughput validation pending; gate 18 remains partial. No contract count changes.

@@ -1,3 +1,4 @@
+import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
 import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {inventory} from '../Supervisor/system.js';
@@ -49,5 +50,11 @@ export async function main(ns){
  const retry=retryRows(readState(ns,'supervisor-retries'));
  if(retry.status==='invalid')log.warn('Supervisor retry state invalid or unavailable; inspect before restarting');
  for(const row of retry.rows)log.info(`${row.id}: ${row.attempts} recorded attempt(s); retry delay ${Math.ceil(row.remainingMs/1000)}s`);
- log.info('Read-only process snapshot; income throughput is not verified.');
+ const runtime=readRuntimeStatus(readState(ns,RUNTIME_KEY),processes);
+ if(runtime){
+  const status=runtime.income.status,idle=runtime.income.idleMs;
+  (['stalled','unavailable'].includes(status)?log.warn:log.info)('Hacking income: '+status.toUpperCase()+(idle===null?'':' | last counter increase/baseline '+Math.floor(idle/1000)+'s ago'));
+  if(runtime.tick.status!=='ok')log.warn('Admission retry: '+runtime.tick.status+' | failures '+runtime.tick.failures+' | retry in '+Math.max(0,Math.ceil((runtime.tick.next-Date.now())/1000))+'s | '+(runtime.tick.message??''));
+ }else log.info('Runtime telemetry unavailable or stale');
+ log.info('Read-only process snapshot; counter activity is not a throughput benchmark.');
 }

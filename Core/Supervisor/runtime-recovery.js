@@ -1,0 +1,41 @@
+import {retryDelay} from './recovery-policy.js';
+export const RUNTIME_KEY='supervisor-runtime';
+export function createIncomeWatch({clock=Date.now,stallMs=600000}={}){
+ let baseline=null,lastChange=null,earned=false;
+ return (value,enabled,paused)=>{
+  const now=clock();
+  if(!enabled||paused||!Number.isFinite(value)||value<0){
+   baseline=null;lastChange=null;earned=false;
+   return {status:!enabled?'disabled':paused?'paused':'unavailable',idleMs:null};
+  }
+  if(baseline===null||value<baseline||lastChange>now){baseline=value;lastChange=now;earned=false;}
+  else if(value>baseline){baseline=value;lastChange=now;earned=true;}
+  const idleMs=now-lastChange;
+  return {status:idleMs>=stallMs?'stalled':earned?'earning':'observing',idleMs};
+ };
+}
+// Only recover the scheduling pass; do not retry authoritative state writes,
+// stop workers, or replay a purchase. Each new pass inspects fresh processes.
+export function createTickGuard({clock=Date.now}={}){
+ let failures=0,next=0,message=null;
+ return run=>{
+  const now=clock();
+  if(now<next)return {events:[],status:'backoff',failures,next,message};
+  try{
+   const events=run(),recovered=failures>0;
+   failures=0;next=0;message=null;
+   return {events,status:'ok',failures,next,message,recovered};
+  }catch(e){
+   failures=Math.min(100,failures+1);next=now+retryDelay(failures);
+   message=String(e).slice(0,500);
+   return {events:[],status:'failed',failures,next,message};
+  }
+ };
+}
+export function readRuntimeStatus(record,processes,now=Date.now()){
+ const d=record?.status==='active'?record.data:null;
+ if(!d||!Number.isSafeInteger(d.pid)||d.pid<1||!Number.isFinite(d.at)||d.at>now||!Number.isFinite(d.interval)||d.interval<1000||now-d.at>Math.min(300000,Math.max(30000,2*d.interval+5000)))return null;
+ const owners=processes.filter(p=>p.host==='home'&&String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
+ if(owners.length!==1||owners[0].pid!==d.pid||!['disabled','paused','unavailable','observing','earning','stalled'].includes(d.income?.status)||!(d.income.idleMs===null||Number.isFinite(d.income.idleMs)&&d.income.idleMs>=0)||!['ok','failed','backoff'].includes(d.tick?.status)||!Number.isSafeInteger(d.tick.failures)||d.tick.failures<0||d.tick.failures>100||!Number.isFinite(d.tick.next)||!(d.tick.message===null||typeof d.tick.message==='string'&&d.tick.message.length<=500))return null;
+ return d;
+}
