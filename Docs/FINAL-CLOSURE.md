@@ -1,13 +1,13 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.50 candidate
+## Current owner-facing status — RC.51 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
 | 1 | Global RAM management | Partial | Per-host bootstrap and Contract Broker placement with host lease and shared guarded reclaim implemented; general manager migration and live admission/restoration pending |
-| 2 | Global economy / ROI | Partial | Comparative investment and opportunity-cost validation |
+| 2 | Global economy / ROI | Partial | Shared reserves and buyer admission; identity-checked opt-in Cloud feedback; comparative investment and opportunity-cost validation pending |
 | 3 | Process and resource coordination | Partial | Managed admission fairness, buyer serialization and contract lease implemented; broader arbitration and live contention acceptance pending |
 | 4 | HWGW optimization | Partial | Measured dynamic optimization |
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
@@ -246,3 +246,5 @@ RC.48 candidate: when Formulas becomes available, preserve verified singleton no
 RC.49 candidate: Supervisor distinguishes disabled/paused/unavailable/observing/earning/stalled hacking counter states, handles an unavailable counter without exiting, and resets observation on counter decrease. Scheduling-pass exceptions retry against fresh inventory using bounded exponential delay (15–300s); authoritative schedule and retry writes retain fail-closed behavior. No worker kills or automatic reset on a stalled counter. Reset-scoped PID/freshness-checked runtime telemetry appears in baf health, separate from process health. Existing service restart and safety locks retained. Live failure injection/recovery and throughput validation pending; gate 18 remains partial. No contract count changes.
 
 RC.50 candidate: extract reusable remote host capacity inventory and guarded starter-only reclaim from Contract Broker; recheck current cloud membership, server/root status and live lease before mutation, and report active reservation in baf health. Contract Broker remains the only remote job coordinator; no additional stateful manager has been migrated. Shared infrastructure and tests do not establish general migration or live restoration. Update current README status and planned RC.50–60 milestones; preserve historical evidence and unchanged 7/17/2 counts.
+
+RC.51 candidate: coordinated Cloud ROI now requires a fresh whole-fleet HWGW income sample with the same live Batch Manager PID, exact per-host batch parent identity/target/quota and RAM, and a 20–90 second stable observation window. Mixed/idle fleets and old samples cannot authorize modeled reinvestment; recheck the sample after awaited offer publication. Invalidate feedback on failed staging/sampling when state remains writable. The first-server exemption now selects the exact feasible bootstrap purchase (minimum worker RAM for managed mode). Existing default growth policy and opt-in permissions unchanged. Recent-script sampling remains bounded and the 25% marginal scaling is a heuristic, not a guarantee or comparative ROI proof. Gate 2/4 remain partial; live feedback and purchase acceptance pending.
