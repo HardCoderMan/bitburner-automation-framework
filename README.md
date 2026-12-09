@@ -41,6 +41,16 @@ See [test results](TEST-RESULTS.md) for recorded evidence and [live test tools](
 
 ## Fresh install
 
+## Quick install (one terminal line)
+
+For a new game, copy the following complete line into the Bitburner terminal. Replace both REVIEWED_REF values with the same reviewed immutable SHA or published release tag. Do not use an unreviewed moving branch. This downloads the canonical installer, verifies and installs the manifest and tools, registers aliases without replacing existing aliases, then explicitly requests a fresh idle-Home bootstrap.
+
+```text
+home; wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/REVIEWED_REF/Tools/Installer/installer.js /Tools/Installer/installer.js; run /Tools/Installer/installer.js --setup --start --ref REVIEWED_REF
+```
+
+Verification and installation counts appear every ten files. `--check` remains an optional read-only preview; "to install" is not an error. Omit `--start` for install only. The bootstrap does not authorize automatic spending; installation and startup require adequate RAM. On an existing installation use `baf update`; auto-start is refused if any manifest file was already installed or Home is busy. A completed install is not rolled back for a startup failure. Verify the terminal reports `BAF bootstrap active` before treating startup as successful. If auto-start is skipped, inspect the reason and use `run /Core/Bootstrap/bootstrap.js` when safe. A fresh game has no BAF alias until installation.
+
 After publication, download installer from the reviewed commit rather than a moving branch. See [Tools/Installer/README.md](Tools/Installer/README.md). On a low-RAM Home, try `baf start --invest --advanced` (RC.47 measured fallback) or `run /Core/Bootstrap/bootstrap.js --invest --advanced` directly if the dispatcher cannot fit. Bootstrap keeps remote income workers during its managed handoff. Do not start a second controller. Full 8 GB clean-profile compatibility is not yet verified.
 
 ## Progression controls

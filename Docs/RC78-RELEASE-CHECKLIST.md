@@ -19,7 +19,7 @@ wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework
 mem /Tools/Installer/installer.js
 ```
 
-Stop and record if measured RAM exceeds actual free capacity. If it fits:
+Initial owner evidence: clean 8 GB, 0 GB used, NUKE only, original RC.78 installer 2.55 GB, 141/141 verified and 141 missing on successful preview. No files installed yet at that checkpoint. The revised installer provides one-command setup and optional safe bootstrap start; verify the exact newly reviewed installer revision in the disposable save, including actual new RAM, successful installation, aliases and remote income. The runtime payload remains RC.78. Stop and record if measured RAM exceeds actual free capacity. If it fits:
 
 ```text
 run /Tools/Installer/installer.js --setup --check --ref 70889ef4c5416d6af9a901594c4c266a0a4d6151
