@@ -2,7 +2,7 @@
 
 ## Current owner-facing status — RC.78 candidate
 
-**7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
+**7 complete / 18 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Partial | Owner accepts RC.78 Dashboard appearance and RC.75 Processes filtering; navigation dispatch observed in RC.77. Detailed signed values, time/metric controls, grouping/sorting, Help, genuine error and link interactions not independently confirmed. No further cosmetic work planned. |
-| 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; distributed bootstrap/handoff candidate implemented; clean 8 GB and transition require live acceptance |
+| 21 | Fresh account / 8 GB | Partial | Clean BN1 8 GB install, bootstrap/root/income and automatic managed handoff to 32 GB verified; 32 GB 120s positive income and conflict-free health. Separate 16 GB observation, ownership-safe stop/recovery and remaining low-RAM diagnostics pending |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
 | 24 | CI / security | Complete | Required reviewed candidate checks |
@@ -334,3 +334,7 @@ RC.78 owner-requested final chart polish: full-width responsive plot, compact cu
 ## RC.78 release checkpoint
 
 Owner accepts current Dashboard appearance. RC.78 deployed and 8/8 basic acceptance, health and resource ownership passed. Income measurement still running at supplied checkpoint. See [finite release checklist](RC78-RELEASE-CHECKLIST.md) for next actions. Proposed initial public prerelease scope is not a waiver of original Stable criteria; 7 complete / 17 partial / 2 open remains the contract ledger. No further features planned.
+
+## RC.78 clean BN1 acceptance checkpoint
+
+Owner evidence, 2026-12-09, Steam 3.0.2 (5b36fe2), RC.78 disposable fresh save: 8.00/8.00 GB used, one Bootstrap PID 157, seven zero-port hosts rooted; owner reported nearly $30m before manual upgrades. At 32 GB, 16.20 GB used / 15.80 GB free, Supervisor PID 293 --managed and Scheduler PID 294, Bootstrap absent. Health 22:36:56: one managed Supervisor, zero legacy processes, no conflict, EARNING, faction advice/contracts/batch/share WAITING RAM. Three concurrent CLI invocations caused RAM admission refusal for status/income; sequential income succeeded. Completed report ID 1796845187659-353, 22:39:47–22:41:47 local, hacking and net cash +$1.961m, $1.511m -> $3.472m, extrapolated $58.841m/h, all other source counters zero, TIX unavailable, Cloud sampled zero (not proof of absent actual income). No controlled comparison or uninterrupted per-host PID trace. Separate 16 GB Home snapshot, ownership-safe stop/recovery, low-RAM read-only diagnostics and latest standalone installer visual/RAM verification pending. Gate 21 advances Open -> Partial; no full gate closed. Ledger 7 complete / 18 partial / 1 open. No new runtime or permission changes.
