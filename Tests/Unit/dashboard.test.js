@@ -44,3 +44,12 @@ test('locked portfolio never claims to measure; usage tones describe capacity',(
  assert.equal(portfolioRateLabel(false,10,String),'LOCKED');assert.equal(portfolioRateLabel(null,10,String),'N/A');assert.equal(portfolioRateLabel(true,null,String),'Measuring…');assert.equal(portfolioRateLabel(true,-1,String),'-1');
  assert.equal(usageTone(0,64),'muted');assert.equal(usageTone(32,64),'success');assert.equal(usageTone(60,64),'warning');assert.equal(usageTone(1,0),'muted');
 });
+
+import {programAttemptSummary} from '../../Core/UI/presentation.js';
+test('program budget display is compact and distinguishes actual purchase from a deferred attempt',()=>{
+ const record={status:'active',data:{id:'Formulas.exe',ok:false,reason:'budget: need $5000000000; available $184669189',at:123}};
+ const format=n=>'$'+(n/1e6).toFixed(1)+'m';
+ assert.deepEqual(programAttemptSummary(record,format),{id:'Formulas.exe',at:123,status:'WAITING BUDGET',detail:'Available $184.7m / $5000.0m required'});
+ assert.equal(programAttemptSummary({status:'stale',data:record.data},format),null);
+ assert.equal(programAttemptSummary({...record,data:{...record.data,ok:true,reason:'purchased'}},format).status,'PURCHASED');
+});
