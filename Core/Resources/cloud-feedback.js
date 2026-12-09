@@ -1,4 +1,4 @@
-import {freshRate} from './spending-roi.js';
+import {freshRate,migrationFeedbackReady} from './spending-roi.js';
 const norm=p=>String(p.filename).replace(/^\//,'');
 const parentPath='Worker/Batch/batch-loop.js';
 const managerPath='Manager/Hacking/cloud-batch-manager.js';
@@ -35,4 +35,9 @@ export function chooseCloudInvestment(options,hostCount,coordinated,minimumRam=0
  const viable=options.filter(o=>o.kind!=='buy'||(Number.isFinite(minimumRam)&&minimumRam>=0&&o.ram>=minimumRam));
  const bootstrap=coordinated&&hostCount===0?viable.filter(o=>o.kind==='buy').sort((a,b)=>a.cost-b.cost||a.ram-b.ram)[0]:null;
  return {best:bootstrap??viable[0]??null,bootstrap:Boolean(bootstrap)};
+}
+
+/** Both the exact measured fleet and the modeled assignment must still match. */
+export function currentMigrationFeedback(ns,sample,signature,now=Date.now()){
+ return currentCloudRate(ns,sample,now)>0&&migrationFeedbackReady(sample,signature,now);
 }

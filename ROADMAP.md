@@ -1,6 +1,6 @@
-# Current roadmap — RC.62 candidate
+# Current roadmap — RC.63 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc62-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc63-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -377,3 +377,6 @@ RC.61: reject duplicate starter process identities and invalid worker RAM quotes
 
 
 RC.62: apply the current productive reserve only once at stock purchase admission; compare competing productive offers against shared surplus instead of the requesting manager's private budget, while enforcing its actual fraction and reserve; reject temporally inconsistent published offers. Existing coordinated ROI opt-in unchanged. Published competitor quotes remain estimates with bounded freshness, not atomic commitments; live comparative ROI, global allocation and stock profitability remain pending. Gate counts unchanged.
+
+
+RC.63: account for retained unassigned large-host starter workers inside the cloud process budget, using actual assigned quotas; preserve eligible starters only if remaining slots allow, otherwise retire via existing staged replacement. Read-only plans count these workers. Coordinated live migration requires exact current fleet/owner feedback and matching assignment signature, including after staged copies. Reject duplicate host/PID records and invalid worker thread counts. No new default policy or measured performance claim; actual HWGW throughput and full resource coordination remain pending. Gate counts unchanged.

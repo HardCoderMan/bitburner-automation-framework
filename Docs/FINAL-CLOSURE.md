@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.62 candidate
+## Current owner-facing status — RC.63 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -279,3 +279,6 @@ RC.61: reject duplicate starter process identities and invalid worker RAM quotes
 
 
 RC.62: apply the current productive reserve only once at stock purchase admission; compare competing productive offers against shared surplus instead of the requesting manager's private budget, while enforcing its actual fraction and reserve; reject temporally inconsistent published offers. Existing coordinated ROI opt-in unchanged. Published competitor quotes remain estimates with bounded freshness, not atomic commitments; live comparative ROI, global allocation and stock profitability remain pending. Gate counts unchanged.
+
+
+RC.63: account for retained unassigned large-host starter workers inside the cloud process budget, using actual assigned quotas; preserve eligible starters only if remaining slots allow, otherwise retire via existing staged replacement. Read-only plans count these workers. Coordinated live migration requires exact current fleet/owner feedback and matching assignment signature, including after staged copies. Reject duplicate host/PID records and invalid worker thread counts. No new default policy or measured performance claim; actual HWGW throughput and full resource coordination remain pending. Gate counts unchanged.
