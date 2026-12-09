@@ -206,3 +206,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.64: checkpoint home-neighbor visit observations even on traversal failure; retry pending checkpoints before further passes in the same manager invocation. Recheck cancellation after server details and before child launch. Verify child termination after interruption, record deferred visits and end the pass if cleanup cannot be verified. Existing sessions and empty-password game puzzles only; no additional puzzle models, complete tree cleanup, persistence across a failed write plus process exit, or live acceptance claimed. Existing opt-in and gate counts unchanged.
 - Four regression tests for checkpoint failure, traversal error, cancellation and unverified cleanup.
+
+## 1.0.0-rc.65 — IPvGO tactical risk
+
+- RC.65: IPvGO scores the worst immediate shared-liberty capture threat across friendly chains, penalizes newly exposed losses, avoids nonpositive-scoring legal moves (apply stops; play/cycle uses existing pass policy), and rejects unsafe aggregate result counters. This remains a bounded tactical heuristic, not a full Go solver or measured win-rate improvement. No automatic scheduling or permission changes; live comparative acceptance remains pending. Gate counts unchanged.
+- Four regression tests for shared liberties, low-value moves, positive openings and result overflow.

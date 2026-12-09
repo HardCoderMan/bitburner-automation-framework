@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {protectedEye,chooseMove,validBoard,goCounterSnapshot,goCounterDelta} from '../../Manager/IPvGO/ipvgo-manager.js';
+import {protectedEye,chooseMove,validBoard,goCounterSnapshot,goCounterDelta,worstCaptureThreat} from '../../Manager/IPvGO/ipvgo-manager.js';
 const valid=b=>b.map(r=>[...r].map(v=>v==='.'));
 test('conservative eye preservation avoids filling two eyes of a single friendly group',()=>{
  const b=['XXXXX','X.XXX','XXXXX','XXX.X','XXXXX'];
@@ -26,4 +26,28 @@ test('observed result counters measure actual completed matches not new boards',
  assert.equal(goCounterDelta(a,a).winRate,null);
  assert.equal(goCounterDelta(b,a),null);assert.equal(goCounterDelta(a,null),null);
  assert.equal(goCounterSnapshot({Netburners:{wins:NaN,losses:1}}),null);
+});
+
+test('shared last liberty exposes multiple disconnected friendly chains to one reply',()=>{
+ const b=['#X#','X.X','#X#'];
+ assert.equal(worstCaptureThreat(b),4);
+ assert.equal(worstCaptureThreat(['...','.X.','...']),0);
+ assert.equal(worstCaptureThreat(['OOO','XX.','OOO']),2);
+});
+test('legal but immediately losing isolated move is rejected instead of forced',()=>{
+ const b=['#.#','...','###'],mask=b.map(r=>[...r].map(()=>false));
+ mask[0][1]=true;
+ assert.equal(validBoard(b,mask),true);
+ assert.equal(chooseMove(b,mask),null);
+});
+test('positive legal opening move remains available',()=>{
+ const b=['.....','.....','.....','.....','.....'];
+ const move=chooseMove(b,valid(b));
+ assert.ok(move&&move.score>0);
+ assert.equal(b[move.x][move.y],'.');
+});
+test('result totals exceeding safe integer range are not reported as measured wins',()=>{
+ const a=goCounterSnapshot({A:{wins:0,losses:0},B:{wins:0,losses:0}});
+ const b=goCounterSnapshot({A:{wins:Number.MAX_SAFE_INTEGER,losses:0},B:{wins:1,losses:0}});
+ assert.equal(goCounterDelta(a,b),null);
 });
