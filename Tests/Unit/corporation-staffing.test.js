@@ -42,6 +42,6 @@ test('product development stops when current company profitability is lost',()=>
  assert.equal(developProduct(c,{info(){}},{available:()=>1e11,spend:()=>assert.fail('unprofitable')}),false);
 });
 test('staffing changes are rejected when the fresh plan no longer matches',()=>{
- let reads=0;const c={getOffice:()=>++reads===1?{numEmployees:10,employeeJobs:jobs}:{numEmployees:10,employeeJobs:{...jobs,Engineer:1,Unassigned:3}},setJobAssignment:()=>assert.fail('stale assignment')};
+ let reads=0;const c={getOffice:()=>++reads===1?{numEmployees:10,employeeJobs:jobs}:{numEmployees:10,employeeJobs:{...jobs,Business:4,Unassigned:1}},setJobAssignment:()=>assert.fail('stale assignment')};
  assert.equal(assignUnassigned(c,'D','C'),0);
 });

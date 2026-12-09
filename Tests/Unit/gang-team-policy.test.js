@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gangTeamPlan,gangDevelopmentReady,safeAscensionCandidate,equipmentScore} from '../../Manager/Gang/gang-manager.js';
+import {gangTeamPlan,gangDevelopmentReady,safeAscensionCandidate,equipmentScore,developGang} from '../../Manager/Gang/gang-manager.js';
 const task=(name,baseWanted,baseRespect,baseMoney,difficulty=1)=>({name,isHacking:true,baseWanted,baseRespect,baseMoney,difficulty});
 const tasks=[task('Ethical Hacking',-1,0,0),task('Respect',1,10,2),task('Money',1,1,20),task('Train Hacking',0,0,0)];
 const g={isHacking:true,territoryWarfareEngaged:false,wantedPenalty:.89,wantedLevel:10,wantedLevelGainRate:1,respectForNextRecruit:10};
@@ -36,4 +36,9 @@ test('ascension ranks nonwarfare members and requires recovered wanted penalty',
  assert.equal(safeAscensionCandidate(api,{...g,wantedPenalty:.98,territoryWarfareEngaged:true},names),null);
  assert.equal(equipmentScore(true,{hack:Infinity}),0);
  assert.equal(equipmentScore(true,{hack:1.5}),.5);
+});
+
+test('development with unknown or active warfare performs no equipment or ascension calls',()=>{
+ const ns={getHostname:()=> 'home',fileExists:()=>false,getResetInfo:()=>({currentNode:2,lastAugReset:0,lastNodeReset:0}),getServerMoneyAvailable:()=>1e12,gang:{getMemberNames:()=>['a'],getMemberInformation:()=>assert.fail('unsafe development'),purchaseEquipment:()=>assert.fail('unsafe purchase')}};
+ for(const territoryWarfareEngaged of [undefined,true])assert.deepEqual(developGang(ns,{...g,territoryWarfareEngaged},{info(){}}),{ascended:0,bought:0});
 });
