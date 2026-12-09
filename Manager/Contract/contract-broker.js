@@ -1,3 +1,4 @@
+import {acquireRemoteLease,holdsRemoteLease,releaseRemoteLease} from '../../Core/Resources/remote-ram-lease.js';
 import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {readState,isLocked} from '../../Core/State/state.js';
@@ -44,33 +45,36 @@ export async function main(ns){
    if(!allowed())return null;
    const token=ns.pid+'-'+Date.now()+'-'+(++seq),file='/BAF/contract-job-'+token+'.txt',grant='/BAF/contract-grant-'+token+'.txt';
    try{
+   if(!await acquireRemoteLease(ns,h,required,token))continue;
+   const permitted=()=>allowed()&&holdsRemoteLease(ns,h,required,token);
+   if(!permitted())return null;
    if(preauthorize){
     await preauthorize();
     const raw=JSON.stringify({token,pid:ns.pid,key:request.key,expires:Date.now()+20000});
     await ns.write(grant,raw,'w');
     if(ns.read(grant)!==raw||!await ns.scp(grant,h,'home'))return null;
    }
-   if(!allowed())return null;
+   if(!permitted())return null;
    const live=managerPlacement([row(h)],required)[0];if(!live)return null;
    // Reclaim only exact managed starter workers, never manual processes or batch servers.
    // Scheduler will restore the displaced worker capacity on its next normal pass.
    if(live.needsReclaim){
     for(const p of live.own){
      if(ns.getServerMaxRam(h)-ns.getServerUsedRam(h)>=required)break;
-     if(!allowed()||!ns.ps(h).some(x=>sameWorker(x,p))||!ns.kill(p.pid))return null;
+     if(!permitted()||!ns.ps(h).some(x=>sameWorker(x,p))||!ns.kill(p.pid))return null;
     }
    }
-   if(!allowed()||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
+   if(!permitted()||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
    const pid=ns.exec(JOB,h,1,mode,ns.pid,token,JSON.stringify(request));
    if(!pid)return null;
    ns.tprint('BAF DISTRIBUTED | contracts '+mode+' on '+h+' | '+required+' GB'+(live.needsReclaim?' | temporary starter RAM reclaim':''));
    const end=Date.now()+20000;
    while(ns.ps(h).some(p=>p.pid===pid)){
-    if(!allowed()||Date.now()>=end){ns.kill(pid);return null;}
+    if(!permitted()||Date.now()>=end){ns.kill(pid);return null;}
     await ns.sleep(100);
    }
    try{const result=JSON.parse(ns.read(file));if(result.token!==token||result.mode!==mode)return null;return result;}catch{return null;}
-   }finally{for(const name of [file,grant]){ns.rm(name,'home');ns.rm(name,h);}}
+   }finally{try{for(const name of [file,grant]){ns.rm(name,'home');ns.rm(name,h);}}finally{await releaseRemoteLease(ns,token);}}
   }
   return null;
  }
