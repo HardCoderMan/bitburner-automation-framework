@@ -16,6 +16,15 @@ export function eligible(rows,owned,budget,{allowNeuroFlux=true}={}){
  function priority(name,seen=new Set()){if(seen.has(name))return 0;const next=new Set(seen);next.add(name);return Math.max(best.get(name)?.price??0,...usable.filter(r=>r.prereqs.includes(name)).map(r=>Math.max(r.price,priority(r.name,next))));}
  return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||priority(b.name)-priority(a.name)||b.price-a.price||a.name.localeCompare(b.name));
 }
+// Refresh the exact selected augmentation, not a stale quote from the planner.
+export function freshAugmentationOffer(s,factions,offer,{allowNeuroFlux=true}={}){
+ if(!validOffer(offer)||typeof offer.faction!=='string'||!factions.includes(offer.faction))return null;
+ const owned=s.getOwnedAugmentations(true);
+ if(!s.getAugmentationsFromFaction(offer.faction).includes(offer.name))return null;
+ const current={faction:offer.faction,name:offer.name,price:s.getAugmentationPrice(offer.name),rep:s.getFactionRep(offer.faction),required:s.getAugmentationRepReq(offer.name),prereqs:s.getAugmentationPrereq(offer.name)};
+ if(current.price!==offer.price||!(current.price>0))return null;
+ return eligible([current],owned,current.price,{allowNeuroFlux})[0]??null;
+}
 export function queuedAugmentations(all,installed){const count=new Map();for(const n of installed)count.set(n,(count.get(n)??0)+1);return all.filter(n=>{const k=count.get(n)??0;if(k){count.set(n,k-1);return false;}return true;});}
 export function factionTargets(rows,owned,budget=Infinity,{includeRedPill=false}={}){const have=new Set(owned);return rows.filter(r=>validOffer(r)&&!have.has(r.name)&&r.name!=='NeuroFlux Governor'&&(includeRedPill||r.name!=='The Red Pill')&&r.prereqs.every(p=>have.has(p))&&r.price<=budget&&r.required>r.rep).map(r=>({...r,deficit:r.required-r.rep}));}
 // Red Pill reputation is a progression goal, never an automatic purchase.
