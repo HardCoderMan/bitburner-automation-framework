@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {install,checksum,setupStartPlan} from '../../Tools/Installer/installer.js';
+import {install,checksum,setupStartPlan,setupProgress,createSetupDisplay} from '../../Tools/Installer/installer.js';
 const core='Core/Test/a.js', tools=['Tools/Updater/updater.js','Tools/Rollback/rollback.js'];
 function mock({bad=false,conflict=false,missing=false}={}){
  const remote=new Map([core,...tools].map(p=>[p,`// ${p}`]));
@@ -30,4 +30,17 @@ test('auto-start uses replacement RAM and refuses existing installations or occu
  assert.match(setupStartPlan({...ready,processes:[{pid:1},{pid:2}]}),/idle/);
  assert.match(setupStartPlan({...ready,next:8.1}),/RAM/);
  assert.match(setupStartPlan({...ready,next:NaN}),/RAM/);
+});
+
+test('setup presentation reports real counts and handles zero/invalid totals',()=>{
+ assert.equal(setupProgress({phase:'VERIFYING',done:70,total:141}).percent,49);
+ assert.equal(setupProgress({phase:'INSTALLING',done:0,total:0}).percent,100);
+ assert.equal(setupProgress({phase:'VERIFYING',done:142,total:141}).percent,null);
+});
+test('standalone text fallback is bounded and completes without UI dependencies',()=>{
+ const lines=[],d=createSetupDisplay({tprint:s=>lines.push(s)},{check:false});
+ for(let n=0;n<=100;n++)d.report({phase:'VERIFYING',done:n,total:100});
+ for(let n=0;n<=100;n++)d.report({phase:'INSTALLING',done:n,total:100});
+ d.done('INSTALLED','141 verified',['baf: ready']);d.fail('late');
+ assert.ok(lines.length<=15);assert.ok(lines.some(s=>s.includes('100%')));assert.ok(lines.some(s=>s.includes('baf: ready')));assert.ok(!lines.some(s=>s.includes('late')));
 });

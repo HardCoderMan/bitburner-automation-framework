@@ -33,3 +33,7 @@ Run the install only after check completes successfully. Run bootstrap only if i
 ## 3. Publication decision
 
 The original 26-gate contract remains unchanged. Stable v1.0.0 is blocked by remaining implementation and acceptance criteria, including general arbitration, live advanced APIs, reset/recovery and unsupported Infiltration gameplay. Owner may explicitly approve a limited initial public prerelease (RC.78) after clean-install evidence, with known limitations and experimental/locked modules clearly identified. This does not close the original gates. No release published by this documentation change. For Stable, obtain remaining evidence or an explicit revised contract. Pin the exact tested runtime SHA in install and update instructions; preserve branch protection and existing permissions. 
+
+### Clean setup progress
+
+Initial installer apply passed on 8 GB: 4.75 GB installer, 141 files verified/added, both aliases ready, bootstrap active. The new standalone installer presentation needs visual and actual RAM verification; no runtime change. Next capture ps, free, remote worker inventory and income; then verify 16/32 GB handoff. Do not restart the clean save solely because the initial installation was successful.

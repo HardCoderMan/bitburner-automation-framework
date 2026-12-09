@@ -1,3 +1,7 @@
+# RC.78 clean setup apply checkpoint — 2026-12-09
+
+Owner supplied actual installer revision 6074d876bc81028723208ab926148f116eb7ac41, measured 4.75 GB on clean 8 GB Home. Explicit --setup --start installed 141/141 verified files, registered both aliases, requested bootstrap and observed BAF bootstrap active messages. Initial installation and bootstrap launch PASS. Repeated startup messages are consistent with sequential bootstrap phase resumes, not proof of multiple simultaneous controllers; inspect ps/free/remote processes and income. Remote income and automatic 16/32 GB handoff not yet evidenced. User requested visual polish; standalone ASCII/React progress panel with ANSI fallback is an installer-only change; new actual RAM and rendering remain unverified. Gate 21 remains open until full criteria are met.
+
 # RC.78 clean save installer checkpoint — 2026-12-09
 
 Owner confirmed fresh Steam game 3.0.2 (5b36fe2), 8.00 GB total and free, no processes, initial NUKE.exe and handbook only plus downloaded installer. Original reviewed installer SHA 70889ef4c5416d6af9a901594c4c266a0a4d6151 measured 2.55 GB. Setup preview: 141 verified / 141 missing / no services started (PASS, not an error). Actual writes/bootstrap/handoff pending. Owner requested one-command installation and progress; separate installer-only revision adds explicit --setup --start, progress and conservative fresh idle-Home replacement-RAM checks; existing updater tool contract and runtime version unchanged. Revised installer RAM and actual auto-start require live test. Gate 21 remains open.
