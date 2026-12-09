@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.59 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.60 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -45,6 +45,10 @@ baf performance
 
 The updater stages and checks the source manifest, journals changes, and attempts to resume the saved managed profile. If update/resume fails, stop and inspect output; do not blindly restart or reset. Use `baf rollback --list`, `baf rollback --check`, then `baf rollback` (confirmation required) when appropriate. Rollback covers framework source changes, not game actions. The old updater can fetch this candidate by commit SHA; it cannot parse beta tags. Installer/updater/rollback tooling is distributed separately from the framework payload; do not assume `baf update` refreshes the tools themselves. See the manifest `tools` section. Only refresh tools from the same reviewed commit after core smoke tests.
 
+## RC.60 integrated update and acceptance
+
+Follow the [RC.60 acceptance checklist](Docs/RC60-ACCEPTANCE.md). Use the exact merged commit after main CI; preserve the active profile and run diagnostics sequentially. RC.42 and older installations must use `baf update --ref REVIEWED_SHA` for the first upgrade. The existing `baf acceptance` report now includes module readiness, capability context, reset coherence and measured static startup RAM. No snapshot closes untested live gates.
+
 ## Live acceptance
 
 RC.15 dummy-contract run: 29/30 accepted, one Hamming decoder failure before submission. RC.16 corrects the decoder's padded-block and numeric-domain assumptions; RC.16 live retest accepted all 30 types; the catalog acceptance gate is closed. Actual source rollback from RC.16 to RC.15 and reapply with saved-profile restart also passed. This is not exhaustive correctness or Stable certification.
@@ -65,9 +69,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.59 candidate)
+## Current status (RC.60 candidate)
 
-- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc59-candidate).
+- **7 complete / 17 partial / 2 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc60-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Clean 8 GB installation, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
@@ -161,3 +165,5 @@ RC.57 candidate: Gang Manager coordinates wanted reduction at team level, retain
 RC.58 candidate: Bladeburner requires at least one complete remaining Contract/Operation (documented count may be fractional), validates success bounds when present, and invests in one existing allowed skill during a preserved regular action in manage mode instead of waiting indefinitely for idle. With advancedStrategy enabled, Field Analysis can refine uncertain success estimates and be replaced by a subsequently safe productive action; this opt-in mode may also replace a manually started Field Analysis. Existing recovery/diplomacy behavior, player-work protections and explicit BlackOp-only authorization retained. No automatic BlackOp or BitNode transition; unlocked API, live stamina/reputation and success-rate acceptance pending. Gate 13 remains partial.
 
 RC.59 candidate: Sleeve recovery uses fresh stats and documented RECOVERY/SYNCHRO task identities; retain continuing tasks and verify new assignments. Idle faction planning prioritizes reachable Red Pill reputation without changing acquisition/reset permissions; augmentation buying samples current sleeve stats. Stanek charging ranks existing non-booster fragments by cumulative effective threads (numCharge × highestCharge), verifies observed charge increases even when normalization changes, and isolates individual failed/changed fragments while retaining the existing cancellation guard. No layout deletion or new spending permissions; charging observation is not exclusive attribution or proof of optimal layout. Live unlocked Sleeve and Stanek acceptance pending; gates 14/15 remain partial.
+
+RC.60 integrated acceptance candidate: extend the existing eight-check snapshot with reset epoch coherence, capability/source-file context, per-module profile/access/RAM/process readiness and static bootstrap/control RAM estimates. No additional live gate is marked complete by these observations. Add the integrated RC.43–60 deployment and acceptance checklist, preserving the existing 26 gate criteria, default permissions, and separately distributed package tools. Current save evidence, clean 8 GB, unlocked modules and comparative throughput remain pending. This is an acceptance candidate, not Stable certification.

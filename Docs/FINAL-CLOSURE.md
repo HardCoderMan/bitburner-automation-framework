@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.59 candidate
+## Current owner-facing status — RC.60 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -32,6 +32,10 @@
 | 24 | CI / security | Complete | Required reviewed candidate checks |
 | 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
 | 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
+
+## RC.60 integrated acceptance
+
+See [RC.60 acceptance checklist](RC60-ACCEPTANCE.md). This candidate supplies test context and readiness evidence, not actual in-game results. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.
 
 ## Historical integration log context
 
@@ -264,3 +268,5 @@ RC.57 candidate: Gang Manager coordinates wanted reduction at team level, retain
 RC.58 candidate: Bladeburner requires at least one complete remaining Contract/Operation (documented count may be fractional), validates success bounds when present, and invests in one existing allowed skill during a preserved regular action in manage mode instead of waiting indefinitely for idle. With advancedStrategy enabled, Field Analysis can refine uncertain success estimates and be replaced by a subsequently safe productive action; this opt-in mode may also replace a manually started Field Analysis. Existing recovery/diplomacy behavior, player-work protections and explicit BlackOp-only authorization retained. No automatic BlackOp or BitNode transition; unlocked API, live stamina/reputation and success-rate acceptance pending. Gate 13 remains partial.
 
 RC.59 candidate: Sleeve recovery uses fresh stats and documented RECOVERY/SYNCHRO task identities; retain continuing tasks and verify new assignments. Idle faction planning prioritizes reachable Red Pill reputation without changing acquisition/reset permissions; augmentation buying samples current sleeve stats. Stanek charging ranks existing non-booster fragments by cumulative effective threads (numCharge × highestCharge), verifies observed charge increases even when normalization changes, and isolates individual failed/changed fragments while retaining the existing cancellation guard. No layout deletion or new spending permissions; charging observation is not exclusive attribution or proof of optimal layout. Live unlocked Sleeve and Stanek acceptance pending; gates 14/15 remain partial.
+
+RC.60 integrated acceptance candidate: extend the existing eight-check snapshot with reset epoch coherence, capability/source-file context, per-module profile/access/RAM/process readiness and static bootstrap/control RAM estimates. No additional live gate is marked complete by these observations. Add the integrated RC.43–60 deployment and acceptance checklist, preserving the existing 26 gate criteria, default permissions, and separately distributed package tools. Current save evidence, clean 8 GB, unlocked modules and comparative throughput remain pending. This is an acceptance candidate, not Stable certification.

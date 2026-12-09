@@ -1,3 +1,5 @@
+import {acceptanceModules,acceptanceEpoch,sameAcceptanceEpoch,startupCapacity} from './acceptance-context.js';
+import {MODULES} from '../Registry/modules.js';
 import {auditPaths} from './release-audit.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
@@ -49,14 +51,24 @@ export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length)return log.warn('Usage: baf acceptance (home)');
  let config=null,configError=null;try{config=loadConfig(ns);}catch(e){configError=String(e);}
  const rows=auditPaths(ns),profile=readState(ns,'system-profile'),processes=inventory(ns),caps=collectCapabilities(ns);
- const health=inspectHealth(processes,profile,caps,maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waitingRam(readState(ns,ADMISSION_KEY),processes));
+ const waiting=waitingRam(readState(ns,ADMISSION_KEY),processes);
+ const health=inspectHealth(processes,profile,caps,maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waiting);
  let cloud=null;try{if(config){const hosts=new Set(ns.cloud.getServerNames());cloud={observed:processes.filter(p=>hosts.has(p.host)).length,budget:config.batch.processBudget};}}catch{}
  const ram={max:ns.getServerMaxRam('home'),free:Math.max(0,ns.getServerMaxRam('home')-ns.getServerUsedRam('home')),supervisor:ns.getScriptRam('Core/Supervisor/supervisor.js','home')};
  let contractCoverage=null;try{const types=ns.codingcontract.getContractTypes();if(Array.isArray(types)&&types.length&&types.every(t=>typeof t==='string')){const c=coverageFor([...new Set(types)]);contractCoverage={supported:c.supported.length,total:c.supported.length+c.unsupported.length,missing:c.unsupported};}}catch{}
  const checks=evaluateAcceptance({rows,configError,profile,health,journals:inspectJournals(ns),cloud,contractCoverage,ram});
  const counts=Object.fromEntries(['PASS','FAIL','WARN','PENDING'].map(k=>[k,checks.filter(c=>c.status===k).length]));
  for(const c of checks)(c.status==='PASS'?log.success:c.status==='FAIL'?log.error:log.warn)(`${c.id}: ${c.status} — ${c.detail}`);
- const report={version:VERSION,time:new Date().toISOString(),bitNode:caps.currentNode,checks,counts,liveAcceptance:'PENDING: fresh save, unlocked APIs, reset, rollback apply and sustained throughput require separate evidence'};
+ const epoch=acceptanceEpoch(caps);
+ let finalEpoch=null;try{finalEpoch=ns.getResetInfo();}catch{}
+ const coherent=sameAcceptanceEpoch(epoch,finalEpoch);
+ const extraPaths=['Core/Commands/commands.js','Core/Bootstrap/bootstrap.js','Core/Supervisor/supervisor.js','Manager/Hacking/scheduler.js','Manager/Root/root-manager.js','Core/Supervisor/system.js','Core/Diagnostics/health.js'];
+ const startup=startupCapacity(auditPaths(ns,extraPaths),ram.max);
+ const modules=acceptanceModules(MODULES,profile,caps,rows,processes,ram.free,waiting);
+ const report={version:VERSION,time:new Date().toISOString(),bitNode:caps.currentNode,epoch,coherent,checks,counts,capabilities:caps.flags,sourceFiles:caps.sourceFiles,ram,startup,profileStatus:profile.status,modules,liveAcceptance:'PENDING: fresh save, unlocked APIs, reset, rollback apply and sustained throughput require separate evidence'};
+ if(!coherent)log.warn('Reset epoch changed or unknown; do not use this report as acceptance evidence');
+ log.info('Bootstrap static RAM: '+(startup.bootstrap??'unknown')+' GB; estimated control minimum: '+(startup.controlMinimum??'unknown')+' GB; fresh startup not tested');
+ for(const m of modules)log.info(m.id+' | '+m.readiness+' | '+(m.ram===null?'RAM unknown':m.ram.toFixed(2)+' GB')+' | live acceptance not tested');
  await ns.write('/BAF/acceptance-report.txt',JSON.stringify(report,null,2),'w');
  log.info(`Snapshot ${counts.PASS} PASS / ${counts.FAIL} FAIL / ${counts.WARN} WARN / ${counts.PENDING} PENDING; /BAF/acceptance-report.txt`);
  log.info('Read-only diagnostic (report file only); not release certification.');
