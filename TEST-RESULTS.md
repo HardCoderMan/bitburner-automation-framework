@@ -257,3 +257,7 @@ RC.39 follow-up: owner screenshot showed SQLInject ($250m) blocking all utility 
 ## RC.39 — live utility purchase and resource ownership
 
 RC.39 installed. Purchased ServerProfiler ($500k), DeepscanV1 ($500k), AutoLink ($1m), DeepscanV2 ($25m) despite SQLInject unavailable. Process health PASS, resource ownership PASS, 25 Cloud observed/planned 25/25, 97.38% fleet utilization, 37.7 GB free, 15 starter workers, 0 batch children, Formulas unavailable. 66 rooted hosts, 14 targets, 128 GB home. No interval throughput, SQL savings or new program creation evidence.
+
+## RC.39 — additional live savings evidence
+
+Owner terminal at 03:51–03:57 shows SQLInject available budget rising from $26,045,808 to $29,523,805 while cash reached $33.315m and hacking 231. Repeated port deferral, Formulas price and misleading success pass summaries emitted once per minute; no new program purchases shown in this interval. RC.42 addresses terminal noise; no throughput or eventual SQL purchase acceptance claimed.
