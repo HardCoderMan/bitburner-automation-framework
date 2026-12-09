@@ -1,14 +1,14 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.49 candidate
+## Current owner-facing status — RC.50 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
-| 1 | Global RAM management | Partial | Per-host bootstrap placement implemented; general remote manager placement/migration and live admission pending |
+| 1 | Global RAM management | Partial | Per-host bootstrap and Contract Broker placement with host lease and shared guarded reclaim implemented; general manager migration and live admission/restoration pending |
 | 2 | Global economy / ROI | Partial | Comparative investment and opportunity-cost validation |
-| 3 | Process and resource coordination | Partial | Cross-process arbitration |
+| 3 | Process and resource coordination | Partial | Managed admission fairness, buyer serialization and contract lease implemented; broader arbitration and live contention acceptance pending |
 | 4 | HWGW optimization | Partial | Measured dynamic optimization |
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
 | 6 | Darknet | Partial | Additional puzzle models, topology and recovery |
@@ -23,7 +23,7 @@
 | 15 | Stanek | Partial | Unlocked API strategy and acceptance |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
-| 18 | Recovery / lifecycle | Partial | Legacy recovery, reset and other interruption scenarios |
+| 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Partial | Final live Help labels, genuine error, negative styling and link clicks |
 | 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; distributed bootstrap/handoff candidate implemented; clean 8 GB and transition require live acceptance |
@@ -244,3 +244,5 @@ RC.47 candidate: low-RAM `baf start` (Home <=16 GB) selects Bootstrap only when 
 RC.48 candidate: when Formulas becomes available, preserve verified singleton normal/starter workers on Cloud hosts below the minimum four-child HWGW RAM threshold; retain their process budget and reserve exclusive normal targets from batch assignments. Existing ownership and staged deployment checks remain; small-host fallback does not create new workers or move active waves. Disable mixed-fleet batch-only ROI feedback rather than publish misleading fleet rates. Normal target ranking uses the standard worker's actual 0.5% hack-thread cap (minimum one thread), not its entire allocated thread count; this remains a heuristic, not measured income. Live mixed-fleet transition, throughput and optimization gates remain open.
 
 RC.49 candidate: Supervisor distinguishes disabled/paused/unavailable/observing/earning/stalled hacking counter states, handles an unavailable counter without exiting, and resets observation on counter decrease. Scheduling-pass exceptions retry against fresh inventory using bounded exponential delay (15–300s); authoritative schedule and retry writes retain fail-closed behavior. No worker kills or automatic reset on a stalled counter. Reset-scoped PID/freshness-checked runtime telemetry appears in baf health, separate from process health. Existing service restart and safety locks retained. Live failure injection/recovery and throughput validation pending; gate 18 remains partial. No contract count changes.
+
+RC.50 candidate: extract reusable remote host capacity inventory and guarded starter-only reclaim from Contract Broker; recheck current cloud membership, server/root status and live lease before mutation, and report active reservation in baf health. Contract Broker remains the only remote job coordinator; no additional stateful manager has been migrated. Shared infrastructure and tests do not establish general migration or live restoration. Update current README status and planned RC.50–60 milestones; preserve historical evidence and unchanged 7/17/2 counts.

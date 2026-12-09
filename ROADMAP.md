@@ -1,6 +1,26 @@
-# Current roadmap — RC.49 candidate
+# Current roadmap — RC.50 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc49-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc50-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+
+## Planned implementation and acceptance milestones
+
+This is a proposed sequence, not a completion promise or release deadline. Each candidate needs CI/security and appropriate game acceptance before closing a work gate.
+
+| Candidate target | Scope | Work gates |
+|---|---|---|
+| RC.50 | Shared remote placement and diagnostics; expand distributed manager infrastructure | 1, 3 |
+| RC.51 | Income feedback and investment optimization | 2, 4 |
+| RC.52 | Darknet | 6 |
+| RC.53 | IPvGO | 7 |
+| RC.54 | Stock | 8 |
+| RC.55 | Faction and augmentation | 9, 10, 16 |
+| RC.56 | Corporation | 11 |
+| RC.57 | Gang | 12 |
+| RC.58 | Bladeburner | 13 |
+| RC.59 | Sleeve and Stanek | 14, 15 |
+| RC.60 | Integrated acceptance, clean 8 GB and UI/lifecycle checks | 18, 20, 21, 26 |
+
+Gate 17 (Infiltration) requires a scope decision because gameplay has no supported automation API. No automatic reset, new spending permission or unsupported game action is implied by this plan.
 
 ## Historical beta integration status and remaining acceptance
 
@@ -325,3 +345,5 @@ RC.47 candidate: low-RAM `baf start` (Home <=16 GB) selects Bootstrap only when 
 RC.48 candidate: when Formulas becomes available, preserve verified singleton normal/starter workers on Cloud hosts below the minimum four-child HWGW RAM threshold; retain their process budget and reserve exclusive normal targets from batch assignments. Existing ownership and staged deployment checks remain; small-host fallback does not create new workers or move active waves. Disable mixed-fleet batch-only ROI feedback rather than publish misleading fleet rates. Normal target ranking uses the standard worker's actual 0.5% hack-thread cap (minimum one thread), not its entire allocated thread count; this remains a heuristic, not measured income. Live mixed-fleet transition, throughput and optimization gates remain open.
 
 RC.49 candidate: Supervisor distinguishes disabled/paused/unavailable/observing/earning/stalled hacking counter states, handles an unavailable counter without exiting, and resets observation on counter decrease. Scheduling-pass exceptions retry against fresh inventory using bounded exponential delay (15–300s); authoritative schedule and retry writes retain fail-closed behavior. No worker kills or automatic reset on a stalled counter. Reset-scoped PID/freshness-checked runtime telemetry appears in baf health, separate from process health. Existing service restart and safety locks retained. Live failure injection/recovery and throughput validation pending; gate 18 remains partial. No contract count changes.
+
+RC.50 candidate: extract reusable remote host capacity inventory and guarded starter-only reclaim from Contract Broker; recheck current cloud membership, server/root status and live lease before mutation, and report active reservation in baf health. Contract Broker remains the only remote job coordinator; no additional stateful manager has been migrated. Shared infrastructure and tests do not establish general migration or live restoration. Update current README status and planned RC.50–60 milestones; preserve historical evidence and unchanged 7/17/2 counts.

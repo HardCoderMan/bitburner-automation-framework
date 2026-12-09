@@ -1,3 +1,4 @@
+import {REMOTE_RAM_KEY,inspectRemoteLease} from '../Resources/remote-ram-lease.js';
 import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
 import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
@@ -50,6 +51,10 @@ export async function main(ns){
  const retry=retryRows(readState(ns,'supervisor-retries'));
  if(retry.status==='invalid')log.warn('Supervisor retry state invalid or unavailable; inspect before restarting');
  for(const row of retry.rows)log.info(`${row.id}: ${row.attempts} recorded attempt(s); retry delay ${Math.ceil(row.remainingMs/1000)}s`);
+ const remote=inspectRemoteLease(readState(ns,REMOTE_RAM_KEY),processes.filter(p=>p.host==='home'));
+ if(remote.status==='reserved')log.info('Remote RAM reservation: '+remote.lease.host+' | '+remote.lease.ram.toFixed(2)+' GB | owner PID '+remote.lease.pid+' | expires in '+Math.max(0,Math.ceil((remote.lease.expires-Date.now())/1000))+'s');
+ else if(remote.status==='unknown')log.warn('Remote RAM reservation invalid; Scheduler may defer reconciliation');
+ else log.info('Remote RAM reservation: idle');
  const runtime=readRuntimeStatus(readState(ns,RUNTIME_KEY),processes);
  if(runtime){
   const status=runtime.income.status,idle=runtime.income.idleMs;
