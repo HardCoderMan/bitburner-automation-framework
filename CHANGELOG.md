@@ -273,3 +273,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## RC.79
 - Central read-only selected-process log viewer with PID/host/script search, severity/text filters and bounded recent process logs; individual process drilldown. Cloud and Hacknet successful purchase/upgrade histories, per-writer reset-scoped journals, bounded retention, best-effort recording after each pass. No new spending or reset permission. Actual game RAM/rendering and journal persistence pending.
+
+### RC.79 updater maintenance fix (separate tool)
+- Accept PID-bound, fresh optional-service WAITING RAM on resumed Supervisor; preserve hard failure for missing hacking, unexplained missing eligible services or duplicates. Explicitly report source commit and backup before service verification. Runtime manifest files/version unchanged; tool checksum updated. Existing installations require separate verified tool refresh.
