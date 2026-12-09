@@ -53,3 +53,13 @@ test('program budget display is compact and distinguishes actual purchase from a
  assert.equal(programAttemptSummary({status:'stale',data:record.data},format),null);
  assert.equal(programAttemptSummary({...record,data:{...record.data,ok:true,reason:'purchased'}},format).status,'PURCHASED');
 });
+
+import {chartSeries} from '../../Core/UI/presentation.js';
+test('chart selects signed metrics, bounded windows and preserves missing periods',()=>{
+ const rows=[{time:0,cash:100},{time:100000,cash:-40},{time:102000,cash:20},{time:104000,cash:null},{time:106000,cash:-10},{time:120000,cash:0},{time:122000,cash:null}];
+ const m=chartSeries(rows,'cash',2);
+ assert.equal(m.start,2000);assert.equal(m.min,-40);assert.equal(m.max,20);assert.equal(m.current,null);assert.equal(m.count,4);assert.equal(m.avg,-7.5);assert.equal(m.segments.length,3);
+ assert.equal(chartSeries(rows,'cash',5).high,100);
+ assert.equal(chartSeries(rows,'stock',2),null);assert.equal(chartSeries(rows,'invalid',2),null);
+ const zero=chartSeries([{time:1,hacking:0}],'hacking');assert.equal(zero.min,0);assert.equal(zero.max,1);
+});
