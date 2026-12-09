@@ -1,4 +1,4 @@
-import {portStep,growthProgramReserve} from '../../Core/Resources/program-priority.js';
+import {managedProgramReserve} from '../../Core/Resources/program-savings.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -70,7 +70,7 @@ export async function main(ns) {
         const cash = money();
         const full = cash >= fullAt;
         const reserve = cashCapacity(cash,config).reserve;
-        const earmark=f.once?growthProgramReserve(portStep(ns),Math.max(0,cash-reserve)):0;
+        const earmark=f.once?managedProgramReserve(ns,Math.max(0,cash-reserve)):0;
         const surplus = Math.max(0, cash - reserve-earmark);
         let budget = Math.min(surplus, surplus * fraction);
         if (count === 0 && fraction > 0) {

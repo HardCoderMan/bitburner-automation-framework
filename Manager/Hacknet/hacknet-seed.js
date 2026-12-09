@@ -4,7 +4,7 @@ import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
-import {portStep,growthProgramReserve} from '../../Core/Resources/program-priority.js';
+import {managedProgramReserve} from '../../Core/Resources/program-savings.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 const PATH='Manager/Hacknet/hacknet-seed.js',FULL='Manager/Hacknet/hacknet-manager.js';
 const shape=(l,r,c)=>l*1.035**(r-1)*(c+5)/6;
@@ -28,7 +28,7 @@ export async function main(ns){
  if(p.status!=='active'||p.data?.enabled?.hacknet!==true||p.data?.enabled?.['hacknet-seed']!==true)return;
  const allowed=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))&&!ns.ps('home').some(x=>x.pid!==ns.pid&&[PATH,FULL].includes(x.filename.replace(/^\//,'')));
  if(!allowed())return;
- const cfg=loadConfig(ns),h=ns.hacknet,{available,reserve}=cashCapacity(ns.getServerMoneyAvailable('home'),cfg),earmark=growthProgramReserve(portStep(ns),available);
+ const cfg=loadConfig(ns),h=ns.hacknet,{available,reserve}=cashCapacity(ns.getServerMoneyAvailable('home'),cfg),earmark=managedProgramReserve(ns,available);
  let budget=Math.max(0,available-earmark)*growthFraction(ns.getServerMaxRam('home'),'hacknet'),spent=0,actions=0;
  if(h.numNodes()===0){const cost=h.getPurchaseNodeCost();if(Number.isFinite(cost)&&cost>0&&cost<=available-earmark&&allowed()){const r=purchaseWithinPolicy(ns,cfg,cost,()=>h.purchaseNode()>=0,{remaining:available-earmark,extraReserve:reserve+earmark});if(r.ok&&r.result)ns.tprint('BAF HACKNET | First node purchased: $'+cost);}return;}
  if(cfg.resources.coordinatedRoi||'cache' in h.getNodeStats(0))return;

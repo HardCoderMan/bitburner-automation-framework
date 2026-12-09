@@ -211,6 +211,10 @@
       "checksum": "bb40575c"
     },
     {
+      "path": "Core/Resources/program-savings.js",
+      "checksum": "8108fc2a"
+    },
+    {
       "path": "Core/Resources/resources.js",
       "checksum": "5e71f644"
     },
@@ -348,7 +352,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "8a09c8ed"
+      "checksum": "3761448b"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
@@ -400,11 +404,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "8c444994"
+      "checksum": "c62dcd7e"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "5e62a0c9"
+      "checksum": "95eba7af"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
@@ -452,7 +456,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "b25b845f"
+      "checksum": "96937f21"
     },
     {
       "path": "Manager/Progression/progression.js",
