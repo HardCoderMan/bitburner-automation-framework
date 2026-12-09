@@ -108,7 +108,9 @@ export async function main(ns) {
         // a large purchase using only the displayed unit ask.
         const risk=stockRiskQuote({...fresh,ask:Math.max(fresh.ask,(quote-fee)/shares),shares,fee});
         if(!risk||fresh.forecast<0.60||risk.net<=0)return;
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:Math.max(reserve,investmentReserve())}):null;
+        // The planning reserve above is advisory; the shared purchase guard adds the
+        // current productive offer once to the base reserve at execution time.
+        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>ns.stock.buyStock(p.s,shares),{remaining:budget,extraReserve:reserve}):null;
         const price = live ? (attempt.ok?attempt.result:0) : fresh.ask;
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }

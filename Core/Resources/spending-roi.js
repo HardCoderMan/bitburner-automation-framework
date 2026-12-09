@@ -44,7 +44,7 @@ export function planSpending(offers, {cash, reserve, budget, horizonSeconds, max
 
 // Each producer owns its own reset-scoped snapshot; absence is not a zero return.
 export function freshRate(sample,now,maxAge=120000){
- if(!sample||![sample.rate,sample.at,now].every(Number.isFinite)||sample.rate<0||sample.at>now||now-sample.at>maxAge)return null;
+ if(!sample||![sample.rate,sample.at,now,maxAge].every(Number.isFinite)||maxAge<0||sample.rate<0||sample.at<0||sample.at>now||now-sample.at>maxAge)return null;
  return sample.rate;
 }
 export function measuredRatio(sample,now){
@@ -59,12 +59,18 @@ export function pendingProductiveOffers(ns,module,now=Date.now()){
  for(const other of ['hacknet','cloud']){
   if(other===module)continue;
   const s=readState(ns,'roi-'+other);
-  if(s.status==='active'&&s.data?.offer?.module===other&&s.data.offer.id===other&&Number.isFinite(s.data.at)&&now-s.data.at<=90000&&s.data.at<=now)offers.push(s.data.offer);
+  if(s.status==='active'&&s.data?.offer?.module===other&&s.data.offer.id===other&&Number.isFinite(s.data.at)&&now-s.data.at<=90000&&s.data.at<=now&&Number.isFinite(s.data.offer.sampledAt)&&s.data.offer.sampledAt>=0&&s.data.offer.sampledAt<=s.data.at&&now-s.data.offer.sampledAt<=90000)offers.push(s.data.offer);
  }
  return offers;
 }
+// The requesting manager's own budget is not a ceiling on a competing
+// manager's already quoted offer. Both still share the current cash reserve.
+export function preferredProductiveOffer(offer,others,cash,reserve,budget,now){
+ if(!offer||!Number.isFinite(budget)||budget<0||offer.cost>budget)return null;
+ return planSpending([offer,...others],{cash,reserve,budget:Math.max(0,cash-reserve),horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]??null;
+}
 export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now()){
- return planSpending([offer,...pendingProductiveOffers(ns,module,now)],{cash,reserve,budget,horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]?.module===module;
+ return preferredProductiveOffer(offer,pendingProductiveOffers(ns,module,now),cash,reserve,budget,now)?.module===module;
 }
 
 /** A stable assignment and a fresh, positive observed/model ratio are required
