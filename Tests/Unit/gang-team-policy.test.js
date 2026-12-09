@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gangTeamPlan} from '../../Manager/Gang/gang-manager.js';
+import {gangTeamPlan,gangDevelopmentReady,safeAscensionCandidate,equipmentScore} from '../../Manager/Gang/gang-manager.js';
 const task=(name,baseWanted,baseRespect,baseMoney,difficulty=1)=>({name,isHacking:true,baseWanted,baseRespect,baseMoney,difficulty});
 const tasks=[task('Ethical Hacking',-1,0,0),task('Respect',1,10,2),task('Money',1,1,20),task('Train Hacking',0,0,0)];
 const g={isHacking:true,territoryWarfareEngaged:false,wantedPenalty:.89,wantedLevel:10,wantedLevelGainRate:1,respectForNextRecruit:10};
@@ -23,4 +23,17 @@ test('recovered penalty releases reducers; full team ranks money and malformed d
  assert.deepEqual(r,[{name:'c',from:'Ethical Hacking',task:'Money'}]);
  assert.deepEqual(gangTeamPlan({...g,wantedPenalty:NaN},members,tasks),[]);
  assert.deepEqual(gangTeamPlan(g,[members[0],members[0]],tasks),[]);
+});
+
+test('gang development requires verified inactive warfare and valid wanted penalty',()=>{
+ assert.equal(gangDevelopmentReady(g),true);
+ for(const patch of [{territoryWarfareEngaged:true},{territoryWarfareEngaged:undefined},{wantedPenalty:NaN},{wantedPenalty:1.1}])assert.equal(gangDevelopmentReady({...g,...patch}),false);
+});
+test('ascension ranks nonwarfare members and requires recovered wanted penalty',()=>{
+ const names=['a','b','c','d','e','f'],api={getMemberInformation:name=>({task:name==='a'?'Territory Warfare':'Money'}),getAscensionResult:name=>({hack:name==='a'?4:name==='b'?2:1})};
+ assert.equal(safeAscensionCandidate(api,{...g,wantedPenalty:.98},names),'b');
+ assert.equal(safeAscensionCandidate(api,g,names),null);
+ assert.equal(safeAscensionCandidate(api,{...g,wantedPenalty:.98,territoryWarfareEngaged:true},names),null);
+ assert.equal(equipmentScore(true,{hack:Infinity}),0);
+ assert.equal(equipmentScore(true,{hack:1.5}),.5);
 });

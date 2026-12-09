@@ -1,6 +1,6 @@
-# Current roadmap — RC.67 candidate
+# Current roadmap — RC.68 candidate
 
-Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc67-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **7 complete / 17 partial / 2 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc68-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -392,3 +392,6 @@ RC.66: recompute stock purchase budget from fresh current cash, position values,
 
 
 RC.67: revalidate Faction invitations and city membership before each join; reject unknown or externally changed player work, and prefer affordable reputation targets over unaffordable existing managed work only when auto-switch is already allowed. Respect maintenance and existing safety locks. Refresh exact Augmentation membership, price, reputation, prerequisites and ownership before buying, retaining existing NeuroFlux and Red Pill restrictions. Existing opt-in and reset permissions unchanged. Live progression, purchase and reset acceptance remain pending. Gate counts unchanged.
+
+
+RC.68: verify current corporate profitability for office/factory expansion and product development; reject invalid accounting, stale staffing plans and changed product inventory. Gang development pauses during active/unknown warfare, excludes territory members from ascension/equipment, refreshes ascension eligibility and exact equipment quotes, rejects invalid equipment multipliers. Conservative development policy only; no new permissions, explicit warfare policy changes or quantified profitability claim. Live corporation/gang strategy comparison remains pending. Gate counts unchanged.

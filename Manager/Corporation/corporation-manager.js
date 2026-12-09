@@ -6,7 +6,8 @@ export function officeCare(office,funds){
  return {tea:valid&&Number.isFinite(office.avgEnergy)&&office.avgEnergy<Math.min(95,Number.isFinite(office.maxEnergy)?office.maxEnergy:95)&&funds>1e9,party:valid&&Number.isFinite(office.avgMorale)&&office.avgMorale<Math.min(95,Number.isFinite(office.maxMorale)?office.maxMorale:95)&&funds>1e9+office.numEmployees*100000};
 }
 // Use corporation funds only. Retain a conservative expense buffer and at least 80% of cash.
-export function corporationBudget(c){return Number.isFinite(c.funds)&&Number.isFinite(c.expenses)?Math.max(0,Math.min(c.funds*.2,c.funds-Math.max(1e9,Math.max(0,c.expenses)*100))):0;}
+export function corporationBudget(c){return Number.isFinite(c?.funds)&&c.funds>=0&&Number.isFinite(c.expenses)&&c.expenses>=0?Math.max(0,Math.min(c.funds*.2,c.funds-Math.max(1e9,Math.max(0,c.expenses)*100))):0;}
+export function profitableCorporation(c){return !!c&&[c.revenue,c.expenses,c.funds].every(Number.isFinite)&&c.funds>=0&&c.expenses>=0&&c.revenue>c.expenses;}
 // One shared discretionary spending ceiling for an entire management pass.
 export function corporationPassBudget(c){
  let remaining=corporationBudget(c.getCorporation());
@@ -32,7 +33,7 @@ export function assignUnassigned(c,name,city){
  const plan=staffingPlan(c.getOffice(name,city));if(!plan)return 0;let actions=0;
  for(const {job,count} of plan){
   const current=c.getOffice(name,city),fresh=staffingPlan(current);
-  if(!fresh||current.employeeJobs[job]>=count||count-current.employeeJobs[job]>current.employeeJobs.Unassigned)break;
+  if(!fresh||!fresh.some(x=>x.job===job&&x.count===count)||current.employeeJobs[job]>=count||count-current.employeeJobs[job]>current.employeeJobs.Unassigned)break;
   if(c.setJobAssignment(name,city,job,count)!==true)break;
   const after=c.getOffice(name,city);
   if(after.employeeJobs?.[job]!==count)break;
@@ -48,7 +49,7 @@ export function manageGrowth(c,log,budget=corporationPassBudget(c)){
   if(o.numEmployees<o.size){for(let i=0;i<Math.min(3,o.size-o.numEmployees);i++){if(!c.hireEmployee(name,city,'Unassigned'))break;actions++;}}
   actions+=assignUnassigned(c,name,city);
   const updated=c.getOffice(name,city);
-  if(!officeExpanded&&company.revenue>company.expenses&&updated.numEmployees===updated.size&&updated.size>0&&staffingPlan(updated)!==null&&updated.employeeJobs.Unassigned===0&&typeof c.getOfficeSizeUpgradeCost==='function'){officeExpanded=buy(c.getOfficeSizeUpgradeCost(name,city,3),()=>{c.upgradeOfficeSize(name,city,3);return c.getOffice(name,city).size===updated.size+3;});}
+  if(!officeExpanded&&profitableCorporation(c.getCorporation())&&updated.numEmployees===updated.size&&updated.size>0&&staffingPlan(updated)!==null&&updated.employeeJobs.Unassigned===0&&typeof c.getOfficeSizeUpgradeCost==='function'){officeExpanded=buy(c.getOfficeSizeUpgradeCost(name,city,3),()=>{c.upgradeOfficeSize(name,city,3);return c.getOffice(name,city).size===updated.size+3;});}
   if(c.hasWarehouse(name,city)){
    const w=c.getWarehouse(name,city);if(Number.isFinite(w.size)&&w.size>0&&Number.isFinite(w.sizeUsed)&&w.sizeUsed/w.size>.85)buy(c.getUpgradeWarehouseCost(name,city,1),()=>{c.upgradeWarehouse(name,city,1);return c.getWarehouse(name,city).size>w.size;});
    if(c.hasUnlock('Smart Supply'))c.setSmartSupply(name,city,true);
@@ -58,20 +59,23 @@ export function manageGrowth(c,log,budget=corporationPassBudget(c)){
    for(const product of d.products??[]){const p=c.getProduct(name,city,product);if(p.developmentProgress>=100)c.sellProduct(name,city,product,'MAX','MP',false);}
   }
  }}
- if(company.revenue>company.expenses){const upgrade='Smart Factories';buy(c.getUpgradeLevelCost(upgrade),()=>{const old=c.getUpgradeLevel(upgrade);c.levelUpgrade(upgrade);return c.getUpgradeLevel(upgrade)>old;});}
+ if(profitableCorporation(c.getCorporation())){const upgrade='Smart Factories';buy(c.getUpgradeLevelCost(upgrade),()=>{const old=c.getUpgradeLevel(upgrade);c.levelUpgrade(upgrade);return c.getUpgradeLevel(upgrade)>old;});}
  log.info(`${actions} staffing/investment actions; existing production sales configured; no industry/product creation`);return actions;
 }
 /** Create at most one product in an existing profitable division; never discontinue products. */
 export function developProduct(c,log,budget=corporationPassBudget(c)){
- const company=c.getCorporation();if(!(company.revenue>company.expenses))return false;
+ const company=c.getCorporation();if(!profitableCorporation(company))return false;
  for(const name of company.divisions){const d=c.getDivision(name);
   if(!Number.isSafeInteger(d.maxProducts)||d.maxProducts<=0||!Array.isArray(d.products)||d.products.length>=d.maxProducts)continue;
   const city=d.cities.filter(x=>c.hasWarehouse(name,x)).map(x=>({x,staff:c.getOffice(name,x).numEmployees})).filter(x=>x.staff>0).sort((a,b)=>b.staff-a.staff)[0]?.x;
   if(!city||d.products.some(p=>!(c.getProduct(name,city,p).developmentProgress>=100)))continue;
-  const current=c.getCorporation(),investment=Math.floor(Math.min(budget.available(),current.funds*.02)/2);
+  const current=c.getCorporation();if(!profitableCorporation(current))return false;
+  const investment=Math.floor(Math.min(budget.available(),current.funds*.02)/2);
   if(!Number.isFinite(investment)||investment<1e9)continue;
   let i=1;while(d.products.includes(`BAF-Product-${i}`))i++;
-  const product=`BAF-Product-${i}`;if(!budget.spend(investment*2,()=>c.makeProduct(name,city,product,investment,investment)))return false;
+  const product=`BAF-Product-${i}`;const fresh=c.getDivision(name);
+  if(!Array.isArray(fresh.products)||fresh.products.length!==d.products.length||fresh.products.some((p,j)=>p!==d.products[j])||!Number.isSafeInteger(fresh.maxProducts)||fresh.products.length>=fresh.maxProducts||!profitableCorporation(c.getCorporation()))return false;
+  if(!budget.spend(investment*2,()=>c.makeProduct(name,city,product,investment,investment)))return false;
   const created=c.getDivision(name).products.includes(product);if(created)log.info(`Product development started: ${name}/${product}`);return created;
  }return false;
 }
