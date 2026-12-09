@@ -7,7 +7,11 @@ import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 const PATH='Manager/Programs/program-create.js';
-export const CREATION_PROGRAMS=Object.freeze([...PORT_PROGRAMS,{id:'Formulas.exe',cost:5e9,level:1000}]);
+// Game 3.0.2 create-able utility catalog. BitFlume and NUKE are not progression
+// investment targets; DarkscapeNavigator has no create recipe.
+export const CREATION_PROGRAMS=Object.freeze([...PORT_PROGRAMS,{id:'Formulas.exe',cost:5e9,level:1000},
+ {id:'AutoLink.exe',cost:1e6,level:25},{id:'DeepscanV1.exe',cost:5e5,level:75},
+ {id:'ServerProfiler.exe',cost:5e5,level:75},{id:'DeepscanV2.exe',cost:25e6,level:400}].map(Object.freeze));
 export function creationCandidate(rows,level){
  if(!Number.isFinite(level)||level<0)return null;
  return rows.find(r=>!r.owned&&Number.isFinite(r.required)&&r.required<=level&&r.canBuy===false)??null;
@@ -34,8 +38,10 @@ export async function main(ns){
   if(!idle())return;
   const available=spendingLimit(ns.getServerMoneyAvailable('home'),cfg),tor=ns.hasTorRouter();
   const rows=CREATION_PROGRAMS.filter(p=>!ns.fileExists(p.id,'home')).map(p=>{
-   const quote=tor?s.getDarkwebProgramCost(p.id):p.cost+TOR_COST;
-   return {...p,owned:false,required:s.getHackingLevelRequirementOfProgram(p.id),canBuy:Number.isFinite(quote)&&quote>0?quote<=available:null};
+   try{
+    const quote=tor?s.getDarkwebProgramCost(p.id):p.cost+TOR_COST;
+    return {...p,owned:false,required:s.getHackingLevelRequirementOfProgram(p.id),canBuy:Number.isFinite(quote)&&quote>0?quote<=available:null};
+   }catch{return {...p,owned:false,required:null,canBuy:null};}
   });
   const next=creationCandidate(rows,ns.getHackingLevel());
   if(!next||!allowed()||!idle()||ns.fileExists(next.id,'home'))return;

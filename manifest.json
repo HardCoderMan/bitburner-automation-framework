@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.40",
+  "version": "1.0.0-rc.41",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "deeb1315"
+      "checksum": "67fa7f48"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -460,7 +460,7 @@
     },
     {
       "path": "Manager/Programs/program-create.js",
-      "checksum": "92e86813"
+      "checksum": "54c5aaba"
     },
     {
       "path": "Manager/Programs/program-manager.js",
@@ -468,7 +468,7 @@
     },
     {
       "path": "Manager/Progression/progression.js",
-      "checksum": "889ac1b6"
+      "checksum": "782b9fd8"
     },
     {
       "path": "Manager/Root/root-manager.js",
