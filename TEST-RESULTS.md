@@ -1,3 +1,7 @@
+# RC.79 live source commit confirmed
+
+Owner screenshots: version 1.0.0-rc.79, journal BAF/update-journal-1796849058852-699.txt committed (10 files), health 23:46:27 one managed Supervisor, zero legacy/conflict, only share WAITING RAM, hacking EARNING. Cloud-worker-16 upgraded to 64 GB for $1,760,000. Source update and core service continuity PASS; original updater falsely reported resume error for a capacity-limited service. No rollback required. Fixed updater still requires reviewed tool refresh and live resume retest. Initial PR CI 682/683: existing resume fixture omitted Supervisor identity; align fixture with the stricter verified identity contract while retaining missing-batch rejection.
+
 # RC.79 live update checkpoint — resume capacity
 
 Owner preview passed (8 changed, 2 added); apply reported Supervisor resumed but eligible services missing: share. Source commit precedes resume verification; actual local version, journal and health still require confirmation. Earlier clean BN1 health showed share WAITING RAM. Correct separately distributed updater to recognize only fresh, matching Supervisor RAM admission for optional services, never missing hacking, stale telemetry or duplicates. Distinguish committed source from failed resume, and label successful capacity-limited resume. Three regression tests; actual update/resume retest pending. No new spending permissions, runtime version or contract gate changes.
