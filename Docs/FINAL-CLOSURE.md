@@ -25,7 +25,7 @@
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
-| 20 | Dashboard / Shell | Partial | Processes filtering accepted on RC.75; RC.76 layout/capacity, Help, genuine error, negative styling, grouping/sorting and link/navigation interaction remain |
+| 20 | Dashboard / Shell | Partial | Owner accepts RC.78 Dashboard appearance and RC.75 Processes filtering; navigation dispatch observed in RC.77. Detailed signed values, time/metric controls, grouping/sorting, Help, genuine error and link interactions not independently confirmed. No further cosmetic work planned. |
 | 21 | Fresh account / 8 GB | Open | 32 GB BN4 bootstrap and scheduler 7/7 passed; distributed bootstrap/handoff candidate implemented; clean 8 GB and transition require live acceptance |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
@@ -329,3 +329,8 @@ RC.77 corrective candidate: RC.76 live 8/8 acceptance, 95/95 rooted hosts, 25/25
 
 
 RC.78 owner-requested final chart polish: full-width responsive plot, compact current/min/max/sample-average, signed area/line and zero baseline, 2/5/10-minute session history, selectable Income metric, locked stock/wealth state, separation of scrolling content from fixed chrome. No new gameplay permission, dependency or investment change. Missing samples stay blank and reset clears history. Live layout, RAM and chart interactions require acceptance. RC.77 live growth restart verified; gate 2 remains partial pending sustained allocation/program acquisition. No gate counts changed.
+
+
+## RC.78 release checkpoint
+
+Owner accepts current Dashboard appearance. RC.78 deployed and 8/8 basic acceptance, health and resource ownership passed. Income measurement still running at supplied checkpoint. See [finite release checklist](RC78-RELEASE-CHECKLIST.md) for next actions. Proposed initial public prerelease scope is not a waiver of original Stable criteria; 7 complete / 17 partial / 2 open remains the contract ledger. No further features planned.

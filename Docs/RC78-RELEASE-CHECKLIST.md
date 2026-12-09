@@ -1,0 +1,35 @@
+# RC.78 — finite release checklist
+
+Reviewed runtime commit: `70889ef4c5416d6af9a901594c4c266a0a4d6151`. Game 3.0.2 (5b36fe2). PR and main CI/CodeQL passed. Do not update again merely for documentation.
+
+## 1. Existing save
+- [x] Runtime update and saved-profile resume (PID 3996).
+- [x] 8/8 basic acceptance; health and resource ownership PASS.
+- [x] Owner accepts Dashboard appearance; no further cosmetic work.
+- [ ] Record completed 300-second report, with version and reset epoch. Earlier in-progress log is not a result. Retain remaining UI-specific evidence limitations.
+- [ ] Record actual Formulas acquisition/batch transition when available; not a prerequisite for publishing an explicitly limited prerelease.
+
+## 2. Disposable clean save (do not reset existing save)
+
+Export and retain original save, verify it can be restored, and use an isolated game profile/save on the same build. The clean test must begin with 8 GB Home and no BAF, Formulas, Singularity or paid unlocks. Do not use an existing progressed save as fresh evidence. No new spending or reset permissions. Run one command at a time in the **disposable save**:
+
+```text
+home
+wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-framework/70889ef4c5416d6af9a901594c4c266a0a4d6151/Tools/Installer/installer.js /Tools/Installer/installer.js
+mem /Tools/Installer/installer.js
+```
+
+Stop and record if measured RAM exceeds actual free capacity. If it fits:
+
+```text
+run /Tools/Installer/installer.js --setup --check --ref 70889ef4c5416d6af9a901594c4c266a0a4d6151
+run /Tools/Installer/installer.js --setup --ref 70889ef4c5416d6af9a901594c4c266a0a4d6151
+mem /Core/Bootstrap/bootstrap.js
+run /Core/Bootstrap/bootstrap.js
+```
+
+Run the install only after check completes successfully. Run bootstrap only if it fits; direct invocation avoids dispatcher overhead. Observe rooted hosts, remote worker PIDs, rising cash, no duplicated controller, and 8 GB Home. Capture terminal output. At later 16/32 GB transitions, record actual RAM and worker continuity; manually authorize Home upgrades as needed on the disposable save. Verify one managed Supervisor after automatic handoff. Do not stop original workers or run another controller to force a pass.
+
+## 3. Publication decision
+
+The original 26-gate contract remains unchanged. Stable v1.0.0 is blocked by remaining implementation and acceptance criteria, including general arbitration, live advanced APIs, reset/recovery and unsupported Infiltration gameplay. Owner may explicitly approve a limited initial public prerelease (RC.78) after clean-install evidence, with known limitations and experimental/locked modules clearly identified. This does not close the original gates. No release published by this documentation change. For Stable, obtain remaining evidence or an explicit revised contract. Pin the exact tested runtime SHA in install and update instructions; preserve branch protection and existing permissions. 
