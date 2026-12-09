@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.68",
+  "version": "1.0.0-rc.69",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "e12c67d3"
+      "checksum": "09d48c0e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -392,7 +392,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "d21d1434"
+      "checksum": "8c6087e7"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -520,11 +520,11 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "8d036b9c"
+      "checksum": "bcaeafcd"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "287ba0d9"
+      "checksum": "975053c4"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
