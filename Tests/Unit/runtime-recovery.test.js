@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createIncomeWatch,createTickGuard,readRuntimeStatus} from '../../Core/Supervisor/runtime-recovery.js';
+import {createIncomeWatch,createTickGuard,readRuntimeStatus,createScheduleCheckpoint} from '../../Core/Supervisor/runtime-recovery.js';
 test('income watch separates absent counters, stalls, recovery and intentional pause',()=>{
  let now=1000;const watch=createIncomeWatch({clock:()=>now,stallMs:600000});
  assert.equal(watch(100,true,false).status,'observing');now+=600000;
@@ -26,4 +26,13 @@ test('health accepts only fresh runtime observations from exact active superviso
  assert.equal(readRuntimeStatus(record,ps,1001),data);assert.equal(readRuntimeStatus(record,ps,40000),null);
  assert.equal(readRuntimeStatus(record,[],1001),null);assert.equal(readRuntimeStatus(record,[{...ps[0],pid:13}],1001),null);
  assert.equal(readRuntimeStatus({status:'active',data:{...data,income:{status:'fake'}}},ps,1001),null);
+});
+
+test('schedule checkpoint retains failed snapshot and does not repeat successful keys',async()=>{
+ const writes=[];let fail=true;
+ const c=createScheduleCheckpoint(async(key,data)=>{writes.push([key,data]);if(key==='retry'&&fail)throw Error('disk');});
+ c.stage('schedule',{root:100});c.stage('retry',{root:2});
+ assert.match(await c.flush(),/retry: Error: disk/);
+ fail=false;assert.equal(await c.flush(),null);assert.equal(await c.flush(),null);
+ assert.deepEqual(writes,[['schedule',{root:100}],['retry',{root:2}],['retry',{root:2}]]);
 });

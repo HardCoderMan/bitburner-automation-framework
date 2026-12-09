@@ -138,3 +138,7 @@ Contract catalog acceptance completed: 30/30 on the actual game. Next perform di
 - RC.20 corrected false-positive display and structured Help verified in game. Next deployment: verify bare Help title and unprefixed parameter labels; do not repeat unrelated UI scenarios. Genuine-error display, negative financial value styling and About link click checks remain pending live evidence; use nondestructive checks only.
 
 - RC.21: regression coverage for changed Hacknet quotes, node limits, invalid operation identity and RAM reclaim accounting/identity. After deployment verify health, ownership and Shell labels; purchase-specific paths need eligible test-save investments and configured coordinated ROI/RAM. Maxed fleet alone cannot prove purchase admission; no forced spending in primary save.
+
+## RC.60 integrated acceptance
+
+Use [Docs/RC60-ACCEPTANCE.md](Docs/RC60-ACCEPTANCE.md) for the current-account update, evidence capture and separate disposable-save/capability-dependent tests. Do not infer a completed work gate from CI or static readiness.
