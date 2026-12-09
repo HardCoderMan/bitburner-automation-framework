@@ -9,10 +9,19 @@ export function establishedPortReserve(step,available,{homeRam,cloudCount,cloudL
  return programsEnabled===true&&homeRam>=128&&Number.isSafeInteger(cloudLimit)&&cloudLimit>0&&Number.isSafeInteger(cloudCount)&&cloudCount>=cloudLimit&&step?.id==='SQLInject.exe'
  ? Math.max(base,Math.min(available,step.cost)):base;
 }
+// Same established-infrastructure gate as SQL; protect Formulas only once all
+// ports are owned. Full earmark is deliberate: avoid reinvesting the savings.
+// Free creation remains available under the existing idle-work policy.
+export const FORMULAS_COST=5e9;
+export function establishedProgramReserve(step,available,infra,formulasOwned){
+ const base=establishedPortReserve(step,available,infra);
+ if(step!==null||formulasOwned!==false||!Number.isFinite(available)||available<0||infra?.programsEnabled!==true||infra.homeRam<128||!Number.isFinite(infra.homeRam)||!Number.isSafeInteger(infra.cloudLimit)||infra.cloudLimit<=0||!Number.isSafeInteger(infra.cloudCount)||infra.cloudCount<infra.cloudLimit)return base;
+ return Math.max(base,Math.min(available,FORMULAS_COST));
+}
 export function managedProgramReserve(ns,available){
  const step=portStep(ns),p=readState(ns,'system-profile');
- if(step?.id!=='SQLInject.exe'||p.status!=='active'||p.data?.enabled?.programs!==true||ns.getServerMaxRam('home')<128)return growthProgramReserve(step,available);
- try{return establishedPortReserve(step,available,{homeRam:ns.getServerMaxRam('home'),cloudCount:ns.cloud.getServerNames().length,cloudLimit:ns.cloud.getServerLimit(),programsEnabled:true});}
+ if((step!==null&&step.id!=='SQLInject.exe')||p.status!=='active'||p.data?.enabled?.programs!==true||ns.getServerMaxRam('home')<128)return growthProgramReserve(step,available);
+ try{return establishedProgramReserve(step,available,{homeRam:ns.getServerMaxRam('home'),cloudCount:ns.cloud.getServerNames().length,cloudLimit:ns.cloud.getServerLimit(),programsEnabled:true},ns.fileExists('Formulas.exe','home'));}
  catch{return growthProgramReserve(step,available);}
 }
 

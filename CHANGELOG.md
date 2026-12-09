@@ -254,3 +254,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Freeze planned feature work and consolidate previously merged changes for one immutable-SHA update.
 - Current acceptance runbook, baseline and post-update checks, separate clean-save/unlocked API scenarios, evidence-driven closure. Correct stale README deployment guidance.
 - No new gameplay changes, default permissions or gate closures. Stable remains blocked pending evidence and remaining implementation/scope decisions.
+
+## 1.0.0-rc.75 — corrective Cloud recovery and program priority
+
+- RC.75 corrective candidate: RC.74 live update and saved-profile restart passed; 51/51 entry points, coherent 8/8 snapshot, BN4 128 GB Home, income window $1.858m/120s vs RC.42 $1.594m/120s. Fifteen Cloud hosts remained empty after restart (10 unique normal assignments; old starters removed by updater). Recover empty normal-mode hosts with Scheduler-domain starter protocol under process ceiling and verified ownership, without changing batch target exclusivity. Established infrastructure protects cash up to $5b for Formulas after final port ownership; early growth policy unchanged. Three regression tests; actual recovery and program acquisition remain pending. This can defer Cloud/Hacknet reinvestment until Formulas is obtained; free creation still requires idle player work. No gate count changes.

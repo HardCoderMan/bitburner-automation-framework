@@ -45,3 +45,23 @@ export function retainedStarterHosts(machines,processes,{assignments,fallback,qu
  }
  return keep;
 }
+
+/** Cold/restart recovery: the Batch controller may create starter-protocol
+ * workers on unassigned normal-mode hosts, while the Scheduler owns their
+ * reserved target domain. Do not reserve more processes than remain. */
+export function planIdleCloudStarters(machines,processes,{assignments,fallback,retained,external,budget,formulas,starterTargets,normalRam,adoptStarter}){
+ const plan=new Map();
+ if(formulas||!adoptStarter||!Number.isSafeInteger(external)||external<0||!Number.isSafeInteger(budget)||budget<0||!Number.isFinite(normalRam)||normalRam<=0)return plan;
+ const targets=[...new Set(starterTargets)].filter(t=>typeof t==='string'&&t.length>0);
+ if(!targets.length)return plan;
+ let remaining=budget-external-assignments.size-retained.size;
+ const counts=new Map(targets.map(t=>[t,0]));
+ for(const h of retained){const p=processes(h)[0];if(p&&counts.has(p.args?.[0]))counts.set(p.args[0],counts.get(p.args[0])+1);}
+ for(const m of machines){
+  if(remaining<1)break;
+  if(assignments.has(m.host)||fallback.has(m.host)||retained.has(m.host)||plan.has(m.host)||!Number.isFinite(m.ram)||m.ram<normalRam||processes(m.host).length!==0)continue;
+  const target=targets.reduce((a,b)=>counts.get(b)<counts.get(a)?b:a);
+  plan.set(m.host,target);counts.set(target,counts.get(target)+1);remaining--;
+ }
+ return plan;
+}

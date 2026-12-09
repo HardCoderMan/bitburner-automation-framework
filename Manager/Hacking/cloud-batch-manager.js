@@ -1,7 +1,7 @@
 import {fleetFeedbackIdentity,currentMigrationFeedback} from '../../Core/Resources/cloud-feedback.js';
-import {normalIncomeEstimate,selectSmallCloudFallbacks,retainedStarterHosts} from '../../Core/Resources/cloud-fallback.js';
-import {isCloudStarter} from '../../Core/Resources/cloud-starter.js';
-import {replacementCapacity} from '../../Core/Resources/resources.js';
+import {normalIncomeEstimate,selectSmallCloudFallbacks,retainedStarterHosts,planIdleCloudStarters} from '../../Core/Resources/cloud-fallback.js';
+import {isCloudStarter,managedStarterControllers} from '../../Core/Resources/cloud-starter.js';
+import {replacementCapacity,workerThreads} from '../../Core/Resources/resources.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {measuredRatio} from '../../Core/Resources/spending-roi.js';
@@ -230,8 +230,10 @@ export async function main(ns) {
                 }
             }
         }
+        const starterPlan=retained=>planIdleCloudStarters(machines,managed,{assignments,fallback,retained,external:cloudPlan.external,budget:policy.processBudget,formulas,starterTargets:[...RESERVED].filter(validStarter),normalRam,adoptStarter:adoptStarter&&managedStarterControllers(ns.ps('home'))});
         if(check){
             const retained=retainedStarterHosts(machines,managed,{assignments,fallback,quotas,external:cloudPlan.external,budget:policy.processBudget,formulas,starterAllowed:validStarter,adoptStarter});
+            const starters=starterPlan(retained);
             if(jointCheck&&formulas&&assignments.size){
                 const slots=machines.filter(m=>assignments.has(m.host)).reduce((n,m)=>n+m.quota,0);
                 const joint=jointRoi(machines,targets,assignments,slots,(m,t)=>score(t,m,player,true,loopRam,batchRam,normalRam,128,true));
@@ -241,7 +243,7 @@ export async function main(ns) {
             }else if(jointCheck)log.warn('Joint ROI requires formulas and eligible assignments');
             const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
             const comparison=compareAssignments(assignments,ideal);
-            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments, ${fallback.size+retained.size} retained workers; total planned ${cloudPlan.external+retained.size+[...assignments.keys()].reduce((n,h)=>n+(formulas?1+4*quotas.get(h):1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
+            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments, ${fallback.size+retained.size} retained workers, ${starters.size} new starter fallbacks; total planned ${cloudPlan.external+retained.size+starters.size+[...assignments.keys()].reduce((n,h)=>n+(formulas?1+4*quotas.get(h):1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
             log.info(`Estimated preserved plan $${fmt(comparison.baseline)}/s; unconstrained reassignment $${fmt(comparison.candidate)}/s; delta ${comparison.gainPercent===null?'N/A':comparison.gainPercent.toFixed(2)+'%'}; ${comparison.changes.length} changed hosts`);
             for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
             log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;
@@ -262,6 +264,7 @@ export async function main(ns) {
         // Stop stale assignments across ALL clouds before starting any new ones.
         const keep = new Set(), replace=[];
         const retained=retainedStarterHosts(machines,managed,{assignments,fallback,quotas,external:cloudPlan.external,budget:policy.processBudget,formulas,starterAllowed:validStarter,adoptStarter});
+        const starters=starterPlan(retained);
         for (const m of machines) {
             if(fallback.has(m.host))continue;
             const a = assignments.get(m.host), ps = managed(m.host);
@@ -270,7 +273,7 @@ export async function main(ns) {
             if (a && parents.length===1 && p.filename.replace(/^\//,'')===expected && p.args[0]===a.target && p.args[1]===VERSION && (!formulas || p.args[2]===m.quota) && (formulas || (ps.length===1 && p.threads===Math.floor(m.ram/normalRam)))) {
                 keep.add(m.host);
             } else if(retained.has(m.host)){ /* keep earning within the remaining process budget */ }
-            else {if(ps.length||a)replace.push(m.host);}
+            else {if(ps.length||a||starters.has(m.host))replace.push(m.host);}
         }
         const allowed=h=>ns.serverExists(h)&&ns.hasRootAccess(h)&&ns.cloud.getServerNames().includes(h)&&
             pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
@@ -279,6 +282,7 @@ export async function main(ns) {
         const staged=await stageCloudFleet(ns,{hosts:machines.map(m=>m.host),replace,files,allowed,
             externalLimit:cloudPlan.external-fallback.size,idleRequired,adoptStarter,
             ready:h=>{
+                if(starters.has(h))return managedStarterControllers(ns.ps('home'))&&managed(h).length===0&&validStarter(starters.get(h))&&capacity(h)>=normalRam&&ns.getScriptRam(NORMAL,h)===normalRam;
                 if(!assignments.has(h))return true;
                 const planned=machines.find(m=>m.host===h);
                 const free=capacity(h);
@@ -288,6 +292,7 @@ export async function main(ns) {
             },
             verify:()=>{
                 if(migrationEvidence&&!currentMigrationFeedback(ns,migrationEvidence.sample,migrationEvidence.signature))return false;
+                if(starters.size&&(!managedStarterControllers(ns.ps('home'))||ns.fileExists('Formulas.exe','home')||[...starters.values()].some(t=>!validStarter(t))))return false;
                 if([...retained].some(h=>{const ps=managed(h);return ps.length!==1||!isCloudStarter(ps[0])||!validStarter(ps[0].args[0]);}))return false;
                 const fresh=ns.cloud.getServerNames();
                 if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
@@ -300,11 +305,21 @@ export async function main(ns) {
             }
         });
         if(!staged.ok){log.warn('Cloud deployment deferred: '+staged.reason);measurement=null;seen.clear();if(config.resources.coordinatedRoi||policy.liveRebalance)try{await writeState(ns,'cloud-income-sample',null);}catch{}await ns.sleep(INTERVAL);continue;}
-        let active=0, failed=0, idle=0, estimate=0;
+        let active=0, failed=0, idle=0, estimate=0,startedStarters=0;
         for (const m of machines) {
             if(fallback.has(m.host))continue;
             const a = assignments.get(m.host);
-            if (!a) { idle++; continue; }
+            if (!a) {
+                if(retained.has(m.host))continue;
+                const target=starters.get(m.host);
+                if(!target){idle++;continue;}
+                if(!allowed(m.host)||!managedStarterControllers(ns.ps('home'))||ns.fileExists('Formulas.exe','home')||!validStarter(target)||managed(m.host).length||ns.getScriptRam(NORMAL,m.host)!==normalRam){failed++;continue;}
+                const threads=workerThreads(ns.getServerMaxRam(m.host),ns.getServerUsedRam(m.host),normalRam);
+                if(threads<1||!ns.exec(NORMAL,m.host,threads,target,7)){failed++;continue;}
+                startedStarters++;
+                moduleOutput(ns,'HACKING','log')("STARTER FALLBACK | "+m.host+" -> "+target+" | "+threads+" threads");
+                continue;
+            }
             if (keep.has(m.host)) { active++; estimate+=a.value; continue; }
             if (!allowed(m.host)||!incomeTargetAllowed(ns,a.target)||managed(m.host).length) { failed++; continue; }
             const free = ns.getServerMaxRam(m.host)-ns.getServerUsedRam(m.host);
@@ -336,7 +351,7 @@ export async function main(ns) {
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
         const statusLog=createLogger(ns,'HACKING',{output:'log'});
-        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Retained normal/starter "+(fallback.size+retained.size)+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Retained normal/starter "+(fallback.size+retained.size+startedStarters)+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }

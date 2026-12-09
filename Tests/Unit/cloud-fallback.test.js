@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalIncomeEstimate,selectSmallCloudFallbacks,retainedStarterHosts} from '../../Core/Resources/cloud-fallback.js';
+import {normalIncomeEstimate,selectSmallCloudFallbacks,retainedStarterHosts,planIdleCloudStarters} from '../../Core/Resources/cloud-fallback.js';
 import {planCloudCapacity} from '../../Core/Resources/cloud-capacity.js';
 test('normal model reflects actual 0.5% cap and minimum one thread',()=>{
  const x={money:1e6,fraction:.001,chance:1,threads:100,weakenMs:1000};
@@ -28,4 +28,22 @@ test('large-host starters consume only unassigned process capacity',()=>{
  assert.equal(retainedStarterHosts(machines,processes,{...opts,budget:99}).size,0);
  assert.deepEqual([...retainedStarterHosts(machines,processes,{...opts,formulas:false})],['c','d']);
  assert.equal(retainedStarterHosts(machines,processes,{...opts,starterAllowed:()=>false}).size,0);
+});
+
+test('post-update normal fleet recovers 15 empty hosts after 10 unique assignments',()=>{
+ const machines=Array.from({length:25},(_,i)=>({host:'c'+i,ram:32}));
+ const assignments=new Map(machines.slice(0,10).map(m=>[m.host,{}]));
+ const opts={assignments,fallback:new Map(),retained:new Set(),external:0,budget:6400,formulas:false,starterTargets:['joesguns','foodnstuff'],normalRam:2,adoptStarter:true};
+ const plan=planIdleCloudStarters(machines,()=>[],opts);
+ assert.equal(plan.size,15);assert.deepEqual([...plan.keys()],machines.slice(10).map(m=>m.host));
+ assert.ok([...plan.values()].every(t=>opts.starterTargets.includes(t)));
+ assert.equal(planIdleCloudStarters(machines,()=>[],{...opts,budget:12}).size,2);
+});
+test('idle fallback never claims occupied, RAM-ineligible or already retained hosts',()=>{
+ const machines=['a','b','c','d','e'].map(host=>({host,ram:host==='e'?1:32}));
+ const processes=h=>h==='b'?[{filename:'Worker/Hacking/worker.js',args:['foodnstuff',99]}]:[];
+ const opts={assignments:new Map([['a',{}]]),fallback:new Map(),retained:new Set(['c']),external:1,budget:100,formulas:false,starterTargets:['foodnstuff'],normalRam:2,adoptStarter:true};
+ assert.deepEqual([...planIdleCloudStarters(machines,processes,opts)],[['d','foodnstuff']]);
+ assert.equal(planIdleCloudStarters(machines,processes,{...opts,formulas:true}).size,0);
+ assert.equal(planIdleCloudStarters(machines,processes,{...opts,adoptStarter:false}).size,0);
 });
