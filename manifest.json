@@ -128,7 +128,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "66eefaa5"
+      "checksum": "badf0419"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Resources/faction-advice-state.js",
-      "checksum": "26297758"
+      "checksum": "8e369af3"
     },
     {
       "path": "Core/Resources/faction-advice.js",
@@ -180,7 +180,7 @@
     },
     {
       "path": "Core/Resources/growth-policy.js",
-      "checksum": "420581ce"
+      "checksum": "d81041a7"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "18edbf47"
+      "checksum": "71675d10"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "d010fde5"
+      "checksum": "cabc4634"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "819d1bba"
+      "checksum": "8a09c8ed"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
@@ -376,7 +376,7 @@
     },
     {
       "path": "Manager/Faction/faction-advice.js",
-      "checksum": "f5147c82"
+      "checksum": "5cbc4ba2"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
@@ -404,7 +404,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "0e7222da"
+      "checksum": "5e62a0c9"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",

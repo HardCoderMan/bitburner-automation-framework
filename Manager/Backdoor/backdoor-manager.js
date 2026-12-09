@@ -1,13 +1,15 @@
 import {advancedAccess} from '../../Core/Capabilities/advanced-access.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {fullSession} from '../../Core/Resources/engine.js';
-import {isLocked} from '../../Core/State/state.js';
+import {isLocked,readState} from '../../Core/State/state.js';
 import {candidates as eligible} from './backdoor-check.js';
 export function pathTo(ns,from,to){const q=[[from]],seen=new Set([from]);for(let i=0;i<q.length;i++){const p=q[i],h=p.at(-1);if(h===to)return p;for(const n of ns.scan(h))if(!seen.has(n)){seen.add(n);q.push([...p,n]);}}return null;}
 
 // Backdoor work and terminal travel are exclusive. Unknown work state is not idle.
-export function backdoorWorkReady({work,bladeAccess,bladeMember,bladeAction,simulacrum=false}){
- if(work!==null)return false;
+export function managedFactionWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
+export function backdoorWorkReady({work,bladeAccess,bladeMember,managedFaction,bladeAction,simulacrum=false,managedFaction=false}){
+ // 3.0.2 Singularity.installBackdoor does not stop Player.currentWork.
+ if(work!==null&&!managedFaction)return false;
  if(bladeAccess===false)return true;
  if(bladeAccess!==true)return false;
  return bladeMember===false||(bladeMember===true&&(simulacrum===true||bladeAction===null||bladeAction?.type==='Idle'));
@@ -16,8 +18,8 @@ export function canRestoreTerminal(current,expected){return typeof current==='st
 function workReady(ns){
  try{
   const bladeAccess=advancedAccess(ns,'bladeburner');
-  const work=ns.singularity.getCurrentWork();
-  if(bladeAccess!==true)return backdoorWorkReady({work,bladeAccess});
+  const work=ns.singularity.getCurrentWork(),managedFaction=managedFactionWork(work,readState(ns,'faction-work'));
+  if(bladeAccess!==true)return backdoorWorkReady({work,bladeAccess,managedFaction});
   const bladeMember=ns.bladeburner.inBladeburner();
   return backdoorWorkReady({work,bladeAccess,bladeMember,
    bladeAction:bladeMember?ns.bladeburner.getCurrentAction():null,

@@ -32,7 +32,7 @@ export async function main(ns){
  let budget=Math.max(0,available-earmark)*growthFraction(ns.getServerMaxRam('home'),'hacknet'),spent=0,actions=0;
  if(h.numNodes()===0){const cost=h.getPurchaseNodeCost();if(Number.isFinite(cost)&&cost>0&&cost<=available-earmark&&allowed()){const r=purchaseWithinPolicy(ns,cfg,cost,()=>h.purchaseNode()>=0,{remaining:available-earmark,extraReserve:reserve+earmark});if(r.ok&&r.result)ns.tprint('BAF HACKNET | First node purchased: $'+cost);}return;}
  if(cfg.resources.coordinatedRoi||'cache' in h.getNodeStats(0))return;
- for(let i=0;i<12&&allowed();i++){
+ for(let i=0;i<48&&allowed();i++){
   const a=ordinaryOptions(h,budget)[0];if(!a)break;
   const quote=a.kind==='buy'?h.getPurchaseNodeCost():a.kind==='level'?h.getLevelUpgradeCost(a.i,1):a.kind==='ram'?h.getRamUpgradeCost(a.i,1):h.getCoreUpgradeCost(a.i,1);
   if(quote!==a.cost)break;

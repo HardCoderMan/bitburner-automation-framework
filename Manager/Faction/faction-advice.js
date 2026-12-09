@@ -19,5 +19,8 @@ export async function main(ns){
  if(p.status!=='active'||p.data?.enabled?.['faction-advice']!==true)return;
  const free=ns.getServerMaxRam('home')-ns.getServerUsedRam('home')+ns.getScriptRam('Manager/Faction/faction-advice.js','home')-controlPlaneReserve(ns,cfg.resources.homeReserveGb);
  const canAuto=(id,script)=>p.data.enabled[id]===true&&singularityAccess(ns)===true&&ns.getScriptRam(script,'home')>0&&ns.getScriptRam(script,'home')<=free;
- await publishAdvice(ns,input,{manualBackdoor:true,manualJoin:!canAuto('faction','Manager/Faction/faction-manager.js')});
+ let busy=false;
+ if(singularityAccess(ns)===true){try{busy=ns.singularity.getCurrentWork()!==null;}catch{busy=true;}}
+ const joinAuto=canAuto('faction-join','Manager/Faction/join-manager.js')||canAuto('faction','Manager/Faction/faction-manager.js');
+ await publishAdvice(ns,input,{manualBackdoor:true,manualJoin:!joinAuto,manualWork:!busy&&!canAuto('faction','Manager/Faction/faction-manager.js')});
 }
