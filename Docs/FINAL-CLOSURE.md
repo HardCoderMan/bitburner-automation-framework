@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.69 candidate
+## Current owner-facing status — RC.70 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -300,3 +300,6 @@ RC.68: verify current corporate profitability for office/factory expansion and p
 
 
 RC.69: preserve existing Bladeburner operations even during low stamina, reject unknown current actions and impossible BlackOp health/stamina, and refresh productive action eligibility before launch. Sleeve purchases and idle assignments require current health/synchronization, unchanged purchase quotes and verified faction/crime assignment. Stanek rejects malformed definitions and ambiguous charge coordinates, rechecking permission before each charge. No new default permissions or layout deletion; live acceptance and comparative strategy performance remain pending. Gate counts unchanged.
+
+
+RC.70: validate complete Source-File inventory before unlock advice, reject contradictory entries and invalid daemon root/skill observations. Infiltration rejects malformed or duplicate locations and invalid ranking rows, adds non-dominated alternatives by difficulty, clearance count and requested total reward. Both remain read-only advisory; no BitNode reset, infiltration minigame execution or automatic reward collection is enabled. No measured success probability or runtime acceptance claim. Gate counts unchanged; Infiltration gameplay remains open pending supported API or explicit scope decision.

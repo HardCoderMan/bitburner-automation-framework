@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.69",
+  "version": "1.0.0-rc.70",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -360,7 +360,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "09d48c0e"
+      "checksum": "ef1fdf70"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -484,7 +484,7 @@
     },
     {
       "path": "Manager/Infiltration/infiltration-manager.js",
-      "checksum": "83c9a05d"
+      "checksum": "a32199f1"
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
@@ -508,7 +508,7 @@
     },
     {
       "path": "Manager/Progression/progression.js",
-      "checksum": "782b9fd8"
+      "checksum": "a0e2fcc0"
     },
     {
       "path": "Manager/Root/root-manager.js",

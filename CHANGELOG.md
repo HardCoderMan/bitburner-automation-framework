@@ -231,3 +231,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 - RC.69: preserve existing Bladeburner operations even during low stamina, reject unknown current actions and impossible BlackOp health/stamina, and refresh productive action eligibility before launch. Sleeve purchases and idle assignments require current health/synchronization, unchanged purchase quotes and verified faction/crime assignment. Stanek rejects malformed definitions and ambiguous charge coordinates, rechecking permission before each charge. No new default permissions or layout deletion; live acceptance and comparative strategy performance remain pending. Gate counts unchanged.
 - Four regression cases for action preservation, BlackOp bounds, sleeve assignment and Stanek identity; legacy sleeve fixtures updated.
+
+## 1.0.0-rc.70 — BitNode and Infiltration advice
+
+- RC.70: validate complete Source-File inventory before unlock advice, reject contradictory entries and invalid daemon root/skill observations. Infiltration rejects malformed or duplicate locations and invalid ranking rows, adds non-dominated alternatives by difficulty, clearance count and requested total reward. Both remain read-only advisory; no BitNode reset, infiltration minigame execution or automatic reward collection is enabled. No measured success probability or runtime acceptance claim. Gate counts unchanged; Infiltration gameplay remains open pending supported API or explicit scope decision.
+- Five regression tests for Source-File inventory, daemon checks, location validation, ranking and tradeoffs.
