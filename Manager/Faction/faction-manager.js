@@ -27,13 +27,13 @@ export async function main(ns){
    for(const f of joinCandidates(invites,factions,cfg.automation.cityFactionGroup))if(s.checkFactionInvitations().includes(f)&&s.joinFaction(f))log.success(`Joined ${f}`);
    if(ns.ps('home').some(p=>p.filename.replace(/^\//,'')==='Manager/Backdoor/backdoor-manager.js'))return log.info('Backdoor running; faction work deferred');
    const current=s.getCurrentWork(),record=readState(ns,'faction-work');
-   if(current&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(current,record)))return log.info('Existing work preserved');
+   if(current&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(current,record)))return ns.print('FACTION | Existing work preserved');
    if(['unknown','invalid'].includes(record.status))return log.warn('Faction work tracking unavailable');
    const owned=s.getOwnedAugmentations(true),rows=collectOffers(s,ns.getPlayer().factions);
    const available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available;
    const targets=factionTargets(rows,owned),affordable=targets.filter(r=>r.price<=available),best=selectFaction(affordable.length?affordable:targets);
-   if(current&&targets.some(r=>r.faction===current.factionName))return log.info('Existing managed faction still has unmet reputation targets');
-   if(!best)return log.info('No reachable unmet faction reputation target');
+   if(current&&targets.some(r=>r.faction===current.factionName))return ns.print('FACTION | Existing managed faction still has unmet reputation targets');
+   if(!best)return ns.print('FACTION | No reachable unmet faction reputation target');
    if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');
    const latest=s.getCurrentWork();if(latest&&(!cfg.automation.autoSwitchFactionWork||!ownsWork(latest,record)||!ownsWork(current,record)))return log.info('Player work changed; preserved');
    if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');
