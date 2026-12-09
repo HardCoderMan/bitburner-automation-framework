@@ -1,3 +1,4 @@
+import {normalIncomeEstimate,selectSmallCloudFallbacks} from '../../Core/Resources/cloud-fallback.js';
 import {isCloudStarter} from '../../Core/Resources/cloud-starter.js';
 import {replacementCapacity} from '../../Core/Resources/resources.js';
 import {fullSession,xpTargetReservation,incomeTargetAllowed,SCHEDULER_TARGETS} from '../../Core/Resources/engine.js';
@@ -99,7 +100,7 @@ export async function main(ns) {
         const cores = machine.cores;
         if (!formulas) {
             if (machine.ram < normalRam) return 0;
-            return s.moneyMax * ns.hackAnalyzeChance(target) * Math.min(0.8, ns.hackAnalyze(target) * Math.floor(machine.ram / normalRam)) / Math.max(1, ns.getWeakenTime(target) / 1000);
+            return normalIncomeEstimate({money:s.moneyMax,fraction:ns.hackAnalyze(target),chance:ns.hackAnalyzeChance(target),threads:Math.floor(machine.ram/normalRam),weakenMs:ns.getWeakenTime(target)});
         }
         const f = ns.formulas.hacking;
         s.hackDifficulty = s.minDifficulty;
@@ -154,9 +155,13 @@ export async function main(ns) {
             if (cloudSet.has(host) || !ns.hasRootAccess(host)) continue;
             for (const p of ns.ps(host).filter(p=>MANAGED.has(p.filename.replace(/^\//,'')) || ["worker.js","batch-loop.js","batch-worker.js"].includes(p.filename))) if (typeof p.args[0] === "string") excluded.add(p.args[0]);
         }
-        const targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
+        let targets = network.filter(t => t !== "home" && !cloudSet.has(t) && !excluded.has(t) && ns.hasRootAccess(t) && ns.getServerRequiredHackingLevel(t) <= ns.getHackingLevel() && ns.getServerMaxMoney(t)>0);
         const machines = cloudNames.filter(h=>ns.hasRootAccess(h)).map(host=>({host,ram:capacity(host),cores:ns.getServer(host).cpuCores})).sort((a,b)=>b.ram-a.ram || a.host.localeCompare(b.host,undefined,{numeric:true}));
         const config=loadConfig(ns), policy=config.batch;
+        const validStarter=t=>RESERVED.has(t)&&ns.serverExists(t)&&ns.hasRootAccess(t)&&ns.getServerRequiredHackingLevel(t)<=ns.getHackingLevel()&&ns.getServerMaxMoney(t)>0&&incomeTargetAllowed(ns,t);
+        const fallback=selectSmallCloudFallbacks(machines,managed,{formulas,minimum:loopRam+4*batchRam,targets,starterAllowed:validStarter,adoptStarter});
+        const fallbackTargets=new Set([...fallback.values()].filter(a=>a.kind==='normal').map(a=>a.target));
+        targets=targets.filter(t=>!fallbackTargets.has(t));
         const cloudPlan = planCloudCapacity(policy.processBudget,machines.map(m=>{
             const external=ns.ps(m.host).filter(p=>!MANAGED.has(p.filename.replace(/^\//,''))).length;
             const feasible=formulas?m.ram>=loopRam+4*batchRam:m.ram>=normalRam;
@@ -168,11 +173,11 @@ export async function main(ns) {
                 demand=timingDemand(ns.formulas.hacking.weakenTime(server,ns.getPlayer()));
                 demand=Math.min(128,Math.max(16,Math.ceil(demand/16)*16));
             }
-            return {...m,external,feasible,demand};
+            return {...m,external:external+Number(fallback.has(m.host)),feasible:feasible&&!fallback.has(m.host),demand};
         }),{formulas,adaptive:policy.adaptiveQuotas});
         const quotas=cloudPlan.quotas;
         // Keep a previously admitted cold plan only while inventory and budget agree.
-        const signature=JSON.stringify([policy.processBudget,policy.adaptiveQuotas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host),m.cores]),cloudPlan.external]);
+        const signature=JSON.stringify([policy.processBudget,policy.adaptiveQuotas,machines.map(m=>[m.host,ns.getServerMaxRam(m.host),m.cores]),cloudPlan.external,[...fallback]]);
         if(coldPlan&&(!policy.globalQuotas||coldPlan.signature!==signature))coldPlan=null;
         if(policy.globalQuotas&&!coldPlan&&formulas){
             const running=new Map();for(const m of machines){const parents=managed(m.host).filter(p=>p.filename.replace(/^\//,'')===LOOP);if(parents.length===1&&parents[0].args[1]===VERSION&&Number.isSafeInteger(parents[0].args[2])&&parents[0].args[2]>=1&&parents[0].args[2]<=128)running.set(m.host,parents[0].args[2]);}
@@ -232,7 +237,7 @@ export async function main(ns) {
             }else if(jointCheck)log.warn('Joint ROI requires formulas and eligible assignments');
             const ideal=optimizeAssignments(machines.filter(m=>m.quota>0),targets,(m,t)=>score(t,m,player,formulas,loopRam,batchRam,normalRam,m.quota));
             const comparison=compareAssignments(assignments,ideal);
-            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments; total planned ${cloudPlan.external+[...quotas.values()].reduce((n,q)=>n+(formulas?1+4*q:1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
+            log.info(`Read-only: ${machines.length} cloud hosts, ${targets.length} targets, ${assignments.size} assignments, ${fallback.size} retained small-host workers; total planned ${cloudPlan.external+[...quotas.values()].reduce((n,q)=>n+(formulas?1+4*q:1),0)}/${policy.processBudget}, external ${cloudPlan.external}`);
             log.info(`Estimated preserved plan $${fmt(comparison.baseline)}/s; unconstrained reassignment $${fmt(comparison.candidate)}/s; delta ${comparison.gainPercent===null?'N/A':comparison.gainPercent.toFixed(2)+'%'}; ${comparison.changes.length} changed hosts`);
             for(const row of comparison.changes)log.info(`${row.host}: ${row.from??'idle'} -> ${row.to??'idle'}`);
             log.info('Model estimates at current quotas only; excludes preparation/restart cost and measured throughput. No processes modified.');return;
@@ -253,6 +258,7 @@ export async function main(ns) {
         // Stop stale assignments across ALL clouds before starting any new ones.
         const keep = new Set(), replace=[];
         for (const m of machines) {
+            if(fallback.has(m.host))continue;
             const a = assignments.get(m.host), ps = managed(m.host);
             const parents = ps.filter(p=>p.filename.replace(/^\//,'')===LOOP || p.filename.replace(/^\//,'')===NORMAL);
             const p = parents[0];
@@ -266,7 +272,7 @@ export async function main(ns) {
             !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
         // All copies precede any stop, including proposed live migration.
         const staged=await stageCloudFleet(ns,{hosts:machines.map(m=>m.host),replace,files,allowed,
-            externalLimit:cloudPlan.external,idleRequired,adoptStarter,
+            externalLimit:cloudPlan.external-fallback.size,idleRequired,adoptStarter,
             ready:h=>{
                 if(!assignments.has(h))return true;
                 const planned=machines.find(m=>m.host===h);
@@ -278,7 +284,8 @@ export async function main(ns) {
             verify:()=>{
                 const fresh=ns.cloud.getServerNames();
                 if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
-                const assigned=new Set([...assignments.values()].map(a=>a.target));
+                if([...fallback.values()].some(a=>a.kind==='starter'?!validStarter(a.target):!incomeTargetAllowed(ns,a.target)))return false;
+                const assigned=new Set([...assignments.values()].map(a=>a.target).concat([...fallbackTargets]));
                 if([...assigned].some(t=>!ns.serverExists(t)||!ns.hasRootAccess(t)||
                     ns.getServerRequiredHackingLevel(t)>ns.getHackingLevel()||ns.getServerMaxMoney(t)<=0||!incomeTargetAllowed(ns,t)))return false;
                 return !discover().some(h=>!cloudSet.has(h)&&ns.hasRootAccess(h)&&ns.ps(h).some(p=>
@@ -288,6 +295,7 @@ export async function main(ns) {
         if(!staged.ok){log.warn('Cloud deployment deferred: '+staged.reason);measurement=null;seen.clear();await ns.sleep(INTERVAL);continue;}
         let active=0, failed=0, idle=0, estimate=0;
         for (const m of machines) {
+            if(fallback.has(m.host))continue;
             const a = assignments.get(m.host);
             if (!a) { idle++; continue; }
             if (keep.has(m.host)) { active++; estimate+=a.value; continue; }
@@ -304,7 +312,7 @@ export async function main(ns) {
         if(config.resources.coordinatedRoi||policy.liveRebalance){
             try{
                 const now=Date.now(), signature=measurementSignature();
-                const stable=formulas&&active>0&&active===assignments.size&&keep.size===active&&failed===0;
+                const stable=formulas&&fallback.size===0&&active>0&&active===assignments.size&&keep.size===active&&failed===0;
                 const rows=new Map();
                 for(const p of ns.getRecentScripts()){if(!cloudSet.has(p.server)||p.filename.replace(/^\//,'')!==BATCH||p.args?.[1]!=='hack'||p.args[0]!==assignments.get(p.server)?.target)continue;const amount=Number(p.onlineMoneyMade);if(Number.isFinite(amount)&&amount>=0)rows.set(p.pid,Math.max(rows.get(p.pid)??0,amount));}
                 let delta=0;for(const [pid,amount] of rows){delta+=Math.max(0,amount-(seen.get(pid)??0));seen.set(pid,amount);}
@@ -320,7 +328,7 @@ export async function main(ns) {
         }
         const used = machines.reduce((s,m)=>s+ns.getServerUsedRam(m.host),0);
         const statusLog=createLogger(ns,'HACKING',{output:'log'});
-        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
+        (failed>0?statusLog.error:statusLog.info)("CLOUD v"+VERSION+" | "+(formulas?"BATCH":"NORMAL")+" | Active "+active+"/"+machines.length+" | Retained small-host normal/starter "+fallback.size+" | Idle "+idle+" | Failed "+failed+" | RAM "+(total?100*used/total:0).toFixed(1)+"% | Potential $"+fmt(estimate)+"/s");
         await ns.sleep(INTERVAL);
     }
 }
