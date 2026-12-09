@@ -13,14 +13,30 @@ export function fillGift(api){
   }
  }return n;
 }
-export async function chargeExisting(api,fragments,permitted=()=>true){
+// numCharge is normalized by highestCharge. Compare their product to
+// measure cumulative effective threads, even when highestCharge changes.
+export function effectiveCharge(f){
+ if(!f||![f.numCharge,f.highestCharge].every(n=>Number.isFinite(n)&&n>=0))return null;
+ const total=f.numCharge*f.highestCharge;
+ return Number.isFinite(total)?total:null;
+}
+export function chargeCandidates(fragments){
+ return fragments.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&[f.x,f.y,f.rotation].every(n=>Number.isSafeInteger(n)&&n>=0)&&f.rotation<=3&&effectiveCharge(f)!==null).sort((a,b)=>effectiveCharge(a)-effectiveCharge(b)||a.id-b.id||a.x-b.x||a.y-b.y);
+}
+export async function chargeExisting(api,fragments,permitted=()=>true,report=()=>{}){
  let n=0;
- for(const f of fragments.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&Number.isFinite(f.numCharge)).sort((a,b)=>a.numCharge-b.numCharge)){
+ for(const f of chargeCandidates(fragments)){
   if(!permitted())break;
-  const same=api.activeFragments().some(x=>x.id===f.id&&x.x===f.x&&x.y===f.y&&x.rotation===f.rotation);
-  if(!same)continue;
-  await api.chargeFragment(f.x,f.y);n++;
+  const match=x=>x.id===f.id&&x.x===f.x&&x.y===f.y&&x.rotation===f.rotation;
+  try{
+   const before=effectiveCharge(api.activeFragments().find(match));
+   if(before===null)continue;
+   await api.chargeFragment(f.x,f.y);
+   const after=effectiveCharge(api.activeFragments().find(match));
+   if(after!==null&&after>before)n++;
+   else report('Fragment '+f.id+' charge not verified; layout may have changed');
+  }catch(e){report('Fragment '+f.id+' charge deferred: '+String(e));}
  }
  return n;
 }
-export async function main(ns){const log=createLogger(ns,'STANEK',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--charge','--layout','--manage','--fill'].includes(mode))return log.warn('Usage: baf stanek [--check|--charge|--layout|--manage|--fill]');try{if(!advancedReady(ns,'stanek',log,mode!=='--check'))return;const api=ns.stanek;let fragments=api.activeFragments();log.info(`${fragments.length} active fragments`);for(const f of fragments)log.info(`Fragment ${f.id} at ${f.x},${f.y} · charge ${f.numCharge}`);if(mode==='--fill'){log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);return;}if(mode==='--layout'||mode==='--manage'){if(fragments.length){if(mode==='--manage'&&loadConfig(ns).automation.advancedStrategy)log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);else log.info('Existing layout preserved');}else log.info(`${placeEmptyGift(api)} fragments placed on empty gift`);fragments=api.activeFragments();}if(mode==='--charge'||mode==='--manage'){const n=await chargeExisting(api,fragments,()=>advancedReady(ns,'stanek',log,true));log.success(`${n} fragments charged once`);}}catch(e){log.warn(String(e));}}
+export async function main(ns){const log=createLogger(ns,'STANEK',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--charge','--layout','--manage','--fill'].includes(mode))return log.warn('Usage: baf stanek [--check|--charge|--layout|--manage|--fill]');try{if(!advancedReady(ns,'stanek',log,mode!=='--check'))return;const api=ns.stanek;let fragments=api.activeFragments();log.info(`${fragments.length} active fragments`);for(const f of fragments)log.info(`Fragment ${f.id} at ${f.x},${f.y} · charge ${f.numCharge}`);if(mode==='--fill'){log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);return;}if(mode==='--layout'||mode==='--manage'){if(fragments.length){if(mode==='--manage'&&loadConfig(ns).automation.advancedStrategy)log.info(`${fillGift(api)} new fragments placed; existing layout preserved`);else log.info('Existing layout preserved');}else log.info(`${placeEmptyGift(api)} fragments placed on empty gift`);fragments=api.activeFragments();}if(mode==='--charge'||mode==='--manage'){const n=await chargeExisting(api,fragments,()=>advancedReady(ns,'stanek',log,true),s=>log.warn(s));log.success(`${n} fragment charge increases observed`);}}catch(e){log.warn(String(e));}}

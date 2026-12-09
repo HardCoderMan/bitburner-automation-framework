@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.58 candidate
+## Current owner-facing status — RC.59 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -19,8 +19,8 @@
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; unlocked API strategy, actual profitability and acceptance pending |
 | 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; unlocked API and comparative live acceptance pending |
 | 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; unlocked API and comparative live acceptance pending |
-| 14 | Sleeve | Partial | Unlocked API strategy and acceptance |
-| 15 | Stanek | Partial | Unlocked API strategy and acceptance |
+| 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; unlocked API and live task/purchase acceptance pending |
+| 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; unlocked API and live charge/layout acceptance pending |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; live fault injection, reset and other interruption scenarios pending |
@@ -262,3 +262,5 @@ RC.56 candidate: Corporation management assigns only unassigned employees into e
 RC.57 candidate: Gang Manager coordinates wanted reduction at team level, retaining current reducers until penalty recovery, escalating by one member per normal pass (full emergency response below 80%), and prioritizing respect-generating eligible tasks while recruitment is incomplete. Preserve territory warfare assignments and skip ascension during active warfare; revalidate task changes and report observed per-cycle wanted/respect/money data. Task difficulty and base-gain rankings remain heuristics rather than formula-backed yield predictions. Existing explicit warfare and spending permissions unchanged. Unlocked gang API and comparative live income/recruitment/recovery acceptance pending; gate 12 remains partial.
 
 RC.58 candidate: Bladeburner requires at least one complete remaining Contract/Operation (documented count may be fractional), validates success bounds when present, and invests in one existing allowed skill during a preserved regular action in manage mode instead of waiting indefinitely for idle. With advancedStrategy enabled, Field Analysis can refine uncertain success estimates and be replaced by a subsequently safe productive action; this opt-in mode may also replace a manually started Field Analysis. Existing recovery/diplomacy behavior, player-work protections and explicit BlackOp-only authorization retained. No automatic BlackOp or BitNode transition; unlocked API, live stamina/reputation and success-rate acceptance pending. Gate 13 remains partial.
+
+RC.59 candidate: Sleeve recovery uses fresh stats and documented RECOVERY/SYNCHRO task identities; retain continuing tasks and verify new assignments. Idle faction planning prioritizes reachable Red Pill reputation without changing acquisition/reset permissions; augmentation buying samples current sleeve stats. Stanek charging ranks existing non-booster fragments by cumulative effective threads (numCharge × highestCharge), verifies observed charge increases even when normalization changes, and isolates individual failed/changed fragments while retaining the existing cancellation guard. No layout deletion or new spending permissions; charging observation is not exclusive attribution or proof of optimal layout. Live unlocked Sleeve and Stanek acceptance pending; gates 14/15 remain partial.
