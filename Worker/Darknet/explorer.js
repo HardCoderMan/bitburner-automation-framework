@@ -27,6 +27,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
   attempted++;
   try{
    const d=ns.dnet.getServerDetails(target);
+   if(!allowed())break;
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
     // Only the explicitly empty-password game puzzle is solved automatically.
@@ -40,10 +41,21 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    const beforeLaunch=ns.dnet.getServerDetails(target);
    if(!sessionReady(beforeLaunch)){const reason=connectedDetails(beforeLaunch)?'session-lost':'disconnected';observation.note?.(target,reason);report(`${target}: ${reason}; worker not launched`);continue;}
+   if(!allowed())break;
    const child=ns.exec(EXPLORER,target,1,depth-1,JSON.stringify(visited),deadline,round,ns.pid);
    if(!child){report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
    launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);
-   try{while(allowed()&&ns.isRunning(child))await ns.sleep(250);}finally{if(ns.isRunning(child)){ns.kill(child);report(`${target}: exploration worker stopped at deadline or interruption`);}}
+   let cleanupFailed=false;
+   try{while(allowed()&&ns.isRunning(child))await ns.sleep(250);}
+   finally{
+    try{if(ns.isRunning(child)){
+     ns.kill(child);
+     cleanupFailed=ns.isRunning(child);
+     observation.note?.(target,'deferred');
+     report(`${target}: ${cleanupFailed?'worker stop unverified; ending this pass':'exploration worker stopped at deadline or interruption'}`);
+    }}catch{cleanupFailed=true;observation.note?.(target,'deferred');report(`${target}: worker cleanup unavailable; ending this pass`);}
+    if(cleanupFailed)return;
+   }
   }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);}
  }
 }

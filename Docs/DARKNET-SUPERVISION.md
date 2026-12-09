@@ -4,3 +4,6 @@ On a disposable game save, stop BAF and start it with `baf start --darknet` to e
 
 ## Persistent rotation
 Every authorized exploration pass reserves its rotation index in augmentation-scoped state before traversal. This prevents periodic Supervisor launches from always starting with index zero and preserves rotation after a process restart. Invalid state blocks the pass rather than silently overwriting it. The ledger stores no passwords and does not claim global host visitation or complete puzzle coverage.
+
+
+RC.64: checkpoint home-neighbor visit observations even on traversal failure; retry pending checkpoints before further passes in the same manager invocation. Recheck cancellation after server details and before child launch. Verify child termination after interruption, record deferred visits and end the pass if cleanup cannot be verified. Existing sessions and empty-password game puzzles only; no additional puzzle models, complete tree cleanup, persistence across a failed write plus process exit, or live acceptance claimed. Existing opt-in and gate counts unchanged.
