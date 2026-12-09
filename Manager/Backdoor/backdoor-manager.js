@@ -7,7 +7,7 @@ export function pathTo(ns,from,to){const q=[[from]],seen=new Set([from]);for(let
 
 // Backdoor work and terminal travel are exclusive. Unknown work state is not idle.
 export function managedFactionWork(work,record){return record?.status==='active'&&work?.type==='FACTION'&&work.factionName===record.data?.faction&&String(work.factionWorkType).toLowerCase()===record.data?.kind;}
-export function backdoorWorkReady({work,bladeAccess,bladeMember,managedFaction,bladeAction,simulacrum=false,managedFaction=false}){
+export function backdoorWorkReady({work,bladeAccess,bladeMember,bladeAction,simulacrum=false,managedFaction=false}){
  // 3.0.2 Singularity.installBackdoor does not stop Player.currentWork.
  if(work!==null&&!managedFaction)return false;
  if(bladeAccess===false)return true;
