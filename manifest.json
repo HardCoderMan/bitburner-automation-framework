@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.57",
+  "version": "1.0.0-rc.58",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -356,7 +356,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "60542efd"
+      "checksum": "6c79918a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "bee7c39f"
+      "checksum": "d21d1434"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",

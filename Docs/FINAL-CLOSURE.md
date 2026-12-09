@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.57 candidate
+## Current owner-facing status — RC.58 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -18,7 +18,7 @@
 | 10 | Augmentation / reset | Partial | Scheduled purchase permission and program savings guard, queued status; authorized live purchase/reset/resume pending |
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; unlocked API strategy, actual profitability and acceptance pending |
 | 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; unlocked API and comparative live acceptance pending |
-| 13 | Bladeburner | Partial | Unlocked API strategy and acceptance |
+| 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; unlocked API and comparative live acceptance pending |
 | 14 | Sleeve | Partial | Unlocked API strategy and acceptance |
 | 15 | Stanek | Partial | Unlocked API strategy and acceptance |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
@@ -260,3 +260,5 @@ RC.55 candidate: The Red Pill becomes an explicit reachable faction reputation p
 RC.56 candidate: Corporation management assigns only unassigned employees into existing staffing deficits, including after office expansion; never reduce existing assignments. Validate employee counts, verify job/office/warehouse/factory upgrade results, and defer office expansion while unassigned staff remain. Treat numeric zero/failure as a rejected discretionary spend (quoted budget remains charged conservatively). Office care avoids empty offices and respects actual energy/morale caps. Use the documented Division.industry field (legacy type fallback). Existing management permissions, company-only budget and no founding/product deletion/share actions retained. Unlocked corporation API and actual profit/staffing acceptance pending; gate 11 remains partial.
 
 RC.57 candidate: Gang Manager coordinates wanted reduction at team level, retaining current reducers until penalty recovery, escalating by one member per normal pass (full emergency response below 80%), and prioritizing respect-generating eligible tasks while recruitment is incomplete. Preserve territory warfare assignments and skip ascension during active warfare; revalidate task changes and report observed per-cycle wanted/respect/money data. Task difficulty and base-gain rankings remain heuristics rather than formula-backed yield predictions. Existing explicit warfare and spending permissions unchanged. Unlocked gang API and comparative live income/recruitment/recovery acceptance pending; gate 12 remains partial.
+
+RC.58 candidate: Bladeburner requires at least one complete remaining Contract/Operation (documented count may be fractional), validates success bounds when present, and invests in one existing allowed skill during a preserved regular action in manage mode instead of waiting indefinitely for idle. With advancedStrategy enabled, Field Analysis can refine uncertain success estimates and be replaced by a subsequently safe productive action; this opt-in mode may also replace a manually started Field Analysis. Existing recovery/diplomacy behavior, player-work protections and explicit BlackOp-only authorization retained. No automatic BlackOp or BitNode transition; unlocked API, live stamina/reputation and success-rate acceptance pending. Gate 13 remains partial.
