@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.74 candidate
+## Current owner-facing status — RC.75 candidate
 
 **7 complete / 17 partial / 2 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -312,3 +312,6 @@ RC.72: validate fresh phase replacement RAM across Bootstrap and sequential advi
 
 
 RC.73: add CI architecture regression checks for released file checksums, package-local static imports, route overrides, registered capabilities, default permissions and closure ledger consistency. See the [architecture and closure audit](RC73-CLOSURE-AUDIT.md) for remaining implementation and live-evidence blockers. No feature scope or gate counts changed. Stable remains blocked.
+
+
+RC.75 corrective candidate: RC.74 live update and saved-profile restart passed; 51/51 entry points, coherent 8/8 snapshot, BN4 128 GB Home, income window $1.858m/120s vs RC.42 $1.594m/120s. Fifteen Cloud hosts remained empty after restart (10 unique normal assignments; old starters removed by updater). Recover empty normal-mode hosts with Scheduler-domain starter protocol under process ceiling and verified ownership, without changing batch target exclusivity. Established infrastructure protects cash up to $5b for Formulas after final port ownership; early growth policy unchanged. Three regression tests; actual recovery and program acquisition remain pending. This can defer Cloud/Hacknet reinvestment until Formulas is obtained; free creation still requires idle player work. No gate count changes.

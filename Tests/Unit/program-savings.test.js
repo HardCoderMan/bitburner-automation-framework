@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scheduledUtilityBudget} from '../../Manager/Programs/program-manager.js';
-import {establishedPortReserve} from '../../Core/Resources/program-savings.js';
+import {establishedPortReserve,establishedProgramReserve} from '../../Core/Resources/program-savings.js';
 import {nextPortStep} from '../../Core/Resources/program-priority.js';
 const sql=nextPortStep(true,['BruteSSH.exe','FTPCrack.exe','relaySMTP.exe','HTTPWorm.exe']);
 test('unaffordable SQL does not block affordable utility purchases',()=>{
@@ -17,4 +17,16 @@ test('established infrastructure saves for SQL and resumes once owned',()=>{
  assert.equal(establishedPortReserve(sql,50e6,{...ready,homeRam:32}),0);
  assert.equal(establishedPortReserve(sql,50e6,{...ready,cloudCount:24}),0);
  assert.equal(establishedPortReserve(sql,50e6,{...ready,programsEnabled:false}),0);
+});
+
+test('established program budget moves from SQL to Formulas and releases after ownership',()=>{
+ const ready={homeRam:128,cloudCount:25,cloudLimit:25,programsEnabled:true};
+ assert.equal(establishedProgramReserve(sql,199469869,ready,false),199469869);
+ assert.equal(establishedProgramReserve(null,225e6,ready,false),225e6);
+ assert.equal(establishedProgramReserve(null,6e9,ready,false),5e9);
+ assert.equal(establishedProgramReserve(null,225e6,ready,true),0);
+ assert.equal(establishedProgramReserve(null,225e6,{...ready,homeRam:32},false),0);
+ assert.equal(establishedProgramReserve(null,225e6,{...ready,cloudCount:24},false),0);
+ assert.equal(establishedProgramReserve(null,225e6,{...ready,programsEnabled:false},false),0);
+ assert.equal(establishedProgramReserve(null,225e6,ready,null),0);
 });

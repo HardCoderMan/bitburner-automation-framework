@@ -1,3 +1,18 @@
+# RC.74 live acceptance — 2026-12-09
+
+Game 3.0.2 (5b36fe2), reviewed merged SHA dca526657b59e9f8977e768881e34e980fbd8c1d. Update RC.42 -> RC.74 applied 42 changes + 10 additions; resumed saved profile PID 1938. Acceptance at 10:38:53.996Z coherent=true, BN4, reset epoch 1796756766859; 8/8 sampled checks PASS, 51/51 entry points, 30/30 registered contract types, 77 committed/3 restored journals. Home 128 GB, free 66.4 GB in diagnostic, bootstrap static 8 GB; clean startup NOT_TESTED. No duplicate/legacy process. RC.42 remote contract solved before update; not RC.74 live contract acceptance.
+
+| Observed | RC.42 | RC.74 |
+|---|---:|---:|
+| 120s window net | $1.594m | $1.858m |
+| Net extrapolated /hour | $47.812m | $55.752m |
+| Hacking /hour | $47.720m | $55.659m |
+| Sampled Cloud /hour | $16.726m | $25.988m |
+| Active Cloud hosts | 25/25 | 10/25 |
+| Cloud RAM at diagnostic | 97.38% | 71.94% |
+
+RC.74 window 10:42:48–10:44:48Z completed, 15 hosts zero worker presence throughout. Improvement is sampled, not causal or sustained throughput proof. SQLInject purchase attempt: required $250m, available $199,469,869; Formulas $5b missing. Program and create modules eligible; no verified creation attempt or work state. Darknet accessible but disabled; advanced locked APIs not tested. RC.75 proposes targeted fixes; no live RC.75 result yet. Existing gate scope/counts unchanged.
+
 # Current evidence — RC.74 candidate
 
 RC.73 corrected candidate PR #97 (head 941bd2b8516670b3869a08fae28f977bf835271e): 659/659 Node tests and required CodeQL checks passed; squash merged as a513258f7fbc8ec2f4c519c815f0b289ec8ddc3f. Initial RC.73 658/659 was corrected to recognize the documented separately installed Installer dependency. RC.74 CI and live acceptance are not recorded as passed here. Use [RC.74 acceptance runbook](Docs/RC74-ACCEPTANCE.md); append actual candidate evidence when obtained. Historical records below are not RC.74 results.
