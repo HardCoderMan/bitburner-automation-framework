@@ -1,3 +1,5 @@
+import {fullSession} from '../../Core/Resources/engine.js';
+import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {readState,writeState,isLocked} from '../../Core/State/state.js';
 import {cacheFiles,collectLocal,explore} from '../../Worker/Darknet/explorer.js';
@@ -14,7 +16,7 @@ export function nextDarknetRound(record){
  return record.data.nextRound;
 }
 
-const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
+const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'auth-timeout':30000,'session-lost':15000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
 export function createVisitLedger(record,clock=Date.now){
  const rows=new Map(),now=clock();
  if(record.status==='active'){
@@ -55,7 +57,7 @@ export async function main(ns){
  if(mode==='--explore'||mode==='--watch'||mode==='--service'){
   if(host!=='home')return log.warn('Start exploration on home');
   if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
-  const permitted=()=>!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Core\/Supervisor\/system\.js$)/.test(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
   // Reserve the next rotation before exploration so interrupted passes advance fairly.
   const reserveRound=async()=>{const round=nextDarknetRound(readState(ns,'darknet-rotation'));await writeState(ns,'darknet-rotation',{nextRound:(round+1)%1001});return round;};
   const visitLedger=createVisitLedger(readState(ns,'darknet-visits'));
