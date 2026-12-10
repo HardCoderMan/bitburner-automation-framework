@@ -9,11 +9,11 @@ Release scope: **MVP prerelease**, not Stable certification and not completion o
 - RC.130 owner accepted six-hour chart retention. Contract catalog 30/30 live in RC.16.
 
 ## Known limitations / next release
-- Contract matrix remains 9 complete / 16 partial / 1 open; see FINAL-CLOSURE.md. Unlocked advanced API tests, comparative ROI, Darknet interrupted graph recovery and other outstanding acceptance are not waived.
+- Contract matrix remains 10 complete / 16 partial / 0 open; see FINAL-CLOSURE.md. Unlocked advanced API tests, comparative ROI, Darknet interrupted graph recovery and other outstanding acceptance are not waived.
 - Hacknet node upgrades reported inactive by owner; inspect growth-attempt-hacknet state. Managed money-node purchases require affordable ROI (24h default), cash reserve and admission. No claim of bug or successful upgrade without evidence.
 - Faction check 00:08:26 selected Neural-Retention Enhancement at NiteSec (314.36 reputation deficit). Actual work outcome not yet confirmed; default autoSwitchFactionWork false preserves existing player work. Backdoor check had zero eligible progression targets, not evidence all targets have backdoors.
 - Automatic augmentation purchase requires enabled profile and autoPurchaseAugmentations configuration; both automatic purchase and reset were disabled in the tested profile. Preserve authorization. User priority list, dedicated acquisition budget and coordinated faction progression are next-version improvements; no new feature or permission change in this MVP.
-- Infiltration manual; locked features not claimed as live-accepted. No automatic reset or live stock trading by default.
+- Infiltration advisor accepted; gameplay manual; locked features not claimed as live-accepted. No automatic reset or live stock trading by default.
 
 ## Publication hold — 2026-12-11
 
