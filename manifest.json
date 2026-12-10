@@ -176,7 +176,7 @@
     },
     {
       "path": "Core/Resources/cloud-fallback.js",
-      "checksum": "1741623c"
+      "checksum": "88d9245d"
     },
     {
       "path": "Core/Resources/cloud-feedback.js",
@@ -508,7 +508,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "cd036234"
+      "checksum": "cf54bf7a"
     },
     {
       "path": "Manager/Hacking/scheduler.js",
@@ -584,7 +584,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "9345457f"
+      "checksum": "a1699ef0"
     },
     {
       "path": "Manager/Sleeve/recovery-policy.js",
