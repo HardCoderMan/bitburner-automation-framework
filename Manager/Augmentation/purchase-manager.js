@@ -10,6 +10,13 @@ import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {collectOffers,eligible,freshAugmentationOffer,managedSupervisorPid,autoAugmentationDecision,verifiedAugmentationPurchase} from './augmentation-policy.js';
 export {eligible};
 export function autoPurchaseAllowed(profile,policy,processes){return autoAugmentationDecision(profile,policy,'aug-purchase',processes)==='AUTHORIZED';}
+// Explain an empty selection without changing eligibility or purchase authorization.
+export function purchaseBlocker(rows,owned,budget,allowNeuroFlux){
+ const unrestricted=eligible(rows,owned,Number.MAX_VALUE,{allowNeuroFlux});
+ if(unrestricted.length)return 'No eligible purchase within remaining budget';
+ if(!allowNeuroFlux&&eligible(rows,owned,Number.MAX_VALUE,{allowNeuroFlux:true}).some(r=>r.name==='NeuroFlux Governor'))return 'NeuroFlux Governor is the only eligible offer; automatic NeuroFlux purchases are disabled';
+ return 'No eligible augmentation: reputation, prerequisites or ownership requirements not met';
+}
 export async function main(ns){
  const log=createLogger(ns,'AUG-PURCHASE',{output:'terminal'}),[mode='--check',limit=1]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
@@ -27,7 +34,7 @@ export async function main(ns){
  const capacity=mode==='--auto'?managedGrowthCash(ns,cfg):null;
  const candidates=eligible(rows,owned,Math.min(budget,capacity?capacity.surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),{allowNeuroFlux:mode!=='--auto'||policy.autoNeuroFlux,preferred:policy.preferredAugmentations});
  if(mode==='--check'){for(const r of candidates)log.info(`${r.name} @ ${r.faction}: $${ns.format.number(r.price)}`);return log.info(`${candidates.length} eligible unique offers; no purchases`);}
- const r=candidates[0];if(!r)return log.info('No eligible purchase within remaining budget');
+ const r=candidates[0];if(!r)return log.info(purchaseBlocker(rows,owned,budget,mode!=='--auto'||policy.autoNeuroFlux));
  if(!permitted()||(mode==='--auto'&&!authorized()))return log.warn('Purchase permission changed; stopped');
  const fresh=freshAugmentationOffer(s,ns.getPlayer().factions,r,{allowNeuroFlux:mode!=='--auto'||loadConfig(ns).automation.autoNeuroFlux});
  if(!fresh)return log.warn(`Purchase deferred: ${r.name} (quote, ownership or requirements changed)`);
