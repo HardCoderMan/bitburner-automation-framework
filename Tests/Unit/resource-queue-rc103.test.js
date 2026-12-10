@@ -34,3 +34,10 @@ test('unverified share exit cannot permit replacement or reclaim',()=>{
  const r=reconcileHomeShare(ns,{script,tag,ram:2,reserve:()=>14,allowed:()=>true});
  assert.equal(r.status,'stop-failed');assert.equal(launches,0);
 });
+
+test('share immediately shrinks even for a small reserve shortfall',()=>{
+ const script='Worker/Share/share-ram.js',tag='baf-home-share';let rows=[{filename:script,pid:2,threads:4,args:[tag]}];
+ const ns={ps:()=>rows,getServerMaxRam:()=>16,getServerUsedRam:()=>rows.reduce((n,p)=>n+p.threads*2,0),kill:pid=>{rows=rows.filter(p=>p.pid!==pid);return true;},exec:(filename,host,threads,...args)=>{rows.push({filename,pid:3,threads,args});return 3;}};
+ const r=reconcileHomeShare(ns,{script,tag,ram:2,reserve:()=>14,allowed:()=>true});
+ assert.deepEqual(r,{status:'started',threads:1});assert.equal(rows[0].threads,1);
+});

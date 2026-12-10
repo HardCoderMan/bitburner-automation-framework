@@ -21,7 +21,7 @@ export function reconcileHomeShare(ns,{script,tag,ram,reserve,allowed,check=fals
     return {status:'invalid-ram',threads:own};
  const desired=shareThreads(max,used,own,ram,keep);
  if(check)return {status:'preview',threads:desired};
- if(!(ps.length>1||(!own&&desired)||(!desired&&own)||(own-desired)*ram>=8||Math.abs(desired-own)>=Math.max(10,own*.05)))return {status:'running',threads:own};
+ if(!(ps.length>1||(!own&&desired)||(!desired&&own)||own>desired||Math.abs(desired-own)>=Math.max(10,own*.05)))return {status:'running',threads:own};
  for(const p of ps){
   const current=ns.ps(host).filter(x=>x.pid===p.pid);
   if(!allowed()||current.length!==1||!owns(current[0])||current[0].threads!==p.threads||!ns.kill(p.pid)||ns.ps(host).some(x=>x.pid===p.pid))return {status:'stop-failed',threads:ns.ps(host).filter(owns).reduce((n,x)=>n+x.threads,0)};
