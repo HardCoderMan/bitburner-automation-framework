@@ -9,7 +9,7 @@ import {parseConsole,moduleRows,SHELL_COMMANDS,shellHelpDetails} from './console
 import {readState,isLocked} from '../State/state.js';
 import {fullSession} from '../Resources/engine.js';
 import {inventory} from '../Supervisor/system.js';
-import {ADMISSION_KEY,waitingRam} from '../Supervisor/admission-status.js';
+import {ADMISSION_KEY,waitingRam,queuedAdmissions} from '../Supervisor/admission-status.js';
 import {maintenanceActive} from '../Supervisor/recovery-policy.js';
 import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
 import {inspectHealth} from '../Diagnostics/health.js';
@@ -52,7 +52,7 @@ export function report(ns,command,emit){
   for(const r of cloud)emit(tone(r.used,r.max),`${r.host}: ${rows.filter(p=>p.host===r.host).length} processes · RAM ${ratio(r.used,r.max)} · ${ram(r.used)} / ${ram(r.max)} · ${ram(Math.max(0,r.max-r.used))} free${summary.limit!==null&&r.max===summary.limit?' · MAXED':''}`);
   return;
  }
- emit('info',`Profile: ${profile.status} · Network processes: ${rows.length}`);for(const m of moduleRows(rows,profile,caps,waiting).filter(m=>command==='modules'||m.kind!=='manual'))emit(statusTone(m.status)==='success'?'success':statusTone(m.status)==='warning'?'warning':statusTone(m.status)==='accent'?'info':'detail',`${m.id}: ${m.status}${m.reason?' — '+m.reason:''}`);
+ emit('info',`Profile: ${profile.status} · Network processes: ${rows.length}`);for(const m of moduleRows(rows,profile,caps,waiting,queuedAdmissions(readState(ns,ADMISSION_KEY),rows)).filter(m=>command==='modules'||m.kind!=='manual'))emit(statusTone(m.status)==='success'?'success':statusTone(m.status)==='warning'?'warning':statusTone(m.status)==='accent'?'info':'detail',`${m.id}: ${m.status}${m.reason?' — '+m.reason:''}`);
 }
 export async function main(ns){
  if(ns.getHostname()!=='home')return ns.tprint('BAF Shell requires home');

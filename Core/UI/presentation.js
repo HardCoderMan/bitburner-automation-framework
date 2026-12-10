@@ -1,5 +1,5 @@
 import {cloudIncomeKind} from '../Resources/income-worker.js';
-export function statusTone(status){return ({ACTIVE:'success',AVAILABLE:'success',LOCKED:'warning','NOT RUNNING':'warning',UNKNOWN:'warning',DISABLED:'muted','ON DEMAND':'muted',SCHEDULED:'accent','WAITING RAM':'accent'})[status]??'muted';}
+export function statusTone(status){return ({ACTIVE:'success',AVAILABLE:'success',LOCKED:'warning','NOT RUNNING':'warning',UNKNOWN:'warning',DISABLED:'muted','ON DEMAND':'muted',SCHEDULED:'accent',QUEUED:'accent','WAITING RAM':'accent'})[status]??'muted';}
 export function valueTone(value){return /^[-−]\$/.test(String(value))?'error':['CHECK REQUIRED','UNKNOWN','LOCKED','CAPACITY LIMITED','STALLED','UNAVAILABLE','BACKOFF','FAILED'].includes(value)?'warning':['N/A','—','Measuring…','OBSERVING','PAUSED','DISABLED'].includes(value)?'muted':'success';}
 export function runtimeLabels(runtime){return {income:runtime?.income?.status?.toUpperCase()??'UNKNOWN',admission:runtime?.tick?.status?.toUpperCase()??'UNKNOWN',detail:runtime?.tick?.message??'No verified retry error'};}
 export function moduleTiming(module,history={},errors={},paused=false){const last=history[module.id];return {last:Number.isFinite(last)?last:null,error:errors[module.id]??null,next:!paused&&module.status==='SCHEDULED'&&Number.isFinite(last)?last+module.intervalMs:null};}

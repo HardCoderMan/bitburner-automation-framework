@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.102",
+  "version": "1.0.0-rc.103",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -296,7 +296,7 @@
     },
     {
       "path": "Core/Supervisor/admission-status.js",
-      "checksum": "9991fb40"
+      "checksum": "56712ea0"
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
@@ -308,11 +308,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "1fa3f076"
+      "checksum": "f8215c13"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "008b78fd"
+      "checksum": "bd4c24c1"
     },
     {
       "path": "Core/Supervisor/watchdog.js",
@@ -340,7 +340,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "9966bff4"
+      "checksum": "630307ab"
     },
     {
       "path": "Core/UI/control.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "64aad8c0"
+      "checksum": "db90fa34"
     },
     {
       "path": "Core/UI/income-history.js",
@@ -368,7 +368,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "256b37e4"
+      "checksum": "80893a37"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -380,7 +380,7 @@
     },
     {
       "path": "Core/UI/shell.js",
-      "checksum": "26bf3271"
+      "checksum": "f711dc4d"
     },
     {
       "path": "Core/UI/theme.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0e11399c"
+      "checksum": "9501e699"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -544,7 +544,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "7fed507e"
+      "checksum": "c0e7e5ba"
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
