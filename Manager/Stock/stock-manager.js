@@ -1,3 +1,4 @@
+import {stockIntent,journalStockTrade,acknowledgeStockIntent} from '../../Core/Resources/stock-journal.js';
 import {liveOrderStatus,validPosition,longShareCapacity,stockAdmission,stockPurchaseBudget,affordableStockQuote,stockExecutionOutcome,validStockSymbols} from '../../Core/Resources/stock-exposure.js';
 import {pendingProductiveOffers,productiveCashReserve} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -29,12 +30,12 @@ export function validPaperState(s,symbols){
 }
 /** Bitburner Stock Manager v2.2 - 4S, long only. @param {NS} ns */
 export async function main(ns) {
-    const f = ns.flags([["check",false],["mode","paper"],["confirm-live",false],["reserve",100e9],["capital-fraction",0.85],["per-stock-fraction",0.25],["max-positions",8],["paper-cash",5e9],["reset-paper",false],["liquidate",false]]);
+    const f = ns.flags([["check",false],["mode","paper"],["confirm-live",false],["reserve",100e9],["capital-fraction",0.85],["per-stock-fraction",0.25],["max-positions",8],["paper-cash",5e9],["reset-paper",false],["liquidate",false],["acknowledge-order",""]]);
     ns.disableLog("ALL");
     const mode = String(f.mode).toLowerCase();
     const live = mode === "live", paper = mode === "paper";
     if (ns.getHostname() !== "home" || !["live","paper","watch"].includes(mode)) { moduleOutput(ns,'STOCK')("ERROR: Run on home with --mode paper, watch or live"); return; }
-    if(f.check){moduleOutput(ns,'STOCK')(`BAF STOCK CHECK: TIX ${ns.stock.hasTixApiAccess()}, 4S ${ns.stock.has4SDataTixApi()}; no orders`);return;}
+    if(f.check){const j=stockIntent(ns);moduleOutput(ns,'STOCK')(`BAF STOCK CHECK: TIX ${ns.stock.hasTixApiAccess()}, 4S ${ns.stock.has4SDataTixApi()}; no orders | journal ${j.status}${j.status==='pending'?' '+j.data.token+' '+j.data.symbol:''}`);return;}
     if(!pilotAllowed(ns,['stock-manager.js'])){moduleOutput(ns,'STOCK')('BAF STOCK: legacy supervisor or trader active');return;}
     const LOCK = "augmentation-stock-lock.txt";
     function locked() {
@@ -83,6 +84,19 @@ export async function main(ns) {
         // never bypass booster locks or package maintenance.
         return !isLocked(ns,'rep-booster-lock')&&!isLocked(ns,'xp-booster-lock')&&(f.liquidate||!locked());
     }
+    if(f['acknowledge-order']&&(!live||!f['confirm-live']||f.liquidate)){moduleOutput(ns,'STOCK')('BLOCKED: acknowledgement requires live confirmation, without liquidation');return;}
+    if(live){
+        const j=stockIntent(ns);
+        if(f['acknowledge-order']){
+            if(j.status!=='pending'||j.data.token!==f['acknowledge-order']||!symbols.includes(j.data.symbol)){moduleOutput(ns,'STOCK')('BLOCKED: no matching pending order');return;}
+            const permitted=()=>{const book=liveOrderStatus(ns,symbols);return mutationAllowed()&&['empty','open'].includes(book.status)&&!book.symbols.includes(j.data.symbol);};
+            const ok=await acknowledgeStockIntent(ns,j.data.token,position(j.data.symbol),permitted);
+            moduleOutput(ns,'STOCK')(ok?'Pending intent acknowledged; no order submitted.':'BLOCKED: acknowledgement not verified');return;
+        }
+        if(j.status!=='ready'){moduleOutput(ns,'STOCK')('BLOCKED: live stock journal '+j.status+(j.status==='pending'?' | inspect '+j.data.symbol+' | token '+j.data.token:''));return;}
+    }
+    let sequence=0;
+    const journal=(s,side,shares,before,action)=>journalStockTrade(ns,{token:ns.pid+'-'+Date.now()+'-'+(++sequence),symbol:s,side,shares,before,at:Date.now()},mutationAllowed,action);
     function execute(s,side,shares,before,action){
         if(!mutationAllowed())return null;
         const fresh=position(s);
@@ -93,12 +107,12 @@ export async function main(ns) {
         if(outcome==='unknown')throw Error('Stock execution unverified for '+s+'; stop and inspect positions');
         return outcome==='confirmed'?price:null;
     }
-    function sell(s) {
+    async function sell(s) {
         if(live){if(!mutationAllowed())return;const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return;}
         const pos=position(s);if(!validPosition(pos))return;
         const [shares,entry] = pos;
         if (!shares) return;
-        const price = live ? execute(s,'sell',shares,pos,()=>ns.stock.sellStock(s,shares)) : ns.stock.getBidPrice(s);
+        const price = live ? await journal(s,'sell',shares,pos,()=>{const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return null;return execute(s,'sell',shares,pos,()=>ns.stock.sellStock(s,shares));}) : ns.stock.getBidPrice(s);
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper&&state.cash+shares*price-fee<0)return;
         if (paper) { state.cash += shares*price-fee; delete state.positions[s]; }
@@ -107,7 +121,7 @@ export async function main(ns) {
         moduleOutput(ns,'STOCK','log')("SELL " + s + " | " + shares + " | est. PnL " + money(pnl));
     }
     if (f.liquidate) {
-        try{for (const s of symbols) sell(s);}catch(e){moduleOutput(ns,'STOCK')('BLOCKED: '+String(e));return;}
+        try{for (const s of symbols) await sell(s);}catch(e){moduleOutput(ns,'STOCK')('BLOCKED: '+String(e));return;}
         const positions=symbols.map(s=>({s,p:position(s)}));
         if(positions.some(r=>!validPosition(r.p))){moduleOutput(ns,'STOCK')('WARNING: Final positions unverified');return;}
         const remaining=positions.filter(r=>r.p[0]>0).map(r=>r.s);
@@ -120,7 +134,7 @@ export async function main(ns) {
         if(base===null)return null;
         return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
     }
-    function buy(p) {
+    async function buy(p) {
         if(live&&!mutationAllowed())return;
         const rows=symbols.map(symbol=>({symbol,position:position(symbol),bid:ns.stock.getBidPrice(symbol)}));
         if(live&&!stockAdmission(liveOrderStatus(ns,symbols),rows.map(r=>r.position)).buy)return;
@@ -142,10 +156,18 @@ export async function main(ns) {
         if(!risk||fresh.forecast<0.60||risk.net<=0)return;
         // The planning reserve above is advisory; the shared purchase guard adds the
         // current productive offer once to the base reserve at execution time.
-        const freshReserve=live?tradingCashReserve(ns,config,reserve):0;
-        if(freshReserve===null)return;
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>execute(p.s,'buy',shares,pos,()=>ns.stock.buyStock(p.s,shares)),{remaining:budget,extraReserve:freshReserve}):null;
-        const price = live ? (attempt.ok?attempt.result:0) : fresh.ask;
+        const price=live?await journal(p.s,'buy',shares,pos,()=>{
+            const latest=loadConfig(ns),currentRows=symbols.map(symbol=>({symbol,position:position(symbol),bid:ns.stock.getBidPrice(symbol)}));
+            if(!stockAdmission(liveOrderStatus(ns,symbols),currentRows.map(r=>r.position)).buy)return null;
+            const freshReserve=tradingCashReserve(ns,latest,reserve);
+            if(freshReserve===null)return null;
+            const freshBudget=stockPurchaseBudget(currentRows,p.s,{cash:cash(),reserve:freshReserve,fraction:Math.min(fraction,latest.stock.capitalFraction),perStock,maxPositions});
+            const actual=market(p.s),actualQuote=quoteFor(shares);
+            const actualRisk=stockRiskQuote({...actual,ask:Math.max(actual.ask,(actualQuote-fee)/shares),shares,fee});
+            if(actualQuote!==quote||quote>freshBudget||!actualRisk||actual.forecast<.60||actualRisk.net<=0)return null;
+            const attempt=purchaseWithinPolicy(ns,latest,quote,()=>execute(p.s,'buy',shares,pos,()=>ns.stock.buyStock(p.s,shares)),{remaining:Math.min(budget,freshBudget),extraReserve:freshReserve});
+            return attempt.ok?attempt.result:null;
+        }):fresh.ask;
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
         state.trades++;
@@ -165,12 +187,12 @@ export async function main(ns) {
             lastMarketNotice=admission.reason;
         }
         try{if ((live || paper)&&admission.sell) {
-            for (const p of picks) if (p.forecast <= 0.53) sell(p.s);
+            for (const p of picks) if (p.forecast <= 0.53) await sell(p.s);
             for (const p of picks) {
                 if(!admission.buy)break;
                 if (p.forecast < 0.60 || p.score <= 0) continue;
                 if (live && locked()) return;
-                buy(p);
+                await buy(p);
             }
         }}catch(e){moduleOutput(ns,'STOCK')('BLOCKED: '+String(e));return;}
         state.ticks++;
