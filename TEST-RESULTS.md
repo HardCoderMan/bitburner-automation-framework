@@ -1,3 +1,13 @@
+# RC.140 live acceptance — 2026-12-11 02:12–02:26
+
+RC.140 installed 3 changed/0 added, source committed, saved profile Supervisor resumed, version verified. Active-board benchmark refused twice as intended; --play completed existing game before both fresh-board tests.
+
+RC.140 live matched benchmark, both started with current player None and ended VERIFIED 20/20 against Netburners 5x5. Baseline 14W/6L (70%), 320 samples mean 0.33 ms/max 11 ms, 233.6s; reply 11W/9L (55%), 300 samples mean 0.52 ms/max 7 ms, 219.9s. Baseline is the observed better win-rate choice for this tested setting; small sequential samples do not establish general superiority. Existing default reply unchanged. Matched strategy comparison criterion in TEST-PLAN met; gate 7 complete within recorded scope, not a claim of optimal play across all boards.
+
+RC.140 live 02:23:38 automatic purchase succeeded: Hacknet Node NIC Architecture Neural-Upload from Netburners, $30.865m, ownership verified. Automatic purchase criterion met; policy-triggered reset remains disabled and untested. No new authorization.
+
+Gate counts: 11 complete / 15 partial / 0 open. No runtime changes, no release publication.
+
 # RC.138 IPvGO comparison — 2026-12-11
 
 RC.138 live 02:02–02:07: baseline started idle, 12 completed (7W/5L, 58.3%), 200 selection samples mean 0.28 ms/max 8 ms; reply started on the unfinished baseline board, 15 completed (7W/8L, 46.7%), 200 samples mean 0.49 ms/max 2 ms. Mixed-board reply is not valid comparative evidence. RC.140 adds explicit fresh-board-only `--benchmark` (1–30 completed games, 1000-turn safety ceiling), verifies opponent-specific counters after each completed game and refuses active boards; existing cycle/default strategy unchanged. Live matched benchmark pending.
