@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.106",
+  "version": "1.0.0-rc.107",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -16,7 +16,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "478e3c29"
+      "checksum": "1e289be1"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -96,11 +96,11 @@
     },
     {
       "path": "Core/Diagnostics/acceptance-context.js",
-      "checksum": "9b29a75a"
+      "checksum": "b46eb04d"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
-      "checksum": "06e99484"
+      "checksum": "03b16dbe"
     },
     {
       "path": "Core/Diagnostics/check.js",
@@ -228,7 +228,7 @@
     },
     {
       "path": "Core/Resources/module-placement.js",
-      "checksum": "4f904f8d"
+      "checksum": "ae1b7f85"
     },
     {
       "path": "Core/Resources/notice-grace.js",
@@ -392,7 +392,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "84e524d0"
+      "checksum": "1bd5eafd"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

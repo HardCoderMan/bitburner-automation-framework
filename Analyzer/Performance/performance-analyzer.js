@@ -1,3 +1,6 @@
+import {placementAudit,remoteBrokerPath,placementPolicy} from '../../Core/Resources/module-placement.js';
+import {MODULES} from '../../Core/Registry/modules.js';
+import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {isCloudStarter,managedStarterControllers} from '../../Core/Resources/cloud-starter.js';
 import {xpTargetReservation} from '../../Core/Resources/engine.js';
 import {createLogger} from '../../Core/Logger/logger.js';
@@ -81,9 +84,17 @@ export async function main(ns){
  for(let i=0;i<queue.length;i++)for(const h of ns.scan(queue[i]))if(!discovered.has(h)){discovered.add(h);queue.push(h);}
  const network=[...discovered].filter(h=>ns.hasRootAccess(h)).map(host=>({host,max:ns.getServerMaxRam(host),used:ns.getServerUsedRam(host),processes:ns.ps(host)}));
  const audit=inspectResourceOwnership(network,hosts,budget,xpTargetReservation(ns));
+ const home=network.find(r=>r.host==='home'),reserve=controlPlaneReserve(ns,loadConfig(ns).resources.homeReserveGb);
+ const quotePaths=[...new Set(MODULES.flatMap(m=>{const p=placementPolicy(m);return [m.script,p.broker,p.job].filter(Boolean);} ))];
+ const quotes=Object.fromEntries(quotePaths.map(p=>[p,ns.fileExists(p,'home')?ns.getScriptRam(p,'home'):null]));
+ const capacity=home?Math.max(0,home.max-home.used-reserve):null;
+ const placement=placementAudit(MODULES,quotes,network,hosts,capacity,{brokerBusy:home?.processes.some(p=>remoteBrokerPath(p.filename))===true});
+ const placementLines=['MODULE PLACEMENT | free Home after control reserve '+(capacity===null?'unknown':capacity.toFixed(2)+' GB')+' (includes analyzer RAM)','MODULE | POLICY | PRIMARY GB | BROKER GB | CHILD GB | HOME SAVING GB | FREE REMOTE HOSTS | SNAPSHOT',...placement.map(r=>[r.id,r.mode,r.primaryRam??'—',r.brokerRam??'—',r.jobRam??'—',r.homeSavingGb??'—',r.freeRemoteHosts??'—',r.readiness].join(' | ')),'Placement is a read-only quote and inventory snapshot; no reclaim, profile, capability or live execution certification.'];
+ for(const r of placement.filter(r=>r.broker&&r.id!=='contracts-remote'))log.info('PLACEMENT | '+r.id+' | '+r.readiness+' | primary '+(r.primaryRam??'unknown')+' GB; broker '+(r.brokerRam??'unknown')+' GB; child '+(r.jobRam??'unknown')+' GB; free hosts '+(r.freeRemoteHosts??'unknown'));
+ log.info('Placement inventory: '+placement.length+' modules; unclassified '+placement.filter(r=>r.mode==='UNCLASSIFIED').length);
  const auditLine='RESOURCE OWNERSHIP | '+audit.status+' | '+audit.hosts+' rooted hosts | '+audit.targets+' targets | cloud observed/planned '+audit.observed+'/'+audit.planned+' | other scripts '+audit.foreign;
  (audit.status==='PASS'?log.success:log.warn)(auditLine);for(const issue of audit.issues)log.warn(issue);
- const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, modeLine,'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.',auditLine,...audit.issues,'Ownership is a sampled cooperating-script protocol check, not proof of global atomicity.'];
+ const report=[`PERFORMANCE | ${new Date().toISOString()}`,`Cloud hosts: ${hosts.length} | RAM ${s.utilization.toFixed(2)}% | cloud process budget ${budget} | observed ${s.processes} | parent wave slots ${quota}`, modeLine,'HOST | WORKERS | PROCESSES | USED GB | MAX GB | WAVE SLOTS',...rows.map(r=>`${r.host} | ${r.batch} | ${r.processes} | ${r.used} | ${r.max} | ${r.quota}`),`Parent wave allocation: ${planned} | free RAM GB: ${Math.max(0,s.max-s.used)} | other processes not included in parent allocation`, 'Snapshot only; preparation workers may be included. Low RAM utilization alone does not imply low throughput.',auditLine,...audit.issues,'Ownership is a sampled cooperating-script protocol check, not proof of global atomicity.',...placementLines];
  await ns.write('/BAF/performance-report.txt',report.join('\n'),'w');
  log.success('Read-only snapshot complete; no processes modified | /BAF/performance-report.txt');
 }
