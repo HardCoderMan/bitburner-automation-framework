@@ -11,7 +11,7 @@ export async function launchXpHost(ns,{host,script,ram,reserve,args,allowed}){
  if(host!=='home'&&!await ns.scp(script,host,'home'))return 0;
  if(!allowed(host)||ns.getScriptRam(script,host)!==ram)return 0;
  const threads=availableWorkerThreads(ns,host,ram,reserve);
- if(threads<1)return 0;
+ if(threads<1||!allowed(host)||ns.ps(host).some(p=>String(p.filename).replace(/^\//,'')===script&&JSON.stringify(p.args)===JSON.stringify(args)))return 0;
  return ns.exec(script,host,threads,...args)>0?threads:0;
 }
 /** @param {NS} ns */

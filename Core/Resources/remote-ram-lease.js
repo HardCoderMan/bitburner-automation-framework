@@ -24,14 +24,19 @@ export function schedulerLeaseAllows(record,processes,host,now=Date.now()){
  const r=inspectRemoteLease(record,processes,now);
  return r.status==='idle'||(r.status==='reserved'&&r.lease.host!==host);
 }
-export function remoteRamAvailableToScheduler(ns,host){
+export function remoteRamAvailableToConsumer(ns,host){
  // A surviving or manually launched contract job owns its current host until
  // observed exit, even if the broker has died or the lease expired.
- if(host!=='home'&&ns.ps(host).some(p=>norm(p)==='Worker/Contract/contract-job.js'))return false;
- const ps=ns.ps('home');
- if(!brokers(ps).length)return true;
- return schedulerLeaseAllows(readState(ns,REMOTE_RAM_KEY),ps,host);
+ try{
+  if(host!=='home'&&ns.ps(host).some(p=>norm(p)==='Worker/Contract/contract-job.js'))return false;
+  const ps=ns.ps('home');
+  if(!brokers(ps).length)return true;
+  return schedulerLeaseAllows(readState(ns,REMOTE_RAM_KEY),ps,host);
+ }catch{return false;}
 }
+// Keep the existing Scheduler contract; all cooperating income/booster workers
+// now use the same admission fence.
+export const remoteRamAvailableToScheduler=remoteRamAvailableToConsumer;
 export async function acquireRemoteLease(ns,host,ram,token,now=Date.now()){
  const ps=ns.ps('home'),owners=brokers(ps);
  if(owners.length!==1||!validBroker(owners[0])||owners[0].pid!==ns.pid||host==='home'||typeof host!=='string'||!host||!Number.isFinite(ram)||ram<=0||typeof token!=='string'||!token)return false;

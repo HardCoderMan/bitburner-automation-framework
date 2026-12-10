@@ -8,10 +8,11 @@ import {isLocked} from '../../Core/State/state.js';
 
 // Keep current REP workers until a replacement has been staged and revalidated.
 export async function reconcileRepHost(ns,{host,script,tag,mode,ram,reserve,allowed}){
- const owns=p=>p.filename.replace(/^\//,'')===script&&p.args.length===1&&p.args[0]===tag;
+ const owns=p=>p.filename.replace(/^\//,'')===script&&p.args?.length===1&&p.args[0]===tag;
  const inspect=()=>{
   if(!allowed(host))return {status:'blocked',threads:0};
   const ps=ns.ps(host),own=ps.filter(owns),old=own.reduce((n,p)=>n+p.threads,0);
+  if(own.some(p=>!Number.isSafeInteger(p.pid)||p.pid<=0||!Number.isSafeInteger(p.threads)||p.threads<=0)||new Set(own.map(p=>p.pid)).size!==own.length)return {status:'invalid-ram',threads:old};
   const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
   const oldRam=own.reduce((n,p)=>n+p.threads*ns.getScriptRam(p.filename,host),0);
   const capacity=replacementCapacity(max,used,oldRam,reserve);
@@ -27,8 +28,13 @@ export async function reconcileRepHost(ns,{host,script,tag,mode,ram,reserve,allo
   if(plan.status!=='adjust')return plan;
  }
  if(plan.desired>0&&ns.getScriptRam(script,host)!==ram)return {status:'invalid-ram',threads:plan.threads};
- for(const p of plan.own)if(!ns.kill(p.pid))return {status:'stop-failed',threads:ns.ps(host).filter(owns).reduce((n,p)=>n+p.threads,0)};
+ for(const p of plan.own){
+  const live=ns.ps(host).filter(x=>x.pid===p.pid);
+  if(!allowed(host)||live.length!==1||!owns(live[0])||live[0].threads!==p.threads||!ns.kill(p.pid)||ns.ps(host).some(x=>x.pid===p.pid))return {status:'stop-failed',threads:ns.ps(host).filter(owns).reduce((n,p)=>n+p.threads,0)};
+ }
  if(!plan.desired)return {status:'idle',threads:0};
+ const current=ns.ps(host);
+ if(!allowed(host)||current.some(owns)||(mode==='adaptive'&&incomeWorkerPresent(current)))return {status:'blocked',threads:0};
  const n=Math.min(plan.desired,availableWorkerThreads(ns,host,ram,reserve));
  if(n<1)return {status:'no-capacity',threads:0};
  return ns.exec(script,host,n,tag)>0?{status:'started',threads:n}:{status:'launch-failed',threads:0};
