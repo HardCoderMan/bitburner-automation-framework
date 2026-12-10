@@ -8,7 +8,7 @@ import {recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {ADMISSION_KEY,waitingRam} from '../../Core/Supervisor/admission-status.js';
-import {EARLY_HOME_TARGET,managedHomeUpgradeNeeded} from '../../Core/Resources/growth-policy.js';
+import {MANAGED_HOME_BASELINE,managedHomeUpgradeNeeded} from '../../Core/Resources/growth-policy.js';
 export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--once'||singularityAccess(ns)!==true)return;
  const p=readState(ns,'system-profile');
@@ -21,7 +21,10 @@ export async function main(ns){
  try{
   if(!managedHomeUpgradeNeeded(before,ns.getServerUsedRam('home'),waiting))return;
   quote=ns.singularity.getUpgradeHomeRamCost();
-  const growth=before<EARLY_HOME_TARGET?{surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,protectedCash:0}:managedGrowthCash(ns,cfg);
+  // Allow the one remaining baseline Home upgrade (128 -> 256) even
+  // while the mature fleet is saving for Formulas, but preserve the base
+  // cash floor and never bypass the shared purchase admission.
+  const growth=before<MANAGED_HOME_BASELINE?{surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,protectedCash:0}:managedGrowthCash(ns,cfg);
   budget=growth.surplus;
   if(!Number.isFinite(quote)||quote<=0){reason='Quote unavailable or game cap';return;}
   if(quote>budget){reason='Budget after program savings';return;}
