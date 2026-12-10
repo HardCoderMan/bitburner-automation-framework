@@ -475,3 +475,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.125 — IPvGO bounded tactical reply ranking
 - Simulate local White replies at liberties of vulnerable Black groups for the top 12 legal Black candidates; account for capture, newly exposed groups and possible recapture conservatively. Actual legal moves remain API-owned and hypothetical ko is unknown. Comparative game outcomes remain pending.
+
+## 1.0.0-rc.126 — IPvGO comparison and verified paper checkpoints
+- Add explicit baseline/reply cycle choice and observed selection timing; reply remains default. Game counters may include a pre-existing board; compare fresh matched sessions only. Validate simulated stock state and exact previous-file identity before checkpoint, verify write, and stop on conflict. No new live stock authorization; game acceptance pending.

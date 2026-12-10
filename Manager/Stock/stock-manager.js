@@ -28,6 +28,14 @@ export function validPaperState(s,symbols){
  return Object.entries(s.positions).every(([symbol,p])=>symbols.includes(symbol)&&p&&
    Number.isSafeInteger(p.shares)&&p.shares>0&&Number.isFinite(p.price)&&p.price>0);
 }
+// Paper state is simulation-only; verify each persisted checkpoint before
+// continuing. An unexpected file edit must not be silently overwritten.
+export async function checkpointPaper(ns,file,state,symbols,expectedRaw){
+ if(!validPaperState(state,symbols)||typeof expectedRaw!=='string'||ns.read(file)!==expectedRaw)return null;
+ const next=JSON.stringify(state);
+ await ns.write(file,next,'w');
+ return ns.read(file)===next?next:null;
+}
 /** Bitburner Stock Manager v2.2 - 4S, long only. @param {NS} ns */
 export async function main(ns) {
     const f = ns.flags([["check",false],["mode","paper"],["confirm-live",false],["reserve",100e9],["capital-fraction",0.85],["per-stock-fraction",0.25],["max-positions",8],["paper-cash",5e9],["reset-paper",false],["liquidate",false],["acknowledge-order",""]]);
@@ -63,8 +71,9 @@ export async function main(ns) {
     const file = "/BAF/stock-manager-" + mode + ".txt";
     const money = n => "$" + ns.format.number(n);
     let state = {cash:Number(f["paper-cash"]),positions:{},realized:0,trades:0,ticks:0};
+    let paperRaw=paper?ns.read(file):"";
     if (paper && !f["reset-paper"]) {
-        try { const raw=ns.read(file); if(raw){const saved=JSON.parse(raw);if(!validPaperState(saved,symbols))throw Error("invalid paper state");state=saved;} } catch { moduleOutput(ns,'STOCK')("BLOCKED: Invalid paper state; inspect or explicitly use --reset-paper");return; }
+        try { const raw=paperRaw; if(raw){const saved=JSON.parse(raw);if(!validPaperState(saved,symbols))throw Error("invalid paper state");state=saved;} } catch { moduleOutput(ns,'STOCK')("BLOCKED: Invalid paper state; inspect or explicitly use --reset-paper");return; }
     }
     // LIVE deliberately manages ALL existing long positions, including cache rewards.
     // Short positions are never opened or closed by this script.
@@ -198,7 +207,13 @@ export async function main(ns) {
         state.ticks++;
         const top = picks.slice(0,3).map(p=>p.s+":"+(p.forecast*100).toFixed(1)+"%").join(" | ");
         moduleOutput(ns,'STOCK','log')(mode.toUpperCase()+" | Cash "+money(cash())+" | Long "+money(exposure())+" | Equity "+money(cash()+exposure())+" | Session est. PnL "+money(state.realized)+" | Trades "+state.trades+" | "+top);
-        if (paper) await ns.write(file,JSON.stringify(state),"w");
+        if(paper){
+            try{
+                const saved=await checkpointPaper(ns,file,state,symbols,paperRaw);
+                if(saved===null)throw Error('paper checkpoint conflict or invalid state');
+                paperRaw=saved;
+            }catch(e){moduleOutput(ns,'STOCK')('BLOCKED: paper checkpoint unverified; simulation stopped: '+String(e));return;}
+        }
         await ns.stock.nextUpdate();
     }
 }
