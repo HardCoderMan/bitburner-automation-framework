@@ -103,7 +103,10 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 if(!(worker>0)||!Number.isFinite(worker)){events.push({id:m.id,status:'invalid-ram'});continue;}
                 if(free-keep<ram+worker){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             }
-            if(config.resources.coordinatedRam&&m.id!=='share'&&m.id!=='telemetry'&&capacity<ram){
+            // Home Share is an opportunistic managed resource, not a peer of
+            // due control jobs. Reclaim only its exact owned worker when the
+            // request fits; this does not enable broader coordinated RAM mode.
+            if((config.resources.coordinatedRam||managedAdmission)&&m.id!=='share'&&m.id!=='telemetry'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
                 const latest=ns.getServerUsedRam('home');
                 if(!Number.isFinite(latest)||latest<0||latest>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
