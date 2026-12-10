@@ -433,3 +433,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.112 — Stock interruption recovery
 - Persist one reset-scoped, verified live order intent before every buy/sell, including liquidation. Recheck admission, position, orders and buy quote/cash after writing; retain pending state on ambiguous execution or interruption. Never replay automatically.
 - Explicit token acknowledgement requires live confirmation and accessible order book, submits no order and exits. Paper mode unchanged. Locked live acceptance remains pending.
+
+## 1.0.0-rc.113 — Interrupted pass and maintenance recovery
+- Persist a bounded Darknet pass and exact direct-child launch intent before mutation. After interruption, defer until the original deadline and verified absence of the intended child; inaccessible inventory fails closed. No new puzzle solver, permissions or remote eviction.
+- Watchdog disarms on sampled maintenance/locks even if the Supervisor has not exited yet. Re-arm only after a fresh unblocked observation. Live acceptance pending.

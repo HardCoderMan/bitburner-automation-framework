@@ -27,8 +27,9 @@ export function createWatchdogPolicy({graceMs=10000,stableMs=300000,maxAttempts=
   const valid=supervisors.length===1&&managed(supervisors[0]);
   if(!watchdogProfile(profile)||supervisors.length>0&&!valid){armed=false;missing=null;identity=null;healthySince=null;return 'blocked';}
   if(blocked||watchdogMaintenance(processes)){
-   if(!valid){armed=false;identity=null;}
-   missing=null;healthySince=null;return 'paused';
+   // A maintenance action may remove the observed supervisor and finish
+   // entirely between two samples. Require fresh post-maintenance evidence.
+   armed=false;identity=null;missing=null;healthySince=null;return 'paused';
   }
   if(valid){
    const pid=supervisors[0].pid;
