@@ -1,3 +1,7 @@
+# RC.138 capacity follow-up — pending live acceptance
+
+Initial CI failed two old backdoor test fixtures that lacked dynamic network scan and explicit purchasedByPlayer fields; fixtures updated while retaining exclusions. Owner reported idle Cloud and Home capacity. Source showed idle starter creation disabled in Formulas mode. RC.138 permits it within remaining parent/wave/external/retained process allowance, stages normal worker alongside batch files and retains target ownership checks. Home Share active checks 15s rather than 60s with existing reserve/hysteresis. One new quota regression test. No assertion of live utilization or attributable income gain.
+
 # RC.138 normal game backdoor coverage — pending live acceptance
 
 Owner reported having to install several backdoors manually. RC.137 candidate discovery was limited to four faction and eleven company hosts and one scheduled attempt. RC.138 discovers the ordinary game network and admits up to four attempts per scheduled pass, no new attempt after 60s. World daemon excluded because v3.0.2 Singularity.installBackdoor opens BitVerse on that server. Existing safety/work/terminal checks retained. Two regression tests; live coverage pending. RC.137 PR186 merged; no Stable release or new gate closure.
