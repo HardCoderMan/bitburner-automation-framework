@@ -127,6 +127,8 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.109 candidate)
 
+RC.109 owner-observed installed: 29 changed/3 added, saved profile resumed, 7 PASS/0 FAIL/0 WARN/1 PENDING (Share RAM). Live Cloud upgrade $4.928m and red negative cash-change chart verified. Resource ownership PASS (95 rooted hosts, 17 targets). Faction Advice remote broker costs 7.55 GB vs 7.25 GB primary and is correctly declined; zero free remote candidates. Contract Home path fits. See TEST-RESULTS.md for evidence and remaining limits. No further update needed for these documentation changes.
+
 RC.109: optional shared cash windows retain observed tighter limits and longer durations even when the attempted purchase is denied. A reduction below already charged cash freezes further allowance without discarding charges. Default port remains disabled; a dedicated port is mandatory, mixed queues cannot be inspected non-destructively via the current FIFO protocol, and live cross-process acceptance remains pending.
 
 RC.108: scheduled augmentation purchases join the ordinary managed buyer queue. Live stock purchases preserve the greater of the trading cash floor and current managed program savings, both when sizing a position and immediately before purchase. Unknown reserve data defers buys; selling and paper mode remain unchanged. No change to shared-port or coordinated ROI opt-in defaults. This covers additional cooperating BAF paths, not external manual transactions or corporate funds. Live locked-market and auto-purchase acceptance remain pending.
