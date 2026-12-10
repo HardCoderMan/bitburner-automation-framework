@@ -329,3 +329,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Recheck backdoor admission after terminal travel and before installation; preserve external terminal changes.
 - README: Why I built BAF, Mermaid logical architecture and explicit technical trade-offs; reconcile stale opening status with recorded acceptance.
 - Existing permissions unchanged. New Node regressions, live Singularity acceptance pending; no gate closures.
+
+## 1.0.0-rc.91 — Corporation mutation admission
+- Recheck maintenance, capability and safety gates before corporation spending, staffing, sales settings and research; verify hire and exact job allocation outcomes.
+- Refresh product eligibility before investment. Preserve company-only budget, existing strategy permission and no product discontinuation.
+- Focused regression tests; live corporation API, pricing and profitability acceptance pending.
