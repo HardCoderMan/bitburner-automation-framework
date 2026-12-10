@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.96",
+  "version": "1.0.0-rc.97",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -376,7 +376,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "1e9ea824"
+      "checksum": "a58f5521"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -540,7 +540,7 @@
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
-      "checksum": "975053c4"
+      "checksum": "674a410b"
     },
     {
       "path": "Manager/Stock/stock-manager.js",
