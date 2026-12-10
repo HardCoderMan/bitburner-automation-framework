@@ -10,7 +10,7 @@ export function moduleRows(processes,profile,caps,waiting=[]){
  else if(requirements.some(k=>caps?.flags?.[k]!==true))status='UNKNOWN';
  else if(m.kind==='manual')status='ON DEMAND';
  else if(profile?.status!=='active')status='NO PROFILE';
- else if(!profile.data?.enabled?.[m.id])status='DISABLED';
+ else if(m.id!=='watchdog'&&!profile.data?.enabled?.[m.id])status='DISABLED';
  else if(supervisor&&waiting.includes(m.id))status='WAITING RAM';
  else status=m.kind==='periodic'&&supervisor?'SCHEDULED':'NOT RUNNING';
  const unavailable=requirements.filter(k=>caps?.flags?.[k]!==true);

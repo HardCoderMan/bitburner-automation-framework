@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.81 candidate
+## Current owner-facing status — RC.82 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -23,7 +23,7 @@
 | 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; unlocked API and live charge/layout acceptance pending |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
-| 18 | Recovery / lifecycle | Partial | RC.81 128 GB automatic Scheduler and remote worker recovery, explicit Supervisor recovery and 8/8 acceptance, fail-closed batch warning, managed updater resume passed; autonomous Supervisor watchdog absent and authorized reset/resume pending |
+| 18 | Recovery / lifecycle | Partial | RC.81 128 GB automatic Scheduler and remote worker recovery, explicit Supervisor recovery and 8/8 acceptance, fail-closed batch warning, managed updater resume passed; RC.82 implements bounded autonomous Supervisor watchdog; new watchdog live fault, maintenance isolation and RAM admission pending; reset/resume evidence tracking separate |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Complete | Owner acceptance RC.79: live layout, Logs/investments, chart windows/metric, process controls, Help and navigation; negative sign color accepted by source review, no live negative sample; genuine runtime error/external About link not separately demonstrated. |
 | 21 | Fresh account / 8 GB | Complete | Cumulative RC.79–81 real-game 8/16/32 GB clean install, native 8 GB stop/recovery and active worker diagnostics, 16 GB health/preview/start/stop, automatic 32 GB handoff, managed stop/restart, unrelated PID preservation and positive measured 32 GB income. At 8 GB fully occupied, native PID/tail workflow required. |

@@ -13,6 +13,7 @@ import { createRegistry } from '../Registry/registry.js';
 import { MODULES } from '../Registry/modules.js';
 import { createResourceCoordinator } from '../Resources/coordinator.js';
 import { readState, writeState, isLocked } from '../State/state.js';
+import {WATCHDOG_MIN_RAM} from './watchdog.js';
 export const SUPERVISOR_VERSION = '1.0.0';
 export const STATE_KEY = 'supervisor';
 const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
@@ -77,6 +78,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
             if(![max,used].every(Number.isFinite)||max<0||used<0||used>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
+            if(m.id==='watchdog'&&max<WATCHDOG_MIN_RAM){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             const free = Math.max(0,max-used);
             // Preserve enough RAM for the control plane, even on small machines.
             const reserve = controlPlaneReserve(ns,config.resources.homeReserveGb);
@@ -196,7 +198,7 @@ export async function main(ns) {
             }
         }
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        let cycle=checkpointError?{events:[],status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError}:tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?profile.data.enabled:pilot?{root:true,notes:true}:{}}));
+        let cycle=checkpointError?{events:[],status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError}:tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?{...profile.data.enabled,watchdog:!ns.args.includes('--once')}:pilot?{root:true,notes:true}:{}}));
         const events=cycle.events;
         if(cycle.status==='failed'&&!checkpointError)log.warn('Admission pass failed; retry with fresh inventory after cooldown: '+cycle.message);
         if(cycle.recovered)log.success('Admission pass recovered; process health still requires verification');
