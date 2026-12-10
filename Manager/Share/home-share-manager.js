@@ -42,7 +42,8 @@ export async function main(ns){
   if(check){moduleOutput(ns,'SHARE')(`BAF SHARE CHECK: ${r.status} · ${r.threads} available threads; no changes`);return;}
   if(['stop-failed','launch-failed','invalid-ram'].includes(r.status))moduleOutput(ns,'SHARE','log')('SHARE: '+r.status);
   // A periodic burst may temporarily consume the available worker RAM.
-  // Retry idle admission between Supervisor ticks; active workers retain the normal cadence.
-  await ns.sleep(r.threads===0&&['running','idle','launch-failed'].includes(r.status)?5000:60000);
+  // Reclaim newly free RAM promptly after periodic jobs; preserve the existing
+  // resize hysteresis and command reserve so short-lived fluctuations do not churn.
+  await ns.sleep(r.threads===0&&['running','idle','launch-failed'].includes(r.status)?5000:15000);
  }
 }

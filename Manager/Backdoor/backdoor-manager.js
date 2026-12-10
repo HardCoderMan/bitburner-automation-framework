@@ -3,7 +3,7 @@ import {createLogger} from '../../Core/Logger/logger.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {isLocked,readState} from '../../Core/State/state.js';
-import {candidates as eligible} from './backdoor-check.js';
+import {candidates as eligible,backdoorEligible} from './backdoor-check.js';
 export function pathTo(ns,from,to){const q=[[from]],seen=new Set([from]);for(let i=0;i<q.length;i++){const p=q[i],h=p.at(-1);if(h===to)return p;for(const n of ns.scan(h))if(!seen.has(n)){seen.add(n);q.push([...p,n]);}}return null;}
 
 // Backdoor work and terminal travel are exclusive. Unknown work state is not idle.
@@ -27,19 +27,23 @@ function workReady(ns){
    managedFaction,simulacrum:ns.singularity.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});
  }catch{return false;}
 }
+export const SCHEDULED_BACKDOOR_LIMIT=4;
+export const SCHEDULED_BACKDOOR_WINDOW_MS=60000;
 export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'terminal'});const apply=ns.args.includes('--apply');if(ns.getHostname()!=='home'||ns.args.length>2||ns.args.some(a=>!['--check','--apply','--scheduled'].includes(a))||(apply&&ns.args.includes('--check')))return log.warn('Usage: baf backdoor [--check|--apply]');
- try{const candidates=eligible(ns);if(!ns.args.includes('--scheduled')||candidates.length)log.info(`${candidates.length} eligible progression servers: ${candidates.join(', ')||'none'}`);if(!apply||!candidates.length)return;
+ try{const candidates=eligible(ns);if(!ns.args.includes('--scheduled')||candidates.length)log.info(`${candidates.length} eligible normal servers: ${candidates.join(', ')||'none'}`);if(!apply||!candidates.length)return;
  const r=ns.getResetInfo();if(r.currentNode!==4&&!(r.ownedSF.get(4)>0))return log.warn('Singularity locked');if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
  const origin=ns.singularity.getCurrentServer();let expected=origin;
  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  const moveTerminal=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
  if(!workReady(ns))return log.warn('Existing player work, Bladeburner action or unknown work state; backdoor deferred. Manual backdoor when idle: '+candidates.join(', '));
  try{
-  for(const h of (ns.args.includes('--scheduled')?candidates.slice(0,1):candidates)){
+  const scheduled=ns.args.includes('--scheduled'),started=Date.now();let attempts=0;
+  for(const h of candidates){
+   if(scheduled&&(attempts>=SCHEDULED_BACKDOOR_LIMIT||Date.now()-started>=SCHEDULED_BACKDOOR_WINDOW_MS))break;
    if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))break;
-   if(!eligible(ns).includes(h))continue;
-   moveTerminal(h);if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected)||!eligible(ns).includes(h))break;
-   log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
+   if(!backdoorEligible(ns,h))continue;
+   moveTerminal(h);if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected)||!backdoorEligible(ns,h))break;
+   attempts++;log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
    if(ns.getServer(h).backdoorInstalled)log.success(h);else log.warn(`Not installed: ${h}`);
   }
  }finally{if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected))moveTerminal(origin);else log.warn('Terminal changed externally; current connection preserved');}
