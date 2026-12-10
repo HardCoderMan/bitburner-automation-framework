@@ -516,3 +516,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.136 — Player-work admission
 - Serialize scheduled Backdoor, Faction Join, Program Create and Faction Manager launches. Queue conflicts without consuming their periodic interval; expose QUEUED/player-work reason. Faction cadence 60s (previously 300s). Preserve existing work ownership, permission and safety gates.
+
+## 1.0.0-rc.137 — Darknet game clues
+- Parse only v3.0.2 game-generated password clue filenames and exact note templates on local Darknet hosts. Deterministic solutions retain priority; otherwise select one format-matched local note candidate per target/pass. Named hints preferred, adjacent hints next, common dictionary entries only for TopPass. No raw candidate logging, external file collection, arbitrary brute force or persistent centralized clue archive. End-of-pass message refers to actual per-host results, not unconditional unsupported claim.
