@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.88",
+  "version": "1.0.0-rc.89",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -284,7 +284,7 @@
     },
     {
       "path": "Core/Resources/stock-exposure.js",
-      "checksum": "3e262415"
+      "checksum": "be93a7dc"
     },
     {
       "path": "Core/Resources/target-assignment.js",
@@ -372,7 +372,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "8401ab09"
+      "checksum": "44a15fcc"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -540,7 +540,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "80ac9973"
+      "checksum": "e650d33c"
     },
     {
       "path": "Worker/Batch/batch-loop.js",

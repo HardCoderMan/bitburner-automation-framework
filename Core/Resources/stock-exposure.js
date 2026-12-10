@@ -15,7 +15,7 @@ export function liveOrderStatus(ns,symbols){
  try{return orderBookStatus(ns.stock.getOrders(),symbols);}catch{return {status:'unknown',symbols:[]};}
 }
 export function validPosition(p){
- return Array.isArray(p)&&p.length===4&&p.every(Number.isFinite)&&[p[0],p[2]].every(n=>Number.isSafeInteger(n)&&n>=0)&&p[1]>=0&&p[3]>=0&&(p[0]===0||p[1]>0)&&(p[2]===0||p[3]>0);
+ return Array.isArray(p)&&p.length===4&&Array.from(p).every(Number.isFinite)&&[p[0],p[2]].every(n=>Number.isSafeInteger(n)&&n>=0)&&p[1]>=0&&p[3]>=0&&(p[0]===0||p[1]>0)&&(p[2]===0||p[3]>0);
 }
 export function longShareCapacity(max,p){
  return validPosition(p)&&Number.isSafeInteger(max)&&max>=0?Math.max(0,max-p[0]-p[2]):0;
@@ -56,4 +56,19 @@ export function affordableStockQuote(maxShares,budget,quote,fee=100000){
   else hi=shares-1;
  }
  return best;
+}
+
+// Price is an API acknowledgement, not proof of execution. Require the
+// exact observed long-share delta and unchanged short position.
+export function stockExecutionOutcome(before,after,side,shares,price){
+ if(!validPosition(before)||!validPosition(after)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!Number.isFinite(price)||price<0)return 'unknown';
+ const expected=before[0]+(side==='buy'?shares:-shares);
+ if(!Number.isSafeInteger(expected)||expected<0||before[2]!==after[2]||before[3]!==after[3])return 'unknown';
+ if(price===0)return before.every((n,i)=>n===after[i])?'rejected':'unknown';
+ if(after[0]!==expected)return 'unknown';
+ if(side==='sell'&&expected>0&&after[1]!==before[1])return 'unknown';
+ return 'confirmed';
+}
+export function validStockSymbols(symbols){
+ return Array.isArray(symbols)&&symbols.length>0&&Array.from(symbols).every(s=>typeof s==='string'&&s.length>0)&&new Set(symbols).size===symbols.length;
 }

@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.88 candidate
+## Current owner-facing status — RC.89 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -13,7 +13,7 @@
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
 | 6 | Darknet | Partial | Bounded exploration, rotation, cooldown and session revalidation; RC.87 rotates up to 16 cache attempts per automatic pass, pauses after interrupted checkpoints and defers Home passes until directly launched worker exit is verified; additional puzzle models, whole-network/restart recovery and live cache acceptance pending |
 | 7 | IPvGO | Partial | Legal move scoring, conservative eye protection and observed result counters; RC.88 validates complete board/mask, fresh turn admission, new board and API response; comparative live win rate and strategy acceptance pending |
-| 8 | Stock | Partial | Long/short capacity, open-order guards and size-sensitive risk estimates; live order interaction and profit acceptance pending |
+| 8 | Stock | Partial | Long/short capacity, open-order guards and size-sensitive risk estimates; RC.89 verifies exact execution position delta, stops current session on ambiguity and validates liquidation snapshot; persistent recovery, live order interaction and profit acceptance pending |
 | 9 | Faction / Singularity | Partial | Reachable endgame reputation priority; unlocked API and live work/progression acceptance pending |
 | 10 | Augmentation / reset | Partial | RC.81 BN4 authorized manual reset/callback resume and eventual 8/8 PASS; RC.83 exact controller and fresh policy admission, verified purchase ownership and threshold diagnostics; scheduled automatic purchase and policy-triggered reset live acceptance pending |
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; unlocked API strategy, actual profitability and acceptance pending |
