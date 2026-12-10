@@ -1,3 +1,7 @@
+# RC.132 Dashboard acquisition regression — 2026-12-11 00:22
+
+Owner screenshot: Formulas.exe already acquired by scheduled Darknet pass, but Overview still displayed historical WAITING BUDGET ($92.31m / $5b, Dec 10 23:45:59). RC.133 reconciles live ownership at snapshot time, reports OWNED without claiming a purchase, preserves journal, distinguishes missing/unavailable observations and TOR. Three regression tests; visual live recheck pending. No new contract closure.
+
 # RC.132 progression diagnostic evidence — 2026-12-11 00:18
 
 Owner growth-attempt-hacknet record: $8,578,726.36 budget, null quote, zero actions/spend, No option passes ROI. Last tracked faction work CyberSec/hacking, not proof of current work. Augmentation preview: Neurotrainer I $4m, Wired Reflexes $2.5m, NeuroFlux Governor $750k; three eligible unique offers, no purchases. RC.133 improves diagnostic detail and allows explicit ROI configuration while keeping defaults unchanged. Owner placed public MVP publication on hold pending stability. No gate closed by these previews.
