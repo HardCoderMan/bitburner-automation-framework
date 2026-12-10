@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.123",
+  "version": "1.0.0-rc.124",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "7a89f57b"
+      "checksum": "33cdb03c"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -556,7 +556,7 @@
     },
     {
       "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "8e14bccc"
+      "checksum": "e916fc09"
     },
     {
       "path": "Manager/Notes/note-scanner.js",
@@ -620,7 +620,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "cdba16e9"
+      "checksum": "db3d614c"
     },
     {
       "path": "Worker/Faction/advice-job.js",
