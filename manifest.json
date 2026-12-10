@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.100",
+  "version": "1.0.0-rc.101",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Resources/manager-placement.js",
-      "checksum": "5c6e85cb"
+      "checksum": "0f570699"
     },
     {
       "path": "Core/Resources/notice-grace.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
-      "checksum": "82334583"
+      "checksum": "bc805d44"
     },
     {
       "path": "Core/Resources/resources.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "3d140fa2"
+      "checksum": "85b19bf7"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -432,7 +432,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "d1d0fb7a"
+      "checksum": "b10a51cb"
     },
     {
       "path": "Manager/Contract/contract-solver.js",

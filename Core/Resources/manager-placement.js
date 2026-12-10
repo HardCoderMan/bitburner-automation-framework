@@ -29,7 +29,7 @@ export function remoteHostRows(ns,hosts,cloudHosts){
 }
 // Revalidate the host and ownership before each synchronous mutation.
 // The caller supplies its live lease and policy guard.
-export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts}){
+export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts,onRemoved=()=>{}}){
  const eligible=()=>allowed()&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host);
  if(!eligible())return {ok:false,reason:'blocked'};
  const live=managerPlacement(remoteHostRows(ns,[host],cloudHosts()),required)[0];
@@ -40,10 +40,44 @@ export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts}){
   const current=fresh();
   if(!current)return {ok:false,reason:'capacity changed',reclaimed};
   if(current.max-current.used>=required)break;
-  if(current.reclaim<=0||current.own.filter(x=>sameWorker(x,p)).length!==1||!eligible()||!ns.kill(p.pid))return {ok:false,reason:'ownership changed',reclaimed};
+  const cost=ns.getScriptRam(p.filename,host);
+  if(current.reclaim<=0||current.own.filter(x=>sameWorker(x,p)).length!==1||!Number.isFinite(cost)||cost<=0||!eligible()||!ns.kill(p.pid))return {ok:false,reason:'ownership changed',reclaimed};
+  if(ns.ps(host).some(x=>x.pid===p.pid))return {ok:false,reason:'stop unverified',reclaimed};
+  onRemoved({worker:{...p,args:[...p.args]},cost});
   reclaimed++;
  }
  const final=fresh();
  if(!final||final.max-final.used<required)return {ok:false,reason:'capacity changed',reclaimed};
  return {ok:true,reclaimed};
+}
+
+const workerPath='Worker/Hacking/worker.js',jobPath='Worker/Contract/contract-job.js';
+const canonical=p=>String(p?.filename??'').replace(/^\//,'');
+// The Scheduler normally owns exactly one starter per host. Restore only one
+// fully verified removed worker, with unchanged arguments and thread count.
+// Ambiguous multi-worker cases or lost permission defer to the Scheduler.
+export function restoreRemoteStarter(ns,host,removed,{allowed,cloudHosts,targetAllowed}){
+ if(!Array.isArray(removed)||removed.length!==1)return {status:'deferred'};
+ const {worker:p,cost}=removed[0]??{};
+ if(!starterOwned(p)||!Number.isFinite(cost)||cost<=0)return {status:'deferred'};
+ const eligible=()=>allowed()&&host!=='home'&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host)&&targetAllowed(p.args[0]);
+ try{
+  if(!eligible()||ns.ps(host).some(x=>[workerPath,jobPath].includes(canonical(x))))return {status:'deferred'};
+  const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host),remote=ns.getScriptRam(workerPath,host),home=ns.getScriptRam(workerPath,'home');
+  if(![max,used,remote,home].every(Number.isFinite)||used<0||max<used||remote!==cost||home!==cost||p.threads*cost>max-used||!eligible())return {status:'deferred'};
+  if(ns.ps(host).some(x=>[workerPath,jobPath].includes(canonical(x))))return {status:'deferred'};
+  const pid=ns.exec(workerPath,host,p.threads,...p.args);
+  if(!Number.isSafeInteger(pid)||pid<=0)return {status:'failed'};
+  const actual=ns.ps(host).filter(x=>canonical(x)===workerPath);
+  return actual.length===1&&sameWorker({...p,pid},actual[0])?{status:'restored',pid}:{status:'unverified',pid};
+ }catch{return {status:'failed'};}
+}
+export function remoteJobMatches(p,pid,args){
+ return Number.isSafeInteger(pid)&&pid>0&&p?.pid===pid&&canonical(p)===jobPath&&p.threads===1&&JSON.stringify(p.args)===JSON.stringify(args);
+}
+export function stopRemoteJob(ns,host,pid,args){
+ const rows=ns.ps(host).filter(p=>p.pid===pid);
+ if(!rows.length)return true;
+ if(rows.length!==1||!remoteJobMatches(rows[0],pid,args))return false;
+ return ns.kill(pid)===true&&!ns.ps(host).some(p=>p.pid===pid);
 }
