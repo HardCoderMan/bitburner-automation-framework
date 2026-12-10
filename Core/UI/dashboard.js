@@ -1,3 +1,4 @@
+import {loadIncomeHistory,saveIncomeHistory,resumeIncomeHistory,INCOME_CHECKPOINT_MS} from './income-history.js';
 import {readInvestments} from '../Logger/investments.js';
 import {processLogKey,logSources,logLines,selectedLogs} from './log-model.js';
 import {MODULES} from '../Registry/modules.js';
@@ -52,13 +53,13 @@ export function cashSampleRate(before,after){
  const seconds=(after.time-before.time)/1000;if(seconds<=0||seconds>10)return null;
  const value=(after.cash-before.cash)/seconds;return Number.isFinite(value)?value:null;
 }
-function Dashboard({initial,bridge}){
+function Dashboard({initial,bridge,initialHistory=[]}){
  const h=React.createElement;
  const [data,setData]=React.useState(initial),[tab,setTab]=React.useState('Overview');
  const [query,setQuery]=React.useState(''),[sort,setSort]=React.useState('host'),[descending,setDescending]=React.useState(false),[page,setPage]=React.useState(0),[selected,setSelected]=React.useState(null),[feedback,setFeedback]=React.useState('');
  const [cloudSort,setCloudSort]=React.useState('host'),[cloudDescending,setCloudDescending]=React.useState(false);
  const [grouped,setGrouped]=React.useState(true),[about,setAbout]=React.useState(false);
- const [rates,setRates]=React.useState(null),[history,setHistory]=React.useState([]);
+ const [rates,setRates]=React.useState(null),[history,setHistory]=React.useState(initialHistory);
  const [logKey,setLogKey]=React.useState(''),[logQuery,setLogQuery]=React.useState(''),[logFilter,setLogFilter]=React.useState(''),[logLevel,setLogLevel]=React.useState('ALL');
  React.useEffect(()=>{bridge.logActive=tab==='Logs'&&!about;bridge.logKey=logKey;return()=>{bridge.logActive=false;};},[bridge,tab,about,logKey]);
  const [chartMetric,setChartMetric]=React.useState('hacking'),[chartMinutes,setChartMinutes]=React.useState(2),[chartAnchor,setChartAnchor]=React.useState(null);
@@ -88,7 +89,7 @@ function Dashboard({initial,bridge}){
    !overview&&h('button',{style:controlStyle,disabled:!view?.canBack,onClick:()=>setChartAnchor(Math.max(view.earliest,view.end-minutes*60000)),'aria-label':'Previous income period'},'←'),
    !overview&&h('button',{style:controlStyle,disabled:!view?.canForward,onClick:()=>setChartAnchor(view.end+minutes*60000>=view.last?null:view.end+minutes*60000),'aria-label':'Next income period'},'→'),
    !overview&&h('button',{style:{...controlStyle,color:anchor===null?theme.accent:theme.text},onClick:()=>setChartAnchor(null)},'Live'));
-  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},(metric==='cashSample'?'Net cash change between adjacent samples':'Rolling rates')+' · up to 6h session history · '+(anchor===null?'LIVE':'HISTORY'))),controls);
+  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},(metric==='cashSample'?'Net cash change between adjacent samples':'Rolling rates')+' · up to 6h saved history · '+(anchor===null?'LIVE':'HISTORY')+' · '+(data.historyStatus==='blocked'?'SAVE BLOCKED':data.historyStatus==='pending'?'CHECKPOINT PENDING':'CHECKPOINT READY'))),controls);
   if(locked||!model)return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,h('div',{style:{padding:'48px 16px',textAlign:'center',color:locked?theme.warning:theme.muted}},locked?'LOCKED — TIX API access required':'Collecting income samples…'));
   const m=model,H=220,W=1000,x=t=>W*(t-m.start)/(m.end-m.start),y=v=>H*(m.max-v)/(m.max-m.min),zero=y(0),split=Math.max(0,Math.min(1,zero/H));
   const fmt=v=>Number.isFinite(v)?money(v)+'/s':'N/A';
@@ -103,7 +104,7 @@ function Dashboard({initial,bridge}){
     h('line',{x1:0,x2:W,y1:zero,y2:zero,stroke:theme.muted,strokeDasharray:'5 4',vectorEffect:'non-scaling-stroke'}),
     ...m.segments.map((s,i)=>h('g',{key:i},s.length>1&&h('path',{d:area(s),fill:'url(#bafChartFill)'}),s.length>1&&h('polyline',{points:points(s),fill:'none',stroke:'url(#bafChartLine)',strokeWidth:2,strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}),...s.map(r=>h('circle',{key:r.time,cx:x(r.time),cy:y(r.value),r:s.length===1?4:3,fill:r.value<0?theme.error:theme.success,opacity:s.length===1?1:.55},h('title',null,new Date(r.time).toLocaleTimeString()+' · '+fmt(r.value)))))));
   const timeLabels=h('div',{style:{marginLeft:100,display:'flex',justifyContent:'space-between',gap:8,color:theme.muted,fontSize:11,marginTop:10}},...[0,.5,1].map(v=>h('span',{key:v},new Date(m.start+(m.end-m.start)*v).toLocaleTimeString())));
-  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · '+(metric==='cashSample'?'Net change per sample, including spending; not individual transactions.':'Sample avg is the mean of rolling rates.')+' Missing periods stay blank. History is collected only while Dashboard is open; resets and closing the Dashboard clear it.'));
+  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · '+(metric==='cashSample'?'Net change per sample, including spending; not individual transactions.':'Sample avg is the mean of rolling rates.')+' Missing periods stay blank. History is checkpointed every 30s while Dashboard is open. Closed periods remain blank; augmentation/BitNode resets start a new history.'));
  };
 
  const matching=filterProcesses(procs,query,'host'),filtered=filterProcesses(grouped?groupProcesses(matching):matching,'',grouped&&sort==='pid'?'host':sort,descending),pageCount=Math.max(1,Math.ceil(filtered.length/50)),currentPage=Math.min(page,pageCount-1);
@@ -165,6 +166,7 @@ function Dashboard({initial,bridge}){
 }
 export async function main(ns){
  ns.disableLog('ALL');
+ if(ns.getHostname()!=='home'){ns.tprint('Dashboard requires home');return;}
  const bridge={mounted:false,publish:null,pid:ns.pid,stop:p=>{try{return stopProcess(ns,p);}catch(e){return String(e);}}};
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,''))){ns.tprint('BAF Dashboard already running. Close its page or stop its process first.');return;}
  const compact=({time,reset,cash,stock,source})=>({time,reset,cash,stock,source});
@@ -182,14 +184,20 @@ export async function main(ns){
   if(bridge.logActive){const recent=safe(()=>ns.getRecentScripts(),[]).slice(-200);const active=data.network.flatMap(r=>r.processes.map(p=>({...p,host:r.host})));recentLogSources=recent.map(({server,pid,filename,args})=>({server,pid,filename,args}));processLog=selectedLogs(ns,active,recent,bridge.logKey);}
   return {...data,runtimeErrors,investments:investmentHistory,recentLogSources,processLog};
  };
- const initial=withErrors(snapshot(ns));let samples=[compact(initial)],history=[];
- ns.ui.renderPage(React.createElement(Dashboard,{initial,bridge}));
+ const initial=withErrors(snapshot(ns));
+ let storage=loadIncomeHistory(ns,initial.time),history=resumeIncomeHistory(storage.rows,initial.time),samples=[compact(initial)],lastCheckpoint=initial.time,dirty=false;
+ const status=()=>storage.status==='blocked'?'blocked':dirty?'pending':'ready';
+ const checkpoint=async()=>{if(!dirty||storage.status==='blocked')return;if(await saveIncomeHistory(ns,history,storage.epoch,Date.now())){dirty=false;lastCheckpoint=Date.now();}else{storage.status='blocked';ns.tprint('BAF Dashboard income checkpoint unavailable; history remains in memory, saved state preserved where possible');}};
+ if(storage.status==='blocked')ns.tprint('BAF Dashboard: saved income history unavailable; checkpoint disabled');
+ ns.ui.renderPage(React.createElement(Dashboard,{initial:{...initial,historyStatus:status()},bridge,initialHistory:history}));
  for(let i=0;i<20&&!bridge.mounted;i++)await ns.sleep(100);
  while(bridge.mounted){
-  if(bridge.navigate){bridge.navigate=false;const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
+  if(bridge.navigate){bridge.navigate=false;await checkpoint();const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
   await ns.sleep(2000);if(!bridge.mounted)break;
-  const data=withErrors(snapshot(ns));if(!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset||data.time<samples.at(-1)?.time){samples=[];history=[];}const cashSample=cashSampleRate(samples.at(-1),data);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
-  const rates=incomeRates(samples[0],data);history=retainIncomeHistory(history,{...(rates??{}),cashSample,time:data.time});
-  bridge.publish?.(data,rates,history);
+  const data=withErrors(snapshot(ns));if(!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset||data.time<samples.at(-1)?.time){samples=[];history=[];storage=loadIncomeHistory(ns,data.time);lastCheckpoint=data.time;dirty=false;}const cashSample=cashSampleRate(samples.at(-1),data);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  const rates=incomeRates(samples[0],data);history=retainIncomeHistory(history,{...(rates??{}),cashSample,time:data.time});dirty=true;
+  if(data.time-lastCheckpoint>=INCOME_CHECKPOINT_MS)await checkpoint();
+  bridge.publish?.({...data,historyStatus:status()},rates,history);
  }
+ await checkpoint();
 }

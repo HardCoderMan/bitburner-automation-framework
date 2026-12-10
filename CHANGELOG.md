@@ -344,3 +344,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Retain up to six hours of session observations, with 2/5/10/30-minute and 1/3/6-hour windows, previous/next navigation and live return.
 - Add adjacent-sample net cash rate to show brief spending that rolling averages can obscure. Preserve negative/positive extrema and gaps in compressed long plots.
 - Dashboard-only session collection; no backfill, offline collection or persistence across close/reset. Existing acceptance scope retained; new live UI check pending.
+
+## 1.0.0-rc.94 — Persistent income checkpoints
+- Retain six-hour Dashboard observations in compact reset-scoped Home state; restore on reopen and mark session gaps.
+- Checkpoint every 30 seconds and on graceful close/Shell navigation; expose blocked/pending state, do not overwrite invalid checkpoint data. Forced stops may lose recent observations.
+- No always-on collector or offline backfill; live restore, storage and RAM tests remain pending.
