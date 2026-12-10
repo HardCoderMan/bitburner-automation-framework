@@ -7,9 +7,9 @@ import {cashCapacity} from '../../Core/Resources/resources.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {singularityAccess} from '../../Core/Capabilities/access.js';
-import {collectOffers,eligible,freshAugmentationOffer} from './augmentation-policy.js';
+import {collectOffers,eligible,freshAugmentationOffer,managedSupervisorPid,autoAugmentationDecision,verifiedAugmentationPurchase} from './augmentation-policy.js';
 export {eligible};
-export function autoPurchaseAllowed(profile,policy,processes){return policy?.autoPurchaseAugmentations===true&&profile?.status==='active'&&profile.data?.enabled?.['aug-purchase']===true&&processes.filter(p=>String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed')).length===1;}
+export function autoPurchaseAllowed(profile,policy,processes){return autoAugmentationDecision(profile,policy,'aug-purchase',processes)==='AUTHORIZED';}
 export async function main(ns){
  const log=createLogger(ns,'AUG-PURCHASE',{output:'terminal'}),[mode='--check',limit=1]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
@@ -17,8 +17,9 @@ export async function main(ns){
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Purchase manager already running');
  try{const s=ns.singularity,cfg=loadConfig(ns),policy=cfg.automation;let budget=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available*policy.augmentationBudgetFraction;
  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Manager\/Augmentation\/(reset-manager|augmentation-manager)\.js$)/.test(p.filename.replace(/^\//,'')));
- const authorized=()=>autoPurchaseAllowed(readState(ns,'system-profile'),loadConfig(ns).automation,ns.ps('home'));
- if(mode==='--auto'&&!authorized())return;
+ const originalPid=managedSupervisorPid(ns.ps('home'));
+ const authorized=()=>{const processes=ns.ps('home');return originalPid!==null&&managedSupervisorPid(processes)===originalPid&&autoPurchaseAllowed(readState(ns,'system-profile'),loadConfig(ns).automation,processes);};
+ if(mode==='--auto'&&!authorized()){ns.print('Automatic augmentation purchase not authorized by current config/profile/controller');return;}
  if(mode!=='--check'&&!permitted())return log.warn('Exclusive operation active; augmentation purchase deferred');
  const max=mode==='--auto'?policy.augmentationMaxPurchases:Number(limit);
  for(let i=0;i<max;i++){
@@ -31,9 +32,15 @@ export async function main(ns){
  const fresh=freshAugmentationOffer(s,ns.getPlayer().factions,r,{allowNeuroFlux:mode!=='--auto'||loadConfig(ns).automation.autoNeuroFlux});
  if(!fresh)return log.warn(`Purchase deferred: ${r.name} (quote, ownership or requirements changed)`);
  if(!permitted()||(mode==='--auto'&&!authorized()))return log.warn('Purchase permission changed; stopped');
- const purchase=purchaseWithinPolicy(ns,cfg,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining:budget,extraReserve:mode==='--auto'?managedGrowthCash(ns,cfg).protectedCash:0});
+ const before=s.getOwnedAugmentations(true),latest=loadConfig(ns);
+ if(mode==='--auto'&&(!authorized()||i>=latest.automation.augmentationMaxPurchases||fresh.name==='NeuroFlux Governor'&&!latest.automation.autoNeuroFlux))return log.warn('Purchase permission changed; stopped');
+ const currentCapacity=cashCapacity(ns.getServerMoneyAvailable('home'),latest).available;
+ const remaining=Math.min(budget,currentCapacity*latest.automation.augmentationBudgetFraction);
+ const purchase=purchaseWithinPolicy(ns,latest,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining,extraReserve:mode==='--auto'?managedGrowthCash(ns,latest).protectedCash:0});
  if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);
- budget-=r.price;log.success(`Purchased ${r.name} from ${r.faction}`);
+ budget-=fresh.price;
+ if(!verifiedAugmentationPurchase(before,s.getOwnedAugmentations(true),fresh.name))return log.warn('Purchase API accepted but queued ownership could not be verified; pass stopped: '+fresh.name);
+ log.success(`Purchased ${fresh.name} from ${fresh.faction} | $ ${ns.format.number(fresh.price)} | ownership verified`);
  }
  }catch(e){log.warn(String(e));}
 }

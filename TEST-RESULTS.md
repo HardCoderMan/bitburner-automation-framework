@@ -385,3 +385,7 @@ Owner terminal at 03:51–03:57 shows SQLInject available budget rising from $26
 ## RC.42 — live startup and cloud ownership
 
 Owner log: RC.42 update 7 changed / 2 added, Supervisor 1399 and Scheduler 1400, 59 managed processes, 0 legacy. Home 128 GB, 36.2 GB used including four concurrent CLI dispatchers, 91.8 GB available. Cloud 25/25 ownership PASS; 97.38% utilization, 37.7 GB free, all 25 starter workers, 0 batch parents/children. Health capacity limited, Cloud/seed/Batch/Share deferred in first admission snapshot. No later tick, sustained income, quiet notification interval or creation acceptance in this log.
+
+## RC.81 — BN4 authorized augmentation reset and resume (recorded in RC.83)
+
+Owner terminal evidence, 2026-12-10: Singularity AVAILABLE in BitNode 4; after the authorized manual augmentation reset, `Manager/Augmentation/reset-resume.js: BAF resume: starting saved managed profile`; Supervisor PID 2, Scheduler PID 3 and Batch PID 8 observed. Initial acceptance 7 PASS / 0 FAIL / 0 WARN / 1 PENDING (Share), then 8 PASS / 0 FAIL / 0 WARN / 0 PENDING and augmentation lock OFF. This verifies the authorized manual reset/resume path, not scheduled automatic purchase, policy-triggered reset or independent Watchdog recovery. No augmentation name inferred.

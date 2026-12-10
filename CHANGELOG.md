@@ -287,3 +287,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Independent managed Home watchdog, admitted only from 64 GB and within ordinary RAM reserve; no saved-profile changes.
 - Recover only a previously observed exact managed Supervisor; bounded retries, lifecycle and reset/booster guards, and watcher-first managed stop/update ordering. No process kills from Watchdog itself.
 - Read-only health presence and focused Node policy tests. Actual game RAM, fault recovery and lifecycle isolation not certified; gate counts unchanged.
+
+## 1.0.0-rc.83 — Augmentation policy admission
+- Require a unique exact managed Supervisor for automatic purchase and reset; verify controller continuity before reset commit and throughout purchase passes.
+- Recheck current purchase limits, fresh policy, available cash and protected program savings; verify the owned/queued augmentation multiset after successful API purchase, including repeated NeuroFlux.
+- Read-only config/profile/controller authorization and reset threshold diagnostics; record prior BN4 manual reset/resume acceptance without claiming automatic reset or purchase acceptance. No default permission changes or gate count changes.

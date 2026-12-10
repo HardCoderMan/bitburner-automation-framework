@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.82",
+  "version": "1.0.0-rc.83",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -372,23 +372,23 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "85eb992f"
+      "checksum": "5d4e3f3a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
-      "checksum": "668a63dc"
+      "checksum": "6ef33846"
     },
     {
       "path": "Manager/Augmentation/augmentation-policy.js",
-      "checksum": "a6aa02bb"
+      "checksum": "b74c8e2b"
     },
     {
       "path": "Manager/Augmentation/purchase-manager.js",
-      "checksum": "5b1fba6d"
+      "checksum": "4aca8818"
     },
     {
       "path": "Manager/Augmentation/reset-manager.js",
-      "checksum": "787f5053"
+      "checksum": "cc3e2b2b"
     },
     {
       "path": "Manager/Augmentation/reset-resume.js",
