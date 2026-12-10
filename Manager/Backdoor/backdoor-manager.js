@@ -24,18 +24,18 @@ function workReady(ns){
   const bladeMember=ns.bladeburner.inBladeburner();
   return backdoorWorkReady({work,bladeAccess,bladeMember,
    bladeAction:bladeMember?ns.bladeburner.getCurrentAction():null,
-   simulacrum:ns.singularity.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});
+   managedFaction,simulacrum:ns.singularity.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});
  }catch{return false;}
 }
 export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'terminal'});const apply=ns.args.includes('--apply');if(ns.getHostname()!=='home'||ns.args.length>2||ns.args.some(a=>!['--check','--apply','--scheduled'].includes(a))||(apply&&ns.args.includes('--check')))return log.warn('Usage: baf backdoor [--check|--apply]');
- try{const candidates=eligible(ns);if(!ns.args.includes('--scheduled')||candidates.length)log.info(`${candidates.length} eligible faction servers: ${candidates.join(', ')||'none'}`);if(!apply||!candidates.length)return;
+ try{const candidates=eligible(ns);if(!ns.args.includes('--scheduled')||candidates.length)log.info(`${candidates.length} eligible progression servers: ${candidates.join(', ')||'none'}`);if(!apply||!candidates.length)return;
  const r=ns.getResetInfo();if(r.currentNode!==4&&!(r.ownedSF.get(4)>0))return log.warn('Singularity locked');if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return log.warn('Safety lock active');if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Already running');
  const origin=ns.singularity.getCurrentServer();let expected=origin;
  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  const moveTerminal=to=>{if(!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))throw Error('Terminal location changed externally');const p=pathTo(ns,expected,to);if(!p)throw Error('No route');for(const h of p.slice(1)){if(!ns.singularity.connect(h))throw Error(`Cannot connect ${h}`);expected=h;}};
  if(!workReady(ns))return log.warn('Existing player work, Bladeburner action or unknown work state; backdoor deferred. Manual backdoor when idle: '+candidates.join(', '));
  try{
-  for(const h of candidates){
+  for(const h of (ns.args.includes('--scheduled')?candidates.slice(0,1):candidates)){
    if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected))break;
    if(!eligible(ns).includes(h))continue;
    moveTerminal(h);if(!permitted()||!workReady(ns)||!canRestoreTerminal(ns.singularity.getCurrentServer(),expected)||!eligible(ns).includes(h))break;
