@@ -31,9 +31,9 @@
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
 | 24 | CI / security | Complete | Required reviewed candidate checks |
 | 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
-| 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
+| 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance repeated on RC.132 (00:07:51); MVP prerelease scope frozen, not Stable certification |
 
-RC.129 integrated live update: 57/57 entrypoints, 7/8 acceptance (share WAITING_RAM), no failures, ownership PASS 95 rooted hosts / 18 targets / 25/25 Cloud processes, NORMAL fallback and 99.70% Cloud RAM. Telemetry subsequently CHECKPOINT READY (3437 samples). RC.129 Darknet launched workers on darkweb, FatBit and SmartLamp; IPvGO completed one Netburners loss, 22 selection samples averaging 2.18 ms. Share preview showed 3 threads available despite continuous supervisor RAM wait; RC.130 adds bounded aged admission and idle retry, actual Share service recovery verified on 256 GB; periodic contention remains and RC.132 default managed Share reclaim addresses it. Advanced routine RAM quotes verified; advanced API actions remain locked. See [TEST-RESULTS.md](../TEST-RESULTS.md).
+RC.129 integrated live update: 57/57 entrypoints, 7/8 acceptance (share WAITING_RAM), no failures, ownership PASS 95 rooted hosts / 18 targets / 25/25 Cloud processes, NORMAL fallback and 99.70% Cloud RAM. Telemetry subsequently CHECKPOINT READY (3437 samples). RC.129 Darknet launched workers on darkweb, FatBit and SmartLamp; IPvGO completed one Netburners loss, 22 selection samples averaging 2.18 ms. Share preview showed 3 threads available despite continuous supervisor RAM wait; RC.130 adds bounded aged admission and idle retry, actual Share service recovery verified on 256 GB; RC.132 live 8/8 PASS and health PASS with no observed RAM wait. Exact reclaim/restoration trace remains unverified. Advanced routine RAM quotes verified; advanced API actions remain locked. See [TEST-RESULTS.md](../TEST-RESULTS.md).
 
 See [remaining acceptance](REMAINING-ACCEPTANCE.md) for the bounded next-evidence queue; no repeated baseline testing or additional scope required by that queue.
 
