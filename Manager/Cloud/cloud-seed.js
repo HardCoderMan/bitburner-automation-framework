@@ -1,4 +1,4 @@
-import {investmentEvent,persistInvestments} from '../../Core/Logger/investments.js';
+import {investmentEvent,persistInvestments,recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
@@ -21,20 +21,21 @@ export async function main(ns){
  if(!allowed())return;
  try{
   const hosts=ns.cloud.getServerNames(),limit=ns.cloud.getServerLimit(),max=ns.cloud.getRamLimit();
-  if(hosts.length>=limit)return;
+  if(hosts.length>=limit){await recordGrowthAttempt(ns,'cloud-seed',{reason:'All server slots filled; upgrades belong to Cloud manager'});return;}
   const cfg=loadConfig(ns),workerRam=ns.getScriptRam('Worker/Hacking/worker.js','home'),minimum=cloudSeedRam(workerRam);
   if(minimum===null||minimum>max)return;
   if(hosts.length&&(cfg.resources.coordinatedRoi||hosts.some(h=>!ns.ps(h).some(isCloudStarter)||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)>=workerRam)))return;
   const growth=managedGrowthCash(ns,cfg);
   const budget=growth.surplus*.25;
   let ram=minimum,quote=ns.cloud.getServerCost(ram);
-  if(!Number.isFinite(quote)||quote<=0||quote>budget){ns.print('CLOUD | WAIT BUDGET: $'+Math.floor(budget)+' / $'+quote);return;}
+  if(!Number.isFinite(quote)||quote<=0||quote>budget){ns.print('CLOUD | WAIT BUDGET: $'+Math.floor(budget)+' / $'+quote);await recordGrowthAttempt(ns,'cloud-seed',{budget,quote,reason:'First server outside budget or quote unavailable'});return;}
   while(ram*2<=max){const next=ns.cloud.getServerCost(ram*2);if(!Number.isFinite(next)||next<=0||next>budget)break;ram*=2;quote=next;}
   let i=0;while(ns.serverExists('cloud-worker-'+i))i++;
   const name='cloud-worker-'+i;
   if(!allowed()||ns.cloud.getServerNames().length>=limit||ns.cloud.getServerCost(ram)!==quote)return;
   const r=purchaseWithinPolicy(ns,cfg,quote,()=>ns.cloud.purchaseServer(name,ram),{remaining:budget,extraReserve:Math.max(growth.protectedCash,managedGrowthCash(ns,cfg).protectedCash)});
   if(r.ok&&r.result===name)await persistInvestments(ns,'investment-cloud-seed',[investmentEvent('CLOUD','buy',name,quote,null,ram)]);
+  await recordGrowthAttempt(ns,'cloud-seed',{budget,quote,actions:r.ok&&r.result===name?1:0,spent:r.ok&&r.result===name?quote:0,reason:r.ok&&r.result===name?'Server purchased':r.reason??'API rejected'});
   ns.tprint(r.ok&&r.result===name?'BAF CLOUD | Purchased '+name+' '+ram+' GB for $'+quote:'BAF CLOUD | Deferred: '+(r.reason??'API rejected'));
  }catch(e){ns.tprint('BAF CLOUD | Starter unavailable: '+String(e));}
 }

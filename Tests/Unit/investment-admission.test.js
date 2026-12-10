@@ -19,7 +19,7 @@ test('managed buyers are serialized, queued buyers age without spending their in
  assert.ok(investmentBuyer('cloud-seed'));assert.equal(investmentBuyer('notes'),false);
  assert.ok(investmentBusy(entries,[{filename:'/cloud.js',args:['--manual']}]));
 });
-test('managed growth protects fresh SQL then Formulas savings and releases them after both are owned',async()=>{
+test('managed growth protects SQL and cheaper access unlock, then bounded Formulas savings',async()=>{
  const files=new Map(),owned=new Set(['BruteSSH.exe','FTPCrack.exe','relaySMTP.exe','HTTPWorm.exe']);
  let cash=50e6,cloudRam=128;
  const ns={getHostname:()=> 'home',getResetInfo:()=>({currentNode:4,lastNodeReset:1,lastAugReset:2}),fileExists:p=>files.has(p)||owned.has(p),read:p=>files.get(p)??'',write:async(p,s)=>{files.set(p,s);},hasTorRouter:()=>true,getServerMoneyAvailable:()=>cash,getServerMaxRam:h=>h==='home'?128:cloudRam,cloud:{getServerNames:()=>Array.from({length:25},(_,i)=>'host-'+i),getServerLimit:()=>25,getRamLimit:()=>1048576}};
@@ -27,9 +27,10 @@ test('managed growth protects fresh SQL then Formulas savings and releases them 
  const cfg=resolveConfig();
  assert.equal(managedGrowthCash(ns,cfg).surplus,0);
  cash=300e6;assert.equal(managedGrowthCash(ns,cfg).protectedCash,280e6);assert.equal(managedGrowthCash(ns,cfg).surplus,20e6);
- owned.add('SQLInject.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,0);assert.equal(managedGrowthCash(ns,cfg).protectedCash,300e6);
- cloudRam=16;assert.equal(managedGrowthCash(ns,cfg).earmark,135e6);assert.equal(managedGrowthCash(ns,cfg).surplus,135e6);
- cloudRam=128;assert.equal(managedGrowthCash(ns,cfg).surplus,0);
+ owned.add('SQLInject.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,220e6);assert.equal(managedGrowthCash(ns,cfg).protectedCash,80e6);
+ owned.add('DarkscapeNavigator.exe');
+ cloudRam=16;assert.equal(managedGrowthCash(ns,cfg).earmark,67.5e6);assert.equal(managedGrowthCash(ns,cfg).surplus,202.5e6);
+ cloudRam=128;assert.equal(managedGrowthCash(ns,cfg).surplus,202.5e6);
  cloudRam=16;cash=6e9;assert.equal(managedGrowthCash(ns,cfg).earmark,5e9);assert.ok(managedGrowthCash(ns,cfg).surplus>0);
  cash=300e6;owned.add('Formulas.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,270e6);
 });

@@ -9,11 +9,13 @@ export function establishedPortReserve(step,available,{homeRam,cloudCount,cloudL
  return programsEnabled===true&&homeRam>=128&&Number.isSafeInteger(cloudLimit)&&cloudLimit>0&&Number.isSafeInteger(cloudCount)&&cloudCount>=cloudLimit&&step?.id==='SQLInject.exe'
  ? Math.max(base,Math.min(available,step.cost)):base;
 }
-// Once all ports are owned, balance distant Formulas savings with productive
-// growth on a small enabled Cloud fleet. Near the target or after the bounded
-// infrastructure milestone, protect the full remaining program cost.
-// Unknown fleet data retains conservative full savings.
+// Distant unlocks retain a partial reserve; near-affordable unlocks protect their cost.
 export const FORMULAS_COST=5e9;
+export const DARKSCAPE_COST=50e6;
+export function unlockReserve(available,cost){
+ if(!Number.isFinite(available)||available<0||!Number.isFinite(cost)||cost<=0)return 0;
+ return Math.min(cost,available>=cost*.8?available:available*.25);
+}
 export const FORMULAS_CLOUD_TARGET=128;
 export function cloudGrowthPending(rams,limit){
  return Array.isArray(rams)&&rams.length>0&&Number.isFinite(limit)&&limit>0&&rams.every(r=>Number.isFinite(r)&&r>0&&r<=limit)&&rams.some(r=>r<Math.min(FORMULAS_CLOUD_TARGET,limit));
@@ -21,20 +23,31 @@ export function cloudGrowthPending(rams,limit){
 export function establishedProgramReserve(step,available,infra,formulasOwned){
  const base=establishedPortReserve(step,available,infra);
  if(step!==null||formulasOwned!==false||!Number.isFinite(available)||available<0||infra?.programsEnabled!==true||infra.homeRam<128||!Number.isFinite(infra.homeRam)||!Number.isSafeInteger(infra.cloudLimit)||infra.cloudLimit<=0||!Number.isSafeInteger(infra.cloudCount)||infra.cloudCount<infra.cloudLimit)return base;
- const target=infra.cloudGrowthPending===true&&available<FORMULAS_COST*.8?available*.5:available;
- return Math.max(base,Math.min(target,FORMULAS_COST));
+ return Math.max(base,unlockReserve(available,FORMULAS_COST));
+}
+// Growth managers use estimates only; the buyer supplies live Singularity quotes.
+export function managedUnlockTarget(ns,{quote=null}={}){
+ const p=readState(ns,'system-profile');
+ if(p.status!=='active'||p.data?.enabled?.programs!==true||!ns.hasTorRouter())return null;
+ const offered=(id,cost)=>{if(ns.fileExists(id,'home'))return null;if(quote){try{const live=quote(id);if(!Number.isFinite(live)||live<=0)return null;return {id,kind:'program',cost:live};}catch{return null;}}return {id,kind:'program',cost};};
+ const dark=offered('DarkscapeNavigator.exe',DARKSCAPE_COST);
+ if(dark)return dark;
+ if(ns.getServerMaxRam('home')<128)return null;
+ try{const hosts=ns.cloud.getServerNames(),limit=ns.cloud.getServerLimit();if(!Number.isSafeInteger(limit)||limit<=0||hosts.length<limit)return null;}catch{return null;}
+ return offered('Formulas.exe',FORMULAS_COST);
 }
 export function managedProgramReserve(ns,available){
  const step=portStep(ns),p=readState(ns,'system-profile');
- if((step!==null&&step.id!=='SQLInject.exe')||p.status!=='active'||p.data?.enabled?.programs!==true||ns.getServerMaxRam('home')<128)return growthProgramReserve(step,available);
- try{
-  const hosts=ns.cloud.getServerNames(),cloudLimit=ns.cloud.getServerLimit(),formulasOwned=ns.fileExists('Formulas.exe','home');
-  let pending=false;
-  if(step===null&&!formulasOwned&&p.data?.enabled?.cloud===true&&available<FORMULAS_COST*.8){
-   try{pending=cloudGrowthPending(hosts.map(h=>ns.getServerMaxRam(h)),ns.cloud.getRamLimit());}catch{/* keep conservative savings */}
-  }
-  return establishedProgramReserve(step,available,{homeRam:ns.getServerMaxRam('home'),cloudCount:hosts.length,cloudLimit,programsEnabled:true,cloudGrowthPending:pending},formulasOwned);
- }catch{return growthProgramReserve(step,available);}
+ if(step){
+  if(step.id!=='SQLInject.exe'||p.status!=='active'||p.data?.enabled?.programs!==true||ns.getServerMaxRam('home')<128)return growthProgramReserve(step,available);
+  try{return establishedPortReserve(step,available,{homeRam:ns.getServerMaxRam('home'),cloudCount:ns.cloud.getServerNames().length,cloudLimit:ns.cloud.getServerLimit(),programsEnabled:true});}catch{return growthProgramReserve(step,available);}
+ }
+ const target=managedUnlockTarget(ns);if(!target)return 0;
+ const attempt=readState(ns,'program-attempt');
+ if(attempt.status==='active'&&attempt.data?.id===target.id&&attempt.data?.ok===false&&typeof attempt.data.reason==='string'&&!attempt.data.reason.startsWith('budget:'))return Math.min(target.cost,Math.max(0,available)*.25);
+ // If the buyer observed a different target, it did not offer this estimate.
+ if(attempt.status==='active'&&attempt.data?.policy==='unlock-v2'&&attempt.data?.id==='Formulas.exe'&&target.id==='DarkscapeNavigator.exe')return unlockReserve(available,FORMULAS_COST);
+ return unlockReserve(available,target.cost);
 }
 
 // Recompute the protected cash using the live balance immediately before a
@@ -46,10 +59,6 @@ export function managedGrowthCash(ns,cfg){
 }
 
 // Separate acquisition priority from the ordinary utility purchase loop.
-export function scheduledProgramStep(ns){
- const step=portStep(ns);
- if(step)return step;
- // A positive savings target with no port step is the established
- // infrastructure Formulas policy; this does not add purchase permission.
- return managedProgramReserve(ns,1)>0?{id:'Formulas.exe',kind:'program',cost:FORMULAS_COST}:null;
+export function scheduledProgramStep(ns,quote=null){
+ return portStep(ns)??managedUnlockTarget(ns,{quote});
 }

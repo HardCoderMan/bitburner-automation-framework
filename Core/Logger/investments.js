@@ -31,3 +31,13 @@ export function hacknetObservation(h,offer,index){
 export function hacknetEvent(h,offer,index,before){
  return investmentEvent('HACKNET',offer.type,'hacknet-'+index,offer.cost,before,offer.type==='buy'?null:hacknetObservation(h,offer,index));
 }
+
+export const GROWTH_ATTEMPT_IDS=Object.freeze(['home-auto-ram','cloud','cloud-seed','hacknet','hacknet-seed']);
+export async function recordGrowthAttempt(ns,id,{budget=null,quote=null,actions=0,spent=0,reason}={}){
+ if(!GROWTH_ATTEMPT_IDS.includes(id)||typeof reason!=='string'||!Number.isSafeInteger(actions)||actions<0||!Number.isFinite(spent)||spent<0)return false;
+ const amount=v=>Number.isFinite(v)&&v>=0?v:null;
+ try{await writeState(ns,'growth-attempt-'+id,{at:Date.now(),budget:amount(budget),quote:amount(quote),actions,spent,reason:reason.slice(0,240)});return true;}catch{return false;}
+}
+export function growthAttemptRows(ns){
+ return GROWTH_ATTEMPT_IDS.map(id=>{try{const r=readState(ns,'growth-attempt-'+id),d=r.data;return {id,status:r.status,data:r.status==='active'&&d&&typeof d.reason==='string'&&Number.isFinite(d.at)?d:null};}catch{return {id,status:'unknown',data:null};}});
+}

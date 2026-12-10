@@ -1,4 +1,4 @@
-import {persistInvestments,hacknetObservation,hacknetEvent} from '../../Core/Logger/investments.js';
+import {persistInvestments,hacknetObservation,hacknetEvent,recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {managedProgramReserve,managedGrowthCash} from '../../Core/Resources/program-savings.js';
 import {growthFraction} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
@@ -36,6 +36,7 @@ export async function main(ns) {
             const protectedCash=f.once?managedGrowthCash(ns,config).protectedCash:reserve;
             let budget=availableBudget(cash,protectedCash,fraction);
             if(count===0&&fraction>0&&h.getPurchaseNodeCost()<=cash-protectedCash)budget=Math.max(budget,h.getPurchaseNodeCost());
+            const initialBudget=budget;
             const now=Date.now();
             const authorize=(cost,action,roiOffer=null)=>{const r=purchaseWithinPolicy(ns,config,cost,action,{remaining:budget,extraReserve:f.once?Math.max(protectedCash,managedGrowthCash(ns,config).protectedCash):0,roiOffer});return r.ok&&r.result;};
             let result;
@@ -68,6 +69,7 @@ export async function main(ns) {
             }
             if(now>=nextHashInvestment)nextHashInvestment=now+30000;
             await persistInvestments(ns,'investment-hacknet-manager',events);
+            if(f.once)await recordGrowthAttempt(ns,'hacknet',{budget:initialBudget,actions:events.length,spent:result.spent,reason:result.spent>0?'Hash investment completed':'No eligible hash investment (budget or ROI)'});
             moduleOutput(ns,'HACKNET','log')(`HASH | sold ${result.sold} lots | spent $${fmt(result.spent)} | balance ${fmt(h.numHashes())}`);
             if(f.once)return;await ns.sleep(1000);continue;
         }
@@ -81,6 +83,7 @@ export async function main(ns) {
             const firstCost = h.getPurchaseNodeCost();
             if (Number.isFinite(firstCost) && firstCost <= surplus) budget = Math.max(budget, firstCost);
         }
+        const initialBudget=budget;
         let spent = 0, actions = 0, reason = budget > 0 ? "no eligible investment" : "no available budget";
         const formulas = ns.fileExists("Formulas.exe", "home");
         const F = formulas ? ns.formulas.hacknetNodes : null;
@@ -150,12 +153,13 @@ export async function main(ns) {
                 case "core": ok = h.upgradeCore(best.index,best.n); break;
             }
             return ok;},{remaining:budget,extraReserve:f.once?Math.max(reserve+earmark,managedGrowthCash(ns,config).protectedCash):reserve+earmark,roiOffer});
-            if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = "purchase rejected; retry next cycle"; break; }
+            if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = purchaseResult.reason??"purchase rejected; retry next cycle"; break; }
             budget -= best.cost; spent += best.cost; actions++;events.push(hacknetEvent(h,best,index,before));
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }
         await persistInvestments(ns,'investment-hacknet-manager',events);
+        if(f.once)await recordGrowthAttempt(ns,'hacknet',{budget:initialBudget,actions,spent,reason});
         let production = 0, finished = 0;
         for(let i=0;i<h.numNodes();i++) {
             const s=h.getNodeStats(i); production+=s.production;

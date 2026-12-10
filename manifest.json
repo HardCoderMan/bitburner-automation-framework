@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.101",
+  "version": "1.0.0-rc.102",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -132,7 +132,7 @@
     },
     {
       "path": "Core/Logger/investments.js",
-      "checksum": "d0def25f"
+      "checksum": "5893f8dc"
     },
     {
       "path": "Core/Logger/legacy-output.js",
@@ -208,7 +208,7 @@
     },
     {
       "path": "Core/Resources/growth-policy.js",
-      "checksum": "d81041a7"
+      "checksum": "fb0b7ab6"
     },
     {
       "path": "Core/Resources/income-worker.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "9d93a08e"
+      "checksum": "6cd7233d"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -348,7 +348,7 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "724e80db"
+      "checksum": "64aad8c0"
     },
     {
       "path": "Core/UI/income-history.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "85b19bf7"
+      "checksum": "0e11399c"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -424,11 +424,11 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "263c34cb"
+      "checksum": "d507e952"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
-      "checksum": "74a74835"
+      "checksum": "5dc8656a"
     },
     {
       "path": "Manager/Contract/contract-broker.js",
@@ -476,11 +476,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "8f8812d6"
+      "checksum": "4d5e7265"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "3475db5d"
+      "checksum": "9992978b"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",
@@ -488,7 +488,7 @@
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",
-      "checksum": "d7eda572"
+      "checksum": "edff74af"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
@@ -532,7 +532,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "72f79f54"
+      "checksum": "c828f12e"
     },
     {
       "path": "Manager/Progression/progression.js",

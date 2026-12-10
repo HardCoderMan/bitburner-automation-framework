@@ -383,3 +383,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Record verified starter removal; restore one exact prior starter within the same live lease if capacity, target and permission remain valid. No partial-thread or arbitrary restoration.
 - Verify remote child identity before cancellation; surviving contract jobs block Scheduler admission even after lease expiry or broker loss. Ambiguous cases defer to normal recovery.
 - General migration/arbitration and targeted game contention acceptance remain pending. No new spending permissions or automatic deployment.
+
+## 1.0.0-rc.102 — Gate 2: unblock productive growth and program progression
+- Prioritize DarkscapeNavigator after ports and before distant Formulas; fresh purchase quotes, 25% distant savings / near-target protection, rejected target cannot reserve all cash. Existing port priority retained.
+- Managed Home RAM grows toward 256 GB and beyond only on observed need, with existing authorized profile, actual API quotes and current program reserve.
+- Dashboard last recorded investment-pass budget, actions, spend, quote (when observed), reason and time. Live purchasing, long-term savings/ROI and broad economy arbitration remain pending.
