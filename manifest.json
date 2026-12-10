@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.105",
+  "version": "1.0.0-rc.106",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "d2eb9e52"
+      "checksum": "89573ca4"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -200,7 +200,7 @@
     },
     {
       "path": "Core/Resources/faction-advice.js",
-      "checksum": "c431f8fe"
+      "checksum": "cc91ace8"
     },
     {
       "path": "Core/Resources/faction-join.js",
@@ -224,7 +224,11 @@
     },
     {
       "path": "Core/Resources/manager-placement.js",
-      "checksum": "fdfed83a"
+      "checksum": "3a627f7d"
+    },
+    {
+      "path": "Core/Resources/module-placement.js",
+      "checksum": "4f904f8d"
     },
     {
       "path": "Core/Resources/notice-grace.js",
@@ -252,7 +256,7 @@
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
-      "checksum": "4a4bd521"
+      "checksum": "00afc49b"
     },
     {
       "path": "Core/Resources/resources.js",
@@ -308,11 +312,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "f8215c13"
+      "checksum": "ea587d0e"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "bd4c24c1"
+      "checksum": "53d2cbdd"
     },
     {
       "path": "Core/Supervisor/watchdog.js",
@@ -340,7 +344,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "630307ab"
+      "checksum": "ee19da47"
     },
     {
       "path": "Core/UI/control.js",
@@ -388,7 +392,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "e173d95b"
+      "checksum": "84e524d0"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -432,7 +436,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "c697b10b"
+      "checksum": "86f34725"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -452,7 +456,7 @@
     },
     {
       "path": "Manager/Faction/faction-advice.js",
-      "checksum": "5cbc4ba2"
+      "checksum": "c460341b"
     },
     {
       "path": "Manager/Faction/faction-manager.js",
@@ -461,6 +465,10 @@
     {
       "path": "Manager/Faction/join-manager.js",
       "checksum": "2ae2beda"
+    },
+    {
+      "path": "Manager/Faction/remote-advice.js",
+      "checksum": "405ec943"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
@@ -575,6 +583,10 @@
       "checksum": "0c5432fd"
     },
     {
+      "path": "Worker/Faction/advice-job.js",
+      "checksum": "f85ca01e"
+    },
+    {
       "path": "Worker/Hacking/worker.js",
       "checksum": "93d57b24"
     },
@@ -590,7 +602,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "c1d1d041"
+      "checksum": "bb34fd3e"
     },
     {
       "path": "Tools/Rollback/rollback.js",

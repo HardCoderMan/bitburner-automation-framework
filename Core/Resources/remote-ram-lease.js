@@ -1,11 +1,11 @@
 import {readState,writeState} from '../State/state.js';
-// Single writer: contract broker. A future remote-manager coordinator can
-// adopt this protocol; it is not a global atomic lock over manual processes.
+import {remoteBrokerPath,remoteJobPath} from './module-placement.js';
+// One live allowlisted Home broker at a time. Existing contract lease format
+// is retained; multiple simultaneous broker identities fail closed.
 export const REMOTE_RAM_KEY='remote-ram-lease';
 export const REMOTE_RAM_TTL=45000;
-const BROKER='Manager/Contract/contract-broker.js';
 const norm=p=>String(p.filename).replace(/^\//,'');
-const brokers=ps=>ps.filter(p=>norm(p)===BROKER);
+const brokers=ps=>ps.filter(p=>remoteBrokerPath(norm(p)));
 const validBroker=p=>Array.isArray(p.args)&&p.args.length===1&&p.args[0]==='--once'&&Number.isSafeInteger(p.pid)&&p.pid>0;
 export function inspectRemoteLease(record,processes,now=Date.now()){
  const owners=brokers(processes);
@@ -28,7 +28,7 @@ export function remoteRamAvailableToConsumer(ns,host){
  // A surviving or manually launched contract job owns its current host until
  // observed exit, even if the broker has died or the lease expired.
  try{
-  if(host!=='home'&&ns.ps(host).some(p=>norm(p)==='Worker/Contract/contract-job.js'))return false;
+  if(host!=='home'&&ns.ps(host).some(p=>remoteJobPath(norm(p))))return false;
   const ps=ns.ps('home');
   if(!brokers(ps).length)return true;
   return schedulerLeaseAllows(readState(ns,REMOTE_RAM_KEY),ps,host);

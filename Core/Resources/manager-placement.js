@@ -1,3 +1,4 @@
+import {remoteJobPath} from './module-placement.js';
 // Only a managed starter worker with the exact existing two-argument protocol is reclaimable.
 export const starterOwned=p=>typeof p?.filename==='string'&&p.filename.replace(/^\//,'')==='Worker/Hacking/worker.js'&&p.args?.length===2&&typeof p.args[0]==='string'&&p.args[1]===7&&Number.isSafeInteger(p.pid)&&p.pid>0&&Number.isSafeInteger(p.threads)&&p.threads>0;
 export function managerPlacement(rows,required){
@@ -31,7 +32,7 @@ export function remoteHostRows(ns,hosts,cloudHosts){
 // The caller supplies its live lease and policy guard.
 export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts,onRemoved=()=>{}}){
  const eligible=()=>allowed()&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host);
- if(!eligible()||ns.ps(host).some(p=>String(p.filename).replace(/^\//,'')==='Worker/Contract/contract-job.js'))return {ok:false,reason:'blocked'};
+ if(!eligible()||ns.ps(host).some(p=>remoteJobPath(p.filename)))return {ok:false,reason:'blocked'};
  const live=managerPlacement(remoteHostRows(ns,[host],cloudHosts()),required)[0];
  if(!live)return {ok:false,reason:'capacity'};
  let reclaimed=0;
@@ -62,10 +63,10 @@ export function restoreRemoteStarter(ns,host,removed,{allowed,cloudHosts,targetA
  if(!starterOwned(p)||!Number.isFinite(cost)||cost<=0)return {status:'deferred'};
  const eligible=()=>allowed()&&host!=='home'&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host)&&targetAllowed(p.args[0]);
  try{
-  if(!eligible()||ns.ps(host).some(x=>[workerPath,jobPath].includes(canonical(x))))return {status:'deferred'};
+  if(!eligible()||ns.ps(host).some(x=>(canonical(x)===workerPath||remoteJobPath(canonical(x)))))return {status:'deferred'};
   const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host),remote=ns.getScriptRam(workerPath,host),home=ns.getScriptRam(workerPath,'home');
   if(![max,used,remote,home].every(Number.isFinite)||used<0||max<used||remote!==cost||home!==cost||p.threads*cost>max-used||!eligible())return {status:'deferred'};
-  if(ns.ps(host).some(x=>[workerPath,jobPath].includes(canonical(x))))return {status:'deferred'};
+  if(ns.ps(host).some(x=>(canonical(x)===workerPath||remoteJobPath(canonical(x)))))return {status:'deferred'};
   const pid=ns.exec(workerPath,host,p.threads,...p.args);
   if(!Number.isSafeInteger(pid)||pid<=0)return {status:'failed'};
   const actual=ns.ps(host).filter(x=>canonical(x)===workerPath);

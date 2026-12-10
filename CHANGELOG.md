@@ -403,3 +403,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Use the same contract lease and surviving child fence in Scheduler, REP and XP host admission; no global eviction or new permission.
 - Reject ambiguous multiple starter identities for reclaim; recheck remote contract capacity and absence of another child just before dispatch.
 - REP resize verifies exact worker identity/exit; XP avoids exact duplicate invocation. Live contention and broader manager migration remain pending.
+
+## 1.0.0-rc.106 — Allowlisted remote module placement
+- Home-first Faction Advice fallback only if its Home broker costs less than primary and fits the reserve; opportunistic read-only remote computation on rooted non-Cloud free RAM, no worker reclaim. State remains Home-only; no fallback alert or mutation.
+- Share the existing remote lease across both exact broker identities; surviving advice or contract workers fence cooperating consumers. System/updater recognize the new paths. Actual game RAM and fallback acceptance pending.

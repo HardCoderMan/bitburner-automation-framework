@@ -1,4 +1,5 @@
 import {collectCapabilities} from '../../Core/Capabilities/capabilities.js';
+import {REMOTE_ADVICE_BROKER,REMOTE_ADVICE_JOB} from '../../Core/Resources/module-placement.js';
 import {MODULES} from '../../Core/Registry/modules.js';
 import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
@@ -6,8 +7,8 @@ import {ADMISSION_KEY,waitingRam} from '../../Core/Supervisor/admission-status.j
 function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:p.filename.replace(/^\//,'')})));}
 const SUP='Core/Supervisor/supervisor.js';
 const WATCHDOG='Core/Supervisor/watchdog.js';
-const workers=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js','Worker/Contract/contract-job.js'];
-const managed=p=>p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||workers.includes(p.filename);
+const workers=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js','Worker/Contract/contract-job.js',REMOTE_ADVICE_JOB];
+const managed=p=>p.filename===SUP||p.filename===REMOTE_ADVICE_BROKER||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||workers.includes(p.filename);
 const framework=p=>/^(Core|Manager|Worker|Booster|Analyzer)\//.test(p.filename);
 export function planMaintenance(processes,profile){
  const owned=processes.filter(managed), supervisors=owned.filter(p=>p.filename===SUP);
