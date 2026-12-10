@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.128 candidate
+## Current owner-facing status — RC.129 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
