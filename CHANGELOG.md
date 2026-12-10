@@ -490,3 +490,10 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.130 — Share admission starvation follow-up
 - After 60 seconds of continuous Share wait, admit it before ordinary periodic bursts if other enabled services do not require admission. Retain root priority and actual RAM/worker/64 GB headroom checks. Idle worker admission retries every 5 seconds. Live recovery remains pending.
+
+## 1.0.0-rc.131 — Mature fleet Formulas savings
+- Protect up to the full Formulas.exe cost from available cash after the fleet fills all slots with verified baseline RAM. Incomplete or unknown inventory retains the prior reserve policy, as do non-budget program failure exceptions. Permit the one remaining 128→256 GB baseline Home upgrade only when Formulas is the scheduled program target; shared admission and base reserve still apply. Live savings and income comparison pending.
+
+- Extend scheduled backdoor targets to progression-relevant company servers and fulcrumassets; prioritize faction unlocks, one target per scheduled pass, preserve terminal restoration and existing manual work guards. Fix missing managed faction flag on Bladeburner-capable accounts. Six-hour chart retention accepted by owner on RC.130.
+
+- Report explicit v3.0.2 CacheReward outcomes (money, independent stock access flags, programs, stock shares, augmentations, counts of data/contract files and karma); distinguish empty scans from failed claims. No new automatic authorization or assumed 4S TIX access.

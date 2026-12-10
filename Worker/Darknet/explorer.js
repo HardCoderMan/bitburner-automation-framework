@@ -210,7 +210,36 @@ export function cacheTargets(files,round,limit=MAX_CACHE_ATTEMPTS){
  const offset=(round%sorted.length)*(limit%sorted.length)%sorted.length;
  return [...sorted.slice(offset),...sorted.slice(0,offset)].slice(0,limit);
 }
-export async function collectLocal(ns,host,report,permitted=()=>true,round=null){let collected=0;if(!permitted())return collected;const files=ns.ls(host);for(const file of round===null?cacheFiles(files):cacheTargets(files,round)){if(!permitted())break;try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
+// v3.0.2 CacheResult extends CacheReward. Independent access flags.
+export function cacheRewardSummary(r){
+ if(r?.success!==true)return [];
+ const out=[];
+ if(Number.isFinite(r.money)&&r.money>0)out.push('cash $'+r.money);
+ if(r.wseAccount===true)out.push('WSE account');
+ if(r.tixApiAccess===true)out.push('TIX API');
+ if(r.fourSigmaData===true)out.push('4S market data');
+ const name=s=>typeof s==='string'&&s.length>0&&s.length<=128&&!/[\r\n]/.test(s);
+ if(name(r.programName))out.push('program '+r.programName);
+ if(name(r.stockSymbol)&&Number.isSafeInteger(r.stockShares)&&r.stockShares>0)out.push('stock '+r.stockSymbol+' x'+r.stockShares);
+ if(name(r.augmentationName))out.push('augmentation '+r.augmentationName);
+ for(const [key,label] of [['dataFilePaths','data files'],['contractFilePaths','contracts']])if(Array.isArray(r[key])&&r[key].length)out.push(label+' '+r[key].length);
+ if(Number.isFinite(r.karmaLoss)&&r.karmaLoss!==0)out.push('karma loss '+r.karmaLoss);
+ return out;
+}
+export async function collectLocal(ns,host,report,permitted=()=>true,round=null){
+ let collected=0;if(!permitted())return collected;
+ const files=ns.ls(host),targets=round===null?cacheFiles(files):cacheTargets(files,round);
+ if(!targets.length){report('Cache scan: '+host+' | none found');return 0;}
+ for(const file of targets){
+  if(!permitted())break;
+  try{const result=await ns.dnet.openCache(file);
+   if(result?.success===true){collected++;const rewards=cacheRewardSummary(result);report('Cache collected: '+host+'/'+file+(rewards.length?' | '+rewards.join(' | '):' | reward details unavailable'));}
+   else report('Cache result unverified: '+host+'/'+file);
+  }catch(e){report('Cache unavailable: '+host+'/'+file+': '+String(e));}
+ }
+ report('Cache scan: '+host+' | '+collected+'/'+targets.length+' collected');
+ return collected;
+}
 export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null,rootPid=parentPid,graph=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
  // A descendant must observe both its immediate parent and original pass
  // owner. Direct Home children retain the five-argument journal protocol.

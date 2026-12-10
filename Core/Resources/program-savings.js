@@ -20,10 +20,19 @@ export const FORMULAS_CLOUD_TARGET=128;
 export function cloudGrowthPending(rams,limit){
  return Array.isArray(rams)&&rams.length>0&&Number.isFinite(limit)&&limit>0&&rams.every(r=>Number.isFinite(r)&&r>0&&r<=limit)&&rams.some(r=>r<Math.min(FORMULAS_CLOUD_TARGET,limit));
 }
+// Full savings only after every slot has a verified useful baseline.
+// Below the baseline or with unavailable inventory, keep existing pacing.
+export function matureCloudFleet(rams,slots,limit){
+ return Number.isSafeInteger(slots)&&slots>0&&Array.isArray(rams)&&rams.length===slots&&Number.isFinite(limit)&&limit>0&&rams.every(r=>Number.isFinite(r)&&r>=Math.min(FORMULAS_CLOUD_TARGET,limit)&&r<=limit);
+}
+export function formulasSavings(available,rams,slots,limit){
+ if(!Number.isFinite(available)||available<0)return 0;
+ return matureCloudFleet(rams,slots,limit)?Math.min(available,FORMULAS_COST):unlockReserve(available,FORMULAS_COST);
+}
 export function establishedProgramReserve(step,available,infra,formulasOwned){
  const base=establishedPortReserve(step,available,infra);
  if(step!==null||formulasOwned!==false||!Number.isFinite(available)||available<0||infra?.programsEnabled!==true||infra.homeRam<128||!Number.isFinite(infra.homeRam)||!Number.isSafeInteger(infra.cloudLimit)||infra.cloudLimit<=0||!Number.isSafeInteger(infra.cloudCount)||infra.cloudCount<infra.cloudLimit)return base;
- return Math.max(base,unlockReserve(available,FORMULAS_COST));
+ return Math.max(base,formulasSavings(available,infra.cloudRams,infra.cloudLimit,infra.cloudRamLimit));
 }
 // Growth managers use estimates only; the buyer supplies live Singularity quotes.
 export function managedUnlockTarget(ns,{quote=null}={}){
@@ -47,6 +56,7 @@ export function managedProgramReserve(ns,available){
  if(attempt.status==='active'&&attempt.data?.id===target.id&&attempt.data?.ok===false&&typeof attempt.data.reason==='string'&&!attempt.data.reason.startsWith('budget:'))return Math.min(target.cost,Math.max(0,available)*.25);
  // If the buyer observed a different target, it did not offer this estimate.
  if(attempt.status==='active'&&attempt.data?.policy==='unlock-v2'&&attempt.data?.id==='Formulas.exe'&&target.id==='DarkscapeNavigator.exe')return unlockReserve(available,FORMULAS_COST);
+ if(target.id==='Formulas.exe')try{const hosts=ns.cloud.getServerNames();return formulasSavings(available,hosts.map(h=>ns.getServerMaxRam(h)),ns.cloud.getServerLimit(),ns.cloud.getRamLimit());}catch{/* keep previous pacing on unavailable inventory */}
  return unlockReserve(available,target.cost);
 }
 
