@@ -484,3 +484,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.128 — Faction and augmentation admission
 - Exclude unreachable prerequisite chains from augmentation priority using iterative reachability rather than recursive path expansion. This does not promise total-chain affordability after price inflation. Refresh faction city policy, membership and work-switch permission, excluding competing faction managers. Automatic augmentation purchase rejects unknown protected cash and active safety locks. No authorization changes; live Singularity acceptance remains pending.
+
+## 1.0.0-rc.129 — Advanced module verification batch
+- Refresh Corporation office snapshot before party budgeting. Stop Gang on inconsistent rejected ascension, revalidate Bladeburner replacement policy before productive action, verify exact Sleeve faction task type and stop on ambiguous mutation, and stop Stanek charge pass on layout identity changes. No new permissions or claims of live acceptance.
