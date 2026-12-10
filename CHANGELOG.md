@@ -463,3 +463,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.121 — Dynamic Darknet local discovery
 - Re-probe before each bounded neighbor selection; do not attempt the same local host twice in a pass. Descendants carry original pass owner PID in addition to immediate parent; stop new work when either exits. Preserve the direct-child journal protocol. No global graph deduplication claim; live topology and recovery acceptance pending.
+
+## 1.0.0-rc.122 — Distributed local Darknet visit inventory
+- Reuse the Home visit ledger policy on remote explorer hosts, with bounded reset-scoped host-local snapshots. Verify exclusive local ownership and write-ahead attempt cooldowns; preserve previous snapshot on conflict. No credentials or cache names stored, no global graph coordination claim. Actual remote RAM and live recovery acceptance pending.
