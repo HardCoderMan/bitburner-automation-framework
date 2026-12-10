@@ -298,3 +298,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Do not reclaim starter capacity on hosts with unknown worker protocol; recheck exact remaining process identities before Scheduler replacement.
 - Bounded best-effort restoration of one original Scheduler or Bootstrap worker after rejected/throwing replacement, subject to live RAM, target and policy. No unrelated process eviction or new permissions.
 - Focused Node regression tests. Live contention and recovery tests pending; no gate count change.
+
+## 1.0.0-rc.85 — Shared spending window integrity
+- Preserve new cash windows' opening surplus and duration; shortened policy cannot reset charges early, and reduced fractions constrain aggregate allowance.
+- Reject invalid port and reset epoch data and filter malformed published ROI estimates. Legacy ledger remains readable; original historical policy cannot be reconstructed.
+- Focused regression tests, no default config/permission change. Live coordinated spending and ROI evidence remain pending; gate counts unchanged.

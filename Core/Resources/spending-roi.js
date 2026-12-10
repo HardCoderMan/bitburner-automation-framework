@@ -59,14 +59,15 @@ export function pendingProductiveOffers(ns,module,now=Date.now()){
  for(const other of ['hacknet','cloud']){
   if(other===module)continue;
   const s=readState(ns,'roi-'+other);
-  if(s.status==='active'&&s.data?.offer?.module===other&&s.data.offer.id===other&&Number.isFinite(s.data.at)&&now-s.data.at<=90000&&s.data.at<=now&&Number.isFinite(s.data.offer.sampledAt)&&s.data.offer.sampledAt>=0&&s.data.offer.sampledAt<=s.data.at&&now-s.data.offer.sampledAt<=90000)offers.push(s.data.offer);
+  const o=s.data?.offer;
+  if(s.status==='active'&&o?.module===other&&o.id===other&&[now,s.data.at,o.sampledAt,o.cost,o.gainPerSecond].every(Number.isFinite)&&o.cost>0&&o.gainPerSecond>0&&o.sampledAt>=0&&o.sampledAt<=s.data.at&&s.data.at<=now&&now-o.sampledAt<=90000)offers.push(o);
  }
  return offers;
 }
 // The requesting manager's own budget is not a ceiling on a competing
 // manager's already quoted offer. Both still share the current cash reserve.
 export function preferredProductiveOffer(offer,others,cash,reserve,budget,now){
- if(!offer||!Number.isFinite(budget)||budget<0||offer.cost>budget)return null;
+ if(!offer||!Array.isArray(others)||!Number.isFinite(budget)||budget<0||!Number.isFinite(offer.cost)||offer.cost<=0||offer.cost>budget)return null;
  return planSpending([offer,...others],{cash,reserve,budget:Math.max(0,cash-reserve),horizonSeconds:86400,maxActions:1,now,maxAgeMs:90000}).selected[0]??null;
 }
 export function competingOffer(ns,module,offer,cash,reserve,budget,now=Date.now()){

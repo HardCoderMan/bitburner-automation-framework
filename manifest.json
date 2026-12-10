@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.84",
+  "version": "1.0.0-rc.85",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -272,11 +272,11 @@
     },
     {
       "path": "Core/Resources/shared-spend.js",
-      "checksum": "5c56b51e"
+      "checksum": "2796198a"
     },
     {
       "path": "Core/Resources/spending-roi.js",
-      "checksum": "ce3fd83d"
+      "checksum": "827c2a91"
     },
     {
       "path": "Core/Resources/spending.js",
@@ -372,7 +372,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "1c0fe835"
+      "checksum": "a51f5468"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
