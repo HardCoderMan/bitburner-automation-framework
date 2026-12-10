@@ -1,10 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.132 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.132 (first MVP prerelease candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software for Bitburner. Clean 8 GB installation and 16/32 GB bootstrap lifecycle, actual source rollback and the 30-type contract catalog have recorded live acceptance. Current work focuses on remaining implementation gaps and consolidated game acceptance; Stable certification is not complete. See the [closure matrix](Docs/FINAL-CLOSURE.md) and [historical release notes](Docs/README-RELEASE-HISTORY.md).
+Independent community software for Bitburner. Clean 8 GB installation and 16/32 GB bootstrap lifecycle, actual source rollback and the 30-type contract catalog have recorded live acceptance. RC.132 passed the current-account 8/8 basic acceptance. First public MVP scope is frozen; see [MVP release scope and known limitations](Docs/MVP-RELEASE.md). Full contract and Stable certification are not complete. See the [closure matrix](Docs/FINAL-CLOSURE.md) and [historical release notes](Docs/README-RELEASE-HISTORY.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
