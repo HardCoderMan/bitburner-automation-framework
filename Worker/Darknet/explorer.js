@@ -190,6 +190,16 @@ export function mergeGraphResult(raw,token,target,seed){
  return rows;
 }
 
+// v3.0.2 includes blocked RAM in ramUsed; do not subtract it twice.
+export function explorerFits(max,used,cost){
+ return [max,used,cost].every(Number.isFinite)&&used>=0&&max>=used&&cost>0&&max-used+1e-9>=cost;
+}
+function remoteExplorerFits(ns,host,target,staged=false){
+ try{
+  const cost=ns.getScriptRam(EXPLORER,host);
+  return explorerFits(ns.getServerMaxRam(target),ns.getServerUsedRam(target),cost)&&(!staged||ns.getScriptRam(EXPLORER,target)===cost);
+ }catch{return false;}
+}
 export const MAX_NEIGHBOR_ATTEMPTS=8;
 export const MAX_CACHE_ATTEMPTS=16;
 // Exploration rotates through bounded local work; explicit manual collection
@@ -234,6 +244,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    const beforeCopy=ns.dnet.getServerDetails(target);
    if(!sessionReady(beforeCopy)){const reason=connectedDetails(beforeCopy)?'session-lost':'disconnected';report(`${target}: ${reason}; deferred`);observation.note?.(target,reason);continue;}
+   if(graph&&!remoteExplorerFits(ns,host,target)){report(target+': insufficient or unknown explorer RAM; deferred');observation.note?.(target,'launch-failed');continue;}
    if(!await ns.scp(EXPLORER,target,host)){report(`${target}: worker copy failed`);observation.note?.(target,'copy-failed');continue;}
    if(!allowed())break;
    const beforeLaunch=ns.dnet.getServerDetails(target);
@@ -244,6 +255,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid,...(graph?[rootPid??ns.pid,token,JSON.stringify(seed)]:parentPid===null?[]:[rootPid??parentPid])];
    if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
    if(!allowed()||(observation.beforeLaunch&&!sessionReady(ns.dnet.getServerDetails(target)))){if(observation.afterExit)await observation.afterExit();break;}
+   if(graph&&!remoteExplorerFits(ns,host,target,true)){if(observation.afterExit)await observation.afterExit();observation.note?.(target,'launch-failed');report(target+': explorer RAM changed; deferred');continue;}
    const child=ns.exec(EXPLORER,target,1,...args);
    if(!child){if(observation.afterExit)await observation.afterExit();report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
    launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);

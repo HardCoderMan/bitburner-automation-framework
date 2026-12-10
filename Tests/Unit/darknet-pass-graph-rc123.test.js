@@ -6,7 +6,7 @@ const online={isConnectedToCurrentServer:true,isOnline:true,hasSession:true};
 function fixture({missing=false}={}){
  const files=new Map(),launches=[],deadline=Date.now()+100000,graph=new Set(['home']);
  const key=(host,file)=>host+'|'+file;
- const ns={pid:1,getHostname:()=> 'home',dnet:{isDarknetServer:()=>false,probe:()=>['a','b','c'],getServerDetails:()=>online},fileExists:(p,h)=>files.has(key(h,p)),read:p=>files.get(key('home',p)),rm:(p,h)=>files.delete(key(h,p)),scp:async(p,to,from)=>{if(p===EXPLORER)return true;const v=files.get(key(from,p));if(!v)return false;files.set(key(to,p),v);return true;},exec:(script,host,threads,...args)=>{launches.push({host,args});if(!missing){const token=args[6],hosts=JSON.parse(args[7]);if(host==='a')hosts.push('b');files.set(key(host,graphFile(token)),JSON.stringify({token,host,status:'complete',hosts}));}return 100+launches.length;},isRunning:()=>false};
+ const ns={pid:1,getHostname:()=> 'home',getScriptRam:()=>8,getServerMaxRam:()=>32,getServerUsedRam:()=>0,dnet:{isDarknetServer:()=>false,probe:()=>['a','b','c'],getServerDetails:()=>online},fileExists:(p,h)=>files.has(key(h,p)),read:p=>files.get(key('home',p)),rm:(p,h)=>files.delete(key(h,p)),scp:async(p,to,from)=>{if(p===EXPLORER)return true;const v=files.get(key(from,p));if(!v)return false;files.set(key(to,p),v);return true;},exec:(script,host,threads,...args)=>{launches.push({host,args});if(!missing){const token=args[6],hosts=JSON.parse(args[7]);if(host==='a')hosts.push('b');files.set(key(host,graphFile(token)),JSON.stringify({token,host,status:'complete',hosts}));}return 100+launches.length;},isRunning:()=>false};
  return {ns,files,launches,deadline,graph};
 }
 test('managed graph merges child observations before choosing another branch',async()=>{
