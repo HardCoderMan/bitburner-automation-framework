@@ -349,3 +349,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Retain six-hour Dashboard observations in compact reset-scoped Home state; restore on reopen and mark session gaps.
 - Checkpoint every 30 seconds and on graceful close/Shell navigation; expose blocked/pending state, do not overwrite invalid checkpoint data. Forced stops may lose recent observations.
 - No always-on collector or offline backfill; live restore, storage and RAM tests remain pending.
+
+## 1.0.0-rc.95 — Bladeburner action verification
+- Recheck current action identity, player-work admission and maintenance before actions and skill upgrades; refresh BlackOp and productive readiness before launch.
+- Verify actual action identity and skill level increase; stop the pass on contradictory results. No automatic BlackOps or changes to existing opt-in thresholds.
+- Regression tests; actual unlocked API and comparative performance remain pending.
