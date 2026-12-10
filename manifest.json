@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.132",
+  "version": "1.0.0-rc.133",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -88,11 +88,11 @@
     },
     {
       "path": "Core/Config/config.js",
-      "checksum": "808470ea"
+      "checksum": "0afe2025"
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "dc00c019"
+      "checksum": "be889982"
     },
     {
       "path": "Core/Diagnostics/acceptance-context.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0aebf56d"
+      "checksum": "ba4e5c80"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -484,7 +484,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "9fe33b9f"
+      "checksum": "749f19d2"
     },
     {
       "path": "Manager/Faction/join-manager.js",
@@ -516,7 +516,7 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "1fdd1e6e"
+      "checksum": "45726f60"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
