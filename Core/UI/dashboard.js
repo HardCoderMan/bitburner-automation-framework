@@ -1,7 +1,7 @@
 import {readInvestments} from '../Logger/investments.js';
 import {processLogKey,logSources,logLines,selectedLogs} from './log-model.js';
 import {MODULES} from '../Registry/modules.js';
-import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors,runtimeLabels,cloudAssignment,capacitySummary,sortCloudRows,hacknetCapacity,portfolioRateLabel,usageTone,HOME_RAM_LIMIT,programAttemptSummary,chartSeries} from './presentation.js';
+import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors,runtimeLabels,cloudAssignment,capacitySummary,sortCloudRows,hacknetCapacity,portfolioRateLabel,usageTone,HOME_RAM_LIMIT,programAttemptSummary,chartSeries,chartWindow,retainIncomeHistory,INCOME_WINDOWS} from './presentation.js';
 import {backdoorStatus} from './network-status.js';
 import {filterProcesses,canStop,stopProcess,capabilityInfo} from './control.js';
 import {readAdviceRows} from '../Resources/faction-advice.js';
@@ -47,6 +47,11 @@ export function incomeRates(a,b){
  const stock=delta('stock');
  return {seconds,hacking:delta('hacking'),hacknet:delta('hacknet'),contracts:delta('codingcontract'),cash,wealth,stock:stock!==null&&stockValue!==null?finite(stock+stockValue):null};
 }
+export function cashSampleRate(before,after){
+ if(!before||!after||!Number.isFinite(before.reset)||before.reset!==after.reset||![before.time,after.time,before.cash,after.cash].every(Number.isFinite))return null;
+ const seconds=(after.time-before.time)/1000;if(seconds<=0||seconds>10)return null;
+ const value=(after.cash-before.cash)/seconds;return Number.isFinite(value)?value:null;
+}
 function Dashboard({initial,bridge}){
  const h=React.createElement;
  const [data,setData]=React.useState(initial),[tab,setTab]=React.useState('Overview');
@@ -56,7 +61,8 @@ function Dashboard({initial,bridge}){
  const [rates,setRates]=React.useState(null),[history,setHistory]=React.useState([]);
  const [logKey,setLogKey]=React.useState(''),[logQuery,setLogQuery]=React.useState(''),[logFilter,setLogFilter]=React.useState(''),[logLevel,setLogLevel]=React.useState('ALL');
  React.useEffect(()=>{bridge.logActive=tab==='Logs'&&!about;bridge.logKey=logKey;return()=>{bridge.logActive=false;};},[bridge,tab,about,logKey]);
- const [chartMetric,setChartMetric]=React.useState('hacking'),[chartMinutes,setChartMinutes]=React.useState(2);
+ const [chartMetric,setChartMetric]=React.useState('hacking'),[chartMinutes,setChartMinutes]=React.useState(2),[chartAnchor,setChartAnchor]=React.useState(null);
+ React.useEffect(()=>{setChartAnchor(null);},[data.reset]);
  React.useEffect(()=>{bridge.publish=(d,r,series)=>{setData(d);setRates(r);setHistory(series);};bridge.mounted=true;return()=>{bridge.mounted=false;bridge.publish=null;};},[bridge]);
  const panel={padding:16,background:theme.panel,border:`1px solid ${theme.border}`,borderRadius:8};
  const card=(label,value,detail='')=>h('div',{key:label,style:{...panel,minWidth:0,overflowWrap:'anywhere'}},h('div',{style:{color:theme.muted}},label),h('h2',{style:{color:theme[valueTone(value)],margin:'8px 0'}},value),h('small',{style:{color:theme.muted}},detail));
@@ -71,30 +77,33 @@ function Dashboard({initial,bridge}){
  const rate=v=>v===null||v===undefined?'Measuring…':money(v)+'/s';
  const usage=(u,m)=>m>0?percent(u/m,1):'—';
  const status=(yes,label)=>h('span',{style:{color:yes?theme.success:theme.warning}},`${yes?'✔':'◷'} ${label}`);
- const metrics={hacking:'Hacking income',hacknet:'Hacknet gross',contracts:'Contracts',cash:'Cash change',stock:'Stock contribution (est.)',wealth:'Liquid wealth change'};
+ const metrics={hacking:'Hacking income',hacknet:'Hacknet gross',contracts:'Contracts',cash:'Cash change (rolling)',cashSample:'Cash change (sample)',stock:'Stock contribution (est.)',wealth:'Liquid wealth change'};
  const chart=(overview=false)=>{
-  const metric=overview?'hacking':chartMetric,model=chartSeries(history,metric,chartMinutes);
+  const metric=overview?'hacking':chartMetric,minutes=overview?2:chartMinutes,anchor=overview?null:chartAnchor,view=chartWindow(history,minutes,anchor),model=chartSeries(history,metric,minutes,anchor);
   const locked=['stock','wealth'].includes(metric)&&data.capabilities?.flags?.tix===false;
   const controlStyle={background:theme.background,color:theme.text,border:'1px solid '+theme.border,padding:'7px 10px',borderRadius:4,font:'inherit'};
   const controls=h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}},
    !overview&&h('select',{'aria-label':'Income metric',style:controlStyle,value:metric,onChange:e=>setChartMetric(e.target.value)},...Object.entries(metrics).map(([k,label])=>h('option',{key:k,value:k},label))),
-   ...[2,5,10].map(m=>h('button',{key:m,'aria-pressed':chartMinutes===m,onClick:()=>setChartMinutes(m),style:{...controlStyle,cursor:'pointer',color:chartMinutes===m?theme.accent:theme.text,borderColor:chartMinutes===m?theme.accent:theme.border}},m+'m')));
-  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},'Rolling rates · live session history')),controls);
+   ...(!overview?INCOME_WINDOWS.map(m=>h('button',{key:m,'aria-pressed':minutes===m,onClick:()=>setChartMinutes(m),style:{...controlStyle,cursor:'pointer',color:minutes===m?theme.accent:theme.text,borderColor:minutes===m?theme.accent:theme.border}},m>=60?(m/60)+'h':m+'m')):[]),
+   !overview&&h('button',{style:controlStyle,disabled:!view?.canBack,onClick:()=>setChartAnchor(Math.max(view.earliest,view.end-minutes*60000)),'aria-label':'Previous income period'},'←'),
+   !overview&&h('button',{style:controlStyle,disabled:!view?.canForward,onClick:()=>setChartAnchor(view.end+minutes*60000>=view.last?null:view.end+minutes*60000),'aria-label':'Next income period'},'→'),
+   !overview&&h('button',{style:{...controlStyle,color:anchor===null?theme.accent:theme.text},onClick:()=>setChartAnchor(null)},'Live'));
+  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},(metric==='cashSample'?'Net cash change between adjacent samples':'Rolling rates')+' · up to 6h session history · '+(anchor===null?'LIVE':'HISTORY'))),controls);
   if(locked||!model)return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,h('div',{style:{padding:'48px 16px',textAlign:'center',color:locked?theme.warning:theme.muted}},locked?'LOCKED — TIX API access required':'Collecting income samples…'));
   const m=model,H=220,W=1000,x=t=>W*(t-m.start)/(m.end-m.start),y=v=>H*(m.max-v)/(m.max-m.min),zero=y(0),split=Math.max(0,Math.min(1,zero/H));
   const fmt=v=>Number.isFinite(v)?money(v)+'/s':'N/A';
-  const labels=h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:12,marginBottom:20}},...[['Current',m.current],['Minimum',m.low],['Maximum',m.high],['Sample avg',m.avg]].map(([label,value])=>h('div',{key:label,style:{padding:'9px 12px',background:theme.background,borderRadius:4}},h('small',{style:{color:theme.muted}},label),h('div',{style:{fontWeight:'bold',fontSize:16,color:theme[valueTone(fmt(value))],overflowWrap:'anywhere'}},fmt(value)))));
+  const labels=h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:12,marginBottom:20}},...[[anchor===null?'Current':'Period end',m.current],['Minimum',m.low],['Maximum',m.high],['Sample avg',m.avg]].map(([label,value])=>h('div',{key:label,style:{padding:'9px 12px',background:theme.background,borderRadius:4}},h('small',{style:{color:theme.muted}},label),h('div',{style:{fontWeight:'bold',fontSize:16,color:theme[valueTone(fmt(value))],overflowWrap:'anywhere'}},fmt(value)))));
   const points=s=>s.map(r=>x(r.time)+','+y(r.value)).join(' ');
   const area=s=>'M '+x(s[0].time)+' '+zero+' L '+s.map(r=>x(r.time)+' '+y(r.value)).join(' L ')+' L '+x(s.at(-1).time)+' '+zero+' Z';
   const defs=h('defs',null,...[['bafChartLine',1],['bafChartFill',.16]].map(([id,opacity])=>h('linearGradient',{key:id,id,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:0,y2:H},h('stop',{offset:0,stopColor:theme.success,stopOpacity:opacity}),h('stop',{offset:split,stopColor:theme.success,stopOpacity:opacity}),h('stop',{offset:split,stopColor:theme.error,stopOpacity:opacity}),h('stop',{offset:1,stopColor:theme.error,stopOpacity:opacity}))));
   const axis=h('div',{style:{position:'relative',height:H,width:100,flexShrink:0,fontSize:11,color:theme.muted}},...Array.from({length:5},(_,i)=>{const v=m.max-(m.max-m.min)*i/4;return h('span',{key:i,style:{position:'absolute',right:8,top:H*i/4,transform:'translateY(-50%)',whiteSpace:'nowrap'}},fmt(v));}));
-  const plot=h('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none',role:'img','aria-label':metrics[metric]+' over '+chartMinutes+' minutes',style:{display:'block',width:'100%',height:H,overflow:'hidden'}},defs,
+  const plot=h('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none',role:'img','aria-label':metrics[metric]+' over '+minutes+' minutes',style:{display:'block',width:'100%',height:H,overflow:'hidden'}},defs,
     ...Array.from({length:5},(_,i)=>h('line',{key:'y'+i,x1:0,x2:W,y1:H*i/4,y2:H*i/4,stroke:theme.border,vectorEffect:'non-scaling-stroke'})),
     ...Array.from({length:5},(_,i)=>h('line',{key:'x'+i,x1:W*i/4,x2:W*i/4,y1:0,y2:H,stroke:theme.border,strokeDasharray:'3 5',opacity:.65,vectorEffect:'non-scaling-stroke'})),
     h('line',{x1:0,x2:W,y1:zero,y2:zero,stroke:theme.muted,strokeDasharray:'5 4',vectorEffect:'non-scaling-stroke'}),
     ...m.segments.map((s,i)=>h('g',{key:i},s.length>1&&h('path',{d:area(s),fill:'url(#bafChartFill)'}),s.length>1&&h('polyline',{points:points(s),fill:'none',stroke:'url(#bafChartLine)',strokeWidth:2,strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}),...s.map(r=>h('circle',{key:r.time,cx:x(r.time),cy:y(r.value),r:s.length===1?4:3,fill:r.value<0?theme.error:theme.success,opacity:s.length===1?1:.55},h('title',null,new Date(r.time).toLocaleTimeString()+' · '+fmt(r.value)))))));
   const timeLabels=h('div',{style:{marginLeft:100,display:'flex',justifyContent:'space-between',gap:8,color:theme.muted,fontSize:11,marginTop:10}},...[0,.5,1].map(v=>h('span',{key:v},new Date(m.start+(m.end-m.start)*v).toLocaleTimeString())));
-  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · Sample avg is the mean of rolling rates. Cash change includes purchases. Missing periods stay blank.'));
+  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · '+(metric==='cashSample'?'Net change per sample, including spending; not individual transactions.':'Sample avg is the mean of rolling rates.')+' Missing periods stay blank. History is collected only while Dashboard is open; resets and closing the Dashboard clear it.'));
  };
 
  const matching=filterProcesses(procs,query,'host'),filtered=filterProcesses(grouped?groupProcesses(matching):matching,'',grouped&&sort==='pid'?'host':sort,descending),pageCount=Math.max(1,Math.ceil(filtered.length/50)),currentPage=Math.min(page,pageCount-1);
@@ -179,8 +188,8 @@ export async function main(ns){
  while(bridge.mounted){
   if(bridge.navigate){bridge.navigate=false;const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
   await ns.sleep(2000);if(!bridge.mounted)break;
-  const data=withErrors(snapshot(ns));if(!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset){samples=[];history=[];}samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
-  const rates=incomeRates(samples[0],data);history=[...history,{...(rates??{}),time:data.time}].filter(r=>r.time>=data.time-600000).slice(-310);
+  const data=withErrors(snapshot(ns));if(!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset||data.time<samples.at(-1)?.time){samples=[];history=[];}const cashSample=cashSampleRate(samples.at(-1),data);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  const rates=incomeRates(samples[0],data);history=retainIncomeHistory(history,{...(rates??{}),cashSample,time:data.time});
   bridge.publish?.(data,rates,history);
  }
 }

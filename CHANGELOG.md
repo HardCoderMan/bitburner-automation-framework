@@ -339,3 +339,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Verify recruitment roster, equipment inventory and ascension multipliers; reject ambiguous task and warfare results.
 - Refresh mutation admission and reserve each attempted equipment purchase against the pass budget; existing thresholds and permissions unchanged.
 - Focused regressions; live unlocked API and comparative performance remain pending.
+
+## 1.0.0-rc.93 — Income history and signed short-interval cash rates
+- Retain up to six hours of session observations, with 2/5/10/30-minute and 1/3/6-hour windows, previous/next navigation and live return.
+- Add adjacent-sample net cash rate to show brief spending that rolling averages can obscure. Preserve negative/positive extrema and gaps in compressed long plots.
+- Dashboard-only session collection; no backfill, offline collection or persistence across close/reset. Existing acceptance scope retained; new live UI check pending.
