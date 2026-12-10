@@ -313,3 +313,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Bound automatic cache attempts to 16 per local exploration pass, rotate through the observed list and recheck cancellation before network probing.
 - Pause safely if the permission gate changes during a checkpoint; retain unverified direct child PID in the running manager and defer further exploration until exit is confirmed.
 - Existing explicit manual collection and supported empty-password/session-only puzzle behavior unchanged. No new permissions or credentials stored; whole-network/restart recovery and live validation pending.
+
+## 1.0.0-rc.88 — IPvGO turn verification
+- Validate complete board/mask and refresh both before mutation; reject maintenance, duplicate manager and safety locks.
+- Verify reset board size, legality data and current player, and verify returned move/pass/gameOver response before counting a completed turn. Stop on ambiguity.
+- Existing tactical strategy and explicit opt-in preserved. API response shape based on public upstream Go documentation (dev); pinned runtime verification and comparative win rate remain pending.
