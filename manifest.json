@@ -308,7 +308,7 @@
     },
     {
       "path": "Core/Supervisor/admission-status.js",
-      "checksum": "56712ea0"
+      "checksum": "46ba1777"
     },
     {
       "path": "Core/Supervisor/recovery-policy.js",
@@ -352,7 +352,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "e2a1c17d"
+      "checksum": "9b111d76"
     },
     {
       "path": "Core/UI/control.js",
