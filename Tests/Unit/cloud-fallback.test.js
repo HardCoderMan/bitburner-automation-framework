@@ -47,3 +47,12 @@ test('idle fallback never claims occupied, RAM-ineligible or already retained ho
  assert.equal(planIdleCloudStarters(machines,processes,{...opts,formulas:true}).size,0);
  assert.equal(planIdleCloudStarters(machines,processes,{...opts,adoptStarter:false}).size,0);
 });
+
+test('Formulas fleet fills empty unassigned hosts using remaining actual wave quota budget',()=>{
+ const machines=['a','b','c','d','e'].map(host=>({host,ram:512}));
+ const opts={assignments:new Map([['a',{}],['b',{}]]),fallback:new Map(),retained:new Set(['c']),external:1,budget:15,formulas:true,quotas:new Map([['a',1],['b',2]]),starterTargets:['foodnstuff'],normalRam:2,adoptStarter:true};
+ assert.equal(planIdleCloudStarters(machines,()=>[],opts).size,0);
+ assert.deepEqual([...planIdleCloudStarters(machines,()=>[],{...opts,budget:17})],[['d','foodnstuff']]);
+ assert.deepEqual([...planIdleCloudStarters(machines,()=>[],{...opts,budget:18})],[['d','foodnstuff'],['e','foodnstuff']]);
+ assert.equal(planIdleCloudStarters(machines,()=>[],{...opts,quotas:new Map(),budget:6400}).size,0);
+});
