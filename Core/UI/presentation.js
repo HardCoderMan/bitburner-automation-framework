@@ -78,9 +78,21 @@ export function portfolioRateLabel(stockAvailable,value,format){
 
 // Format only the verified structured budget reason; unknown reasons remain
 // text. This is a recorded attempt, not a live balance or a completion claim.
-export function programAttemptSummary(record,format){
+// Read current ownership independently of the historical purchase attempt.
+// A cache reward or manually created program is not a BAF purchase.
+export function programAttemptOwnership(ns,record){
+ const id=record?.status==='active'?record.data?.id:null;
+ if(typeof id!=='string'||!id)return null;
+ try{
+  const owned=id==='TOR'?ns.hasTorRouter():ns.fileExists(id,'home');
+  return typeof owned==='boolean'?owned:null;
+ }catch{return null;}
+}
+export function programAttemptSummary(record,format,owned=null){
  if(record?.status!=='active'||typeof record.data?.id!=='string')return null;
  const d=record.data,reason=typeof d.reason==='string'?d.reason:'No recorded reason';
+ if(owned===true)return {id:d.id,at:null,status:'OWNED',detail:'Current ownership verified; no purchase needed'};
+ if(owned===false&&d.ok===true)return {id:d.id,at:null,status:'NOT OWNED',detail:'Previously purchased; current ownership not detected'};
  const match=reason.match(/^budget: need \$(\d+(?:\.\d+)?); available \$(\d+(?:\.\d+)?)$/);
  const amounts=match?match.slice(1).map(Number):[];
  const budget=amounts.length===2&&amounts.every(Number.isFinite)&&amounts[0]>0&&amounts[1]>=0;
