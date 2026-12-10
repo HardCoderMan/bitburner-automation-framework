@@ -65,7 +65,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.81 candidate)
 
-RC.81 fixes low-RAM stop admission on small Home. Actual RAM and ownership acceptance pending. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
+RC.81 low-RAM stop and Bootstrap health passed in the game at 16 GB; automatic handoff and ownership-preserving stop/restart passed at 32 GB with positive measured income. Remaining gate 21 evidence: BAF-generated read-only diagnostics while 8 GB Bootstrap is active. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
 
 RC.80 corrects misleading terminal Bootstrap health/status at low RAM. Clean branded RC.79 setup, 8 GB stop/restart and 16 GB capacity transition observed; further live diagnostics and recovery acceptance pending.
 
