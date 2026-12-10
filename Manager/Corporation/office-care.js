@@ -24,7 +24,8 @@ export function maintainOffices(c,company,log,budget,permitted,formatOffice){
   const office=c.getOffice(division,city);log.info(formatOffice(division,city,office));if(!budget)continue;
   const plan=officeCare(office,c.getCorporation().funds);
   if(plan.tea&&budget.spend(office.numEmployees*500000,()=>c.buyTea(division,city)))actions++;
-  if(officeCare(office,c.getCorporation().funds).party&&budget.spend(office.numEmployees*100000,()=>c.throwParty(division,city,100000)))actions++;
+  const fresh=c.getOffice(division,city);
+  if(officeCare(fresh,c.getCorporation().funds).party&&budget.spend(fresh.numEmployees*100000,()=>c.throwParty(division,city,100000)))actions++;
  }
  return actions;
 }
