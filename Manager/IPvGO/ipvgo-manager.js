@@ -134,6 +134,12 @@ export function goCounterDelta(before,after){
  if(!Number.isSafeInteger(wins+losses))return null;
  return {wins,losses,completed:wins+losses,winRate:wins+losses?wins/(wins+losses):null,rows};
 }
+// A benchmark must begin between games and count only completed games
+// attributed to the requested opponent. No mixed-board result is certified.
+export function benchmarkResult(before,after,opponent,completed,target,player){
+ const r=goCounterDelta(before,after);
+ return !!r&&Number.isSafeInteger(completed)&&completed===target&&player==='None'&&r.completed===target&&r.rows.length===1&&r.rows[0].opponent===opponent;
+}
 function readCounters(ns){try{return goCounterSnapshot(ns.go.analysis.getStats());}catch{return null;}}
 function reportCounters(log,before,after){
  const r=goCounterDelta(before,after);
@@ -164,19 +170,24 @@ export function goTimingSummary(samples){
 }
 export async function main(ns){
  const log=createLogger(ns,'IPVGO',{output:'terminal'}),mode=ns.args[0]??'--check';
- const limit=['--cycle','--play'].includes(mode)?Number(ns.args[1]??100):1;
+ const benchmark=mode==='--benchmark',cycling=mode==='--cycle'||benchmark;
+ const target=benchmark?Number(ns.args[1]??10):null;
+ const limit=benchmark?1000:['--cycle','--play'].includes(mode)?Number(ns.args[1]??100):1;
  const opponent=String(ns.args[2]??'Netburners'),size=Number(ns.args[3]??5),strategy=String(ns.args[4]??'reply');
- if(!['--check','--apply','--play','--cycle'].includes(mode)||ns.args.length>(mode==='--cycle'?5:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000||(mode==='--cycle'&&(![5,7,9,13].includes(size)||!opponent.trim()||!['baseline','reply'].includes(strategy))))return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size] [baseline|reply]]');
- let progress,baseline=null,tracking=false;const timings=[];
+ if(!['--check','--apply','--play','--cycle','--benchmark'].includes(mode)||ns.args.length>(cycling?5:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000||(benchmark&&(!Number.isSafeInteger(target)||target<1||target>30))||(cycling&&(![5,7,9,13].includes(size)||!opponent.trim()||!['baseline','reply'].includes(strategy))))return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size] [baseline|reply]|--benchmark [1-30 games] [opponent] [size] [baseline|reply]]');
+ let progress,baseline=null,tracking=false,completed=0;const timings=[];
  try{
   if(mode!=='--check'&&!goMutationAllowed(ns))return log.warn('IPvGO mutation requires home, exclusive manager and no maintenance or safety lock');
   const board=ns.go.getBoardState();log.info(`Board ${board.length}x${board.length}; current player ${ns.go.getCurrentPlayer()}`);
   if(mode==='--check')return log.success('Read-only check complete');
-  baseline=readCounters(ns);tracking=true;progress=createProgress(ns,'IPvGO automation');
+  if(benchmark&&ns.go.getCurrentPlayer()!=='None')return log.warn('Benchmark requires no active game; finish the existing board first');
+  baseline=readCounters(ns);if(benchmark&&!baseline)return log.warn('Benchmark requires readable result counters');
+  tracking=true;progress=createProgress(ns,'IPvGO automation');
   let games=0,moves=0,passes=0;
   for(let i=0;i<limit;i++){
    if(!goMutationAllowed(ns))return progress.done('Safety gate closed; stopped');
-   if(mode==='--cycle'&&ns.go.getCurrentPlayer()==='None'){
+   if(cycling&&ns.go.getCurrentPlayer()==='None'){
+    if(benchmark&&(games!==completed||(!completed?goCounterDelta(baseline,readCounters(ns))?.completed!==0:!benchmarkResult(baseline,readCounters(ns),opponent,completed,completed,'None'))))return progress.fail('Benchmark board/counters changed; stopped');
     if(!goMutationAllowed(ns)||ns.go.getCurrentPlayer()!=='None')return progress.done('Reset permission or turn changed');
     ns.go.resetBoardState(opponent,size);
     const fresh=ns.go.getBoardState(),mask=ns.go.analysis.getValidMoves();
@@ -194,8 +205,13 @@ export async function main(ns){
    const result=move?await ns.go.makeMove(move.x,move.y):await ns.go.passTurn();
    if(!confirmedGoTurn(result,ns.go.getCurrentPlayer(),current.length))return progress.fail('IPvGO turn response unverified; stopped');
    if(move)moves++;else passes++;
+   if(benchmark&&result.type==='gameOver'){
+    completed++;
+    if(!benchmarkResult(baseline,readCounters(ns),opponent,completed,completed,ns.go.getCurrentPlayer()))return progress.fail('Benchmark game outcome could not be attributed; stopped');
+    if(completed===target)return progress.done('Benchmark completed: '+completed+' games');
+   }
    progress.report('Playing IPvGO',i+1,limit);
-   if(mode==='--play'||mode==='--cycle')await ns.sleep(200);
+   if(mode==='--play'||cycling)await ns.sleep(200);
   }
   progress.done(`Turn limit reached · ${moves} moves · ${passes} passes · ${games} new boards`);
  }catch(e){if(progress)progress.fail(e);else log.warn(String(e));}
@@ -204,5 +220,6 @@ export async function main(ns){
   const timing=goTimingSummary(timings);
   if(timing?.count)log.info('Strategy '+strategy+' | selection samples '+timing.count+' | mean '+timing.mean.toFixed(2)+' ms | max '+timing.max+' ms');
   if(mode==='--cycle')log.info('Requested new boards: '+opponent+' / '+size+'x'+size+'; result counters may include an existing board. Compare only matched, fresh-board sessions.');
+  if(benchmark){const verified=benchmarkResult(baseline,readCounters(ns),opponent,completed,target,ns.go.getCurrentPlayer());log.info('Benchmark '+(verified?'VERIFIED':'INCOMPLETE')+' | '+completed+'/'+target+' games | '+opponent+' / '+size+'x'+size+' | '+strategy);}
  }}
 }

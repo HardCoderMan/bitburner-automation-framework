@@ -1,6 +1,6 @@
-# Current roadmap — RC.139 candidate
+# Current roadmap — RC.140 candidate
 
-Current 26-gate status: **10 complete / 16 partial / 0 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc139-candidate). RC.138 is owner-observed installed; live Cloud 25/25, 93.42% RAM and ownership PASS, normal-host automatic backdoors and tracked cross-faction switch verified; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
+Current 26-gate status: **10 complete / 16 partial / 0 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc140-candidate). RC.138 is owner-observed installed; live Cloud 25/25, 93.42% RAM and ownership PASS, normal-host automatic backdoors and tracked cross-faction switch verified; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
 
@@ -426,3 +426,5 @@ RC.81 live checkpoint: 16/32 GB ownership-safe lifecycle, early health and posit
 RC.81 recovery checkpoint: real Scheduler and worker fault recovery plus explicit Supervisor restart to 8/8 passed; authorized reset/resume remains pending, no independent Supervisor watchdog.
 
 RC.138 live 01:52–01:56: preview showed only NeuroFlux Governor ($5.144m); authorized auto pass made no purchase. Status confirmed NeuroFlux auto OFF, reset CONFIG DISABLED, 3 queued, cash $371.903m, TIX unavailable. RC.139 distinguishes policy-disabled NeuroFlux, budget limits and unmet eligibility; no purchase/reset permission changed. Actual automatic purchase remains pending.
+
+RC.138 live 02:02–02:07: baseline started idle, 12 completed (7W/5L, 58.3%), 200 selection samples mean 0.28 ms/max 8 ms; reply started on the unfinished baseline board, 15 completed (7W/8L, 46.7%), 200 samples mean 0.49 ms/max 2 ms. Mixed-board reply is not valid comparative evidence. RC.140 adds explicit fresh-board-only `--benchmark` (1–30 completed games, 1000-turn safety ceiling), verifies opponent-specific counters after each completed game and refuses active boards; existing cycle/default strategy unchanged. Live matched benchmark pending.
