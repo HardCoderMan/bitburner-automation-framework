@@ -426,3 +426,5 @@ RC.78 owner-requested final chart polish: full-width responsive plot, compact cu
 RC.79: Gate 20 closed by explicit owner UI acceptance; negative color source-reviewed rather than reproduced live. Remaining low-RAM and recovery gates unchanged.
 
 RC.81 live checkpoint: 16/32 GB ownership-safe lifecycle, early health and positive 32 GB hacking income observed; final clean 8 GB active worker diagnostic subsequently passed; gate 21 closed.
+
+RC.81 recovery checkpoint: real Scheduler and worker fault recovery plus explicit Supervisor restart to 8/8 passed; authorized reset/resume remains pending, no independent Supervisor watchdog.
