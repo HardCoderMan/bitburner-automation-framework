@@ -33,6 +33,8 @@
 | 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
 | 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
 
+See [remaining acceptance](REMAINING-ACCEPTANCE.md) for the bounded next-evidence queue; no repeated baseline testing or additional scope required by that queue.
+
 ## RC.74 integrated acceptance
 
 See [RC.74 acceptance runbook](RC74-ACCEPTANCE.md) and [RC.73 architecture review](RC73-CLOSURE-AUDIT.md). RC.74 and RC.75 live results are recorded in [TEST-RESULTS.md](../TEST-RESULTS.md); this is scoped evidence, not Stable certification. All 26 gate criteria and counts remain unchanged until appropriate live evidence or an explicit scope decision is recorded.

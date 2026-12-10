@@ -54,7 +54,7 @@ export async function main(ns) {
     if (f.liquidate && !live) { moduleOutput(ns,'STOCK')("BLOCKED: liquidation requires live confirmation"); return; }
     if (ns.ps("home").some(p => String(p.filename).replace(/^\//,'') === String(ns.getScriptName()).replace(/^\//,'') && p.pid !== ns.pid)) { moduleOutput(ns,'STOCK')("BLOCKED: Another stock manager is running"); return; }
     if (!ns.stock.hasTixApiAccess()) { moduleOutput(ns,'STOCK')("ERROR: TIX API required"); return; }
-    if (!f.liquidate && !ns.stock.has4SDataTixApi()) { moduleOutput(ns,'STOCK')("ERROR: Buy 4S Market Data TIX API Access first"); return; }
+    if (!f.liquidate && !f['acknowledge-order'] && !ns.stock.has4SDataTixApi()) { moduleOutput(ns,'STOCK')("ERROR: Buy 4S Market Data TIX API Access first"); return; }
     const reserve = Number(f.reserve), fraction = Number(f["capital-fraction"]), perStock = Number(f["per-stock-fraction"]), maxPositions = Number(f["max-positions"]);
     if (![reserve,fraction,perStock,maxPositions,Number(f["paper-cash"])].every(Number.isFinite) || reserve < 0 || fraction <= 0 || fraction > 1 || perStock <= 0 || perStock > 1 || !Number.isSafeInteger(maxPositions) || maxPositions < 1 || Number(f["paper-cash"]) < 0) { moduleOutput(ns,'STOCK')("ERROR: Invalid configuration"); return; }
     const config=live?loadConfig(ns):null;
@@ -112,7 +112,7 @@ export async function main(ns) {
         const pos=position(s);if(!validPosition(pos))return;
         const [shares,entry] = pos;
         if (!shares) return;
-        const price = live ? await journal(s,'sell',shares,pos,()=>{const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return null;return execute(s,'sell',shares,pos,()=>ns.stock.sellStock(s,shares));}) : ns.stock.getBidPrice(s);
+        const price = live ? await journal(s,'sell',shares,pos,()=>{const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return null;if(!f.liquidate){const forecast=ns.stock.getForecast(s);if(!Number.isFinite(forecast)||forecast<0||forecast>.53)return null;}return execute(s,'sell',shares,pos,()=>ns.stock.sellStock(s,shares));}) : ns.stock.getBidPrice(s);
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper&&state.cash+shares*price-fee<0)return;
         if (paper) { state.cash += shares*price-fee; delete state.positions[s]; }

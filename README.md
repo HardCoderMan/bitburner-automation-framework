@@ -127,6 +127,8 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.112 candidate)
 
+See [remaining acceptance](Docs/REMAINING-ACCEPTANCE.md) for the next evidence and code blockers without repeating passed baseline checks.
+
 RC.112 closes the known stock persistence code gap: live orders write a verified reset-scoped intent before mutation, revalidate after the write, and retain unresolved intents across script restarts. No automatic replay; explicit acknowledgement after inspecting the actual position and accessible order book is required. Paper mode unchanged. Live order interaction and profitability remain untested on the current locked account.
 
 RC.111 extends narrow routine entrypoints to Gang recruitment/check and Bladeburner recovery/check. Shared recruitment verification and Bladeburner player-work/action/stamina guards are retained; advanced development, territory and BlackOp modes stay on full managers. Performance reports both actual RAM quotes. Live RC.109 full baseline: Gang 37.15 GB, Bladeburner 63.95 GB. New costs and unlocked API acceptance pending; no strategy or permission change.
