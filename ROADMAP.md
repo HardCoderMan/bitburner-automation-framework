@@ -16,6 +16,8 @@ The following groups preserve all 26 existing gates and do not change acceptance
 
 Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. The current RC.100 remains the game candidate; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
 
+For historical context, see the [RC.74 integrated acceptance runbook](Docs/RC74-ACCEPTANCE.md); use RC.100 for current affected scenarios.
+
 ## Historical beta integration status and remaining acceptance
 
 | Area | Candidate status | Remaining |
