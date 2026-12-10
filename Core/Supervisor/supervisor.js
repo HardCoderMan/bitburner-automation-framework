@@ -82,7 +82,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             // A previous buyer can have awaited IO; do not start another buyer
             // until that process exits. Age queued work rather than consuming
             // its interval. Explicit coordinated ROI mode retains its offer workflow.
-            const exclusiveBuyer=managedAdmission&&!config.resources.coordinatedRoi&&investmentBuyer(m.id);
+            const exclusiveBuyer=managedAdmission&&!config.resources.coordinatedRoi&&investmentBuyer(m.id,m.args);
             if(exclusiveBuyer&&(investmentStarted||investmentBusy(modules,ns.ps('home')))){markWaiting(m.id,'buyer');continue;}
             const entry=advancedEntry(m.script,m.args);
             const ram = ns.getScriptRam(entry,'home');
