@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.139 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.140 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -129,7 +129,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.139 candidate)
+## Current status (RC.140 candidate)
+
+RC.138 live 02:02–02:07: baseline started idle, 12 completed (7W/5L, 58.3%), 200 selection samples mean 0.28 ms/max 8 ms; reply started on the unfinished baseline board, 15 completed (7W/8L, 46.7%), 200 samples mean 0.49 ms/max 2 ms. Mixed-board reply is not valid comparative evidence. RC.140 adds explicit fresh-board-only `--benchmark` (1–30 completed games, 1000-turn safety ceiling), verifies opponent-specific counters after each completed game and refuses active boards; existing cycle/default strategy unchanged. Live matched benchmark pending. Finish any active board first with `baf ipvgo --play 200` (repeat only while active). Then run `baf ipvgo --benchmark 20 Netburners 5 baseline` and `baf ipvgo --benchmark 20 Netburners 5 reply` sequentially; accept only VERIFIED sessions. If the turn ceiling is reached, finish the board and rerun the benchmark.
 
 RC.138 live 01:52–01:56: preview showed only NeuroFlux Governor ($5.144m); authorized auto pass made no purchase. Status confirmed NeuroFlux auto OFF, reset CONFIG DISABLED, 3 queued, cash $371.903m, TIX unavailable. RC.139 distinguishes policy-disabled NeuroFlux, budget limits and unmet eligibility; no purchase/reset permission changed. Actual automatic purchase remains pending.
 
