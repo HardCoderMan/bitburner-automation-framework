@@ -210,114 +210,11 @@ export function cacheTargets(files,round,limit=MAX_CACHE_ATTEMPTS){
  const offset=(round%sorted.length)*(limit%sorted.length)%sorted.length;
  return [...sorted.slice(offset),...sorted.slice(0,offset)].slice(0,limit);
 }
-// v3.0.2 CacheResult extends CacheReward. Record only explicit rewards;
-// WSE, TIX and 4S data are independent flags; never infer 4S TIX access.
+// v3.0.2 CacheResult extends CacheReward. Independent access flags.
 export function cacheRewardSummary(r){
  if(r?.success!==true)return [];
  const out=[];
- if(Number.isFinite(r.money)&&r.money>0)out.push('cash 
-export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null,rootPid=parentPid,graph=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
- // A descendant must observe both its immediate parent and original pass
- // owner. Direct Home children retain the five-argument journal protocol.
- const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid))&&(rootPid===null||rootPid===parentPid||ns.isRunning(rootPid));
- const host=ns.getHostname();if(trail.includes(host)||!allowed())return;
- const visited=[...trail,host];
- if(graph){for(const h of visited)graph.add(h);if(graph.size>GRAPH_LIMIT)return {status:'graph-unverified'};}
- if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed,round);
- if(depth<=0||!allowed())return;
- let launched=0,attempted=0;
- const seen=new Set();
- // Darknet edges mutate during an awaited authentication or child visit.
- // Re-probe at every selection, retaining the local per-pass attempt fence.
- while(launched<2&&attempted<MAX_NEIGHBOR_ATTEMPTS&&allowed()&&(!graph||graph.size<GRAPH_LIMIT)){
-  const target=rotatedTargets(ns.dnet.probe(),visited,round).find(h=>!seen.has(h)&&(!graph||!graph.has(h))&&(!observation.eligible||observation.eligible(h)));
-  if(target===undefined)break;
-  seen.add(target);attempted++;if(graph)graph.add(target);
-  try{
-   if(observation.beforeAttempt)await observation.beforeAttempt(target);
-   if(!allowed())break;
-   const d=ns.dnet.getServerDetails(target);
-   if(!allowed())break;
-   if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
-   if(!d.hasSession){
-    // Exactly one deterministic game-puzzle answer, never brute force.
-    const answer=puzzleAnswer(d);
-    if(answer===null){report(`${target}: unsupported or ambiguous puzzle model ${d.modelId??'unknown'}; manual access needed`);observation.note?.(target,'unsupported');continue;}
-    if(!allowed())break;
-    const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
-   }
-   if(!allowed())break;
-   const beforeCopy=ns.dnet.getServerDetails(target);
-   if(!sessionReady(beforeCopy)){const reason=connectedDetails(beforeCopy)?'session-lost':'disconnected';report(`${target}: ${reason}; deferred`);observation.note?.(target,reason);continue;}
-   if(graph&&!remoteExplorerFits(ns,host,target)){report(target+': insufficient or unknown explorer RAM; deferred');observation.note?.(target,'launch-failed');continue;}
-   if(!await ns.scp(EXPLORER,target,host)){report(`${target}: worker copy failed`);observation.note?.(target,'copy-failed');continue;}
-   if(!allowed())break;
-   const beforeLaunch=ns.dnet.getServerDetails(target);
-   if(!sessionReady(beforeLaunch)){const reason=connectedDetails(beforeLaunch)?'session-lost':'disconnected';observation.note?.(target,reason);report(`${target}: ${reason}; worker not launched`);continue;}
-   if(!allowed())break;
-   const token=graph?ns.pid+'-'+deadline+'-'+attempted:null, resultFile=graph?graphFile(token):null,seed=graph?[...graph]:null;
-   if(graph&&(!resultFile||ns.fileExists(resultFile,host)||ns.fileExists(resultFile,target)))return {status:'graph-unverified'};
-   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid,...(graph?[rootPid??ns.pid,token,JSON.stringify(seed)]:parentPid===null?[]:[rootPid??parentPid])];
-   if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
-   if(!allowed()||(observation.beforeLaunch&&!sessionReady(ns.dnet.getServerDetails(target)))){if(observation.afterExit)await observation.afterExit();break;}
-   if(graph&&!remoteExplorerFits(ns,host,target,true)){if(observation.afterExit)await observation.afterExit();observation.note?.(target,'launch-failed');report(target+': explorer RAM changed; deferred');continue;}
-   const child=ns.exec(EXPLORER,target,1,...args);
-   if(!child){if(observation.afterExit)await observation.afterExit();report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
-   launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);
-   let cleanupFailed=false;
-   try{while(allowed()&&ns.isRunning(child))await ns.sleep(250);}
-   finally{
-    try{if(ns.isRunning(child)){
-     ns.kill(child);
-     cleanupFailed=ns.isRunning(child);
-     observation.note?.(target,'deferred');
-     report(`${target}: ${cleanupFailed?'worker stop unverified; ending this pass':'exploration worker stopped at deadline or interruption'}`);
-    }}catch{cleanupFailed=true;observation.note?.(target,'deferred');report(`${target}: worker cleanup unavailable; ending this pass`);}
-    if(cleanupFailed)return {status:'cleanup-unverified',childPid:child};
-    if(observation.afterExit)await observation.afterExit();
-   }
-   if(graph){
-    // Pull only a verified result from this exact child after observed exit.
-    // Missing/changed topology is uncertainty, not permission to revisit.
-    if(!allowed())return {status:'graph-unverified'};
-    let merged=null;
-    try{
-     if(sessionReady(ns.dnet.getServerDetails(target))&&!ns.fileExists(resultFile,host)&&ns.fileExists(resultFile,target)&&await ns.scp(resultFile,host,target)){
-      merged=mergeGraphResult(ns.read(resultFile),token,target,seed);
-     }
-    }finally{
-     // Names are scoped to this parent/attempt; never remove unrelated files.
-     try{if(ns.fileExists(resultFile,host))ns.rm(resultFile,host);}catch{}
-     try{if(sessionReady(ns.dnet.getServerDetails(target))&&ns.fileExists(resultFile,target))ns.rm(resultFile,target);}catch{}
-    }
-    if(!merged)return {status:'graph-unverified'};
-    for(const h of merged)graph.add(h);
-   }
-  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch||observation.beforeAttempt||graph)throw e;}
- }
-}
-export async function main(ns){
- const [depth,raw,deadline,round=0,parentPid=null,rootPid=parentPid,token=null,rawGraph=null]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}
- const graphMode=ns.args.length===8,seed=graphMode?graphHosts(rawGraph):null,file=graphMode?graphFile(token):null;
- if((!graphMode&&ns.args.length>6)||(graphMode&&(!file||!seed||token.split('-')[0]!==String(parentPid)||token.split('-')[1]!==String(deadline)))||(rootPid!==null&&(!Number.isSafeInteger(rootPid)||rootPid<=0))||(parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string'||!x||x.length>128)||new Set(trail).size!==trail.length||(trail.length>1&&parentPid!==null&&!graphMode&&ns.args.length!==6)||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');
- try{
-  const host=ns.getHostname();
-  if(graphMode&&(host==='home'||parentPid===null||rootPid===null||!seed.includes(host)||trail.some(h=>!seed.includes(h))||ns.fileExists(file,host)))return ns.tprint('Invalid explorer graph');
-  if(parentPid!==null&&host!=='home'){
-   if(!ns.isRunning(parentPid)||!ns.isRunning(rootPid)||Date.now()>=deadline)return;
-   const local=openLocalVisits(ns),graph=graphMode?new Set(seed):null;
-   let result;
-   try{result=await explore(ns,{depth,trail,deadline,round,parentPid,rootPid,graph},s=>ns.tprint(s),local.owner,local);}
-   finally{if(local.owner())await local.save();}
-   if(graphMode&&!result&&local.owner()&&ns.isRunning(parentPid)&&ns.isRunning(rootPid)&&Date.now()<deadline&&!ns.fileExists(file,host)){
-    const raw=JSON.stringify({token,host,status:'complete',hosts:[...graph]});
-    await ns.write(file,raw,'w');
-    if(ns.read(file)!==raw)throw Error('Graph result write unverified');
-   }
-  }else await explore(ns,{depth,trail,deadline,round,parentPid,rootPid});
- }catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}
-}
-+r.money);
+ if(Number.isFinite(r.money)&&r.money>0)out.push('cash $'+r.money);
  if(r.wseAccount===true)out.push('WSE account');
  if(r.tixApiAccess===true)out.push('TIX API');
  if(r.fourSigmaData===true)out.push('4S market data');
@@ -336,9 +233,9 @@ export async function collectLocal(ns,host,report,permitted=()=>true,round=null)
  for(const file of targets){
   if(!permitted())break;
   try{const result=await ns.dnet.openCache(file);
-   if(result?.success===true){collected++;const rewards=cacheRewardSummary(result);report(`Cache collected: ${host}/${file}${rewards.length?' | '+rewards.join(' | '):' | reward details unavailable'}`);}
-   else report(`Cache result unverified: ${host}/${file}`);
-  }catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}
+   if(result?.success===true){collected++;const rewards=cacheRewardSummary(result);report('Cache collected: '+host+'/'+file+(rewards.length?' | '+rewards.join(' | '):' | reward details unavailable'));}
+   else report('Cache result unverified: '+host+'/'+file);
+  }catch(e){report('Cache unavailable: '+host+'/'+file+': '+String(e));}
  }
  report('Cache scan: '+host+' | '+collected+'/'+targets.length+' collected');
  return collected;
