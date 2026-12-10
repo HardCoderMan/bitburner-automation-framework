@@ -1,9 +1,8 @@
 import {collectFactionBasics,hacknetTotals,HACKING_FACTIONS} from '../../Core/Resources/faction-advice.js';
-import {REMOTE_ADVICE_BROKER,remoteBrokerPath} from '../../Core/Resources/module-placement.js';
+import {REMOTE_ADVICE_BROKER,remoteOwnerPresent} from '../../Core/Resources/module-placement.js';
 const norm=p=>String(p.filename).replace(/^\//,'');
 export function adviceOwner(processes,pid){
- const owners=processes.filter(p=>remoteBrokerPath(p.filename)),sup=processes.filter(p=>norm(p)==='Core/Supervisor/supervisor.js');
- return owners.length===1&&owners[0].pid===pid&&norm(owners[0])===REMOTE_ADVICE_BROKER&&owners[0].args?.length===1&&owners[0].args[0]==='--once'&&sup.length===1&&sup[0].args?.length===1&&sup[0].args[0]==='--managed'&&!processes.some(p=>norm(p)==='Manager/Faction/faction-advice.js'||norm(p)==='startup.js'||/^(Booster\/|Tools\/)/.test(norm(p)));
+ return remoteOwnerPresent(processes,pid,REMOTE_ADVICE_BROKER)&&!processes.some(p=>norm(p)==='Manager/Faction/faction-advice.js'||norm(p)==='startup.js'||/^(Booster\/|Tools\/)/.test(norm(p))||(norm(p)==='Core/Supervisor/system.js'&&['stop','restore','restart'].includes(p.args?.[0])));
 }
 const epoch=ns=>{const {currentNode,lastNodeReset,lastAugReset}=ns.getResetInfo();return JSON.stringify({currentNode,lastNodeReset,lastAugReset});};
 export async function main(ns){
