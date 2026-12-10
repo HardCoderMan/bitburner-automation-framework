@@ -50,6 +50,13 @@ export function gameArithmetic(raw){
  return i===tokens.length&&n!==null&&n!==0?String(n):null;
 }
 
+// Finite, game-generated v3.0.2 puzzle catalogs. Select only a unique
+// candidate matching the in-game hint, length and format; no retry guessing.
+function uniqueGameCandidate(words,d){
+ const format=s=>/^[0-9]+$/.test(s)?'numeric':/^[A-Za-z]+$/.test(s)?'alphabetic':/^[A-Za-z0-9]+$/.test(s)?'alphanumeric':'ASCII';
+ const matches=words.filter(s=>s.length===d.passwordLength&&format(s)===d.passwordFormat);
+ return matches.length===1?matches[0]:null;
+}
 export function puzzleAnswer(d){
  if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<0||d.passwordLength>64)return null;
  if(d.passwordLength===0)return '';
@@ -57,6 +64,16 @@ export function puzzleAnswer(d){
  const data=typeof d.data==='string'&&d.data.length<=1024?d.data:'';
  let answer=null;
  switch(d.modelId){
+  case 'FreshInstall_1.0':
+   if(["The password is the default password","It's still the default","The default password is set","I never changed the password","It's still the factory settings"].includes(hint))answer=uniqueGameCandidate(['admin','password','0000','12345'],d);
+   break;
+  case 'Laika4':
+   if(["It's my dog's name","It's the dog's name","my first dog's name"].includes(hint))answer=uniqueGameCandidate(['fido','spot','rover','max'],d);
+   break;
+  case 'PHP 5.4':
+   // Sorted clues only determine the original when all digits are equal.
+   if(/^[0-9]{1,9}$/.test(data)&&new Set(data).size===1&&["The password is shuffled","The key is made from","I accidentally sorted the password:","The PIN uses"].some(p=>hint===p+' '+data))answer=data;
+   break;
   case 'DeskMemo_3.1':
    answer=/^(?:The password is|The PIN is|Remember to use|It's set to|The key is|The secret is) ([0-9]+)$/.exec(hint)?.[1]??null;break;
   case 'CloudBlare(tm)':
