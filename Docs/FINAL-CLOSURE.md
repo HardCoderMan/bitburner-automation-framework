@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.85 candidate
+## Current owner-facing status — RC.86 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -9,7 +9,7 @@
 | 1 | Global RAM management | Partial | Per-host bootstrap and Contract Broker placement with host lease; RC.84 blocks reclaim on ambiguous starter ownership and adds best-effort exact worker restoration; general manager migration and live contention/restoration pending |
 | 2 | Global economy / ROI | Partial | Shared reserves and buyer admission; identity-checked opt-in Cloud feedback; RC.85 preserves optional cash-window charges across shorter duration edits and constrains tightened aggregate limits; live shared-port, comparative investment and opportunity-cost validation pending |
 | 3 | Process and resource coordination | Partial | Managed admission fairness, buyer serialization and contract lease; RC.84 rejects ambiguous broker identity and rechecks exact worker identity before replacement; broader arbitration and live contention acceptance pending |
-| 4 | HWGW optimization | Partial | Measured dynamic optimization |
+| 4 | HWGW optimization | Partial | RC.86 drains partial-wave/preparation children and waits for surviving same-host children on restart; measured dynamic optimization, fault injection and comparative income pending |
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
 | 6 | Darknet | Partial | Bounded exploration, rotation, cooldown and session revalidation; additional puzzle models, topology and live recovery/cache acceptance pending |
 | 7 | IPvGO | Partial | Legal move scoring, conservative eye protection and observed result counters; comparative live win rate and strategy acceptance pending |

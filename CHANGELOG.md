@@ -303,3 +303,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Preserve new cash windows' opening surplus and duration; shortened policy cannot reset charges early, and reduced fractions constrain aggregate allowance.
 - Reject invalid port and reset epoch data and filter malformed published ROI estimates. Legacy ledger remains readable; original historical policy cannot be reconstructed.
 - Focused regression tests, no default config/permission change. Live coordinated spending and ROI evidence remain pending; gate counts unchanged.
+
+## 1.0.0-rc.86 — HWGW partial-wave recovery
+- Retain and drain every launched child PID after incomplete HWGW or paired preparation, including cancellation failure or exception.
+- Wait for surviving same-host/same-target children after parent restart; never kill unknown old children.
+- Validate timing, delay and thread quotes. Existing worker protocol, gap and default policy unchanged; focused Node tests, live fault and throughput evidence pending.

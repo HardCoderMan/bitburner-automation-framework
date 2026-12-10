@@ -1,4 +1,4 @@
-import {waveLimit} from '../../Core/Resources/batch-budget.js';
+import {waveLimit,launchBatchGroup,validBatchTiming,batchChildPids} from '../../Core/Resources/batch-budget.js';
 /** @param {NS} ns */
 export async function main(ns) {
     const target = String(ns.args[0] ?? "n00dles");
@@ -18,7 +18,8 @@ export async function main(ns) {
     }
     let id = 0;
     const free = () => Math.max(0, Math.floor((ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - RAM_RESERVE) / ram));
-    const launch = (action, threads, delay, batch) => ns.run(worker, threads, target, action, Math.max(0, Math.ceil(delay)), ns.pid + ":" + batch, ++id);
+    const launch = (action, threads, delay, batch) => Number.isSafeInteger(threads)&&threads>0&&Number.isFinite(delay)&&delay>=0?ns.run(worker, threads, target, action, Math.ceil(delay), ns.pid + ":" + batch, ++id):0;
+    const group=(jobs,batch)=>launchBatchGroup(jobs,([action,threads,end,time])=>launch(action,threads,end-Date.now()-time,batch),pid=>ns.kill(pid));
     async function wait(pids) {
         while (pids.some(pid => ns.isRunning(pid))) await ns.sleep(100);
     }
@@ -38,23 +39,26 @@ export async function main(ns) {
             // Prepare with a grow/weaken pair so the next wave can start immediately.
             const available=free(), effect=ns.weakenAnalyze(1,cores);
             const required=Math.ceil(ns.growthAnalyze(target,max/Math.max(1,money),cores));
+            if(!Number.isFinite(effect)||effect<=0||!Number.isFinite(required)||required<=0){await ns.sleep(1000);return;}
             let lo=0,hi=Math.min(available,Number.isFinite(required)?Math.max(1,required):available);
             while(lo<hi){const mid=Math.ceil((lo+hi)/2);const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(mid,undefined,cores)/effect));if(mid+w<=available)lo=mid;else hi=mid-1;}
             if(lo>0&&effect>0){
                 const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(lo,undefined,cores)/effect));
-                const end=Date.now()+Math.max(ns.getGrowTime(target),ns.getWeakenTime(target))+LEAD;
-                const a=launch('grow',lo,end-Date.now()-ns.getGrowTime(target),'prep');
-                const b=a?launch('weaken',w,end+GAP-Date.now()-ns.getWeakenTime(target),'prep'):0;
-                if(a&&b){ns.print(`PREP grow/weaken | ${lo}/${w}`);await wait([a,b]);return;}
-                if(a)ns.kill(a);
-                if(b)ns.kill(b);
-                await ns.sleep(1000);return;
+                const gt=ns.getGrowTime(target),wt=ns.getWeakenTime(target);
+                if(!Number.isFinite(gt)||gt<=0||!Number.isFinite(wt)||wt<=0){await ns.sleep(1000);return;}
+                const end=Date.now()+Math.max(gt,wt)+LEAD;
+                const result=group([['grow',lo,end,gt],['weaken',w,end+GAP,wt]],'prep');
+                if(result.complete)ns.print(`PREP grow/weaken | ${lo}/${w}`);
+                else ns.print('PREP incomplete; draining started workers before retry');
+                await wait(result.pids);
+                if(!result.complete)await ns.sleep(1000);
+                return;
             }
             action = "grow"; need=required;
         } else return;
         const n = Math.min(free(), Math.max(1, need));
         if (!Number.isFinite(n) || n < 1) { await ns.sleep(1000); return; }
-        const pid = launch(action, n, 0, "prep");
+        let pid=0;try{pid=launch(action,n,0,'prep');}catch{/* retry after delay */}
         if (pid) { ns.print("PREP " + action + " | " + n); await wait([pid]); }
         else await ns.sleep(1000);
     }
@@ -65,7 +69,7 @@ export async function main(ns) {
         const chance = ns.hackAnalyzeChance(target);
         const ht = ns.getHackTime(target), gt = ns.getGrowTime(target), wt = ns.getWeakenTime(target);
         const effect = ns.weakenAnalyze(1, cores);
-        if (!(fraction > 0 && chance > 0 && effect > 0 && wt > 0)) return null;
+        if (![fraction,chance,effect].every(Number.isFinite)||!(fraction>0&&fraction<=1&&chance>0&&chance<=1&&effect>0)||!validBatchTiming(ht,gt,wt)) return null;
         // Launch the entire wave before its first completion, while security is stable.
         const launchWindow = Math.max(1, Math.floor((wt + LEAD - GAP) / (4 * GAP)));
         let best = null;
@@ -80,17 +84,21 @@ export async function main(ns) {
             const w1 = Math.max(1, Math.ceil(ns.hackAnalyzeSecurity(h) / effect));
             const w2 = Math.max(1, Math.ceil(ns.growthAnalyzeSecurity(g, undefined, cores) / effect));
             const required = h + g + w1 + w2;
-            if (!Number.isFinite(required) || required > capacity) continue;
+            if (![h,g,w1,w2,required].every(n=>Number.isSafeInteger(n)&&n>0)||required>capacity)continue;
             const count = waveLimit(MAX_BATCHES, launchWindow, capacity, required);
             if (count < 1) continue;
             const duration = wt + LEAD + (count - 1) * GAP * 4 + 3 * GAP;
             const score = ns.getServerMaxMoney(target) * stolen * chance * count / (duration / 1000);
-            if (!best || score > best.score) best = { h,g,w1,w2,count,required,stolen,score,ht,gt,wt };
+            if(Number.isFinite(score)&&score>0&&(!best||score>best.score))best={h,g,w1,w2,count,required,stolen,score,ht,gt,wt};
         }
         return best;
     }
     ns.print("BATCH LOOP v2 | " + host + " -> " + target);
     while (true) {
+        // A restarted parent must not overlap surviving children from an older
+        // parent on this host and target. Wait, never kill unknown processes.
+        const existing=batchChildPids(ns.ps(host),target);
+        if(existing.length){ns.print('WAIT: existing batch children for '+target);await wait(existing);await ns.sleep(100);continue;}
         if (!ready()) { await prepare(); continue; }
         const p = plan();
         if (!p) { ns.print("WAIT: no feasible batch | " + target); await ns.sleep(2000); continue; }
@@ -101,21 +109,10 @@ export async function main(ns) {
         for (let i = 0; i < p.count; i++) {
             // Avoid launching a new batch after any hack can have completed.
             if (Date.now() >= first - GAP || free() < p.required || !ready()) break;
-            const jobs = [["hack",p.h,p.ht],["weaken",p.w1,p.wt],["grow",p.g,p.gt],["weaken",p.w2,p.wt]];
-            const batch = [];
-            for (let j = 0; j < jobs.length; j++) {
-                const [action,n,time] = jobs[j];
-                const delay = first + (i * 4 + j) * GAP - Date.now() - time;
-                if (delay < 0) break;
-                const pid = launch(action,n,delay,i);
-                if (!pid) break;
-                batch.push(pid);
-            }
-            if (batch.length !== 4) {
-                for (const pid of batch) ns.kill(pid);
-                break;
-            }
-            all.push(...batch);
+            const jobs = [["hack",p.h,p.ht],["weaken",p.w1,p.wt],["grow",p.g,p.gt],["weaken",p.w2,p.wt]].map(([action,n,time],j)=>[action,n,first+(i*4+j)*GAP,time]);
+            const batch=group(jobs,i);
+            all.push(...batch.pids);
+            if(!batch.complete){ns.print('HWGW incomplete; draining started workers before retry');break;}
             count++;
         }
         ns.print("HWGW | " + target + " | batches " + count + "/" + p.count + " | threads " + count * p.required + " | steal " + (p.stolen*100).toFixed(1) + "% | estimated $/s " + ns.format.number(p.score));

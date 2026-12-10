@@ -20,3 +20,23 @@ export function allocateBatchQuotas(processBudget,machines){
  }
  return new Map(rows.map(r=>[r.host,r.quota]));
 }
+
+// Launch a synchronous group. Every successfully returned PID is retained,
+// even when cancellation fails or throws. The caller must drain the entire
+// returned group before another preparation or wave may start.
+export function launchBatchGroup(jobs,launch,stop){
+ const pids=[];
+ for(const job of jobs){
+  let pid=0;
+  try{pid=launch(job);}catch{/* treat as incomplete */}
+  if(!Number.isSafeInteger(pid)||pid<=0||pids.includes(pid))break;
+  pids.push(pid);
+ }
+ const complete=pids.length===jobs.length;
+ if(!complete)for(const pid of pids)try{stop(pid);}catch{/* caller still waits for PID */}
+ return {complete,pids};
+}
+export function validBatchTiming(ht,gt,wt){return [ht,gt,wt].every(n=>Number.isFinite(n)&&n>0)&&ht<=wt&&gt<=wt;}
+export function batchChildPids(processes,target){
+ return processes.filter(p=>String(p.filename).replace(/^\//,'')==='Worker/Batch/batch-worker.js'&&p.args?.[0]===target&&Number.isSafeInteger(p.pid)&&p.pid>0).map(p=>p.pid);
+}
