@@ -109,6 +109,67 @@ export function puzzleAnswer(d){
  return format!==null&&format===d.passwordFormat?answer:null;
 }
 
+const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'auth-timeout':30000,'session-lost':15000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
+export function createVisitLedger(record,clock=Date.now){
+ const rows=new Map(),now=clock();
+ if(record.status==='active'){
+  if(!Array.isArray(record.data)||record.data.length>256)throw Error('Invalid Darknet visit ledger');
+  for(const r of record.data){
+   if(typeof r?.host!=='string'||!r.host||r.host.length>128||!Object.hasOwn(RETRY_MS,r.result)||
+      !Number.isSafeInteger(r.at)||r.at<0||r.at>now||rows.has(r.host))throw Error('Invalid Darknet visit entry');
+   rows.set(r.host,{host:r.host,result:r.result,at:r.at});
+  }
+ }else if(!['missing','stale'].includes(record.status))throw Error('Unsafe Darknet visit ledger');
+ return {
+  eligible(host){const r=rows.get(host);return !r||clock()-r.at>=RETRY_MS[r.result];},
+  note(host,result){
+   if(typeof host!=='string'||!host||host.length>128||!Object.hasOwn(RETRY_MS,result))return;
+   rows.delete(host);rows.set(host,{host,result,at:clock()});
+   while(rows.size>256)rows.delete(rows.keys().next().value);
+  },
+  snapshot(){return [...rows.values()];}
+ };
+}
+
+// Remote observations are host-local and augmentation-scoped, never copied
+// into Home's single-writer state. Store only host names, outcomes and times.
+export const LOCAL_VISITS='/BAF/darknet-local-visits.txt';
+function visitEpoch(ns){
+ const {currentNode,lastNodeReset,lastAugReset}=ns.getResetInfo();
+ if(!Number.isSafeInteger(currentNode)||currentNode<1||![lastNodeReset,lastAugReset].every(n=>Number.isFinite(n)&&n>=0))throw Error('Unknown Darknet reset epoch');
+ return [currentNode,lastNodeReset,lastAugReset];
+}
+export function localVisitRecord(raw,host,epoch){
+ if(raw===null)return {status:'missing'};
+ let d;try{d=JSON.parse(raw);}catch{return {status:'invalid'};}
+ if(d?.version!==1||d.host!==host||!Array.isArray(d.epoch)||d.epoch.length!==3||!Number.isSafeInteger(d.epoch[0])||d.epoch[0]<1||!d.epoch.slice(1).every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(d.rows))return {status:'invalid'};
+ if(d.epoch[1]>epoch[1]||d.epoch[2]>epoch[2])return {status:'invalid'};
+ return JSON.stringify(d.epoch)===JSON.stringify(epoch)?{status:'active',data:d.rows}:{status:'stale'};
+}
+export function openLocalVisits(ns,clock=Date.now){
+ const host=ns.getHostname();
+ if(host==='home')throw Error('Local Darknet inventory is remote only');
+ const owner=()=>{
+  const rows=ns.ps(host).filter(p=>String(p.filename).replace(/^\//,'')===EXPLORER);
+  return rows.length===1&&rows[0].pid===ns.pid&&rows[0].threads===1;
+ };
+ if(!owner())throw Error('Ambiguous Darknet local inventory owner');
+ const epoch=visitEpoch(ns),raw=ns.fileExists(LOCAL_VISITS,host)?ns.read(LOCAL_VISITS):null;
+ const ledger=createVisitLedger(localVisitRecord(raw,host,epoch),clock);
+ let expected=raw;
+ const save=async()=>{
+  if(!owner()||JSON.stringify(visitEpoch(ns))!==JSON.stringify(epoch))throw Error('Darknet inventory ownership or epoch changed');
+  const current=ns.fileExists(LOCAL_VISITS,host)?ns.read(LOCAL_VISITS):null;
+  if(current!==expected)throw Error('Darknet inventory changed');
+  const next=JSON.stringify({version:1,host,epoch,rows:ledger.snapshot()});
+  await ns.write(LOCAL_VISITS,next,'w');
+  if(ns.read(LOCAL_VISITS)!==next)throw Error('Darknet inventory checkpoint unverified');
+  expected=next;
+ };
+ return {eligible:ledger.eligible,note:ledger.note,owner,save,
+  async beforeAttempt(target){ledger.note(target,'deferred');await save();}};
+}
+
 export const MAX_NEIGHBOR_ATTEMPTS=8;
 export const MAX_CACHE_ATTEMPTS=16;
 // Exploration rotates through bounded local work; explicit manual collection
@@ -137,6 +198,8 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
   if(target===undefined)break;
   seen.add(target);attempted++;
   try{
+   if(observation.beforeAttempt)await observation.beforeAttempt(target);
+   if(!allowed())break;
    const d=ns.dnet.getServerDetails(target);
    if(!allowed())break;
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
@@ -173,7 +236,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
     if(cleanupFailed)return {status:'cleanup-unverified',childPid:child};
     if(observation.afterExit)await observation.afterExit();
    }
-  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch)throw e;}
+  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch||observation.beforeAttempt)throw e;}
  }
 }
-export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null,rootPid=parentPid]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if(ns.args.length>6||(rootPid!==null&&(!Number.isSafeInteger(rootPid)||rootPid<=0))||(parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string'||!x||x.length>128)||new Set(trail).size!==trail.length||(trail.length>1&&parentPid!==null&&ns.args.length!==6)||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{await explore(ns,{depth,trail,deadline,round,parentPid,rootPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}
+export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null,rootPid=parentPid]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if(ns.args.length>6||(rootPid!==null&&(!Number.isSafeInteger(rootPid)||rootPid<=0))||(parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string'||!x||x.length>128)||new Set(trail).size!==trail.length||(trail.length>1&&parentPid!==null&&ns.args.length!==6)||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{if(parentPid!==null&&ns.getHostname()!=='home'){if(!ns.isRunning(parentPid)||!ns.isRunning(rootPid)||Date.now()>=deadline)return;const local=openLocalVisits(ns);try{await explore(ns,{depth,trail,deadline,round,parentPid,rootPid},s=>ns.tprint(s),local.owner,local);}finally{if(local.owner())await local.save();}}else await explore(ns,{depth,trail,deadline,round,parentPid,rootPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}
