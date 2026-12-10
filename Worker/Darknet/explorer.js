@@ -15,6 +15,41 @@ export function sessionReady(details){return connectedDetails(details)&&details.
 // Deterministic game puzzle decoding only. Source: Bitburner v3.0.2,
 // src/DarkNet/controllers/ServerGenerator.ts and models/dictionaryData.ts.
 // Unknown/ambiguous models, ranges and unsupported encodings stay manual.
+// MathML's generated expressions may contain executable-looking text.
+// Parse only the arithmetic grammar; never evaluate the clue as JavaScript.
+// Accept exact safe-integer intermediate results only, avoiding game parser
+// rounding and scientific-notation differences.
+export function gameArithmetic(raw){
+ if(typeof raw!=='string'||raw.length>512)return null;
+ const s=raw.replaceAll('ҳ','*').replaceAll('÷','/').replaceAll('➕','+').replaceAll('➖','-').trim();
+ if(!s||!/^[0-9 +*/()\-]+$/.test(s))return null;
+ const tokens=s.match(/\d+|[+*/()\-]/g)??[];let i=0;
+ if(tokens.length>128)return null;
+ const apply=(a,b,op)=>{
+  if(a===null||b===null||op==='/'&&b===0)return null;
+  const n=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
+  return Number.isSafeInteger(n)?n:null;
+ };
+ function atom(depth){
+  if(depth>12)return null;
+  const t=tokens[i++];
+  if(t==='('){const n=sum(depth+1);return tokens[i++]===')'?n:null;}
+  return /^\d{1,2}$/.test(t??'')&&Number(t)<=98?Number(t):null;
+ }
+ function product(depth){
+  let n=atom(depth);
+  while(n!==null&&(tokens[i]==='*'||tokens[i]==='/')){const op=tokens[i++];n=apply(n,atom(depth),op);}
+  return n;
+ }
+ function sum(depth){
+  let n=product(depth);
+  while(n!==null&&(tokens[i]==='+'||tokens[i]==='-')){const op=tokens[i++];n=apply(n,product(depth),op);}
+  return n;
+ }
+ const n=sum(0);
+ return i===tokens.length&&n!==null&&n!==0?String(n):null;
+}
+
 export function puzzleAnswer(d){
  if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<0||d.passwordLength>64)return null;
  if(d.passwordLength===0)return '';
@@ -30,7 +65,9 @@ export function puzzleAnswer(d){
    if(hint==='beep boop'&&/^[01]{8}( [01]{8})*$/.test(data))answer=data.split(' ').map(x=>String.fromCharCode(parseInt(x,2))).join('');break;
   case 'BellaCuore': {
    // Range clues have multiple possible answers: never guess.
-   if(hint!=="The password is the value of the number '"+data+"'"||!/^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(data))break;
+   if(hint!=="The password is the value of the number '"+data+"'")break;
+   if(data==='nulla'){answer='0';break;}
+   if(!data||!/^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(data))break;
    const values={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0;
    for(let i=0;i<data.length;i++)n+=values[data[i]]<(values[data[i+1]]??0)?-values[data[i]]:values[data[i]];
    answer=String(n);break;
@@ -46,6 +83,19 @@ export function puzzleAnswer(d){
    if(n>1){let prime=true;for(let f=2;f<=n/f&&f<=100000;f=f===2?3:f+2)if(n%f===0){prime=false;break;}if(!prime||Math.sqrt(n)>100000)break;last=Math.max(last,n);}
    answer=String(last);break;
   }
+  case 'MathML':
+   if(hint==='The password is the evaluation of this expression')answer=gameArithmetic(data);
+   break;
+  case 'OrdoXenos': {
+   const parts=data.split(';');if(parts.length!==2)break;
+   const [encoded,rawMasks]=parts;
+   if(hint!=='XOR mask encrypted password: "'+encoded+'".'||!encoded||encoded.length!==d.passwordLength||!/^[01]{8}( [01]{8})*$/.test(rawMasks))break;
+   const masks=rawMasks.split(' ').map(x=>parseInt(x,2));
+   if(masks.length!==encoded.length||masks.some(n=>n>31))break;
+   answer=encoded.split('').map((ch,i)=>String.fromCharCode(ch.charCodeAt(0)^masks[i])).join('');
+   if(!/^[A-Za-z0-9]+$/.test(answer))answer=null;
+   break;
+  }
   case 'OctantVoxel': {
    const m=/^([0-9]{1,2}),([0-9A-F]{1,32})$/.exec(data);
    if(!m||hint!=='the password is the base '+m[1]+' number '+m[2]+' in base 10')break;
@@ -55,7 +105,7 @@ export function puzzleAnswer(d){
   }
  }
  if(typeof answer!=='string'||answer.length!==d.passwordLength)return null;
- const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':null;
+ const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':/^-\d+$/.test(answer)&&d.modelId==='MathML'?'ASCII':null;
  return format!==null&&format===d.passwordFormat?answer:null;
 }
 
