@@ -25,7 +25,7 @@ export async function main(ns){
  for(let i=0;i<max;i++){
  const owned=s.getOwnedAugmentations(true),rows=collectOffers(s,ns.getPlayer().factions);
  const capacity=mode==='--auto'?managedGrowthCash(ns,cfg):null;
- const candidates=eligible(rows,owned,Math.min(budget,capacity?capacity.surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),{allowNeuroFlux:mode!=='--auto'||policy.autoNeuroFlux});
+ const candidates=eligible(rows,owned,Math.min(budget,capacity?capacity.surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),{allowNeuroFlux:mode!=='--auto'||policy.autoNeuroFlux,preferred:policy.preferredAugmentations});
  if(mode==='--check'){for(const r of candidates)log.info(`${r.name} @ ${r.faction}: $${ns.format.number(r.price)}`);return log.info(`${candidates.length} eligible unique offers; no purchases`);}
  const r=candidates[0];if(!r)return log.info('No eligible purchase within remaining budget');
  if(!permitted()||(mode==='--auto'&&!authorized()))return log.warn('Purchase permission changed; stopped');
