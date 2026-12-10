@@ -1,3 +1,7 @@
+# RC.130 owner six-hour chart acceptance — 2026-12-10
+
+Owner screenshot at 23:21:40, RC.130 BN4: selected 6h Hacking income view, axis 17:21:18–23:21:18, 4293 valid samples, CHECKPOINT READY, current $66.37k/s, sample average $43.17k/s, maximum $119.49k/s. Owner explicitly accepts six-hour data retention. No claim of exact ledger accuracy or offline collection. Gate 20 already complete; remaining retention evidence now satisfied.
+
 # RC.130 live economic checkpoint — 2026-12-10
 
 RC.130 applied 4 changed files, source committed, Supervisor PID 5197 resumed; 21:49:14 acceptance 7 PASS / 1 PENDING (share), 57/57 entries, telemetry CHECKPOINT READY 3641 samples, Home 70.40/128 GB free, Supervisor 11.40 GB. This sample preceded the 60-second age opportunity and is not proof of later share recovery. 21:49:25–21:54:25 300s income report: hacking $19.530m ($65,100/s); Hacknet $7,901; cash $74.455m→$65.608m (−$8.847m); one Cloud upgrade $28.38528m. Cloud sampled $15.925m, 81.54% of global hacking, normal $12.375m, starter $3.550m, batch zero; five targets had zero sampled income (not proof of zero underlying income). Later terminal log shows 18 Cloud upgrades to 512 GB at $28.38528m each ($510.93504m total, including measured window), and $125m cash contract rewards outside the measured window. Subsequent growth-attempt Home quote $100.68379m vs budget $40.02985m, no purchase. RC.131 protects mature-fleet savings instead of assuming RAM utilization implies income; Home baseline exception and actual program unlock remain to be verified. Gate counts unchanged.
