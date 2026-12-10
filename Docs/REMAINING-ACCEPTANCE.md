@@ -1,4 +1,4 @@
-# Remaining acceptance — RC.128
+# Remaining acceptance — RC.129
 This is a finite work queue, not a replacement contract. Gate counts do not change without evidence or an owner-approved scope change. Current live RC.109 already verifies update/profile resume, ordinary Cloud purchase, resource ownership and signed chart continuity; do not repeat those baseline checks without a relevant regression.
 
 | Gate | Next evidence or bounded remaining work |
@@ -11,7 +11,7 @@ This is a finite work queue, not a replacement contract. Gate counts do not chan
 | 8 | RC.112 implements durable ambiguous-order quarantine. RC.126 validates paper checkpoints; RC.127 ranks affordable orders by risk-adjusted estimated edge and tracks cumulative paper buy fees; test paper resume/conflict and live restart/acknowledgement, order interaction and realized performance only when stock APIs and live permission are available. |
 | 9 | RC.128 refreshes faction work/join admission and excludes competing managers; observe eligible work and progression with existing Singularity access and authorization. |
 | 10 | RC.128 excludes unreachable prerequisite chains from priority and guards automatic reserve admission; observe automatic purchase only if authorized; policy-triggered reset requires separate authorization. Manual reset already passed. |
-| 11–15 | Corporation, Gang, Bladeburner, Sleeve and Stanek need unlocked API action/outcome and applicable strategy acceptance. Use isolated test saves where possible. |
+| 11–15 | RC.129 refreshes office-care quotes, rejects ambiguous ascension, rechecks Bladeburner strategy, verifies exact Sleeve work type and fences Stanek layout changes. Corporation, Gang, Bladeburner, Sleeve and Stanek still need unlocked API action/outcome and applicable strategy acceptance. Use isolated test saves where possible. |
 | 16 | Authorized actual BitNode transition; do not reset the current save just for a checklist. |
 | 17 | Infiltration API limitation: owner scope decision, not automatic waiver. |
 | 18 | Deliberate-stop maintenance isolation, retry exhaustion and low-RAM admission. Unexpected Supervisor exit already passed. |
