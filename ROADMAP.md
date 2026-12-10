@@ -424,3 +424,5 @@ RC.77 corrective candidate: RC.76 live 8/8 acceptance, 95/95 rooted hosts, 25/25
 RC.78 owner-requested final chart polish: full-width responsive plot, compact current/min/max/sample-average, signed area/line and zero baseline, 2/5/10-minute session history, selectable Income metric, locked stock/wealth state, separation of scrolling content from fixed chrome. No new gameplay permission, dependency or investment change. Missing samples stay blank and reset clears history. Live layout, RAM and chart interactions require acceptance. RC.77 live growth restart verified; gate 2 remains partial pending sustained allocation/program acquisition. No gate counts changed.
 
 RC.79: Gate 20 closed by explicit owner UI acceptance; negative color source-reviewed rather than reproduced live. Remaining low-RAM and recovery gates unchanged.
+
+RC.81 live checkpoint: 16/32 GB ownership-safe lifecycle, early health and positive 32 GB hacking income observed; only the remaining 8 GB active diagnostic criterion of gate 21 is outstanding.
