@@ -41,6 +41,13 @@ export function reclaimHomeShare(ns,required,reserve){
  }
  const free=available();return free!==null&&free>=required;
 }
+// These cooperating jobs share player-work / terminal admission. A skipped
+// manager must not consume its periodic interval merely because exec succeeded.
+export function playerWorkPeerBusy(id,modules,processes){
+ const peers=['faction','faction-join','backdoor','program-create'];
+ if(!peers.includes(id))return false;
+ return modules.some(m=>m.id!==id&&peers.includes(m.id)&&processes.some(p=>sameManagerEntry(m.script,p.filename)));
+}
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));
     let waitingSince=new Map(),queued=[];
@@ -70,6 +77,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const contractPeer=m.id==='contracts'?'contracts-remote':m.id==='contracts-remote'?'contracts':null;
             const last = contractPeer&&managedAdmission?Math.max(history.get(m.id)??-Infinity,history.get(contractPeer)??-Infinity):history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
+            if(managedAdmission&&playerWorkPeerBusy(m.id,modules,ns.ps('home'))){markWaiting(m.id,'player-work');continue;}
             if(contractPeer&&managedAdmission){
                 const peer=modules.find(x=>x.id===contractPeer);
                 if(peer&&ns.ps('home').some(p=>sameManagerEntry(peer.script,p.filename))){markWaiting(m.id,'fallback');continue;}
