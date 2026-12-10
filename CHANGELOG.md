@@ -530,3 +530,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.140
 - RC.138 live 02:02–02:07: baseline started idle, 12 completed (7W/5L, 58.3%), 200 selection samples mean 0.28 ms/max 8 ms; reply started on the unfinished baseline board, 15 completed (7W/8L, 46.7%), 200 samples mean 0.49 ms/max 2 ms. Mixed-board reply is not valid comparative evidence. RC.140 adds explicit fresh-board-only `--benchmark` (1–30 completed games, 1000-turn safety ceiling), verifies opponent-specific counters after each completed game and refuses active boards; existing cycle/default strategy unchanged. Live matched benchmark pending.
+
+## 1.0.0-rc.141
+- RC.140 live 02:30:55 tracked Slum Snakes field work, auto work/switch enabled, Neural Wit Amplifier target deficit 2815.33 REP; 02:31:04 zero eligible normal backdoors; config preferredAugmentations empty. RC.141 adds read-only `baf faction --priority-check [exact augmentation name]` using the same selection and work-retention functions (no config/work change), and logs verified terminal restoration only after actual movement. Explicit configured priority behavior and future eligible backdoor restoration live evidence remain pending; do not force reset or change policy.

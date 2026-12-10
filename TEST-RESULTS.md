@@ -1,3 +1,7 @@
+# RC.140 faction/backdoor checkpoint — 2026-12-11 02:31
+
+RC.140 live 02:30:55 tracked Slum Snakes field work, auto work/switch enabled, Neural Wit Amplifier target deficit 2815.33 REP; 02:31:04 zero eligible normal backdoors; config preferredAugmentations empty. RC.141 adds read-only `baf faction --priority-check [exact augmentation name]` using the same selection and work-retention functions (no config/work change), and logs verified terminal restoration only after actual movement. Explicit configured priority behavior and future eligible backdoor restoration live evidence remain pending; do not force reset or change policy.
+
 # RC.140 live acceptance — 2026-12-11 02:12–02:26
 
 RC.140 installed 3 changed/0 added, source committed, saved profile Supervisor resumed, version verified. Active-board benchmark refused twice as intended; --play completed existing game before both fresh-board tests.
