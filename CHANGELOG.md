@@ -440,3 +440,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.114 — Shared contract admission
 - Prefer the Home solver when it fits; serialize Home and remote solver launches and share their periodic cadence. Remote broker is eligible only with the existing enabled primary profile, smaller RAM quote and insufficient Home capacity for primary. No new remote eviction or contract answer logic. Live contention acceptance pending.
+
+## 1.0.0-rc.115 — Advanced cash coordination
+- Serialize Gang development and Sleeve management with ordinary managed player-cash buyers, without queuing routine recruitment or recovery.
+- Reuse the Stock Manager program-savings cash floor for Gang equipment and Sleeve augmentation purchases. Invalid profile or reserve observations defer spending. No new permissions or default changes; live unlocked acceptance pending.
