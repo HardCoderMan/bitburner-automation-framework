@@ -16,7 +16,7 @@ test('verified assignment preserves occupied jobs and consumes only unassigned s
  assert.equal(assignUnassigned(c,'A','C'),calls.length);assert.equal(state.Unassigned,0);assert.equal(state.Operations,5);
  assert.equal(assignUnassigned(c,'A','C'),0);
  const rejected={getOffice:()=>({numEmployees:10,employeeJobs:{...jobs}}),setJobAssignment:()=>true};
- assert.equal(assignUnassigned(rejected,'A','C'),0);
+ assert.throws(()=>assignUnassigned(rejected,'A','C'),/unverified/);
 });
 test('numeric failure does not count as spend success; quoted budget is still reserved',()=>{
  const b=corporationPassBudget({getCorporation:()=>({funds:10e9,expenses:0})});
