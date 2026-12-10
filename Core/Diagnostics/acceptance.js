@@ -69,7 +69,7 @@ export async function main(ns){
  const epoch=acceptanceEpoch(caps);
  const extraPaths=['Core/Commands/commands.js','Core/Bootstrap/bootstrap.js','Core/Supervisor/supervisor.js','Manager/Hacking/scheduler.js','Manager/Root/root-manager.js','Core/Supervisor/system.js','Core/Diagnostics/health.js'];
  const startup=startupCapacity(auditPaths(ns,extraPaths),ram.max);
- const modules=acceptanceModules(MODULES,profile,caps,rows,processes,ram.free,waiting);
+ const modules=acceptanceModules(MODULES,profile,caps,rows,processes,ram.free,waiting,config?.automation.advancedManagement===true);
  const sampledAt=Date.now();
  const telemetry=telemetryAcceptance(loadIncomeHistory(ns,sampledAt),processes.filter(p=>p.host==='home'),sampledAt,{max:ram.max,ram:rows.find(r=>r.path===TELEMETRY_SCRIPT)?.ram,waiting});
  (telemetry.status==='PASS'?log.info:telemetry.status==='FAIL'?log.error:log.warn)('Income telemetry: '+telemetry.status+' — '+telemetry.observation+(telemetry.reason?' · '+telemetry.reason:'')+' · '+telemetry.rows+' saved samples; separate diagnostic, not live chart acceptance');
