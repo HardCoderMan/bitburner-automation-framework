@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.110",
+  "version": "1.0.0-rc.111",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Core/Resources/advanced-entrypoints.js",
-      "checksum": "7f8714b0"
+      "checksum": "e4d04e44"
     },
     {
       "path": "Core/Resources/advanced-guard.js",
@@ -396,7 +396,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "9a6ccf15"
+      "checksum": "237c3b48"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -428,7 +428,15 @@
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
-      "checksum": "79c4310c"
+      "checksum": "3c99b55f"
+    },
+    {
+      "path": "Manager/Bladeburner/bladeburner-recover.js",
+      "checksum": "22e3ce4f"
+    },
+    {
+      "path": "Manager/Bladeburner/recovery-policy.js",
+      "checksum": "2321df66"
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
@@ -484,7 +492,15 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "49e43f77"
+      "checksum": "dee8d12a"
+    },
+    {
+      "path": "Manager/Gang/gang-recruit.js",
+      "checksum": "a9d9a45b"
+    },
+    {
+      "path": "Manager/Gang/recruit-policy.js",
+      "checksum": "b891e2d1"
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",

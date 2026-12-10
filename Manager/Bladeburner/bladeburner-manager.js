@@ -15,18 +15,8 @@ export function chooseSkill(rows,points){
  const allowed=new Set(["Blade's Intuition",'Blade’s Intuition','Cloak','Short-Circuit','Digital Observer','Overclock']);
  return rows.filter(r=>allowed.has(r.name)&&Number.isFinite(r.cost)&&r.cost>0&&r.cost<=points).sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name))[0]??null;
 }
-const actionType=type=>({Contracts:'Contract',Operations:'Operation',BlackOps:'BlackOp','Black Operations':'BlackOp'}[type]??type);
-export function sameBladeAction(a,b){
- if(a===null||b===null)return a===b;
- return typeof a?.type==='string'&&typeof b?.type==='string'&&actionType(a.type)===actionType(b.type)&&a.name===b.name&&(a.type==='Idle'||typeof a.name==='string');
-}
-export function startVerifiedBladeAction(b,before,type,name,permitted,eligible=()=>true){
- if(!permitted()||!eligible()||!sameBladeAction(before,b.getCurrentAction()))return false;
- const accepted=b.startAction(type,name),after=b.getCurrentAction();
- if(accepted===true&&sameBladeAction({type,name},after))return true;
- if(accepted===false&&sameBladeAction(before,after))return false;
- throw Error('Bladeburner action result unverified; stop pass');
-}
+import {sameBladeAction,startVerifiedBladeAction,bladeActionReplaceable,bladeContext,recoverBlade} from './recovery-policy.js';
+export {sameBladeAction,startVerifiedBladeAction,bladeActionReplaceable};
 export function investSkill(b,log,permitted=()=>true){
  const next=chooseSkill(b.getSkillNames().map(name=>({name,cost:b.getSkillUpgradeCost(name)})),b.getSkillPoints());
  if(!next)return false;
@@ -40,18 +30,11 @@ export function investSkill(b,log,permitted=()=>true){
  throw Error('Bladeburner skill result unverified; stop pass');
 }
 // Never replace an in-flight operation or an unknown action with recovery.
-export function bladeActionReplaceable(action,strategy=false){
- return action===null||action?.type==='Idle'||(action?.type==='General'&&['Hyperbolic Regeneration Chamber','Diplomacy',...(strategy?['Field Analysis']:[])].includes(action.name));
-}
 export function cityAction(chaos){return Number.isFinite(chaos)&&chaos>=50?'Diplomacy':null;}
 export function blackOpReady({rank,requiredRank,stamina,max,hp,maxHp,low,count}){
  return [rank,requiredRank,stamina,max,hp,maxHp,low,count].every(Number.isFinite)&&requiredRank>=0&&rank>=requiredRank&&max>0&&stamina<=max&&stamina/max>=.99&&maxHp>0&&hp===maxHp&&low===1&&count===1;
 }
-export async function main(ns){const log=createLogger(ns,'BLADEBURNER',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--recover','--manage','--blackop'].includes(mode))return log.warn('Usage: baf bladeburner [--check|--recover|--manage|--blackop]');try{if(!advancedReady(ns,'bladeburner',log,mode!=='--check'))return;const b=ns.bladeburner;if(!b.inBladeburner())return log.warn('Bladeburner membership required');const [stamina,max]=b.getStamina();log.info(`Rank ${b.getRank()} · stamina ${stamina.toFixed(1)}/${max.toFixed(1)}`);if(mode==='--check'||![stamina,max].every(Number.isFinite)||!(max>0)||stamina<0||stamina>max)return;
- const permitted=()=>{if(!advancedReady(ns,'bladeburner',log,true)||maintenanceActive(ns.ps('home')))return false;const access=singularityAccess(ns);if(access===false)return true;if(access!==true)return false;const s=ns.singularity;return playerWorkAvailable({work:s.getCurrentWork(),forBladeburner:true,simulacrum:s.getOwnedAugmentations(false).includes("The Blade's Simulacrum")});};
- const freshStamina=()=>{const [s,m]=b.getStamina();return Number.isFinite(s)&&Number.isFinite(m)&&m>0&&s>=0&&s<=m?s/m:null;};
- const current=b.getCurrentAction();if(/black/i.test(current?.type??''))return log.info('BlackOp preserved');const access=singularityAccess(ns);if(access===null)return log.warn('Player work access unknown; action deferred');if(access===true){const s=ns.singularity;if(!playerWorkAvailable({work:s.getCurrentWork(),forBladeburner:true,simulacrum:s.getOwnedAugmentations(false).includes("The Blade's Simulacrum")}))return log.warn('Existing player work preserved');}if(mode==='--blackop'){if(current!==null&&current?.type!=='Idle')return log.warn('Existing action preserved; stop it manually first');const op=b.getNextBlackOp();if(!op)return log.info('No remaining BlackOp');const hp=ns.getPlayer().hp;const [low]=b.getActionEstimatedSuccessChance('BlackOp',op.name);const count=b.getActionCountRemaining('BlackOp',op.name);if(!blackOpReady({rank:b.getRank(),requiredRank:op.rank,stamina,max,hp:hp.current,maxHp:hp.max,low,count}))return log.warn('BlackOp blocked: rank, full health/stamina or 100% lower success estimate required');if(startVerifiedBladeAction(b,current,'BlackOp',op.name,permitted,()=>{const next=b.getNextBlackOp(),[stamina,max]=b.getStamina(),hp=ns.getPlayer().hp,[low]=b.getActionEstimatedSuccessChance('BlackOp',op.name);return next?.name===op.name&&blackOpReady({rank:b.getRank(),requiredRank:next.rank,stamina,max,hp:hp.current,maxHp:hp.max,low,count:b.getActionCountRemaining('BlackOp',op.name)});}))log.success(`Started ${op.name}`);else log.warn('BlackOp start rejected');return;}if(stamina/max<.5){if(!bladeActionReplaceable(current,loadConfig(ns).automation.advancedStrategy))return log.info('Existing action preserved; recovery deferred');if(current?.name!=='Hyperbolic Regeneration Chamber'){if(startVerifiedBladeAction(b,current,'General','Hyperbolic Regeneration Chamber',permitted,()=>{const s=freshStamina();return s!==null&&s<.5;}))log.success('Recovery started');}return;}
- if(mode==='--recover')return log.info('Recovery not required');
+export async function main(ns){const log=createLogger(ns,'BLADEBURNER',{output:'terminal'}),mode=ns.args[0]??'--check';if(ns.args.length>1||!['--check','--recover','--manage','--blackop'].includes(mode))return log.warn('Usage: baf bladeburner [--check|--recover|--manage|--blackop]');try{const ctx=bladeContext(ns,log,mode);if(!ctx)return;const {b,stamina,max,permitted,freshStamina,current}=ctx;if(mode==='--blackop'){if(current!==null&&current?.type!=='Idle')return log.warn('Existing action preserved; stop it manually first');const op=b.getNextBlackOp();if(!op)return log.info('No remaining BlackOp');const hp=ns.getPlayer().hp;const [low]=b.getActionEstimatedSuccessChance('BlackOp',op.name);const count=b.getActionCountRemaining('BlackOp',op.name);if(!blackOpReady({rank:b.getRank(),requiredRank:op.rank,stamina,max,hp:hp.current,maxHp:hp.max,low,count}))return log.warn('BlackOp blocked: rank, full health/stamina or 100% lower success estimate required');if(startVerifiedBladeAction(b,current,'BlackOp',op.name,permitted,()=>{const next=b.getNextBlackOp(),[stamina,max]=b.getStamina(),hp=ns.getPlayer().hp,[low]=b.getActionEstimatedSuccessChance('BlackOp',op.name);return next?.name===op.name&&blackOpReady({rank:b.getRank(),requiredRank:next.rank,stamina,max,hp:hp.current,maxHp:hp.max,low,count:b.getActionCountRemaining('BlackOp',op.name)});}))log.success(`Started ${op.name}`);else log.warn('BlackOp start rejected');return;}if(recoverBlade(ns,log,ctx,mode))return;
  // Do not interrupt an operation or a BlackOp; resume only from idle or recovered state.
  const strategy=loadConfig(ns).automation.advancedStrategy;
  if(!bladeActionReplaceable(current,strategy)){if(['Contract','Contracts','Operation','Operations'].includes(current.type))investSkill(b,log,permitted);return log.info('Existing action preserved');}

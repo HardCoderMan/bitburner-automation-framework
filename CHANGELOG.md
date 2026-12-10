@@ -425,3 +425,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Split Corporation routine maintenance/check and Sleeve recovery/check from full advanced API graphs. Share policy implementation rather than duplicate it; preserve full manager exports and commands for advanced modes.
 - Supervisor quotes selected entry, checks logical manager identity across variants, and existing safety gates remain required. CLI, system lifecycle, updater source, health, module status and acceptance recognize variants.
 - Performance reports full and routine script RAM. Actual in-game savings and unlocked API tests remain pending; no new permissions or gate count change.
+
+## 1.0.0-rc.111 — Narrow Gang and Bladeburner entrypoints
+- Routine Gang recruitment/check and Bladeburner recovery/check route to narrower scripts, retaining shared policy and full manager exports. Existing advanced modes, permissions and logical identity unchanged.
+- Performance/acceptance use the existing variant inventory. Actual RAM savings and unlocked game API acceptance pending.

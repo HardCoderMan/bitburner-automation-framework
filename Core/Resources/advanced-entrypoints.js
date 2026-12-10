@@ -2,7 +2,9 @@
 // No dynamic API access or bypass of Netscript RAM accounting.
 const variants=Object.freeze({
  'Manager/Corporation/corporation-manager.js':{light:'Manager/Corporation/corporation-maintain.js',mode:'--maintain'},
- 'Manager/Sleeve/sleeve-manager.js':{light:'Manager/Sleeve/sleeve-recover.js',mode:'--recover'}
+ 'Manager/Sleeve/sleeve-manager.js':{light:'Manager/Sleeve/sleeve-recover.js',mode:'--recover'},
+ 'Manager/Gang/gang-manager.js':{light:'Manager/Gang/gang-recruit.js',mode:'--recruit'},
+ 'Manager/Bladeburner/bladeburner-manager.js':{light:'Manager/Bladeburner/bladeburner-recover.js',mode:'--recover'}
 });
 const norm=p=>String(p).replace(/^\//,'');
 export const ADVANCED_LIGHT_PATHS=Object.freeze(Object.values(variants).map(v=>v.light));
