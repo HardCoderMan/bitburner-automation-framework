@@ -126,6 +126,40 @@ export function puzzleAnswer(d){
  return format!==null&&format===d.passwordFormat?answer:null;
 }
 
+// Bitburner v3.0.2 generated .data.txt files only (effects/effects.ts).
+// The game itself retains these files on the originating server. Rebuild the
+// bounded local candidate list from them each pass; never ingest arbitrary
+// files, external credentials or log raw candidate values.
+const GAME_CLUE_FILES=Object.freeze(['secrets','password','key','credentials','login','admin','root','access'].map(x=>x+'.data.txt'));
+const validGameWord=s=>typeof s==='string'&&s.length>0&&s.length<=50&&!/[\r\n\x00-\x1f]/.test(s);
+export function gameNoteClues(files){
+ const named=[],nearby=[],common=[];
+ for(const {name,text} of files.slice(0,8)){
+  if(!GAME_CLUE_FILES.includes(String(name).replace(/^\//,''))||typeof text!=='string'||text.length>2048)continue;
+  const exact=/^Server: ([^\r\n ]{1,128}) Password: "([^\r\n]*)"$/.exec(text);
+  if(exact&&validGameWord(exact[2])){named.push({host:exact[1],word:exact[2]});continue;}
+  const neighbor=/^Remember this password: ([^\r\n]+)$/.exec(text);
+  if(neighbor&&validGameWord(neighbor[1])){nearby.push(neighbor[1]);continue;}
+  const prefix='Some common passwords include ';
+  if(text.startsWith(prefix)){const words=text.slice(prefix.length).split(', ');if(words.length<=15&&words.every(validGameWord))common.push(...words);}
+ }
+ return {named,nearby:[...new Set(nearby)],common:[...new Set(common)].slice(0,120)};
+}
+export function gameClueCandidate(clues,target,d,round=0){
+ if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<1||d.passwordLength>50||!Number.isSafeInteger(round)||round<0)return null;
+ // Game formats are checked conservatively; unsupported characters remain manual.
+ const fits=s=>validGameWord(s)&&s.length===d.passwordLength&&(/^[0-9]+$/.test(s)?'numeric':/^[A-Za-z]+$/.test(s)?'alphabetic':/^[A-Za-z0-9]+$/.test(s)?'alphanumeric':/^[\x20-\x7e]+$/.test(s)?'ASCII':null)===d.passwordFormat;
+ const specific=[...new Set(clues.named.filter(x=>x.host===target).map(x=>x.word).filter(fits))];
+ const adjacent=clues.nearby.filter(fits);
+ const dictionary=d.modelId==='TopPass'?clues.common.filter(fits):[];
+ const candidates=specific.length?specific:adjacent.length?adjacent:dictionary;
+ return candidates.length?candidates[round%candidates.length]:null;
+}
+export function readGameClues(ns,host){
+ if(!ns.dnet.isDarknetServer(host))return gameNoteClues([]);
+ const files=ns.ls(host).filter(name=>GAME_CLUE_FILES.includes(name.replace(/^\//,''))).slice(0,8);
+ return gameNoteClues(files.map(name=>({name,text:ns.read(name)})));
+}
 const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'auth-timeout':30000,'session-lost':15000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
 export function createVisitLedger(record,clock=Date.now){
  const rows=new Map(),now=clock();
@@ -266,6 +300,8 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
  if(graph){for(const h of visited)graph.add(h);if(graph.size>GRAPH_LIMIT)return {status:'graph-unverified'};}
  if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed,round);
  if(depth<=0||!allowed())return;
+ const clues=readGameClues(ns,host);
+ if(clues.named.length||clues.nearby.length||clues.common.length)report('Game note candidates: named '+clues.named.length+' | adjacent '+clues.nearby.length+' | dictionary '+clues.common.length);
  let launched=0,attempted=0;
  const seen=new Set();
  // Darknet edges mutate during an awaited authentication or child visit.
@@ -281,9 +317,10 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
-    // Exactly one deterministic game-puzzle answer, never brute force.
-    const answer=puzzleAnswer(d);
-    if(answer===null){report(`${target}: unsupported or ambiguous puzzle model ${d.modelId??'unknown'}; manual access needed`);observation.note?.(target,'unsupported');continue;}
+    // One candidate per target/pass, deterministic answer first; otherwise
+    // use only bounded notes generated within the Bitburner Darknet.
+    const answer=puzzleAnswer(d)??gameClueCandidate(clues,target,d,round);
+    if(answer===null){report(`${target}: no supported solution or matching game note for ${d.modelId??'unknown'}; deferred`);observation.note?.(target,'unsupported');continue;}
     if(!allowed())break;
     const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
    }
