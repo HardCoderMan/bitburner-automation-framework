@@ -1,3 +1,7 @@
+# RC.133 live progression checkpoint — 2026-12-11 00:33
+
+Owner update 7 files committed; Supervisor 10950 resumed and eligible services verified. Program preview cash $157.185m, $141.467m after reserve, zero program earmark, no purchases. Faction check current Sector-12 / field untracked, auto work enabled, switching disabled; five memberships including The Black Hand and Netburners, proposed Netburners Hacknet Node NIC Architecture Neural-Upload deficit 1825.46. Current work correctly preserved; no automatic switching authorized. Dashboard live ownership display not separately observed. RC.134 adds shared optional exact-name preferences; default behavior and permissions retained. No full gate closure claimed.
+
 # RC.132 Dashboard acquisition regression — 2026-12-11 00:22
 
 Owner screenshot: Formulas.exe already acquired by scheduled Darknet pass, but Overview still displayed historical WAITING BUDGET ($92.31m / $5b, Dec 10 23:45:59). RC.133 reconciles live ownership at snapshot time, reports OWNED without claiming a purchase, preserves journal, distinguishes missing/unavailable observations and TOR. Three regression tests; visual live recheck pending. No new contract closure.

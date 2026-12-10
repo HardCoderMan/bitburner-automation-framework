@@ -30,6 +30,9 @@ export function resolveConfig(overrides = {}) {
   if (!Number.isSafeInteger(c.batch.processBudget) || c.batch.processBudget < 100 || c.batch.processBudget > 12800) throw new Error('Batch process budget must be an integer from 100 to 12800');
   for (const n of [c.automation.augmentationMaxPurchases,c.automation.augmentationResetMinimum]) if (!Number.isSafeInteger(n)||n<1||n>50) throw new Error('Augmentation limits must be integers from 1 to 50');
   if (c.resources.hacknetRoiHours < 1 || c.resources.hacknetRoiHours > 720) throw new Error('Hacknet ROI horizon must be 1–720 hours');
+  const preferred=c.automation.preferredAugmentations;
+  const names=preferred.split(';').map(x=>x.trim()).filter(Boolean);
+  if(preferred.length>2048||names.length>20||names.some(n=>n.length>120||/[\r\n]/.test(n))||new Set(names).size!==names.length)throw new Error('Invalid preferred augmentations (semicolon-separated, up to 20 unique names)');
   if (c.booster.minGainPercent > 100) throw new Error('Invalid booster threshold');
   return c;
 }

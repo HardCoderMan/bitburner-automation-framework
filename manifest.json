@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.133",
+  "version": "1.0.0-rc.134",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -88,11 +88,11 @@
     },
     {
       "path": "Core/Config/config.js",
-      "checksum": "0afe2025"
+      "checksum": "09a339fd"
     },
     {
       "path": "Core/Config/defaults.js",
-      "checksum": "be889982"
+      "checksum": "88d7dec4"
     },
     {
       "path": "Core/Diagnostics/acceptance-context.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ba4e5c80"
+      "checksum": "bb1ad3a7"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -408,11 +408,11 @@
     },
     {
       "path": "Manager/Augmentation/augmentation-policy.js",
-      "checksum": "b116c1f3"
+      "checksum": "d2caa074"
     },
     {
       "path": "Manager/Augmentation/purchase-manager.js",
-      "checksum": "907b5608"
+      "checksum": "56042ceb"
     },
     {
       "path": "Manager/Augmentation/reset-manager.js",
@@ -484,7 +484,7 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "749f19d2"
+      "checksum": "b75eb876"
     },
     {
       "path": "Manager/Faction/join-manager.js",

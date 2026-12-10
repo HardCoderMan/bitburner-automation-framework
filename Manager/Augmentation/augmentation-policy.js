@@ -5,7 +5,19 @@ export function collectOffers(s, factions) {
  return rows;
 }
 export function validOffer(r){return !!r&&typeof r.name==='string'&&(r.faction===undefined||typeof r.faction==='string')&&[r.price,r.rep,r.required].every(n=>Number.isFinite(n)&&n>=0)&&Array.isArray(r.prereqs)&&r.prereqs.every(p=>typeof p==='string');}
-export function eligible(rows,owned,budget,{allowNeuroFlux=true}={}){
+// Explicit owner priority, inherited by reachable prerequisites. Unknown
+// names and unavailable prerequisite chains never block normal progression.
+export function augmentationRanks(rows,owned,preferred=''){
+ const have=new Set(owned),ranks=new Map(),byName=new Map();
+ for(const r of rows)if(validOffer(r)&&!byName.has(r.name))byName.set(r.name,r);
+ const reachable=new Set(have);
+ let pending=[...byName.values()];
+ while(pending.length){const ready=pending.filter(r=>r.prereqs.every(n=>reachable.has(n)));if(!ready.length)break;for(const r of ready)reachable.add(r.name);const done=new Set(ready);pending=pending.filter(r=>!done.has(r));}
+ const visit=(name,rank)=>{if(have.has(name)||!reachable.has(name)||!byName.has(name)||(ranks.get(name)??Infinity)<=rank)return;ranks.set(name,rank);for(const n of byName.get(name).prereqs)visit(n,rank);};
+ if(typeof preferred==='string')preferred.split(';').map(n=>n.trim()).filter(Boolean).slice(0,20).forEach((n,i)=>visit(n,i));
+ return ranks;
+}
+export function eligible(rows,owned,budget,{allowNeuroFlux=true,preferred=''}={}){
  const have=new Set(owned),best=new Map();
  if(!Number.isFinite(budget)||budget<0)return [];
  for(const r of rows){if(!validOffer(r)||r.price>budget||r.rep<r.required||!r.prereqs.every(p=>have.has(p))||r.name==='The Red Pill'||(r.name==='NeuroFlux Governor'?!allowNeuroFlux:have.has(r.name)))continue;
@@ -30,7 +42,8 @@ export function eligible(rows,owned,budget,{allowNeuroFlux=true}={}){
   for(const n of r.prereqs)if(!have.has(n))weights.set(n,Math.max(weights.get(n)??0,value));
  }
  const priority=r=>Math.max(r.price,weights.get(r.name)??0);
- return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||priority(b)-priority(a)||b.price-a.price||a.name.localeCompare(b.name));
+ const ranks=augmentationRanks(rows,owned,preferred),rank=r=>ranks.get(r.name)??Infinity;
+ return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||(rank(a)<rank(b)?-1:rank(a)>rank(b)?1:0)||priority(b)-priority(a)||b.price-a.price||a.name.localeCompare(b.name));
 }
 // Refresh the exact selected augmentation, not a stale quote from the planner.
 export function freshAugmentationOffer(s,factions,offer,{allowNeuroFlux=true}={}){
@@ -50,12 +63,13 @@ export function endgameOffer(rows,owned){
  const candidates=rows.filter(r=>validOffer(r)&&r.name==='The Red Pill'&&!owned.includes(r.name)&&r.prereqs.every(p=>owned.includes(p)));
  return candidates.sort((a,b)=>Math.max(0,a.required-a.rep)-Math.max(0,b.required-b.rep)||a.price-b.price||String(a.faction).localeCompare(String(b.faction)))[0]??null;
 }
-export function progressionFactionTarget(rows,owned,budget){
+export function progressionFactionTarget(rows,owned,budget,preferred=''){
  const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true});
  const pill=endgameOffer(rows,owned);
  if(pill&&pill.required>pill.rep)return {...pill,deficit:pill.required-pill.rep};
  const affordable=targets.filter(r=>r.price<=budget);
- return (affordable.length?affordable:targets).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;
+ const ranks=augmentationRanks(rows,owned,preferred),rank=r=>ranks.get(r.name)??Infinity;
+ return (affordable.length?affordable:targets).sort((a,b)=>(rank(a)<rank(b)?-1:rank(a)>rank(b)?1:0)||a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;
 }
 
 // The managed controller must be the only Supervisor invocation on Home.

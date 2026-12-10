@@ -8,7 +8,7 @@ import {cashCapacity} from '../../Core/Resources/resources.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {isLocked,readState,writeState} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
-import {collectOffers,factionTargets,endgameOffer,progressionFactionTarget} from '../Augmentation/augmentation-policy.js';
+import {collectOffers,factionTargets,endgameOffer,progressionFactionTarget,augmentationRanks} from '../Augmentation/augmentation-policy.js';
 import {joinCandidates,CITY_GROUPS,CITY_FACTIONS,factionJoinOutcome} from '../../Core/Resources/faction-join.js';
 export {joinCandidates,CITY_GROUPS,CITY_FACTIONS};
 export function selectFaction(rows){return rows.filter(r=>Number.isFinite(r.deficit)&&r.deficit>0).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;}
@@ -19,11 +19,12 @@ export function factionWorkTransition(current,latest,record,autoSwitch){
  if(latest===null)return current===null||(autoSwitch===true&&ownsWork(current,record));
  return autoSwitch===true&&ownsWork(current,record)&&ownsWork(latest,record);
 }
-export function retainFactionWork(current,targets,best,available){
+export function retainFactionWork(current,targets,best,available,ranks=new Map()){
  if(!current||!best||best.faction===current.factionName)return Boolean(current);
  if(best.name==='The Red Pill')return false;
  const reachable=targets.filter(r=>r.price<=available);
- return (reachable.length?reachable:targets).some(r=>r.faction===current.factionName);
+ const bestRank=ranks.get(best.name)??Infinity;
+ return (reachable.length?reachable:targets).some(r=>r.faction===current.factionName&&(ranks.get(r.name)??Infinity)<=bestRank);
 }
 export function startVerifiedFactionWork(s,faction,admit){
  for(const kind of workTypes(s,faction)){
@@ -42,7 +43,7 @@ export async function main(ns){
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,''))))return;
  if(!['--check','--join','--work','--donate','--auto'].includes(mode)||ns.args.length>(mode==='--donate'?3:['--check','--auto'].includes(mode)?1:2))return log.warn('Usage: --check | --join FACTION | --work FACTION | --donate FACTION AMOUNT | --auto');
  try{const s=ns.singularity,invites=s.checkFactionInvitations(),factions=ns.getPlayer().factions,cfg=loadConfig(ns);
- if(mode==='--check'){const work=s.getCurrentWork(),record=readState(ns,'faction-work'),profile=readState(ns,'system-profile');log.info('Current work: '+(work===null?'idle':work?.type==='FACTION'?String(work.factionName)+' / '+String(work.factionWorkType):String(work?.type??'unknown'))+' | '+(ownsWork(work,record)?'tracked BAF faction work':'not tracked BAF faction work'));log.info('Automatic faction work: '+(profile.status==='active'&&profile.data?.enabled?.faction===true?'enabled':'disabled or unavailable')+' | automatic switching: '+(cfg.automation.autoSwitchFactionWork?'enabled':'disabled'));log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);const offers=collectOffers(s,factions),owned=s.getOwnedAugmentations(true),best=progressionFactionTarget(offers,owned,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),pill=endgameOffer(offers,owned);if(best)log.info(`Next reachable rep target: ${best.name} @ ${best.faction} (${best.deficit.toFixed(2)} rep)`);if(pill)log.info(pill.rep>=pill.required?'The Red Pill reputation ready; acquisition and installation remain manual.':'The Red Pill requires '+(pill.required-pill.rep).toFixed(2)+' more rep');return;}
+ if(mode==='--check'){const work=s.getCurrentWork(),record=readState(ns,'faction-work'),profile=readState(ns,'system-profile');log.info('Current work: '+(work===null?'idle':work?.type==='FACTION'?String(work.factionName)+' / '+String(work.factionWorkType):String(work?.type??'unknown'))+' | '+(ownsWork(work,record)?'tracked BAF faction work':'not tracked BAF faction work'));log.info('Automatic faction work: '+(profile.status==='active'&&profile.data?.enabled?.faction===true?'enabled':'disabled or unavailable')+' | automatic switching: '+(cfg.automation.autoSwitchFactionWork?'enabled':'disabled'));log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);const offers=collectOffers(s,factions),owned=s.getOwnedAugmentations(true),best=progressionFactionTarget(offers,owned,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,cfg.automation.preferredAugmentations),pill=endgameOffer(offers,owned);if(best)log.info(`Next reachable rep target: ${best.name} @ ${best.faction} (${best.deficit.toFixed(2)} rep)`);if(pill)log.info(pill.rep>=pill.required?'The Red Pill reputation ready; acquisition and installation remain manual.':'The Red Pill requires '+(pill.required-pill.rep).toFixed(2)+' more rep');return;}
  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  if(!permitted())return log.warn('Safety lock or maintenance active');
  if(mode==='--auto'){
@@ -60,8 +61,8 @@ export async function main(ns){
    if(['unknown','invalid'].includes(record.status))return log.warn('Faction work tracking unavailable');
    const owned=s.getOwnedAugmentations(true),rows=collectOffers(s,ns.getPlayer().factions);
    const available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available;
-   const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true}),best=progressionFactionTarget(rows,owned,available);
-   if(best&&retainFactionWork(current,targets,best,available))return ns.print('FACTION | Existing managed faction still has unmet reputation targets');
+   const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true}),best=progressionFactionTarget(rows,owned,available,cfg.automation.preferredAugmentations);
+   if(best&&retainFactionWork(current,targets,best,available,augmentationRanks(rows,owned,cfg.automation.preferredAugmentations)))return ns.print('FACTION | Existing managed faction still has unmet reputation targets');
    if(!best)return ns.print('FACTION | No reachable unmet faction reputation target');
    if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');
    const latest=s.getCurrentWork();if(!factionWorkTransition(current,latest,record,cfg.automation.autoSwitchFactionWork))return log.info('Player work changed or unknown; preserved');
