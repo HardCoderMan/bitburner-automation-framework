@@ -21,7 +21,7 @@ export function remoteHostRows(ns,hosts,cloudHosts){
   const rooted=ns.hasRootAccess(host),max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
   const processes=rooted?ns.ps(host):[];
   const own=processes.filter(starterOwned);
-  const ambiguous=processes.some(p=>typeof p.filename==='string'&&p.filename.replace(/^\//,'')==='Worker/Hacking/worker.js'&&!starterOwned(p));
+  const ambiguous=own.length>1||processes.some(p=>typeof p.filename==='string'&&p.filename.replace(/^\//,'')==='Worker/Hacking/worker.js'&&!starterOwned(p));
   const costs=own.map(p=>ns.getScriptRam(p.filename,host));
   const reclaim=new Set(own.map(p=>p.pid)).size!==own.length||costs.some(r=>!Number.isFinite(r)||r<=0)?NaN:ambiguous?0:own.reduce((sum,p,i)=>sum+p.threads*costs[i],0);
   return {host,rooted,cloud:false,max,used,reclaim,own};
@@ -31,7 +31,7 @@ export function remoteHostRows(ns,hosts,cloudHosts){
 // The caller supplies its live lease and policy guard.
 export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts,onRemoved=()=>{}}){
  const eligible=()=>allowed()&&!cloudHosts().includes(host)&&ns.serverExists(host)&&ns.hasRootAccess(host);
- if(!eligible())return {ok:false,reason:'blocked'};
+ if(!eligible()||ns.ps(host).some(p=>String(p.filename).replace(/^\//,'')==='Worker/Contract/contract-job.js'))return {ok:false,reason:'blocked'};
  const live=managerPlacement(remoteHostRows(ns,[host],cloudHosts()),required)[0];
  if(!live)return {ok:false,reason:'capacity'};
  let reclaimed=0;

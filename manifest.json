@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.104",
+  "version": "1.0.0-rc.105",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -20,11 +20,11 @@
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
-      "checksum": "496cc914"
+      "checksum": "98a33c07"
     },
     {
       "path": "Booster/Rep/rep-booster.js",
-      "checksum": "1112d3e3"
+      "checksum": "0254d651"
     },
     {
       "path": "Core/Bootstrap/bootstrap.js",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Core/Resources/engine.js",
-      "checksum": "356909d3"
+      "checksum": "1bde57a4"
     },
     {
       "path": "Core/Resources/faction-advice-state.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Core/Resources/manager-placement.js",
-      "checksum": "0f570699"
+      "checksum": "fdfed83a"
     },
     {
       "path": "Core/Resources/notice-grace.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
-      "checksum": "bc805d44"
+      "checksum": "ec50fb35"
     },
     {
       "path": "Core/Resources/resources.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "a505d276"
+      "checksum": "e173d95b"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -432,7 +432,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "b10a51cb"
+      "checksum": "c697b10b"
     },
     {
       "path": "Manager/Contract/contract-solver.js",

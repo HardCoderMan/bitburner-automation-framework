@@ -1,5 +1,6 @@
 import {SCHEDULER_TARGETS} from './scheduler-targets.js';
 import {resetEpoch} from '../State/state.js';
+import {remoteRamAvailableToConsumer} from './remote-ram-lease.js';
 // Shared game-process coordination. Only the managed Supervisor restarts services.
 export const FULL_SERVICES = ['Manager/Hacking/scheduler.js','Manager/Hacking/cloud-batch-manager.js','Manager/Share/home-share-manager.js'];
 export const FULL_WORKERS = ['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js'];
@@ -57,6 +58,7 @@ export function availableBudget(cash,reserve,fraction){return Math.max(0,cash-re
 // Shared admission for cooperating boosters. Recheck after every awaited copy.
 export function boosterHostEligible(ns,host,mode){
  if(!['adaptive','full'].includes(mode)||!ns.serverExists(host)||!ns.hasRootAccess(host))return false;
+ if(host!=='home'&&!remoteRamAvailableToConsumer(ns,host))return false;
  return mode==='full'||!ns.cloud.getServerNames().includes(host);
 }
 export function incomeWorkerPresent(processes){

@@ -398,3 +398,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - For ordinary managed Cloud and money-node Hacknet passes, allow one cheapest otherwise-qualified action if none fits the fractional budget, up to half of unearmarked cash. Preserve all protected program cash and existing utilization/ROI checks; no new purchase permissions.
 - Record candidate price and distinguish ROI/utilization/capacity rejection from budget rejection. Hash and coordinated ROI paths are not relaxed.
 - Live purchase and comparative opportunity-cost evidence remain pending.
+
+## 1.0.0-rc.105 — Shared remote worker admission
+- Use the same contract lease and surviving child fence in Scheduler, REP and XP host admission; no global eviction or new permission.
+- Reject ambiguous multiple starter identities for reclaim; recheck remote contract capacity and absence of another child just before dispatch.
+- REP resize verifies exact worker identity/exit; XP avoids exact duplicate invocation. Live contention and broader manager migration remain pending.

@@ -38,6 +38,7 @@ export async function main(ns){
   for(const opt of options){
    if(!allowed())return null;
    const h=opt.host;
+   if(!ns.serverExists(h)||!ns.hasRootAccess(h)||ns.cloud.getServerNames().includes(h)||ns.ps(h).some(p=>norm(p)===JOB))continue;
    if(!await ns.scp(DEPS,h,'home')||ns.getScriptRam(JOB,h)!==required)continue;
    if(!allowed())return null;
    const token=ns.pid+'-'+Date.now()+'-'+(++seq),file='/BAF/contract-job-'+token+'.txt',grant='/BAF/contract-grant-'+token+'.txt';
@@ -54,7 +55,7 @@ export async function main(ns){
    }
    if(!permitted())return null;
    const prepared=prepareRemoteCapacity(ns,h,required,{allowed:permitted,cloudHosts:()=>ns.cloud.getServerNames(),onRemoved:r=>removed.push(r)});
-   if(!prepared.ok)return null;
+   if(!prepared.ok||!permitted()||ns.ps(h).some(p=>norm(p)===JOB)||ns.getScriptRam(JOB,h)!==required||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
    childArgs=[mode,ns.pid,token,JSON.stringify(request)];
    child=ns.exec(JOB,h,1,...childArgs);
    if(!child)return null;
