@@ -8,7 +8,7 @@ const examples=[
  [details('CloudBlare(tm)','Type the numbers to prove you are human','1/╬2#3','123'),'123'],
  [details('110100100','beep boop','01000001 00110001','A1','alphanumeric'),'A1'],
  [details('BellaCuore',"The password is the value of the number 'XLII'",'XLII','42'),'42'],
- [details('BellaCuore',"The password is the value of the number ''",'','0'),'0'],
+ [details('BellaCuore',"The password is the value of the number 'nulla'",'nulla','0'),'0'],
  [details('PrimeTime 2','The password is the largest prime factor of 385','385','11'),'11'],
  [details('OctantVoxel','the password is the base 16 number 2A in base 10','16,2A','42'),'42']
 ];
