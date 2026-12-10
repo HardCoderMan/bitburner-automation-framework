@@ -74,7 +74,7 @@ flowchart TD
 | Reviewed immutable source, staged checks and source rollback | Makes deployment reproducible and recoverable from package failures. | Rollback restores framework source, not purchases, resets or other game actions. |
 | Dependency-free Node tests plus separate game acceptance | Fast deterministic feedback without claiming mocks reproduce the game runtime. | RAM charges, unlocked APIs, timing and profitability require real in-game evidence. |
 
-Current scope and limitations are tracked in the [closure matrix](Docs/FINAL-CLOSURE.md). Infiltration remains manual because the supported gameplay API does not expose automated execution. No Stable certification is implied by CI alone.
+Current scope and limitations are tracked in the [closure matrix](Docs/FINAL-CLOSURE.md). Infiltration advisor is accepted and complete within owner-approved read-only scope; gameplay remains manual because the supported API does not expose automated execution. No Stable certification is implied by CI alone.
 
 Managed Hacknet ROI defaults to 24 hours; `resources.hacknetRoiHours` accepts an explicit 1–720 hour setting in the existing config. No automatic increase or new spending permission. Both ordinary managed money-node managers honor the configured horizon; optional global ROI arbitration retains its separate 24h gate. Faction `--check` reports actual current work, tracked identity and switching policy.
 
@@ -255,7 +255,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc113-candidate).
+- **10 complete / 16 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc136-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.
@@ -280,7 +280,7 @@ This is the historical proposed RC.50–60 sequence, not the current release sch
 | RC.59 | Sleeve and Stanek | 14, 15 |
 | RC.60 | Integrated acceptance, clean 8 GB and UI/lifecycle checks | 18, 20, 21, 26 |
 
-Gate 17 (Infiltration) requires a scope decision because gameplay has no supported automation API. No automatic reset, new spending permission or unsupported game action is implied by this plan.
+Gate 17 (Infiltration) CLOSED on 2026-12-11: owner approved advisory-only scope after RC.136 live preview of 35/35 locations, eight eligible at difficulty 3.49. Gameplay remains manual. No automatic reset, new spending permission or unsupported game action is implied by this plan.
 
 ## Release history and policy guidance
 
