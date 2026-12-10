@@ -35,6 +35,8 @@ export function cloudWorkerPlan(processes,{adoptStarter=false}={}){
  return {parents,children,signature:JSON.stringify(parents.map(p=>[p.pid,cloudName(p),p.args,p.threads]).sort((a,b)=>a[0]-b[0])),
    external:processes.length-relevant.length};
 }
+// Exact process identity, not PID or filename alone, authorizes a stop.
+const sameCloudProcess=(a,b)=>a?.pid===b?.pid&&cloudName(a)===cloudName(b)&&a.threads===b.threads&&JSON.stringify(a.args)===JSON.stringify(b.args);
 // Stage all replacements first; no process mutation until the complete fleet
 // plan has been revalidated. Any failed stop prevents all new launches.
 export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>true,verify=()=>true,externalLimit,idleRequired=[],adoptStarter=false}){
@@ -55,7 +57,21 @@ export async function stageCloudFleet(ns,{hosts,replace,files,allowed,ready=()=>
  if(external>externalLimit||!verify()||replace.some(h=>!ready(h)))return {ok:false,reason:'changed-capacity'};
  for(const host of replace){
   const p=current.get(host);
-  for(const worker of [...p.parents,...p.children])if(ns.isRunning(worker.pid)&&!ns.kill(worker.pid))return {ok:false,reason:'stop-failed'};
+  for(const worker of [...p.parents,...p.children]){
+   if(!allowed(host))return {ok:false,reason:'blocked'};
+   const matches=ns.ps(host).filter(x=>x.pid===worker.pid);
+   if(!matches.length){if(ns.isRunning(worker.pid))return {ok:false,reason:'changed-workers'};continue;}
+   if(matches.length!==1||!sameCloudProcess(matches[0],worker))return {ok:false,reason:'changed-workers'};
+   if(!ns.kill(worker.pid))return {ok:false,reason:'stop-failed'};
+   if(ns.isRunning(worker.pid)||ns.ps(host).some(x=>x.pid===worker.pid))return {ok:false,reason:'stop-unverified'};
+  }
+ }
+ // A failed or partial stop must never authorize deployment, even if the
+ // replacement is on a different host. Unrelated scripts are not touched.
+ for(const host of replace){
+  if(!allowed(host))return {ok:false,reason:'blocked'};
+  const remaining=cloudWorkerPlan(ns.ps(host),{adoptStarter});
+  if(!remaining||remaining.parents.length||remaining.children.length)return {ok:false,reason:'stop-unverified'};
  }
  return {ok:true};
 }

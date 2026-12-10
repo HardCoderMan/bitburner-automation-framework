@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.116",
+  "version": "1.0.0-rc.117",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "030b4b8f"
+      "checksum": "4f04cb9a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -508,7 +508,7 @@
     },
     {
       "path": "Manager/Hacking/cloud-batch-manager.js",
-      "checksum": "1309825e"
+      "checksum": "cd036234"
     },
     {
       "path": "Manager/Hacking/scheduler.js",

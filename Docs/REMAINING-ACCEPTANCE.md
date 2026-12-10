@@ -1,11 +1,11 @@
-# Remaining acceptance — RC.116
+# Remaining acceptance — RC.117
 This is a finite work queue, not a replacement contract. Gate counts do not change without evidence or an owner-approved scope change. Current live RC.109 already verifies update/profile resume, ordinary Cloud purchase, resource ownership and signed chart continuity; do not repeat those baseline checks without a relevant regression.
 
 | Gate | Next evidence or bounded remaining work |
 |---|---|
 | 1, 3 | Compare actual narrow-entry RAM via one performance run; only beneficial placement is eligible. Exercise guarded remote contention/restoration when capacity permits, preserving unrelated jobs; RC.116 remote jobs must defer on ambiguous owner identities; RC.114 Home/remote contract admission must not overlap or consume two periodic launches. |
 | 2 | Compare actual investment cost and attributable return over comparable windows; confirm RC.115 advanced purchases cannot consume managed program savings and check full-entry RAM quotes when unlocked; dedicated shared-port mode is opt-in and must be tested only with authorization, ideally in isolated save. |
-| 4 | Formulas.exe availability, comparable HWGW throughput and partial-wave recovery. NORMAL income is not HWGW evidence. |
+| 4 | Formulas.exe availability, comparable HWGW throughput, partial-wave recovery and verified fleet replacement without overlapping old workers. NORMAL income is not HWGW evidence. |
 | 6 | RC.113 durable pass/direct-child checkpoint added; remaining supported puzzle/topology work and live restart/cache acceptance when available. |
 | 7 | Actual IPvGO game outcomes and strategy comparison, not merely valid moves. |
 | 8 | RC.112 implements durable ambiguous-order quarantine. Test restart/acknowledgement, order interaction and realized performance only when stock APIs and live permission are available. |
