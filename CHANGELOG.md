@@ -378,3 +378,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Separate central telemetry checkpoint status, Supervisor identity, sample age/count and measured script RAM in acceptance report; original eight snapshot checks retained.
 - Deterministic collector lifecycle regression and owner-facing reviewed-SHA update/acceptance runbook. No change to spending/reset policy or Stable gate count.
 - Live update, new watchdog/telemetry behavior, unlocked advanced actions and comparative acceptance remain pending.
+
+## 1.0.0-rc.101 — Resource gates 1/3: remote reclaim recovery
+- Record verified starter removal; restore one exact prior starter within the same live lease if capacity, target and permission remain valid. No partial-thread or arbitrary restoration.
+- Verify remote child identity before cancellation; surviving contract jobs block Scheduler admission even after lease expiry or broker loss. Ambiguous cases defer to normal recovery.
+- General migration/arbitration and targeted game contention acceptance remain pending. No new spending permissions or automatic deployment.

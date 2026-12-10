@@ -1,6 +1,6 @@
-# Current roadmap — RC.100 candidate
+# Current roadmap — RC.101 candidate
 
-Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc100-candidate). RC.100 is installed and current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
+Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc101-candidate). RC.100 is installed and current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
 
