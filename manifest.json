@@ -312,7 +312,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "9a9318bb"
+      "checksum": "ea587d0e"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -436,7 +436,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "c697b10b"
+      "checksum": "86f34725"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -468,7 +468,7 @@
     },
     {
       "path": "Manager/Faction/remote-advice.js",
-      "checksum": "79bc99d4"
+      "checksum": "405ec943"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
@@ -519,16 +519,20 @@
       "checksum": "ed7dc8b3"
     },
     {
-      "path": "Manager/IPvGO/ipvgo-manager.js",
-      "checksum": "8e14bccc"
-    },
-    {
       "path": "Manager/Infiltration/infiltration-manager.js",
       "checksum": "a32199f1"
     },
     {
+      "path": "Manager/IPvGO/ipvgo-manager.js",
+      "checksum": "8e14bccc"
+    },
+    {
       "path": "Manager/Notes/note-scanner.js",
       "checksum": "8e0dbeae"
+    },
+    {
+      "path": "Manager/pilot-guard.js",
+      "checksum": "50a45d3f"
     },
     {
       "path": "Manager/Programs/program-create.js",
@@ -561,10 +565,6 @@
     {
       "path": "Manager/Stock/stock-manager.js",
       "checksum": "e650d33c"
-    },
-    {
-      "path": "Manager/pilot-guard.js",
-      "checksum": "50a45d3f"
     },
     {
       "path": "Worker/Batch/batch-loop.js",

@@ -68,6 +68,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             }
             const last = history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
+            if(m.id==='contracts-remote'&&ns.ps('home').some(p=>remoteBrokerPath(p.filename)))continue;
             // Queue a due periodic job without pretending its RAM is unavailable.
             // Services are never subject to this transient-job burst limit.
             if(m.kind==='periodic'&&periodicStarted>=burstLimit){markWaiting(m.id,'burst');continue;}

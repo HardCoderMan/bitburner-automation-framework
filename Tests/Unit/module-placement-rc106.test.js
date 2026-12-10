@@ -36,5 +36,6 @@ test('remote advice payload validates identity, freshness and bounded sample bef
  assert.equal(validAdviceSample(value,opts),true);
  assert.equal(validAdviceSample({...value,epoch:'old'},opts),false);
  assert.equal(validAdviceSample({...value,at:999},opts),false);
+ assert.equal(validAdviceSample({...value,input:null},opts),false);
  assert.equal(validAdviceSample({...value,input:{...value.input,servers:{CSEC:{requiredHackingSkill:'20'}}}},opts),false);
 });

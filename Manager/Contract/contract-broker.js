@@ -1,3 +1,4 @@
+import {remoteBrokerPath,remoteJobPath} from '../../Core/Resources/module-placement.js';
 import {acquireRemoteLease,holdsRemoteLease,releaseRemoteLease} from '../../Core/Resources/remote-ram-lease.js';
 import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
@@ -18,7 +19,7 @@ export async function main(ns){
    ps.filter(x=>norm(x)==='Core/Supervisor/supervisor.js').length===1&&
    ps.some(x=>norm(x)==='Core/Supervisor/supervisor.js'&&x.args?.length===1&&x.args[0]==='--managed')&&
    ps.filter(x=>norm(x)==='Manager/Hacking/scheduler.js').length===1&&ps.some(x=>norm(x)==='Manager/Hacking/scheduler.js'&&x.args?.length===0)&&
-   !ps.some(x=>x.pid!==ns.pid&&[BROKER,OLD,'contract-solver.js','startup.js'].includes(norm(x)))&&
+   !ps.some(x=>x.pid!==ns.pid&&(remoteBrokerPath(norm(x))||[OLD,'contract-solver.js','startup.js'].includes(norm(x))))&&
    !ps.some(x=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)/.test(norm(x)))&&
    !maintenanceActive(ps)&&!fullSession(ns)&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  };
@@ -28,7 +29,7 @@ export async function main(ns){
  if(homeCost>0&&homeFree>=homeCost)return; // prefer normal home solver when feasible // do not disrupt coordinated capacity planning
  const hosts=discover(ns),items=hosts.flatMap(h=>ns.ls(h,'.cct').filter(n=>n.endsWith('.cct')).map(n=>[h,n]));
  if(!items.length)return;
- if(hosts.some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>norm(p)===JOB)))return;
+ if(hosts.some(h=>ns.hasRootAccess(h)&&ns.ps(h).some(p=>remoteJobPath(norm(p)))))return;
  let ledger;try{ledger=JSON.parse(ns.read(LEDGER)||'{}');if(!validLedger(ledger))throw Error('invalid ledger');}catch(e){return ns.tprint('BAF CONTRACT | Unsafe ledger; distributed execution blocked');}
  const required=ns.getScriptRam(JOB,'home');if(!(required>0)||DEPS.some(p=>!ns.fileExists(p,'home')))return ns.tprint('BAF CONTRACT | Remote job package invalid');
 
@@ -38,7 +39,7 @@ export async function main(ns){
   for(const opt of options){
    if(!allowed())return null;
    const h=opt.host;
-   if(!ns.serverExists(h)||!ns.hasRootAccess(h)||ns.cloud.getServerNames().includes(h)||ns.ps(h).some(p=>norm(p)===JOB))continue;
+   if(!ns.serverExists(h)||!ns.hasRootAccess(h)||ns.cloud.getServerNames().includes(h)||ns.ps(h).some(p=>remoteJobPath(norm(p))))continue;
    if(!await ns.scp(DEPS,h,'home')||ns.getScriptRam(JOB,h)!==required)continue;
    if(!allowed())return null;
    const token=ns.pid+'-'+Date.now()+'-'+(++seq),file='/BAF/contract-job-'+token+'.txt',grant='/BAF/contract-grant-'+token+'.txt';
@@ -55,7 +56,7 @@ export async function main(ns){
    }
    if(!permitted())return null;
    const prepared=prepareRemoteCapacity(ns,h,required,{allowed:permitted,cloudHosts:()=>ns.cloud.getServerNames(),onRemoved:r=>removed.push(r)});
-   if(!prepared.ok||!permitted()||ns.ps(h).some(p=>norm(p)===JOB)||ns.getScriptRam(JOB,h)!==required||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
+   if(!prepared.ok||!permitted()||ns.ps(h).some(p=>remoteJobPath(norm(p)))||ns.getScriptRam(JOB,h)!==required||ns.getServerMaxRam(h)-ns.getServerUsedRam(h)<required)return null;
    childArgs=[mode,ns.pid,token,JSON.stringify(request)];
    child=ns.exec(JOB,h,1,...childArgs);
    if(!child)return null;

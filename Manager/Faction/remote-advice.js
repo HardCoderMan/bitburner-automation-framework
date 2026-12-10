@@ -12,7 +12,7 @@ const norm=p=>String(p.filename).replace(/^\//,'');
 const finite=n=>Number.isFinite(n)&&n>=0;
 export function validAdviceSample(value,{pid,token,epoch,started,now}){
  const d=value?.input;
- return value?.pid===pid&&value.token===token&&value.epoch===epoch&&Number.isFinite(value.at)&&value.at>=started&&value.at<=now&&now-value.at<=20000&&d&&Array.isArray(d.members)&&d.members.length<=100&&d.members.every(s=>typeof s==='string'&&s.length<=120)&&finite(d.level)&&finite(d.cash)&&typeof d.city==='string'&&d.city.length<=80&&d.servers&&typeof d.servers==='object'&&!Array.isArray(d.servers)&&Object.entries(d.servers).every(([h,s])=>HACKING_FACTIONS.some(([,name])=>name===h)&&s&&finite(s.requiredHackingSkill)&&typeof s.backdoorInstalled==='boolean'&&typeof s.hasAdminRights==='boolean')&&(d.hacknet===null||d.hacknet&&['level','ram','cores'].every(k=>finite(d.hacknet[k])));
+ return Boolean(value?.pid===pid&&value.token===token&&value.epoch===epoch&&Number.isFinite(value.at)&&value.at>=started&&value.at<=now&&now-value.at<=20000&&d&&Array.isArray(d.members)&&d.members.length<=100&&d.members.every(s=>typeof s==='string'&&s.length<=120)&&finite(d.level)&&finite(d.cash)&&typeof d.city==='string'&&d.city.length<=80&&d.servers&&typeof d.servers==='object'&&!Array.isArray(d.servers)&&Object.entries(d.servers).every(([h,s])=>HACKING_FACTIONS.some(([,name])=>name===h)&&s&&finite(s.requiredHackingSkill)&&typeof s.backdoorInstalled==='boolean'&&typeof s.hasAdminRights==='boolean')&&(d.hacknet===null||d.hacknet&&['level','ram','cores'].every(k=>finite(d.hacknet[k]))));
 }
 export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--once')return;
