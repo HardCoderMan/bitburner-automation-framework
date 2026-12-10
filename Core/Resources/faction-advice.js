@@ -43,3 +43,7 @@ export function readAdviceRows(record,now=Date.now()){
  if(record?.status!=='active'||!Number.isFinite(s?.at)||s.at>now||now-s.at>600000||!Array.isArray(s.rows))return [];
  return s.rows.filter(r=>typeof r?.faction==='string'&&typeof r.status==='string'&&typeof r.detail==='string').slice(0,12);
 }
+
+export function hacknetTotals(ns){
+ try{const totals={level:0,ram:0,cores:0};for(let i=0;i<ns.hacknet.numNodes();i++){const n=ns.hacknet.getNodeStats(i);for(const k of Object.keys(totals)){if(!Number.isFinite(n[k])||n[k]<0)return null;totals[k]+=n[k];}}return totals;}catch{return null;}
+}

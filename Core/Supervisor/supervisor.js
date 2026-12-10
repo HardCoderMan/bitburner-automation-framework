@@ -1,4 +1,5 @@
 import {RUNTIME_KEY,createIncomeWatch,createTickGuard,createScheduleCheckpoint} from './runtime-recovery.js';
+import {chooseModulePlacement,moduleFallback,remoteBrokerPath,REMOTE_ADVICE_JOB} from '../Resources/module-placement.js';
 import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
 import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
@@ -59,7 +60,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
             if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
-            if (ns.ps('home').some(p=>p.filename.replace(/^\//,'')===m.script)) continue;
+            if (ns.ps('home').some(p=>[m.script,moduleFallback(m)].includes(p.filename.replace(/^\//,'')))) continue;
             const fullId=m.id==='hacknet-seed'?'hacknet':m.id==='cloud-seed'&&managedAdmission?'cloud':null;
             if(fullId&&enabled[fullId]===true){
                 const fullLaunch=history.get(fullId);
@@ -99,12 +100,15 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 if(!Number.isFinite(latest)||latest<0||latest>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
                 capacity=Math.max(0,max-latest-reserve);
             }
-            const lease = coordinator.reserve({owner:m.id,key:'ram:home',amount:ram,capacity,ttlMs:1000});
+            const fallback=managedAdmission?moduleFallback(m):null;
+            const mayFallback=Boolean(fallback&&capacity<ram&&ns.fileExists(fallback,'home')&&ns.fileExists(REMOTE_ADVICE_JOB,'home')&&!ns.ps('home').some(p=>remoteBrokerPath(p.filename)));
+            const placement=chooseModulePlacement(m,ram,capacity,mayFallback?ns.getScriptRam(fallback,'home'):null,mayFallback);
+            const lease = placement?coordinator.reserve({owner:m.id,key:'ram:home',amount:placement.ram,capacity,ttlMs:1000}):null;
             if (!lease) {markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             try {
                 if(m.kind === "service") recovery.recordLaunchAttempt(m.id);
-                const pid = ns.exec(m.script,'home',1,...m.args);
-                if (pid>0) {if(exclusiveBuyer)investmentStarted=true;history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid});}
+                const pid = ns.exec(placement.script,'home',1,...placement.args);
+                if (pid>0) {if(exclusiveBuyer)investmentStarted=true;history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid,...(placement.remote?{placement:'remote-broker'}:{})});}
                 else {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed'});}
             } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
