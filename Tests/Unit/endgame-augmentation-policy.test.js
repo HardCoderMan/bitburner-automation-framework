@@ -13,7 +13,7 @@ test('reachable Red Pill reputation is prioritized without enabling purchase',()
  assert.equal(factionTargets([pill],[]).length,0);
 });
 test('scheduled augmentation buying requires both permissions and unique managed supervisor',()=>{
- const p={status:'active',data:{enabled:{'aug-purchase':true}}},cfg={autoPurchaseAugmentations:true},sup={filename:'Core/Supervisor/supervisor.js',args:['--managed']};
+ const p={status:'active',data:{enabled:{'aug-purchase':true}}},cfg={autoPurchaseAugmentations:true},sup={filename:'Core/Supervisor/supervisor.js',pid:2,threads:1,args:['--managed']};
  assert.equal(autoPurchaseAllowed(p,cfg,[sup]),true);
  assert.equal(autoPurchaseAllowed(p,{},[sup]),false);
  assert.equal(autoPurchaseAllowed({status:'stale',data:p.data},cfg,[sup]),false);
