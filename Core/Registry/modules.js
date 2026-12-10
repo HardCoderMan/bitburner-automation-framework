@@ -20,7 +20,7 @@ export const MODULES = Object.freeze([
   Object.freeze({id:'sleeve',script:'Manager/Sleeve/sleeve-manager.js',kind:'periodic',intervalMs:60000,args:['--recover'],enabled:false,requires:['sleeve']}),
   Object.freeze({id:'stanek',script:'Manager/Stanek/stanek-manager.js',kind:'periodic',intervalMs:300000,args:['--charge'],enabled:false,requires:['stanek']}),
 
-  Object.freeze({id:'faction',script:'Manager/Faction/faction-manager.js',kind:'periodic',intervalMs:300000,args:['--auto'],enabled:false,requires:['singularity']}),
+  Object.freeze({id:'faction',script:'Manager/Faction/faction-manager.js',kind:'periodic',intervalMs:60000,args:['--auto'],enabled:false,requires:['singularity']}),
   Object.freeze({id:'contracts',script:'Manager/Contract/contract-solver.js',kind:'periodic',intervalMs:600000,args:['--once'],enabled:false}),
   Object.freeze({id:'notes',script:'Manager/Notes/note-scanner.js',kind:'periodic',intervalMs:120000,args:['--once'],enabled:false}),
   Object.freeze({id:'cloud',script:'Manager/Cloud/cloud-manager.js',kind:'periodic',intervalMs:60000,args:['--once'],enabled:false,requires:['cloud']}),

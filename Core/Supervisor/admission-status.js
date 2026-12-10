@@ -17,7 +17,7 @@ export function createAdmissionReporter(){
  };
 }
 
-const queueReasons=new Set(['ram','buyer','burst','fallback']);
+const queueReasons=new Set(['ram','buyer','burst','fallback','player-work']);
 export function queuedAdmissions(record,processes,now=Date.now()){
  const d=record?.status==='active'?record.data:null;
  if(!d||!Number.isSafeInteger(d.pid)||d.pid<1||!Number.isFinite(d.time)||!Number.isFinite(d.interval)||d.interval<1000||d.time>now||now-d.time>Math.min(300000,Math.max(30000,2*d.interval+5000))||!Array.isArray(d.queue)||d.queue.length>128)return [];

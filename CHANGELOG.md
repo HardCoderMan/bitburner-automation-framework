@@ -513,3 +513,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.135 — Hacknet ROI consistency
 - Ordinary managed fallback uses the same configured horizon as full manager; default 24h unchanged. Rejected marginal quote shows positive excess seconds and modeled gain. Optional global ROI gate remains separate. Owner confirmed Dashboard Formulas ownership display fixed. Pr0verFl0 remains manual: generator exposes buffer length, not a unique password; no unsupported model claimed solved.
+
+## 1.0.0-rc.136 — Player-work admission
+- Serialize scheduled Backdoor, Faction Join, Program Create and Faction Manager launches. Queue conflicts without consuming their periodic interval; expose QUEUED/player-work reason. Faction cadence 60s (previously 300s). Preserve existing work ownership, permission and safety gates.

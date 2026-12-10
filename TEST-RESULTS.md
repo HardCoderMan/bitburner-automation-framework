@@ -1,3 +1,7 @@
+# RC.135 owner evidence — 2026-12-11 00:47
+
+Update 8 changed, Supervisor 12725 resumed. Acceptance 8 PASS / 0 FAIL / 0 WARN / 0 PENDING; 57/57 entrypoints, 124/6400 cloud processes, 366.50/512 GB Home free, 4287 telemetry samples. Hacknet quote $7,851.98, budget $2,320,120.12, 24.0047h vs 24h, 17s over, modeled $0.09086/s. Faction work still untracked Sector-12 field, 1290.67 REP deficit at Netburners. Four eligible purchase preview offers, no purchase. Owner reports idle takeover not happening. Source inspection identifies possible overlapping scheduled peers consuming a faction interval despite no action. RC.136 queues those launches and changes faction cadence to 60s; two regression tests; live cause/outcome still needs verification. No new whole-gate closure.
+
 # RC.133 owner follow-up — 2026-12-11
 
 Owner confirms Dashboard Formulas display corrected. Hacknet budget $9,730,648.67; best rejected level node 0 quote $7,851.98; rounded 24.00h vs 24.00h, no actions. Actual unrounded payback unavailable in old record. RC.135 makes excess seconds visible and respects same configured horizon in ordinary fallback. Darknet Pr0verFl0 reported unsupported; v3.0.2 generator reveals buffer length only, random password not uniquely determined, remains manual pending verified game-specific support. RC.134 merged; no new whole-gate closure.
