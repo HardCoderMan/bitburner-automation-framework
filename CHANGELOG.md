@@ -388,3 +388,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Prioritize DarkscapeNavigator after ports and before distant Formulas; fresh purchase quotes, 25% distant savings / near-target protection, rejected target cannot reserve all cash. Existing port priority retained.
 - Managed Home RAM grows toward 256 GB and beyond only on observed need, with existing authorized profile, actual API quotes and current program reserve.
 - Dashboard last recorded investment-pass budget, actions, spend, quote (when observed), reason and time. Live purchasing, long-term savings/ROI and broad economy arbitration remain pending.
+
+## 1.0.0-rc.103 — Resource admission visibility and share ownership
+- Observe buyer, burst and fallback queues separately from RAM admission in Dashboard, Shell and status, without consuming due intervals or changing launch order.
+- Verify exact share worker identity and exit before replacement or reclaim; reject duplicate/invalid identities. Existing permissions unchanged.
+- Live contention and broader placement/arbitration remain pending. No automatic game update.

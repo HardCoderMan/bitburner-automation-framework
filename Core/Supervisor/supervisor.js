@@ -35,13 +35,13 @@ export function reclaimHomeShare(ns,required,reserve){
   const free=available();if(free===null)return false;if(free>=required)return true;
   const current=ns.ps('home').find(x=>x.pid===p.pid);
   if(!current||current.filename.replace(/^\//,'')!==idleShareScript||current.threads!==p.threads||current.args?.length!==1||current.args[0]!=='baf-home-share')return false;
-  if(!ns.kill(p.pid))return false;
+  if(!ns.kill(p.pid)||ns.ps('home').some(x=>x.pid===p.pid))return false;
  }
  const free=available();return free!==null&&free>=required;
 }
 export function createSupervisor(ns, registry, {clock = Date.now, coordinator = createResourceCoordinator({clock}), initial = {}, retryInitial = {}} = {}) {
     const history = new Map(Object.entries(initial));
-    let waitingSince=new Map();
+    let waitingSince=new Map(),queued=[];
     const recovery=createRecoveryPolicy({clock,initial:retryInitial});
     function snapshot() { return Object.fromEntries(history); }
     function tick(config, capabilities, {paused = false, enabled = {}, managedAdmission=false} = {}) {
@@ -51,7 +51,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         // A process disappearing is not proof of successful completion.
         // Periodic dependencies are therefore not marked completed automatically.
         const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
-        const nextWaiting=new Map(),markWaiting=id=>nextWaiting.set(id,waitingSince.get(id)??now);
+        const nextWaiting=new Map(),nextQueue=[],markWaiting=(id,reason='ram')=>{const since=waitingSince.get(id)??now;nextWaiting.set(id,since);nextQueue.push({id,reason,since});};
         const burstLimit=managedAdmission?periodicBurstLimit(ns.getServerMaxRam('home')):Infinity;
         let periodicStarted=0,investmentStarted=false;
         for (const item of managedAdmission?admissionOrder(plan,waitingSince):plan) {
@@ -63,18 +63,18 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const fullId=m.id==='hacknet-seed'?'hacknet':m.id==='cloud-seed'&&managedAdmission?'cloud':null;
             if(fullId&&enabled[fullId]===true){
                 const fullLaunch=history.get(fullId);
-                if(Number.isFinite(fullLaunch)&&now-fullLaunch<60000)continue;
+                if(Number.isFinite(fullLaunch)&&now-fullLaunch<60000){nextQueue.push({id:m.id,reason:'fallback',since:fullLaunch});continue;}
             }
             const last = history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
             // Queue a due periodic job without pretending its RAM is unavailable.
             // Services are never subject to this transient-job burst limit.
-            if(m.kind==='periodic'&&periodicStarted>=burstLimit){markWaiting(m.id);continue;}
+            if(m.kind==='periodic'&&periodicStarted>=burstLimit){markWaiting(m.id,'burst');continue;}
             // A previous buyer can have awaited IO; do not start another buyer
             // until that process exits. Age queued work rather than consuming
             // its interval. Explicit coordinated ROI mode retains its offer workflow.
             const exclusiveBuyer=managedAdmission&&!config.resources.coordinatedRoi&&investmentBuyer(m.id);
-            if(exclusiveBuyer&&(investmentStarted||investmentBusy(modules,ns.ps('home')))){markWaiting(m.id);continue;}
+            if(exclusiveBuyer&&(investmentStarted||investmentBusy(modules,ns.ps('home')))){markWaiting(m.id,'buyer');continue;}
             const ram = ns.getScriptRam(m.script,'home');
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
@@ -109,10 +109,10 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
         }
-        waitingSince=nextWaiting;
+        waitingSince=nextWaiting;queued=nextQueue;
         return events;
     }
-    return Object.freeze({tick,snapshot,coordinator,retrySnapshot:()=>recovery.snapshot()});
+    return Object.freeze({tick,snapshot,coordinator,queueSnapshot:()=>queued.map(r=>({...r})),retrySnapshot:()=>recovery.snapshot()});
 }
 export function moduleArguments(m,profile,advanced=false){
  if(m.id==='stock'&&profile)return profile.stockArgs;
@@ -217,7 +217,7 @@ export async function main(ns) {
         if(managed)try{await writeState(ns,RUNTIME_KEY,{pid:ns.pid,at:Date.now(),interval:config.supervisor.intervalMs,income,tick:{status:cycle.status,failures:cycle.failures,next:cycle.next,message:cycle.message}});runtimeError=false;}
         catch(e){if(!runtimeError)log.warn('Runtime telemetry unavailable: '+String(e));runtimeError=true;}
         const report=admission(events);
-        if(managed)try{await writeState(ns,ADMISSION_KEY,{pid:ns.pid,time:Date.now(),interval:config.supervisor.intervalMs,waiting:report.waiting});admissionError=false;}
+        if(managed)try{await writeState(ns,ADMISSION_KEY,{pid:ns.pid,time:Date.now(),interval:config.supervisor.intervalMs,waiting:report.waiting,queue:cycle.status==='ok'&&!paused?supervisor.queueSnapshot():[]});admissionError=false;}
         catch(e){if(!admissionError)log.warn('Admission telemetry unavailable: '+String(e));admissionError=true;}
         for(const event of report.output) (event.status==='started'?log.success:event.status==='wait-ram'?log.info:log.warn)(`${event.id} | ${event.status}`);
         if(ns.args.includes('--once')) {log.info(`Check complete: ${events.length} events`);return;}
