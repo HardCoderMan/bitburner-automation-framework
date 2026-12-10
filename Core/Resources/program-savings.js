@@ -62,3 +62,18 @@ export function managedGrowthCash(ns,cfg){
 export function scheduledProgramStep(ns,quote=null){
  return portStep(ns)??managedUnlockTarget(ns,{quote});
 }
+
+// Trading keeps the greater of its own cash floor and the managed program
+// reserve, without counting the base cash floor twice. No program earmark
+// is imposed when no active program-purchase profile exists.
+export function tradingCashReserve(ns,cfg,minimum){
+ if(!Number.isFinite(minimum)||minimum<0)return null;
+ try{
+  const cash=ns.getServerMoneyAvailable('home'),base=cashCapacity(cash,cfg).reserve,p=readState(ns,'system-profile');
+  if(!['active','missing','stale'].includes(p.status))return null;
+  if(p.status!=='active'||p.data?.enabled?.programs!==true)return Math.max(minimum,base);
+  const available=cash-base,earmark=managedProgramReserve(ns,available);
+  if(!Number.isFinite(earmark)||earmark<0||earmark>available)return null;
+  return Math.max(minimum,base+earmark);
+ }catch{return null;}
+}

@@ -1,7 +1,7 @@
 import {liveOrderStatus,validPosition,longShareCapacity,stockAdmission,stockPurchaseBudget,affordableStockQuote,stockExecutionOutcome,validStockSymbols} from '../../Core/Resources/stock-exposure.js';
 import {pendingProductiveOffers,productiveCashReserve} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
-import {cashCapacity} from '../../Core/Resources/resources.js';
+import {tradingCashReserve} from '../../Core/Resources/program-savings.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {isLocked} from '../../Core/State/state.js';
@@ -116,7 +116,8 @@ export async function main(ns) {
     }
     function exposure() { return symbols.reduce((sum,s) => sum+position(s)[0]*ns.stock.getBidPrice(s),0); }
     function investmentReserve(){
-        const current=cash(), base=Math.max(reserve,cashCapacity(current,config).reserve);
+        const current=cash(),base=tradingCashReserve(ns,config,reserve);
+        if(base===null)return null;
         return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
     }
     function buy(p) {
@@ -124,6 +125,7 @@ export async function main(ns) {
         const rows=symbols.map(symbol=>({symbol,position:position(symbol),bid:ns.stock.getBidPrice(symbol)}));
         if(live&&!stockAdmission(liveOrderStatus(ns,symbols),rows.map(r=>r.position)).buy)return;
         const current=cash(),keep=live?investmentReserve():0;
+        if(keep===null)return;
         const budget=stockPurchaseBudget(rows,p.s,{cash:current,reserve:keep,fraction:Math.min(fraction,live?config.stock.capitalFraction:1),perStock,maxPositions});
         if(budget<fee*100)return;
         const pos=rows.find(r=>r.symbol===p.s)?.position;if(!validPosition(pos))return;
@@ -140,7 +142,9 @@ export async function main(ns) {
         if(!risk||fresh.forecast<0.60||risk.net<=0)return;
         // The planning reserve above is advisory; the shared purchase guard adds the
         // current productive offer once to the base reserve at execution time.
-        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>execute(p.s,'buy',shares,pos,()=>ns.stock.buyStock(p.s,shares)),{remaining:budget,extraReserve:reserve}):null;
+        const freshReserve=live?tradingCashReserve(ns,config,reserve):0;
+        if(freshReserve===null)return;
+        const attempt=live?purchaseWithinPolicy(ns,config,quote,()=>execute(p.s,'buy',shares,pos,()=>ns.stock.buyStock(p.s,shares)),{remaining:budget,extraReserve:freshReserve}):null;
         const price = live ? (attempt.ok?attempt.result:0) : fresh.ask;
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
