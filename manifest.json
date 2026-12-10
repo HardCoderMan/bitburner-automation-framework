@@ -424,11 +424,11 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-check.js",
-      "checksum": "39cfcf30"
+      "checksum": "5a67794a"
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "bcbf4253"
+      "checksum": "ad5ecaa0"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
