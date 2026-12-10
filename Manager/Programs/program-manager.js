@@ -43,7 +43,7 @@ export async function main(ns){
      if(portNoticeChanged(readState(ns,'program-attempt'),step.id,reason))log.info(message);
      else detail.info(message);
     }
-   }finally{await writeState(ns,'program-attempt',{id:step.id,ok,reason:ok?'purchased':reason,at:Date.now()});}
+   }finally{await writeState(ns,'program-attempt',{id:step.id,ok,reason:ok?'purchased':reason,at:Date.now(),policy:'unlock-v2'});}
    if(!ok)break;
    if(nextStep()?.id===step.id){log.warn('Purchase not yet reflected; retry next pass');break;}
   }

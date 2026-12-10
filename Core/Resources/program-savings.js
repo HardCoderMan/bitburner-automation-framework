@@ -46,7 +46,7 @@ export function managedProgramReserve(ns,available){
  const attempt=readState(ns,'program-attempt');
  if(attempt.status==='active'&&attempt.data?.id===target.id&&attempt.data?.ok===false&&typeof attempt.data.reason==='string'&&!attempt.data.reason.startsWith('budget:'))return Math.min(target.cost,Math.max(0,available)*.25);
  // If the buyer observed a different target, it did not offer this estimate.
- if(attempt.status==='active'&&attempt.data?.id==='Formulas.exe'&&target.id==='DarkscapeNavigator.exe')return unlockReserve(available,FORMULAS_COST);
+ if(attempt.status==='active'&&attempt.data?.policy==='unlock-v2'&&attempt.data?.id==='Formulas.exe'&&target.id==='DarkscapeNavigator.exe')return unlockReserve(available,FORMULAS_COST);
  return unlockReserve(available,target.cost);
 }
 

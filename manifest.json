@@ -248,7 +248,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "307d8cbd"
+      "checksum": "6cd7233d"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -532,7 +532,7 @@
     },
     {
       "path": "Manager/Programs/program-manager.js",
-      "checksum": "a0b16c09"
+      "checksum": "c828f12e"
     },
     {
       "path": "Manager/Progression/progression.js",
