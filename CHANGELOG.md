@@ -323,3 +323,9 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Verify live long share delta and unchanged short exposure after each API acknowledgement; reject ambiguous results and stop the current trading session.
 - Recheck position and safety gates before live actions; validate symbol inventory, configuration and liquidation results. Explicit confirmed liquidation retains its augmentation-lock exception.
 - Four focused Node tests, existing live opt-in unchanged; no persistent halt across Supervisor restarts, live profit or order-interaction certification.
+
+## 1.0.0-rc.90 — Faction verification and architecture documentation
+- Verify faction join membership and started work before logging or tracking; stop a pass on contradictory results, recheck scheduled join policy, and verify donation reputation increase.
+- Recheck backdoor admission after terminal travel and before installation; preserve external terminal changes.
+- README: Why I built BAF, Mermaid logical architecture and explicit technical trade-offs; reconcile stale opening status with recorded acceptance.
+- Existing permissions unchanged. New Node regressions, live Singularity acceptance pending; no gate closures.
