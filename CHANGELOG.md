@@ -469,3 +469,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.123 — Managed Darknet pass graph
 - Share a bounded set of attempted hosts along the sequential DFS, merge verified child results before entering another branch, and defer when results cannot be recovered. Extend the durable direct-child journal while retaining old record compatibility. No shared port allocation or credential storage. Live graph exchange, worker RAM and network recovery remain pending.
+
+## 1.0.0-rc.124 — Darknet capacity admission and IPvGO territory preservation
+- Managed graph exploration checks live free RAM and staged script RAM before dispatch; blocked RAM is already counted in used RAM (v3.0.2 ramblock source). No automatic RAM reallocation or unrelated process eviction. IPvGO avoids filling small enclosed healthy friendly pockets except for capture/rescue. Actual RAM reduction and live win-rate improvement are unverified.
