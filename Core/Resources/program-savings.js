@@ -66,7 +66,7 @@ export function scheduledProgramStep(ns,quote=null){
 // Trading keeps the greater of its own cash floor and the managed program
 // reserve, without counting the base cash floor twice. No program earmark
 // is imposed when no active program-purchase profile exists.
-export function tradingCashReserve(ns,cfg,minimum){
+export function protectedPlayerCash(ns,cfg,minimum=0){
  if(!Number.isFinite(minimum)||minimum<0)return null;
  try{
   const cash=ns.getServerMoneyAvailable('home'),base=cashCapacity(cash,cfg).reserve,p=readState(ns,'system-profile');
@@ -77,3 +77,6 @@ export function tradingCashReserve(ns,cfg,minimum){
   return Math.max(minimum,base+earmark);
  }catch{return null;}
 }
+
+// Preserve the existing Stock Manager contract.
+export const tradingCashReserve=protectedPlayerCash;

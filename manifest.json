@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.114",
+  "version": "1.0.0-rc.115",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -220,7 +220,7 @@
     },
     {
       "path": "Core/Resources/investment-admission.js",
-      "checksum": "db518ea3"
+      "checksum": "d3a5d5ec"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "78cd13e3"
+      "checksum": "0de72970"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "753799f3"
+      "checksum": "b429f721"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "ed45cfd1"
+      "checksum": "aca85014"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -496,7 +496,7 @@
     },
     {
       "path": "Manager/Gang/gang-manager.js",
-      "checksum": "dee8d12a"
+      "checksum": "29e2ee6a"
     },
     {
       "path": "Manager/Gang/gang-recruit.js",
@@ -592,7 +592,7 @@
     },
     {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "907d9ffe"
+      "checksum": "068e5610"
     },
     {
       "path": "Manager/Sleeve/sleeve-recover.js",

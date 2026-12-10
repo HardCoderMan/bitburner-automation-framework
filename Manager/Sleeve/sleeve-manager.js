@@ -2,6 +2,7 @@ import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {collectOffers,factionTargets} from '../Augmentation/augmentation-policy.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {advancedReady} from '../../Core/Resources/advanced-guard.js';
+import {protectedPlayerCash} from '../../Core/Resources/program-savings.js';
 import {purchaseWithinPolicy,spendingLimit} from '../../Core/Resources/spending.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -28,7 +29,8 @@ export function sleevePurchases(ns,sleeves,permitted=()=>true){
    if(fresh.cost>remaining)continue;
    const before=api.getSleeveAugmentations(i);
    if(!Array.isArray(before)||before.includes(a.name)||sleeveAugOutcome(before,before,a.name,false)!=='rejected')throw Error('Sleeve augmentation inventory unverified');
-   const p=purchaseWithinPolicy(ns,cfg,fresh.cost,()=>api.purchaseSleeveAug(i,a.name),{remaining});
+   const extraReserve=protectedPlayerCash(ns,cfg);if(extraReserve===null)return count;
+   const p=purchaseWithinPolicy(ns,cfg,fresh.cost,()=>api.purchaseSleeveAug(i,a.name),{remaining,extraReserve});
    if(p.ok){remaining-=fresh.cost;const outcome=sleeveAugOutcome(before,api.getSleeveAugmentations(i),a.name,p.result);
     if(outcome==='unknown')throw Error('Sleeve augmentation purchase unverified; stop pass');
     if(outcome==='confirmed'){count++;break;}
