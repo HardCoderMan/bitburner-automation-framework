@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.92 candidate
+## Current owner-facing status — RC.93 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -382,3 +382,5 @@ Gate 21 CLOSED — cumulative RC.79–81 real-game acceptance, 2026-12-10, Steam
 ### RC.81 real 128 GB fault recovery
 
 RC.81 live 128 GB BN1 recovery checkpoint, 2026-12-10 local, game 3.0.2. RC.79 -> RC.81 immutable ref a891a7e95e27cc83104e2ed34ae5f1feadbe531b: check 6 changed/0 added, apply committed journal /BAF/update-journal-1796899792665-93.txt, saved-profile Supervisor PID 94 resumed and eligible services verified. 13:50:03 acceptance 8/8, 66.40 GB free. Fault 1: killed Scheduler PID 95, 13:52:13 health missing hacking but EARNING, 13:52:47 new PID 184 with Supervisor 94, batch 96, share manager 97 and worker 98 unchanged, healthy/EARNING. Fault 2: killed n00dles worker PID 144 (joesguns, tag 7); replacement PID 202 (sigma-cosmetics, tag 7) observed without manual restart; 13:55:48 healthy/EARNING; following home ps confirmed Supervisor 94 and Scheduler 184 unchanged. Fault 3: killed Supervisor 94; Batch emitted unverified ownership/no fleet mutation warning, health reported 0 supervisors and stale/unavailable telemetry at 13:57:59. Explicit baf restart at 13:58:16 restored saved profile, Supervisor 220, Scheduler 221, Batch 226; share initially WAITING_RAM (7 PASS/1 PENDING at 13:58:30). Contract solver at 13:58:31 gained $25m on zb-institute Algorithmic Stock Trader I. At 14:01:26 Share 301 and worker 302 admitted, acceptance 8 PASS/0 FAIL/0 WARN/0 PENDING, 70.40 GB free, one Supervisor, no duplicates/legacy, two committed journals. Ordinary automatic service/worker recovery, fail-closed batch mutation on supervisor loss, explicit supervisor recovery, and managed updater resume verified. No independent watchdog exists, no claim of autonomous supervisor resurrection. Current BN1 Singularity locked and reset tool measured 175.20 GB, so authorized augmentation reset/callback is not executable in this 128 GB save; test on disposable Singularity-enabled save with measured sufficient RAM and queued augmentations. Gate 18 remains partial; 9 complete / 16 partial / 1 open. No runtime or permission changes.
+
+RC.93 owner-requested Dashboard enhancement: six-hour session history, previous/next/live viewport controls and adjacent-sample net cash rate. Prior UI acceptance retained for its original scope; new chart behavior and long-session rendering require separate live acceptance. No offline/persistent history or transaction-level loss accounting claimed.
