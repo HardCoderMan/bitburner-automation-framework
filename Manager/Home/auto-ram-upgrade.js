@@ -1,14 +1,14 @@
 import {singularityAccess} from '../../Core/Capabilities/access.js';
 import {loadConfig} from '../../Core/Config/config.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
-import {managedGrowthCash} from '../../Core/Resources/program-savings.js';
+import {managedGrowthCash,scheduledProgramStep} from '../../Core/Resources/program-savings.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {readState,writeState,isLocked} from '../../Core/State/state.js';
 import {recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {ADMISSION_KEY,waitingRam} from '../../Core/Supervisor/admission-status.js';
-import {MANAGED_HOME_BASELINE,managedHomeUpgradeNeeded} from '../../Core/Resources/growth-policy.js';
+import {EARLY_HOME_TARGET,MANAGED_HOME_BASELINE,managedHomeUpgradeNeeded} from '../../Core/Resources/growth-policy.js';
 export async function main(ns){
  if(ns.getHostname()!=='home'||ns.args.length!==1||ns.args[0]!=='--once'||singularityAccess(ns)!==true)return;
  const p=readState(ns,'system-profile');
@@ -24,7 +24,8 @@ export async function main(ns){
   // Allow the one remaining baseline Home upgrade (128 -> 256) even
   // while the mature fleet is saving for Formulas, but preserve the base
   // cash floor and never bypass the shared purchase admission.
-  const growth=before<MANAGED_HOME_BASELINE?{surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,protectedCash:0}:managedGrowthCash(ns,cfg);
+  const baseline=before<EARLY_HOME_TARGET||(before===EARLY_HOME_TARGET&&before<MANAGED_HOME_BASELINE&&scheduledProgramStep(ns)?.id==='Formulas.exe');
+  const growth=baseline?{surplus:cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,protectedCash:0}:managedGrowthCash(ns,cfg);
   budget=growth.surplus;
   if(!Number.isFinite(quote)||quote<=0){reason='Quote unavailable or game cap';return;}
   if(quote>budget){reason='Budget after program savings';return;}
