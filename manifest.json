@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.80",
+  "version": "1.0.0-rc.81",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -44,7 +44,7 @@
     },
     {
       "path": "Core/Bootstrap/ownership.js",
-      "checksum": "2a0ec335"
+      "checksum": "59fed9b2"
     },
     {
       "path": "Core/Bootstrap/port-step.js",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Core/Bootstrap/stop-workers.js",
-      "checksum": "e2ea9299"
+      "checksum": "0cc573c8"
     },
     {
       "path": "Core/Bootstrap/tor-step.js",
@@ -80,7 +80,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "bc42ac0f"
+      "checksum": "69eb0c65"
     },
     {
       "path": "Core/Commands/routes.js",
@@ -368,7 +368,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "fccc77f1"
+      "checksum": "2f889db4"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",

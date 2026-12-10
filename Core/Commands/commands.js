@@ -44,6 +44,11 @@ function dispatch(ns, log, command, args) {
 // Separate process boundaries keep high-cost UI APIs out of the core dispatcher.
 export function launchTool(ns,log,command,path,forwarded){
     if (ns.getHostname()!=='home') { log.warn('Run BAF commands on home.'); return; }
+    if(command==='stop'&&ns.getServerMaxRam('home')<=16){
+        const opts=forwarded.slice(1),preview=opts.includes('--check')||opts.includes('--dry-run');
+        if(forwarded[0]!=='stop'||opts.some(a=>!['--check','--dry-run','--apply'].includes(a))||opts.length>1){log.warn('Usage: baf stop [--check|--dry-run|--apply]');return;}
+        path='/Core/Bootstrap/stop-workers.js';forwarded=['--stop-controller',...(preview?['--check']:[])];
+    }
     if (!ns.fileExists(path,'home')) { log.error(`Missing tool: ${path}. Install it first.`); return; }
     const ram=ns.getScriptRam(path,'home');
     const own=ns.getRunningScript();

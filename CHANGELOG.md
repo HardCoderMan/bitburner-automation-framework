@@ -279,3 +279,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## RC.80
 - Recognize valid Bootstrap phases and remote workers in terminal health/status; do not flag missing managed Supervisor as an error during normal early startup. Report paused/conflict/starting/orphan states without claiming income. No new permissions or worker scheduling changes.
+
+## RC.81
+- Small Home (<=16 GB) stop/preview routes through guarded Bootstrap-only helper; producer first, tagged workers only, re-scan, lock and conflict refusal. Exact read-only preview/status does not interrupt Bootstrap. Normal managed stop above 16 GB unchanged. Actual RAM/live acceptance pending.

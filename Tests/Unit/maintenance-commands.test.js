@@ -31,3 +31,10 @@ test('maintenance blocks new diagnostics',async()=>{
  const a=fixture();a.ns.ps=()=>[{filename:'Tools/Updater/updater.js',args:['--apply']}];
  assert.equal((await runChecks(a.ns,{clock:a.clock})).interrupted,'maintenance');assert.equal(a.calls.length,0);
 });
+
+test('16 GB stop uses lightweight route rather than 7 GB system tool',async()=>{
+ const calls=[],ns={args:['stop'],tprint:()=>{},getHostname:()=> 'home',fileExists:()=>true,getScriptRam:p=>p.includes('stop-workers')?3:7,getRunningScript:()=>({ramUsage:5.25,threads:1}),getServerMaxRam:()=>16,getServerUsedRam:()=>14.85,spawn:(...x)=>calls.push(x)};
+ await commands(ns);ns.args=['stop','--check'];await commands(ns);ns.args=['stop','--invest'];await commands(ns);
+ ns.getServerMaxRam=()=>32;ns.args=['stop'];await commands(ns);
+ assert.deepEqual(calls.map(x=>[x[0],...x.slice(2)]),[['/Core/Bootstrap/stop-workers.js','--stop-controller'],['/Core/Bootstrap/stop-workers.js','--stop-controller','--check'],['/Core/Supervisor/system.js','stop']]);
+});

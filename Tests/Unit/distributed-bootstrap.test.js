@@ -78,3 +78,29 @@ test('early health recognizes valid sequential phases and refuses duplicates or 
  assert.equal(bootstrapHealth([controller,{...remoteWorker,args:['n00dles',7]}],37).status,'CONFLICT');
  assert.equal(bootstrapHealth([{...controller,args:['--auto-reset']},remoteWorker],37).status,'INSPECT');
 });
+
+import {bootstrapStopPlan,main as stopBootstrap} from '../../Core/Bootstrap/stop-workers.js';
+test('low-RAM stop admits only a valid controller and tagged workers; preserves unrelated jobs',()=>{
+ const manual={host:'home',filename:'test-keep.js',pid:47,args:[]},self={host:'home',filename:'Core/Bootstrap/stop-workers.js',pid:48,args:['--stop-controller']};
+ const rows=[controller,remoteWorker,manual,self];
+ const r=bootstrapStopPlan(rows,48,{stopController:true});
+ assert.equal(r.controller.pid,36);assert.deepEqual(r.workers.map(p=>p.pid),[32]);
+ assert.ok(bootstrapStopPlan(rows,48).blocked);
+ assert.ok(bootstrapStopPlan(rows,48,{stopController:true,locked:true}).blocked);
+ assert.ok(bootstrapStopPlan([...rows,{...remoteWorker,pid:49,args:['n00dles',7]}],48,{stopController:true}).blocked);
+ assert.ok(bootstrapStopPlan([...rows,{host:'home',filename:'Core/Supervisor/supervisor.js',pid:49,args:['--managed']}],48,{stopController:true}).blocked);
+ assert.ok(bootstrapStopPlan([{...controller,args:['--auto-reset']},self],48,{stopController:true}).blocked);
+});
+test('low-RAM preview leaves processes untouched; actual stop removes controller before workers',async()=>{
+ const self={host:'home',filename:'Core/Bootstrap/stop-workers.js',pid:48,args:['--stop-controller','--check']},manual={host:'home',filename:'test-keep.js',pid:47,args:[]};
+ let running=[controller,remoteWorker,manual,self],killed=[],output=[];
+ const ns={pid:48,args:self.args,getHostname:()=> 'home',scan:h=>h==='home'?['n00dles']:['home'],hasRootAccess:()=>true,
+ ps:h=>running.filter(p=>p.host===h),getResetInfo:()=>({currentNode:1,lastNodeReset:1,lastAugReset:1}),fileExists:()=>false,read:()=>'',kill:pid=>{killed.push(pid);running=running.filter(p=>p.pid!==pid);return true;},tprint:s=>output.push(s)};
+ assert.equal(bootstrapConflict(running,controller.pid),false);
+ await stopBootstrap(ns);assert.deepEqual(killed,[]);assert.match(output.at(-1),/no changes/);
+ ns.args=['--stop-controller'];self.args=ns.args;await stopBootstrap(ns);assert.deepEqual(killed,[36,32]);assert.deepEqual(running.map(p=>p.pid),[47,48]);assert.match(output.at(-1),/Bootstrap stopped/);
+});
+test('Bootstrap does not exit because an exact read-only system status or stop preview runs',()=>{
+ assert.equal(bootstrapConflict([controller,remoteWorker,{pid:99,filename:'Core/Supervisor/system.js',args:['status']}],controller.pid),false);
+ assert.equal(bootstrapConflict([controller,remoteWorker,{pid:99,filename:'Core/Bootstrap/stop-workers.js',args:['--stop-controller']}],controller.pid),true);
+});
