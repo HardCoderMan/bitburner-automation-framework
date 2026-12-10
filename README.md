@@ -1,10 +1,10 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.89 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.90 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Independent community software. RC.22 live BN1 acceptance and BN4.1 32 GB bootstrap and seven-host scheduler passed. RC.23 in-game measurements exposed control-plane RAM starvation at 32 GB. RC.24 candidate reserves command RAM, prioritizes root and hacking and defers idle share; verified on 32 GB in RC.25. RC.25 live 32 GB bootstrap/handoff and Scheduler 7/7 passed; 6.45 GB bootstrap RAM measured. RC.26 live terminal status and health report capacity deferrals correctly. RC.27 isolates alias and server-link UI APIs from the common dispatcher; live dispatcher 5.25 GB (previously 10.45 GB), system 7 GB, health 5 GB; RC.28 live idle RAM 15.20 GB used on 32 GB; notes launches verified, contracts still RAM-blocked, and a 10-minute hacking income stall observed. RC.29 introduces a starter-specific cash-first policy and read-only income diagnostics; live RC.29 starter income recovered: $379,741.84 over 120 seconds across seven workers. RC.30 removes local identifiers named window from batch timing calculations to address a suspected 25 GB static DOM RAM charge; actual RAM savings and sustained income remain to be verified; actual 8 GB installation, general manager migration and invalid-config acceptance remain open. Stable certification is not complete. See [closure matrix](Docs/FINAL-CLOSURE.md).
+Independent community software for Bitburner. Clean 8 GB installation and 16/32 GB bootstrap lifecycle, actual source rollback and the 30-type contract catalog have recorded live acceptance. Current work focuses on remaining implementation gaps and consolidated game acceptance; Stable certification is not complete. See the [closure matrix](Docs/FINAL-CLOSURE.md) and [historical release notes](Docs/README-RELEASE-HISTORY.md).
 
 Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node tests are not in-game tests. Review [PROJECT-CONTRACT.md](PROJECT-CONTRACT.md), [ROADMAP.md](ROADMAP.md), [TEST-PLAN.md](TEST-PLAN.md), [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md) before deploying.
 
@@ -13,6 +13,68 @@ Modular automation for Bitburner 3.x. Target game build: 3.0.2 (5b36fe2). Node t
 BAF is a JavaScript/Netscript automation framework for the Bitburner programming game. It includes adaptive HWGW batching, cloud server management, coding contract solvers, stock and Hacknet management, a dashboard and a terminal console. Advanced modules are gated by game capabilities and opt-in policies. Not affiliated with the Bitburner developers.
 
 [Installation](Tools/Installer/README.md) · [Releases](https://github.com/sonertasci/bitburner-automation-framework/releases) · [Issues](https://github.com/sonertasci/bitburner-automation-framework/issues) · [Release and discovery guide](Docs/PUBLISHING.md)
+
+## Why I built BAF (Neden Yaptım?)
+
+I built BAF to turn Bitburner's collection of independent automation scripts into a cohesive, resource-aware automation system. A fresh save has very limited Home RAM, while later progression introduces competing hacking targets, investment decisions, privileged APIs and exclusive player actions. Individually useful scripts can fight for RAM or cash, interrupt manual work, or leave the game in an inconsistent state after an update or reset.
+
+The goal is to start from a clean save, earn income with minimal resources, transition to supervised automation when capacity permits, and grow toward advanced gameplay without requiring constant manual orchestration. The challenge is not simply writing more scripts; it is coordinating their lifecycle, ownership, resource budgets, authorization and recovery inside the game's constraints.
+
+This is also a software architecture exercise: a modular control plane, capability-aware scheduling, distributed execution, guarded state transitions, observable behavior and reproducible release engineering. BAF runs inside Bitburner using Netscript/JavaScript, not on an external server or real-world network.
+
+## Architecture
+
+The diagram shows the current logical architecture, not a claim that every module is fully automated or that every resource is globally atomic. Home owns control and persistent framework state; remote game hosts primarily execute workers, with a bounded Contract Broker placement path as an explicit exception.
+
+```mermaid
+flowchart TD
+    Player["Player / Bitburner terminal"] --> UI["Dashboard · Shell · baf commands"]
+    Player --> Tools["Installer · Updater · Rollback"]
+    Tools --> Manifest["Reviewed SHA · manifest · source journal"]
+    UI --> Lifecycle["System lifecycle"]
+    Lifecycle --> Bootstrap["Low-RAM Bootstrap"]
+    Lifecycle --> Supervisor["Home Supervisor"]
+    Bootstrap -->|RAM-checked handoff| Supervisor
+    Watchdog["Independent Watchdog"] -->|bounded recovery| Supervisor
+    Policy["Config · saved profile · capability gates"] --> Supervisor
+    Supervisor --> Registry["Registry · scheduling · admission"]
+    Registry --> Managers["Home managers: root · hacking · economy · progression"]
+    Registry --> Advanced["Opt-in / capability-gated modules"]
+    Managers --> Resource["RAM / cash / target policies"]
+    Advanced --> Resource
+    Resource --> Workers["Rooted network / Cloud workers"]
+    Bootstrap --> Workers
+    Managers --> Broker["Contract Broker"]
+    Broker -->|bounded job| Workers
+    Managers --> Game["Bitburner Netscript APIs"]
+    Advanced --> Game
+    Workers --> Game
+    Managers --> State["Home reset-scoped state · logs"]
+    Supervisor --> State
+    Game --> Diagnostics["Analyzers · health · acceptance"]
+    State --> Diagnostics
+    Diagnostics --> UI
+```
+
+- **Control plane:** [Core/Bootstrap](Core/Bootstrap), [Core/Supervisor](Core/Supervisor) and [Core/Registry](Core/Registry) manage startup, admission, scheduling and bounded recovery.
+- **Domain and execution:** [Manager](Manager), [Worker](Worker) and [Booster](Booster) separate policy and planning from game actions; ordinary income workers are distributed across rooted and purchased hosts.
+- **Cross-cutting contracts:** [Core/Resources](Core/Resources), [Core/State](Core/State), [Core/Config](Core/Config) and [Core/Capabilities](Core/Capabilities) provide cooperative resource guards, scoped state and authorization checks.
+- **Operations and delivery:** [Analyzer](Analyzer), [Core/UI](Core/UI), [Core/Diagnostics](Core/Diagnostics), [Tools](Tools) and [Tests](Tests) provide observability, staged installation, source rollback and verification.
+
+## Technical trade-offs
+
+| Decision | Why this approach | Cost / known limitation |
+|---|---|---|
+| Small isolated bootstrap phases, then supervised handoff | Netscript API RAM costs make a monolithic controller unsuitable for a fresh 8 GB Home. | More lifecycle states and RAM-dependent behavior; native diagnostics may be needed at 8 GB. |
+| Home control plane with distributed workers | Preserves a consistent configuration/state owner while using remote RAM for income. | Home can remain a bottleneck; general remote manager migration is not complete. |
+| Cooperative ownership checks, reservations and optional shared spending | Avoids a large mandatory coordination service and respects manual processes. | Not a global atomic transaction system; unrelated scripts may bypass these guards. |
+| Capability gates and explicit permission for spending, work and resets | Locked APIs and irreversible actions must not be silently assumed or authorized. | Some modules remain advisory or wait for capabilities and owner approval. |
+| Bounded HWGW waves and modeled ROI | Balances timing, RAM, process count and estimated income without repeatedly interrupting active workers. | Model estimates are not measured profit; comparative live performance is still required. |
+| Reset-scoped state, exact process identity and bounded recovery | Rejects stale or ambiguous state and reduces accidental interference during recovery. | Recovery may defer on uncertainty; process protocol matching is not authentication. |
+| Reviewed immutable source, staged checks and source rollback | Makes deployment reproducible and recoverable from package failures. | Rollback restores framework source, not purchases, resets or other game actions. |
+| Dependency-free Node tests plus separate game acceptance | Fast deterministic feedback without claiming mocks reproduce the game runtime. | RAM charges, unlocked APIs, timing and profitability require real in-game evidence. |
+
+Current scope and limitations are tracked in the [closure matrix](Docs/FINAL-CLOSURE.md). Infiltration remains manual because the supported gameplay API does not expose automated execution. No Stable certification is implied by CI alone.
 
 ## Developer checks
 
@@ -31,7 +93,7 @@ The updater stages and checks the source manifest, journals changes, and attempt
 
 ## RC.74 integrated update and acceptance
 
-Follow the [RC.74 acceptance runbook](Docs/RC74-ACCEPTANCE.md) before any update. Use the exact reviewed merged SHA after required checks, export the save, preview first, then preserve the active profile and run diagnostics sequentially. Planned feature work is frozen at RC.74; live evidence and remaining implementation gaps determine subsequent fixes. The earlier RC.60 checklist is retained for detailed historical evidence requirements. No snapshot closes untested live gates.
+Follow the [RC.74 acceptance runbook](Docs/RC74-ACCEPTANCE.md) before any update. Use the exact reviewed merged SHA after required checks, export the save, preview first, then preserve the active profile and run diagnostics sequentially. RC.74 is a historical integrated acceptance checkpoint; later candidates address remaining implementation gaps before a consolidated game update. The earlier RC.60 checklist is retained for detailed historical evidence requirements. No snapshot closes untested live gates.
 
 ## Live acceptance
 
@@ -63,7 +125,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.89 candidate)
+## Current status (RC.90 candidate)
+
+RC.90 verifies faction membership, started work and donation reputation outcomes, checks fresh scheduled join permissions and rechecks backdoor admission immediately before installation. Existing city policy, manual work preservation and augmentation permissions remain unchanged. README now explains the problem, logical architecture and technical trade-offs. Live Singularity acceptance remains pending.
 
 RC.89 checks live stock execution against exact observed long-share changes and unchanged short exposure, stops the current session on ambiguous results, validates the symbol inventory and final liquidation snapshot, and rechecks safety/maintenance gates before live mutations. Explicit live confirmation and liquidation scope unchanged; persistent ambiguity recovery, live orders and profitability remain pending.
 
@@ -97,16 +161,16 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc89-candidate).
+- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc90-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
-- Remaining 16 GB and low-RAM recovery acceptance, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.
+- General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.
 
 For measured income use `baf income 300`; for a read-only modeled target/quota comparison use `run /Manager/Hacking/cloud-batch-manager.js --check --joint-check` (see current manager usage). Low RAM utilization alone is not a throughput failure: batch count is bounded by process quota, timing and RAM. Do not raise the budget solely to fill RAM.
 
 ## Planned implementation and acceptance milestones
 
-This is a proposed sequence, not a completion promise or release deadline. Each candidate needs CI/security and appropriate game acceptance before closing a work gate.
+This is the historical proposed RC.50–60 sequence, not the current release schedule or a completion promise. Each candidate needs CI/security and appropriate game acceptance before closing a work gate.
 
 | Candidate target | Scope | Work gates |
 |---|---|---|

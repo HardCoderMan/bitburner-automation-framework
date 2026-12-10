@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.89",
+  "version": "1.0.0-rc.90",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -204,7 +204,7 @@
     },
     {
       "path": "Core/Resources/faction-join.js",
-      "checksum": "501f0e5b"
+      "checksum": "91bef4c6"
     },
     {
       "path": "Core/Resources/growth-policy.js",
@@ -372,7 +372,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "44a15fcc"
+      "checksum": "6e02df3e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Manager/Backdoor/backdoor-manager.js",
-      "checksum": "6df2de49"
+      "checksum": "bcbf4253"
     },
     {
       "path": "Manager/Bladeburner/bladeburner-manager.js",
@@ -440,11 +440,11 @@
     },
     {
       "path": "Manager/Faction/faction-manager.js",
-      "checksum": "f3631fd4"
+      "checksum": "78b166a2"
     },
     {
       "path": "Manager/Faction/join-manager.js",
-      "checksum": "61658b5d"
+      "checksum": "2ae2beda"
     },
     {
       "path": "Manager/Gang/gang-manager.js",
