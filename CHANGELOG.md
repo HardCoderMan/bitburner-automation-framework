@@ -292,3 +292,9 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Require a unique exact managed Supervisor for automatic purchase and reset; verify controller continuity before reset commit and throughout purchase passes.
 - Recheck current purchase limits, fresh policy, available cash and protected program savings; verify the owned/queued augmentation multiset after successful API purchase, including repeated NeuroFlux.
 - Read-only config/profile/controller authorization and reset threshold diagnostics; record prior BN4 manual reset/resume acceptance without claiming automatic reset or purchase acceptance. No default permission changes or gate count changes.
+
+## 1.0.0-rc.84 — Remote RAM and worker recovery
+- Fail closed on malformed or mixed Contract Broker identities even without an active reservation.
+- Do not reclaim starter capacity on hosts with unknown worker protocol; recheck exact remaining process identities before Scheduler replacement.
+- Bounded best-effort restoration of one original Scheduler or Bootstrap worker after rejected/throwing replacement, subject to live RAM, target and policy. No unrelated process eviction or new permissions.
+- Focused Node regression tests. Live contention and recovery tests pending; no gate count change.

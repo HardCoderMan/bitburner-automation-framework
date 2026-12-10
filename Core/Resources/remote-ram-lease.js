@@ -5,11 +5,12 @@ export const REMOTE_RAM_KEY='remote-ram-lease';
 export const REMOTE_RAM_TTL=45000;
 const BROKER='Manager/Contract/contract-broker.js';
 const norm=p=>String(p.filename).replace(/^\//,'');
-const brokers=ps=>ps.filter(p=>norm(p)===BROKER&&p.args?.length===1&&p.args[0]==='--once'&&Number.isSafeInteger(p.pid)&&p.pid>0);
+const brokers=ps=>ps.filter(p=>norm(p)===BROKER);
+const validBroker=p=>Array.isArray(p.args)&&p.args.length===1&&p.args[0]==='--once'&&Number.isSafeInteger(p.pid)&&p.pid>0;
 export function inspectRemoteLease(record,processes,now=Date.now()){
  const owners=brokers(processes);
  if(!owners.length)return {status:'idle'};
- if(owners.length!==1)return {status:'unknown'};
+ if(owners.length!==1||!validBroker(owners[0]))return {status:'unknown'};
  if(['missing','stale'].includes(record?.status))return {status:'idle'};
  if(record?.status!=='active')return {status:'unknown'};
  const d=record.data;
@@ -30,7 +31,7 @@ export function remoteRamAvailableToScheduler(ns,host){
 }
 export async function acquireRemoteLease(ns,host,ram,token,now=Date.now()){
  const ps=ns.ps('home'),owners=brokers(ps);
- if(owners.length!==1||owners[0].pid!==ns.pid||host==='home'||typeof host!=='string'||!host||!Number.isFinite(ram)||ram<=0||typeof token!=='string'||!token)return false;
+ if(owners.length!==1||!validBroker(owners[0])||owners[0].pid!==ns.pid||host==='home'||typeof host!=='string'||!host||!Number.isFinite(ram)||ram<=0||typeof token!=='string'||!token)return false;
  const r=inspectRemoteLease(readState(ns,REMOTE_RAM_KEY),ps,now);
  if(r.status!=='idle')return false;
  const lease={pid:ns.pid,host,ram,token,created:now,expires:now+REMOTE_RAM_TTL};
