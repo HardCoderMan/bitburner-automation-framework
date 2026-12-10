@@ -411,3 +411,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.107 — Placement feasibility and acceptance diagnostics
 - Inventory every registered module's explicit current placement policy, runtime script RAM quotes, potential Home savings and eligible free remote host counts in performance report. No automatic eviction or new placement permissions.
 - Distinguish no RAM advantage, unavailable quote, Home fit, busy broker and unavailable free host. Recognize remote advice broker in acceptance, and check epoch after telemetry sampling. Live execution remains separate.
+
+## 1.0.0-rc.108 — Shared program cash protection
+- Scheduled augmentation purchases join the existing ordinary managed buyer queue, preserving due intervals and existing authorizations.
+- Live stock sizing and execution protect current managed program savings alongside the trading cash floor. Unknown reserve state defers buys; paper mode and sales unchanged. No changes to shared-port or coordinated ROI opt-in defaults.
+- Live trading/augmentation and comparative opportunity-cost validation remain pending.

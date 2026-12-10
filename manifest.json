@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.107",
+  "version": "1.0.0-rc.108",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Core/Resources/investment-admission.js",
-      "checksum": "37fb3a03"
+      "checksum": "db518ea3"
     },
     {
       "path": "Core/Resources/joint-roi.js",
@@ -252,7 +252,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "6cd7233d"
+      "checksum": "78cd13e3"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -392,7 +392,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "1bd5eafd"
+      "checksum": "27fb4d8a"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -564,7 +564,7 @@
     },
     {
       "path": "Manager/Stock/stock-manager.js",
-      "checksum": "e650d33c"
+      "checksum": "40247660"
     },
     {
       "path": "Worker/Batch/batch-loop.js",
