@@ -14,6 +14,7 @@ import { MODULES } from '../Registry/modules.js';
 import { createResourceCoordinator } from '../Resources/coordinator.js';
 import { readState, writeState, isLocked } from '../State/state.js';
 import {WATCHDOG_MIN_RAM} from './watchdog.js';
+import {TELEMETRY_MIN_RAM} from '../Telemetry/policy.js';
 export const SUPERVISOR_VERSION = '1.0.0';
 export const STATE_KEY = 'supervisor';
 const same = (p,m) => p.filename.replace(/^\//,'') === m.script && JSON.stringify(p.args) === JSON.stringify(m.args);
@@ -78,7 +79,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
             if(![max,used].every(Number.isFinite)||max<0||used<0||used>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
-            if(m.id==='watchdog'&&max<WATCHDOG_MIN_RAM){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
+            if((m.id==='watchdog'&&max<WATCHDOG_MIN_RAM)||(m.id==='telemetry'&&max<TELEMETRY_MIN_RAM)){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             const free = Math.max(0,max-used);
             // Preserve enough RAM for the control plane, even on small machines.
             const reserve = controlPlaneReserve(ns,config.resources.homeReserveGb);
@@ -92,7 +93,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 if(!(worker>0)||!Number.isFinite(worker)){events.push({id:m.id,status:'invalid-ram'});continue;}
                 if(free-keep<ram+worker){markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             }
-            if(config.resources.coordinatedRam&&m.id!=='share'&&capacity<ram){
+            if(config.resources.coordinatedRam&&m.id!=='share'&&m.id!=='telemetry'&&capacity<ram){
                 reclaimHomeShare(ns,ram,reserve);
                 const latest=ns.getServerUsedRam('home');
                 if(!Number.isFinite(latest)||latest<0||latest>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
@@ -198,7 +199,7 @@ export async function main(ns) {
             }
         }
         const before=JSON.stringify(supervisor.snapshot()), retryBefore=JSON.stringify(supervisor.retrySnapshot());
-        let cycle=checkpointError?{events:[],status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError}:tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?{...profile.data.enabled,watchdog:!ns.args.includes('--once')}:pilot?{root:true,notes:true}:{}}));
+        let cycle=checkpointError?{events:[],status:'failed',failures:1,next:Date.now()+config.supervisor.intervalMs,message:checkpointError}:tickGuard(()=>supervisor.tick(config,collectAutomationCapabilities(ns),{paused,managedAdmission:managed,enabled:managed?{...profile.data.enabled,watchdog:!ns.args.includes('--once'),telemetry:!ns.args.includes('--once')}:pilot?{root:true,notes:true}:{}}));
         const events=cycle.events;
         if(cycle.status==='failed'&&!checkpointError)log.warn('Admission pass failed; retry with fresh inventory after cooldown: '+cycle.message);
         if(cycle.recovered)log.success('Admission pass recovered; process health still requires verification');

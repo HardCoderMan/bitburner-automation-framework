@@ -1,8 +1,10 @@
-import {loadIncomeHistory,saveIncomeHistory,resumeIncomeHistory,INCOME_CHECKPOINT_MS} from './income-history.js';
+import {loadIncomeHistory} from './income-history.js';
+import {incomeRates,cashSampleRate} from './income-rates.js';
+import {telemetryReadStatus} from '../Telemetry/policy.js';
 import {readInvestments} from '../Logger/investments.js';
 import {processLogKey,logSources,logLines,selectedLogs} from './log-model.js';
 import {MODULES} from '../Registry/modules.js';
-import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors,runtimeLabels,cloudAssignment,capacitySummary,sortCloudRows,hacknetCapacity,portfolioRateLabel,usageTone,HOME_RAM_LIMIT,programAttemptSummary,chartSeries,chartWindow,retainIncomeHistory,INCOME_WINDOWS} from './presentation.js';
+import {statusTone,valueTone,moduleTiming,seriesDomain,observeModuleErrors,runtimeLabels,cloudAssignment,capacitySummary,sortCloudRows,hacknetCapacity,portfolioRateLabel,usageTone,HOME_RAM_LIMIT,programAttemptSummary,chartSeries,chartWindow,INCOME_WINDOWS} from './presentation.js';
 import {backdoorStatus} from './network-status.js';
 import {filterProcesses,canStop,stopProcess,capabilityInfo} from './control.js';
 import {readAdviceRows} from '../Resources/faction-advice.js';
@@ -37,22 +39,7 @@ export function snapshot(ns){
  const programAttempt=safe(()=>readState(ns,'program-attempt'));
  return {cloudLimits,programAttempt,factionAdvice:safe(()=>readState(ns,'faction-advice')),runtime:safe(()=>readState(ns,RUNTIME_KEY)),paused:safe(()=>maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))),profile:safe(()=>readState(ns,'system-profile')),admission:safe(()=>readState(ns,ADMISSION_KEY)),schedule:safe(()=>readState(ns,'supervisor').data,{}),errors:safe(()=>readState(ns,'supervisor-errors').data,{}),time:Date.now(),cash,hacking:ns.getHackingLevel(),network,stock,hacknet,source:safe(()=>ns.getMoneySources().sinceInstall),reset:safe(()=>ns.getResetInfo().lastAugReset),capabilities:safe(()=>collectCapabilities(ns))};
 }
-export function incomeRates(a,b){
- if(!a||!b||!Number.isFinite(a.reset)||a.reset<0||a.reset!==b.reset||![a.time,b.time].every(Number.isFinite)||b.time<=a.time)return null;
- const seconds=(b.time-a.time)/1000;
- const finite=v=>Number.isFinite(v)?v:null;
- const change=(before,after)=>[before,after].every(Number.isFinite)?finite((after-before)/seconds):null;
- const delta=k=>change(a.source?.[k],b.source?.[k]);
- const cash=change(a.cash,b.cash),stockValue=change(a.stock?.value,b.stock?.value);
- const wealth=cash!==null&&stockValue!==null?finite(cash+stockValue):null;
- const stock=delta('stock');
- return {seconds,hacking:delta('hacking'),hacknet:delta('hacknet'),contracts:delta('codingcontract'),cash,wealth,stock:stock!==null&&stockValue!==null?finite(stock+stockValue):null};
-}
-export function cashSampleRate(before,after){
- if(!before||!after||!Number.isFinite(before.reset)||before.reset!==after.reset||![before.time,after.time,before.cash,after.cash].every(Number.isFinite))return null;
- const seconds=(after.time-before.time)/1000;if(seconds<=0||seconds>10)return null;
- const value=(after.cash-before.cash)/seconds;return Number.isFinite(value)?value:null;
-}
+export {incomeRates,cashSampleRate};
 function Dashboard({initial,bridge,initialHistory=[]}){
  const h=React.createElement;
  const [data,setData]=React.useState(initial),[tab,setTab]=React.useState('Overview');
@@ -80,16 +67,16 @@ function Dashboard({initial,bridge,initialHistory=[]}){
  const status=(yes,label)=>h('span',{style:{color:yes?theme.success:theme.warning}},`${yes?'✔':'◷'} ${label}`);
  const metrics={hacking:'Hacking income',hacknet:'Hacknet gross',contracts:'Contracts',cash:'Cash change (rolling)',cashSample:'Cash change (sample)',stock:'Stock contribution (est.)',wealth:'Liquid wealth change'};
  const chart=(overview=false)=>{
-  const metric=overview?'hacking':chartMetric,minutes=overview?2:chartMinutes,anchor=overview?null:chartAnchor,view=chartWindow(history,minutes,anchor),model=chartSeries(history,metric,minutes,anchor);
+  const metric=overview?'hacking':chartMetric,minutes=chartMinutes,anchor=chartAnchor,view=chartWindow(history,minutes,anchor),model=chartSeries(history,metric,minutes,anchor);
   const locked=['stock','wealth'].includes(metric)&&data.capabilities?.flags?.tix===false;
   const controlStyle={background:theme.background,color:theme.text,border:'1px solid '+theme.border,padding:'7px 10px',borderRadius:4,font:'inherit'};
   const controls=h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}},
    !overview&&h('select',{'aria-label':'Income metric',style:controlStyle,value:metric,onChange:e=>setChartMetric(e.target.value)},...Object.entries(metrics).map(([k,label])=>h('option',{key:k,value:k},label))),
-   ...(!overview?INCOME_WINDOWS.map(m=>h('button',{key:m,'aria-pressed':minutes===m,onClick:()=>setChartMinutes(m),style:{...controlStyle,cursor:'pointer',color:minutes===m?theme.accent:theme.text,borderColor:minutes===m?theme.accent:theme.border}},m>=60?(m/60)+'h':m+'m')):[]),
-   !overview&&h('button',{style:controlStyle,disabled:!view?.canBack,onClick:()=>setChartAnchor(Math.max(view.earliest,view.end-minutes*60000)),'aria-label':'Previous income period'},'←'),
-   !overview&&h('button',{style:controlStyle,disabled:!view?.canForward,onClick:()=>setChartAnchor(view.end+minutes*60000>=view.last?null:view.end+minutes*60000),'aria-label':'Next income period'},'→'),
-   !overview&&h('button',{style:{...controlStyle,color:anchor===null?theme.accent:theme.text},onClick:()=>setChartAnchor(null)},'Live'));
-  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},(metric==='cashSample'?'Net cash change between adjacent samples':'Rolling rates')+' · up to 6h saved history · '+(anchor===null?'LIVE':'HISTORY')+' · '+(data.historyStatus==='blocked'?'SAVE BLOCKED':data.historyStatus==='pending'?'CHECKPOINT PENDING':'CHECKPOINT READY'))),controls);
+   ...INCOME_WINDOWS.map(m=>h('button',{key:m,'aria-pressed':minutes===m,onClick:()=>setChartMinutes(m),style:{...controlStyle,cursor:'pointer',color:minutes===m?theme.accent:theme.text,borderColor:minutes===m?theme.accent:theme.border}},m>=60?(m/60)+'h':m+'m')),
+   h('button',{style:controlStyle,disabled:!view?.canBack,onClick:()=>setChartAnchor(Math.max(view.earliest,view.end-minutes*60000)),'aria-label':'Previous income period'},'←'),
+   h('button',{style:controlStyle,disabled:!view?.canForward,onClick:()=>setChartAnchor(view.end+minutes*60000>=view.last?null:view.end+minutes*60000),'aria-label':'Next income period'},'→'),
+   h('button',{style:{...controlStyle,color:anchor===null?theme.accent:theme.text},onClick:()=>setChartAnchor(null)},'Live'));
+  const header=h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:16}},h('div',null,h('h2',{style:{margin:'0 0 6px'}},metrics[metric]),h('small',{style:{color:theme.muted}},(metric==='cashSample'?'Net cash change between adjacent samples':'Rolling rates')+' · up to 6h saved history · '+(anchor===null?'LATEST SAVED':'HISTORY')+' · '+(data.historyStatus??'UNKNOWN'))),controls);
   if(locked||!model)return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,h('div',{style:{padding:'48px 16px',textAlign:'center',color:locked?theme.warning:theme.muted}},locked?'LOCKED — TIX API access required':'Collecting income samples…'));
   const m=model,H=220,W=1000,x=t=>W*(t-m.start)/(m.end-m.start),y=v=>H*(m.max-v)/(m.max-m.min),zero=y(0),split=Math.max(0,Math.min(1,zero/H));
   const fmt=v=>Number.isFinite(v)?money(v)+'/s':'N/A';
@@ -104,7 +91,7 @@ function Dashboard({initial,bridge,initialHistory=[]}){
     h('line',{x1:0,x2:W,y1:zero,y2:zero,stroke:theme.muted,strokeDasharray:'5 4',vectorEffect:'non-scaling-stroke'}),
     ...m.segments.map((s,i)=>h('g',{key:i},s.length>1&&h('path',{d:area(s),fill:'url(#bafChartFill)'}),s.length>1&&h('polyline',{points:points(s),fill:'none',stroke:'url(#bafChartLine)',strokeWidth:2,strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}),...s.map(r=>h('circle',{key:r.time,cx:x(r.time),cy:y(r.value),r:s.length===1?4:3,fill:r.value<0?theme.error:theme.success,opacity:s.length===1?1:.55},h('title',null,new Date(r.time).toLocaleTimeString()+' · '+fmt(r.value)))))));
   const timeLabels=h('div',{style:{marginLeft:100,display:'flex',justifyContent:'space-between',gap:8,color:theme.muted,fontSize:11,marginTop:10}},...[0,.5,1].map(v=>h('span',{key:v},new Date(m.start+(m.end-m.start)*v).toLocaleTimeString())));
-  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · '+(metric==='cashSample'?'Net change per sample, including spending; not individual transactions.':'Sample avg is the mean of rolling rates.')+' Missing periods stay blank. History is checkpointed every 30s while Dashboard is open. Closed periods remain blank; augmentation/BitNode resets start a new history.'));
+  return h('section',{style:{...panel,width:'100%',boxSizing:'border-box',margin:'20px 0'}},header,labels,h('div',{style:{display:'flex',alignItems:'stretch',padding:'8px 0'}},axis,h('div',{style:{flex:1,minWidth:0}},plot)),timeLabels,h('p',{style:{color:theme.muted,fontSize:11,margin:'14px 0 0'}},m.count+' valid samples · '+(metric==='cashSample'?'Net change per sample, including spending; not individual transactions.':'Sample avg is the mean of rolling rates.')+' Missing periods stay blank. Central collector samples every 5s and checkpoints every 30s when admitted. Dashboard reads saved samples; stopped/offline periods remain blank. Augmentation/BitNode resets start a new history.'));
  };
 
  const matching=filterProcesses(procs,query,'host'),filtered=filterProcesses(grouped?groupProcesses(matching):matching,'',grouped&&sort==='pid'?'host':sort,descending),pageCount=Math.max(1,Math.ceil(filtered.length/50)),currentPage=Math.min(page,pageCount-1);
@@ -185,19 +172,18 @@ export async function main(ns){
   return {...data,runtimeErrors,investments:investmentHistory,recentLogSources,processLog};
  };
  const initial=withErrors(snapshot(ns));
- let storage=loadIncomeHistory(ns,initial.time),history=resumeIncomeHistory(storage.rows,initial.time),samples=[compact(initial)],lastCheckpoint=initial.time,dirty=false;
- const status=()=>storage.status==='blocked'?'blocked':dirty?'pending':'ready';
- const checkpoint=async()=>{if(!dirty||storage.status==='blocked')return;if(await saveIncomeHistory(ns,history,storage.epoch,Date.now())){dirty=false;lastCheckpoint=Date.now();}else{storage.status='blocked';ns.tprint('BAF Dashboard income checkpoint unavailable; history remains in memory, saved state preserved where possible');}};
- if(storage.status==='blocked')ns.tprint('BAF Dashboard: saved income history unavailable; checkpoint disabled');
- ns.ui.renderPage(React.createElement(Dashboard,{initial:{...initial,historyStatus:status()},bridge,initialHistory:history}));
+ let storage=loadIncomeHistory(ns,initial.time),history=storage.rows,samples=[compact(initial)],lastHistoryPoll=initial.time;
+ const historyStatus=data=>telemetryReadStatus(storage.status,history,data.time,data.network.find(r=>r.host==='home')?.processes??[]);
+ ns.ui.renderPage(React.createElement(Dashboard,{initial:{...initial,historyStatus:historyStatus(initial)},bridge,initialHistory:history}));
  for(let i=0;i<20&&!bridge.mounted;i++)await ns.sleep(100);
  while(bridge.mounted){
-  if(bridge.navigate){bridge.navigate=false;await checkpoint();const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
+  if(bridge.navigate){bridge.navigate=false;const pid=ns.exec('/Core/Commands/commands.js','home',1,'shell');if(pid)return;ns.tprint('Unable to open Shell: check available RAM');}
   await ns.sleep(2000);if(!bridge.mounted)break;
-  const data=withErrors(snapshot(ns));if(!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset||data.time<samples.at(-1)?.time){samples=[];history=[];storage=loadIncomeHistory(ns,data.time);lastCheckpoint=data.time;dirty=false;}const cashSample=cashSampleRate(samples.at(-1),data);samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
-  const rates=incomeRates(samples[0],data);history=retainIncomeHistory(history,{...(rates??{}),cashSample,time:data.time});dirty=true;
-  if(data.time-lastCheckpoint>=INCOME_CHECKPOINT_MS)await checkpoint();
-  bridge.publish?.({...data,historyStatus:status()},rates,history);
+  const data=withErrors(snapshot(ns));
+  const changed=!Number.isFinite(data.reset)||data.reset!==samples.at(-1)?.reset||data.time<samples.at(-1)?.time;
+  if(changed){samples=[];history=[];}
+  samples.push(compact(data));while(samples.length>1&&data.time-samples[0].time>60000)samples.shift();
+  if(changed||data.time-lastHistoryPoll>=5000){storage=loadIncomeHistory(ns,data.time);history=storage.rows;lastHistoryPoll=data.time;}
+  bridge.publish?.({...data,historyStatus:historyStatus(data)},incomeRates(samples[0],data),history);
  }
- await checkpoint();
 }

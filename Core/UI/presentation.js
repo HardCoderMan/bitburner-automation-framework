@@ -133,5 +133,7 @@ export function chartSeries(history,metric,minutes=2,anchor=null){
  // Mean of the observed rolling samples, not a total or time-weighted rate.
  const avg=nums.reduce((n,v)=>n+v/nums.length,0);
  if(!Number.isFinite(max-min)||!Number.isFinite(avg))return null;
- return {start,end,min,max:max===min?min+1:max,low,high,avg,current:Number.isFinite(rows.at(-1)[metric])?rows.at(-1)[metric]:null,count:nums.length,segments:segments.map(s=>chartPlotPoints(s,start,end))};
+ const all=segments.flat(),selected=all.length>964?new Set(chartPlotPoints(all,start,end)):null;
+ const plotted=selected?segments.map(s=>s.filter(r=>selected.has(r))).filter(s=>s.length):segments;
+ return {start,end,min,max:max===min?min+1:max,low,high,avg,current:Number.isFinite(rows.at(-1)[metric])?rows.at(-1)[metric]:null,count:nums.length,segments:plotted};
 }

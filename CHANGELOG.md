@@ -368,3 +368,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Verify stable reset epoch and Source-File inventory across the report; expose Home automation/maintenance/safety blockers when daemon prerequisites pass.
 - Preserve read-only progression and manual transition policy; remote workers, stock orders and actual completion route require manual verification. No reset authorization or automatic transition added.
 - Regression tests; live progression acceptance pending.
+
+## 1.0.0-rc.99 — Central historical telemetry
+- Managed Home collector samples income every 5s, checkpoints every 30s, keeps six hours; optional RAM-admitted service with single writer and exact supervisor ownership.
+- Dashboard reads existing compatible checkpoint; Overview and Income share history/navigation and a global extrema-preserving rendering cap. Explicit collector/stale status; no fabricated offline data.
+- No low-RAM bootstrap change or new spending permission. Live RAM, long-session and reopen acceptance pending.

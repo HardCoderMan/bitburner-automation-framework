@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.98 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.99 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -125,19 +125,21 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.98 candidate)
+## Current status (RC.99 candidate)
+
+RC.99 adds a single managed Home income collector (5s observations, 30s checkpoints, six-hour retention), admitted at 128 GB or above only when the existing RAM reserve permits. Dashboard becomes read-only for history; both Overview and Income use the same checkpoint and navigation. Existing RC.94 data remains compatible. Long plots retain at most 964 selected extrema/endpoints while preserving segment boundaries and full statistics. When collector is unavailable the UI displays saved history and explicit status, not fabricated data; no offline or across-reset backfill. Live RAM, rendering and reopen acceptance pending.
 
 RC.98 checks a consistent reset epoch and Source-File inventory before progression advice, and reports Home automation/maintenance/safety blockers when the sampled world daemon prerequisites pass. This is a read-only checklist, not a complete endgame or reset authorization; remote workers, stocks and actual completion route remain manual. No automatic BitNode transition; owner-approved transition and live progression acceptance pending.
 
 RC.97 verifies Stanek placement against the exact observed layout identity, preserves existing fragments and rechecks geometry and maintenance before each placement. Existing charge verification and permissions retained; live layout/charge acceptance pending.
 
-**Owner-requested chart standard (planned for consolidated telemetry):** Every historical chart must use bounded persistent history (target six hours), signed extrema-preserving plot reduction, reset isolation, honest gaps and historical navigation. Existing income charts share the RC.94 checkpoint; all other chart surfaces must be audited. Snapshot-only indicators are not historical charts. No unbounded storage, fabricated backfill or always-on collector at the expense of the low-RAM control plane. Implementation and acceptance of shared telemetry across all chart surfaces remain pending.
+**Owner-requested chart standard (planned for consolidated telemetry):** Every historical chart must use bounded persistent history (target six hours), signed extrema-preserving plot reduction, reset isolation, honest gaps and historical navigation. Existing income charts share the RC.94 checkpoint; all other chart surfaces must be audited. Snapshot-only indicators are not historical charts. No unbounded storage, fabricated backfill or always-on collector at the expense of the low-RAM control plane. RC.99 implements shared collection for the audited in-game Overview and Income historical charts; live acceptance remains pending.
 
 RC.96 refreshes Sleeve mutation admission, stops recovery on unverified outcomes, verifies installed augmentation inventory deltas and charges attempted purchases to the pass budget. Verifies idle crime assignment identity; existing recovery priority and faction strategy remain unchanged. Live SF10 API, RAM and performance acceptance pending.
 
 RC.95 rechecks Bladeburner action identity, safety/maintenance and player-work admission immediately before action changes; refreshes explicit BlackOp readiness, productive estimates and recovery conditions; verifies observed action and skill level after acknowledgement. Existing permissions and strategy thresholds unchanged. Live unlocked API, action timing and comparative performance pending.
 
-RC.94 persists up to six hours of observed Dashboard income rates in a compact, augmentation-scoped Home checkpoint. Restore on reopen, checkpoint every 30 seconds and on normal closure/Shell navigation; unobserved periods stay blank. Forced termination may lose the last checkpoint interval. Corrupt or foreign/unknown state is not silently overwritten. No independent collector, offline sampling or across-reset lifetime history. Live checkpoint and RAM validation pending.
+RC.94 persists up to six hours of observed Dashboard income rates in a compact, augmentation-scoped Home checkpoint. Restore on reopen, checkpoint every 30 seconds and on normal closure/Shell navigation; unobserved periods stay blank. Forced termination may lose the last checkpoint interval. Corrupt or foreign/unknown state is not silently overwritten. RC.94 was Dashboard-owned; RC.99 transfers ownership to the managed collector. No offline sampling or across-reset lifetime history. Live checkpoint and RAM validation pending.
 
 RC.93 adds six-hour bounded Dashboard session history, time-range navigation, live return and a short-interval net cash rate that exposes losses hidden by the rolling average. Signed extrema are preserved when plotting long intervals. RC.93 was session-only; RC.94 adds same-epoch persistent checkpoints. No offline sampling; augmentation reset starts a new history. Live UI acceptance for this new change remains pending.
 
@@ -179,7 +181,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc98-candidate).
+- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc99-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.

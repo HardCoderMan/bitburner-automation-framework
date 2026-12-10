@@ -12,7 +12,7 @@ export function admissionOrder(plan,waiting){
   const g=group(m.id);if(!first.has(g))first.set(g,i);
   if(waiting.has(m.id))age.set(g,Math.min(age.get(g)??Infinity,waiting.get(m.id)));
  });
- const tier=id=>id==='hacking'?0:id==='root'?1:id==='share'?3:2;
+ const tier=id=>id==='hacking'?0:id==='root'?1:id==='share'?4:id==='telemetry'?3:2;
  return [...plan].sort((a,b)=>{
   const x=a.module.id,y=b.module.id,gx=group(x),gy=group(y);
   const t=tier(x)-tier(y);if(t)return t;
