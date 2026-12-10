@@ -1,6 +1,6 @@
-# Current roadmap — RC.114 candidate
+# Current roadmap — RC.115 candidate
 
-Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc114-candidate). RC.109 is owner-observed installed; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
+Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc115-candidate). RC.109 is owner-observed installed; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
 
