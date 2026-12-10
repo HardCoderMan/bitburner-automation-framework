@@ -2,25 +2,8 @@ import {loadConfig} from '../../Core/Config/config.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {advancedReady} from '../../Core/Resources/advanced-guard.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
-export function officeCare(office,funds){
- const valid=Number.isFinite(funds)&&Number.isSafeInteger(office?.numEmployees)&&office.numEmployees>0;
- return {tea:valid&&Number.isFinite(office.avgEnergy)&&office.avgEnergy<Math.min(95,Number.isFinite(office.maxEnergy)?office.maxEnergy:95)&&funds>1e9,party:valid&&Number.isFinite(office.avgMorale)&&office.avgMorale<Math.min(95,Number.isFinite(office.maxMorale)?office.maxMorale:95)&&funds>1e9+office.numEmployees*100000};
-}
-// Use corporation funds only. Retain a conservative expense buffer and at least 80% of cash.
-export function corporationBudget(c){return Number.isFinite(c?.funds)&&c.funds>=0&&Number.isFinite(c.expenses)&&c.expenses>=0?Math.max(0,Math.min(c.funds*.2,c.funds-Math.max(1e9,Math.max(0,c.expenses)*100))):0;}
-export function profitableCorporation(c){return !!c&&[c.revenue,c.expenses,c.funds].every(Number.isFinite)&&c.funds>=0&&c.expenses>=0&&c.revenue>c.expenses;}
-// One shared discretionary spending ceiling for an entire management pass.
-export function requireCorporationAdmission(permitted){if(!permitted())throw Error('Corporation mutation safety gate closed');}
-export function corporationPassBudget(c,permitted=()=>true){
- let remaining=corporationBudget(c.getCorporation());
- return {available:()=>Math.max(0,Math.min(remaining,corporationBudget(c.getCorporation()))),
-  spend(cost,fn){
-   requireCorporationAdmission(permitted);
-   if(!Number.isFinite(cost)||cost<=0||cost>Math.min(remaining,corporationBudget(c.getCorporation())))return false;
-   // Reserve the quoted amount even on rejection or exception.
-   remaining-=cost;const result=fn();return result!==false&&(typeof result!=='number'||Number.isFinite(result)&&result>0);
-  }};
-}
+import {officeCare,corporationBudget,profitableCorporation,requireCorporationAdmission,corporationPassBudget,maintainOffices,officeLine} from './office-care.js';
+export {officeCare,corporationBudget,profitableCorporation,requireCorporationAdmission,corporationPassBudget};
 export function jobPlan(n){if(!Number.isSafeInteger(n)||n<0)return null;const r=Math.floor(n*.2),b=Math.floor(n*.2),e=Math.floor(n*.3);return {'Operations':n-r-b-e,'Engineer':e,'Business':b,'Research & Development':r};}
 // Assign only unassigned staff, never reduce a filled job. This also
 // handles newly hired employees after an office size upgrade.
@@ -112,7 +95,7 @@ export async function main(ns){
  try{if(!advancedReady(ns,'corporation',log,mode!=='--check'))return;const c=ns.corporation;const permitted=()=>advancedReady(ns,'corporation',log,true)&&!maintenanceActive(ns.ps('home'));if(!c.hasCorporation())return log.warn('Corporation must be founded first');const company=c.getCorporation();log.info(`${company.name} · funds ${ns.format.number(company.funds)} · revenue ${ns.format.number(company.revenue)} · expenses ${ns.format.number(company.expenses)}`);
  if(mode==='--research'){if(!researchDivision(c,log,permitted))log.info('No eligible research or reserve');return;}
  if(mode==='--product'){if(!developProduct(c,log,corporationPassBudget(c,permitted),permitted))log.info('No eligible product slot or budget');return;}
- const budget=mode==='--check'?null:corporationPassBudget(c,permitted);let actions=0;for(const division of company.divisions)for(const city of c.getDivision(division).cities){const office=c.getOffice(division,city);log.info(`${division}/${city}: ${office.numEmployees}/${office.size} · energy ${office.avgEnergy} · morale ${office.avgMorale}`);if(mode==='--check')continue;const plan=officeCare(office,c.getCorporation().funds);if(plan.tea&&budget.spend(office.numEmployees*500000,()=>c.buyTea(division,city)))actions++;if(officeCare(office,c.getCorporation().funds).party&&budget.spend(office.numEmployees*100000,()=>c.throwParty(division,city,100000)))actions++;}
+ const budget=mode==='--check'?null:corporationPassBudget(c,permitted),actions=maintainOffices(c,company,log,budget,permitted,officeLine);
  if(mode==='--manage'){manageGrowth(c,log,budget,permitted);if(loadConfig(ns).automation.advancedStrategy){researchDivision(c,log,permitted);developProduct(c,log,budget,permitted);applyMarketPricing(c,log,permitted);}}
  log.success(mode==='--check'?'Read-only check complete':`${actions} office care actions`);
  }catch(e){log.warn(String(e));}

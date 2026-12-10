@@ -1,8 +1,9 @@
+import {ADVANCED_LIGHT_PATHS} from '../Resources/advanced-entrypoints.js';
 import {MODULES} from '../Registry/modules.js';
 import {ROUTES} from '../Commands/routes.js';
 import {createLogger} from '../Logger/logger.js';
 import {VERSION} from '../Version/version.js';
-export function auditPaths(ns, paths=[...Object.values(ROUTES),...MODULES.map(m=>m.script)]) {
+export function auditPaths(ns, paths=[...Object.values(ROUTES),...MODULES.map(m=>m.script),...ADVANCED_LIGHT_PATHS]) {
  const unique=[...new Set(paths.map(p=>p.replace(/^\//,'')))].sort();
  return unique.map(path=>({path,present:ns.fileExists(path,'home'),ram:ns.fileExists(path,'home')?ns.getScriptRam(path,'home'):0}));
 }

@@ -4,6 +4,7 @@ import {ADMISSION_KEY,waitingRam,queuedAdmissions} from './admission-status.js';
 import {moduleRows} from '../UI/console-model.js';
 import {fullSession} from '../Resources/engine.js';
 import {maintenanceActive} from './recovery-policy.js';
+import {sameManagerEntry} from '../Resources/advanced-entrypoints.js';
 import {REMOTE_ADVICE_BROKER,REMOTE_ADVICE_JOB} from '../Resources/module-placement.js';
 import {MODULES} from '../Registry/modules.js';
 import {readState,writeState,isLocked} from '../State/state.js';
@@ -20,7 +21,7 @@ const norm=s=>s.replace(/^\//,'');
 export const PROGRESSION_MODULES = ['gang','corporation','bladeburner','sleeve','stanek','faction','faction-join'];
 export function profileFor(args){const enabled=Object.fromEntries(MODULES.filter(m=>m.kind!=='manual'&&!['watchdog','telemetry'].includes(m.id)).map(m=>[m.id,!['stock','cloud','cloud-seed','home-auto-ram','hacknet','hacknet-seed','programs','program-create','backdoor','aug-purchase','aug-reset','darknet',...PROGRESSION_MODULES].includes(m.id)]));if(args.includes('--darknet'))enabled.darknet=true;if(args.includes('--progression'))for(const id of PROGRESSION_MODULES)enabled[id]=true;if(args.includes('--augmentations'))enabled['aug-purchase']=true;if(args.includes('--auto-reset'))enabled['aug-reset']=true;if(args.includes('--invest'))enabled.cloud=enabled['cloud-seed']=enabled['home-auto-ram']=enabled.hacknet=enabled['hacknet-seed']=enabled['home-growth']=enabled.programs=true;if(args.includes('--live-stock'))enabled.stock=true;if(args.includes('--advanced'))enabled.programs=enabled['program-create']=enabled.backdoor=enabled.faction=enabled['faction-join']=true;return {enabled,stockArgs:enabled.stock?['--mode','live','--confirm-live']:[]};}
 export function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:norm(p.filename)})));}
-function managed(p){return p.filename===SUP||p.filename===BOOT||p.filename===REMOTE_ADVICE_BROKER||['Core/Bootstrap/cloud-seed.js','Core/Bootstrap/stop-workers.js','Core/Bootstrap/tor-step.js','Core/Bootstrap/port-step.js','Core/Bootstrap/faction-advice.js'].includes(p.filename)||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||p.filename==='Manager/Home/auto-ram-upgrade.js'||NEW_WORK.includes(p.filename);}
+function managed(p){return p.filename===SUP||p.filename===BOOT||p.filename===REMOTE_ADVICE_BROKER||['Core/Bootstrap/cloud-seed.js','Core/Bootstrap/stop-workers.js','Core/Bootstrap/tor-step.js','Core/Bootstrap/port-step.js','Core/Bootstrap/faction-advice.js'].includes(p.filename)||MODULES.some(m=>m.kind!=='manual'&&sameManagerEntry(m.script,p.filename))||p.filename==='Manager/Home/auto-ram-upgrade.js'||NEW_WORK.includes(p.filename);}
 function legacy(p){return (p.host==='home'&&LEGACY.includes(p.filename))||OLD_WORK.includes(p.filename);}
 // Legacy takeover records contain only home manager invocations. Validate the
 // entire record before stopping the current system or launching any script.

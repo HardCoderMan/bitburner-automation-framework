@@ -420,3 +420,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.109 — Shared cash window rejection integrity
 - Preserve tightened aggregate ceiling and extended window duration on denied requests without charging the rejected amount. Freeze remaining allowance if charges already exceed the new ceiling.
 - Preserve dedicated-port opt-in and existing mixed-queue rejection. FIFO port cannot guarantee original relative position of the BAF record in a mixed queue; foreign entries are never cleared. Live shared-port acceptance pending.
+
+## 1.0.0-rc.110 — Narrow routine manager entrypoints
+- Split Corporation routine maintenance/check and Sleeve recovery/check from full advanced API graphs. Share policy implementation rather than duplicate it; preserve full manager exports and commands for advanced modes.
+- Supervisor quotes selected entry, checks logical manager identity across variants, and existing safety gates remain required. CLI, system lifecycle, updater source, health, module status and acceptance recognize variants.
+- Performance reports full and routine script RAM. Actual in-game savings and unlocked API tests remain pending; no new permissions or gate count change.

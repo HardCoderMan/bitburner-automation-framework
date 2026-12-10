@@ -1,4 +1,5 @@
 import {capabilityInfo} from './control.js';
+import {sameManagerEntry} from '../Resources/advanced-entrypoints.js';
 import {REMOTE_ADVICE_BROKER} from '../Resources/module-placement.js';
 import {MODULES} from '../Registry/modules.js';
 const norm=s=>String(s).replace(/^\//,'');
@@ -7,7 +8,7 @@ export function moduleRows(processes,profile,caps,waiting=[],queue=[]){
  const running=new Set(processes.filter(p=>p.host==='home').map(p=>norm(p.filename)));
  const supervisor=processes.some(p=>p.host==='home'&&norm(p.filename)==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'));
  return MODULES.map(m=>{const requirements=m.requires??[];let status;
- if(running.has(m.script)||(m.id==='faction-advice'&&running.has(REMOTE_ADVICE_BROKER)))status='ACTIVE';
+ if([...running].some(p=>sameManagerEntry(p,m.script))||(m.id==='faction-advice'&&running.has(REMOTE_ADVICE_BROKER)))status='ACTIVE';
  else if(requirements.some(k=>caps?.flags?.[k]===false))status='LOCKED';
  else if(requirements.some(k=>caps?.flags?.[k]!==true))status='UNKNOWN';
  else if(m.kind==='manual')status='ON DEMAND';

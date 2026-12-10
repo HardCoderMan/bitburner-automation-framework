@@ -1,3 +1,4 @@
+import {advancedEntry} from '../Resources/advanced-entrypoints.js';
 import {bootstrapFlags,earlyStartPlan} from '../Bootstrap/options.js';
 import {ROUTES} from './routes.js';
 import {advancedAccess,ADVANCED} from '../Capabilities/advanced-access.js';
@@ -38,7 +39,7 @@ function dispatch(ns, log, command, args) {
         forwarded=[mode || '--apply', ...(ref===null?[]:['--ref',ref]),...(live?['--live']:[])];
     }
     if (command==='rollback') { if(args.includes('--check')||args.includes('--dry-run')||args.includes('--list')) {if(args.length!==1)return log.warn('Conflicting rollback options');forwarded=[args.includes('--list')?'--list':'--check'];} else forwarded=['--apply',...(args.includes('--yes')?['--yes']:[])]; }
-    return launchTool(ns,log,command,path,forwarded);
+    return launchTool(ns,log,command,'/'+advancedEntry(path,forwarded),forwarded);
 }
 
 // Separate process boundaries keep high-cost UI APIs out of the core dispatcher.

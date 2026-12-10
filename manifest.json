@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.109",
+  "version": "1.0.0-rc.110",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -16,7 +16,7 @@
     },
     {
       "path": "Analyzer/Performance/performance-analyzer.js",
-      "checksum": "1e289be1"
+      "checksum": "7ad88cf4"
     },
     {
       "path": "Booster/Hacker/hacker-booster.js",
@@ -80,7 +80,7 @@
     },
     {
       "path": "Core/Commands/commands.js",
-      "checksum": "69eb0c65"
+      "checksum": "fd4b58c2"
     },
     {
       "path": "Core/Commands/routes.js",
@@ -96,11 +96,11 @@
     },
     {
       "path": "Core/Diagnostics/acceptance-context.js",
-      "checksum": "b46eb04d"
+      "checksum": "ae013dd6"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
-      "checksum": "03b16dbe"
+      "checksum": "2cd3c27e"
     },
     {
       "path": "Core/Diagnostics/check.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "89573ca4"
+      "checksum": "0b9b4f5d"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -116,7 +116,7 @@
     },
     {
       "path": "Core/Diagnostics/release-audit.js",
-      "checksum": "27553737"
+      "checksum": "54b0acbf"
     },
     {
       "path": "Core/Logger/colors.js",
@@ -159,8 +159,12 @@
       "checksum": "2fd13eda"
     },
     {
+      "path": "Core/Resources/advanced-entrypoints.js",
+      "checksum": "7f8714b0"
+    },
+    {
       "path": "Core/Resources/advanced-guard.js",
-      "checksum": "028f70fc"
+      "checksum": "ab9f4d78"
     },
     {
       "path": "Core/Resources/batch-budget.js",
@@ -312,11 +316,11 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "ea587d0e"
+      "checksum": "410c8719"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "53d2cbdd"
+      "checksum": "ba77f981"
     },
     {
       "path": "Core/Supervisor/watchdog.js",
@@ -344,7 +348,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "ee19da47"
+      "checksum": "e2a1c17d"
     },
     {
       "path": "Core/UI/control.js",
@@ -392,7 +396,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "96ebd4bf"
+      "checksum": "9a6ccf15"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -447,8 +451,16 @@
       "checksum": "41758178"
     },
     {
+      "path": "Manager/Corporation/corporation-maintain.js",
+      "checksum": "774af345"
+    },
+    {
       "path": "Manager/Corporation/corporation-manager.js",
-      "checksum": "2e0333c0"
+      "checksum": "02311b56"
+    },
+    {
+      "path": "Manager/Corporation/office-care.js",
+      "checksum": "ed281780"
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
@@ -555,8 +567,16 @@
       "checksum": "0a497861"
     },
     {
+      "path": "Manager/Sleeve/recovery-policy.js",
+      "checksum": "becf184f"
+    },
+    {
       "path": "Manager/Sleeve/sleeve-manager.js",
-      "checksum": "795836ab"
+      "checksum": "907d9ffe"
+    },
+    {
+      "path": "Manager/Sleeve/sleeve-recover.js",
+      "checksum": "a02bb2d6"
     },
     {
       "path": "Manager/Stanek/stanek-manager.js",
@@ -602,7 +622,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "bb34fd3e"
+      "checksum": "03a19995"
     },
     {
       "path": "Tools/Rollback/rollback.js",

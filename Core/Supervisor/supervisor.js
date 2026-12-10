@@ -1,3 +1,4 @@
+import {advancedEntry,sameManagerEntry} from '../Resources/advanced-entrypoints.js';
 import {RUNTIME_KEY,createIncomeWatch,createTickGuard,createScheduleCheckpoint} from './runtime-recovery.js';
 import {chooseModulePlacement,moduleFallback,remoteBrokerPath,REMOTE_ADVICE_JOB} from '../Resources/module-placement.js';
 import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
@@ -51,7 +52,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         const activeIds = modules.filter(m => processes.some(p => same(p,m))).map(m=>m.id);
         // A process disappearing is not proof of successful completion.
         // Periodic dependencies are therefore not marked completed automatically.
-        const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(m.script,'home')).map(m=>m.script)});
+        const plan = registry.plan(capabilities,{enabled,activeIds,completedIds:[],availableScripts:modules.filter(m=>ns.fileExists(advancedEntry(m.script,m.args),'home')).map(m=>m.script)});
         const nextWaiting=new Map(),nextQueue=[],markWaiting=(id,reason='ram')=>{const since=waitingSince.get(id)??now;nextWaiting.set(id,since);nextQueue.push({id,reason,since});};
         const burstLimit=managedAdmission?periodicBurstLimit(ns.getServerMaxRam('home')):Infinity;
         let periodicStarted=0,investmentStarted=false;
@@ -60,7 +61,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
             if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
             // Do not launch another instance even if it has different arguments.
-            if (ns.ps('home').some(p=>[m.script,moduleFallback(m)].includes(p.filename.replace(/^\//,'')))) continue;
+            if (ns.ps('home').some(p=>sameManagerEntry(m.script,p.filename)||moduleFallback(m)===p.filename.replace(/^\//,''))) continue;
             const fullId=m.id==='hacknet-seed'?'hacknet':m.id==='cloud-seed'&&managedAdmission?'cloud':null;
             if(fullId&&enabled[fullId]===true){
                 const fullLaunch=history.get(fullId);
@@ -77,7 +78,8 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             // its interval. Explicit coordinated ROI mode retains its offer workflow.
             const exclusiveBuyer=managedAdmission&&!config.resources.coordinatedRoi&&investmentBuyer(m.id);
             if(exclusiveBuyer&&(investmentStarted||investmentBusy(modules,ns.ps('home')))){markWaiting(m.id,'buyer');continue;}
-            const ram = ns.getScriptRam(m.script,'home');
+            const entry=advancedEntry(m.script,m.args);
+            const ram = ns.getScriptRam(entry,'home');
             const max = ns.getServerMaxRam('home');
             const used=ns.getServerUsedRam('home');
             if(![max,used].every(Number.isFinite)||max<0||used<0||used>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
@@ -103,7 +105,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             }
             const fallback=managedAdmission?moduleFallback(m):null;
             const mayFallback=Boolean(fallback&&capacity<ram&&ns.fileExists(fallback,'home')&&ns.fileExists(REMOTE_ADVICE_JOB,'home')&&!ns.ps('home').some(p=>remoteBrokerPath(p.filename)));
-            const placement=chooseModulePlacement(m,ram,capacity,mayFallback?ns.getScriptRam(fallback,'home'):null,mayFallback);
+            const placement=chooseModulePlacement({...m,script:entry},ram,capacity,mayFallback?ns.getScriptRam(fallback,'home'):null,mayFallback);
             const lease = placement?coordinator.reserve({owner:m.id,key:'ram:home',amount:placement.ram,capacity,ttlMs:1000}):null;
             if (!lease) {markWaiting(m.id);events.push({id:m.id,status:'wait-ram'});continue;}
             try {
