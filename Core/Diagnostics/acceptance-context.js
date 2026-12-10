@@ -4,7 +4,7 @@ export function acceptanceModules(modules,profile,caps,rows,processes,free,waiti
  return modules.map(m=>{
   const requirements=(m.requires??[]).map(key=>({key,access:caps.flags?.[key]===true?'AVAILABLE':caps.flags?.[key]===false?'LOCKED':'UNKNOWN'}));
   const file=files.get(m.script),ram=file?.present&&Number.isFinite(file.ram)&&file.ram>0?file.ram:null;
-  const enabled=m.kind==='manual'?null:profile.status==='active'&&typeof profile.data?.enabled?.[m.id]==='boolean'?profile.data.enabled[m.id]:null;
+  const enabled=m.kind==='manual'?null:profile.status==='active'&&['watchdog','telemetry'].includes(m.id)?true:profile.status==='active'&&typeof profile.data?.enabled?.[m.id]==='boolean'?profile.data.enabled[m.id]:null;
   const running=processes.filter(p=>p.host==='home'&&String(p.filename).replace(/^\//,'')===m.script).length;
   const readiness=ram===null?'INVALID_ENTRY':requirements.some(r=>r.access==='LOCKED')?'LOCKED':requirements.some(r=>r.access==='UNKNOWN')?'UNKNOWN':running>0?'RUNNING':enabled===false?'DISABLED':waiting.includes(m.id)?'WAITING_RAM':!Number.isFinite(free)||free<ram?'INSUFFICIENT_FREE_RAM':m.kind==='manual'?'ON_DEMAND':enabled===null?'PROFILE_UNKNOWN':'ELIGIBLE';
   return {id:m.id,kind:m.kind,enabled,requirements,ram,running,readiness,liveAcceptance:'NOT_TESTED_BY_SNAPSHOT'};

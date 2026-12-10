@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.98",
+  "version": "1.0.0-rc.99",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -96,7 +96,7 @@
     },
     {
       "path": "Core/Diagnostics/acceptance-context.js",
-      "checksum": "c7dbf5e7"
+      "checksum": "9b29a75a"
     },
     {
       "path": "Core/Diagnostics/acceptance.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "4472a302"
+      "checksum": "d2eb9e52"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -144,7 +144,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "78450d12"
+      "checksum": "b8635c97"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -156,7 +156,7 @@
     },
     {
       "path": "Core/Resources/admission-order.js",
-      "checksum": "f0d2a628"
+      "checksum": "2fd13eda"
     },
     {
       "path": "Core/Resources/advanced-guard.js",
@@ -308,15 +308,23 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "6473e0cf"
+      "checksum": "1fa3f076"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "73a90b2a"
+      "checksum": "008b78fd"
     },
     {
       "path": "Core/Supervisor/watchdog.js",
       "checksum": "2a7bc42b"
+    },
+    {
+      "path": "Core/Telemetry/income-collector.js",
+      "checksum": "442c5495"
+    },
+    {
+      "path": "Core/Telemetry/policy.js",
+      "checksum": "7444011e"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -332,7 +340,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "749abb75"
+      "checksum": "9966bff4"
     },
     {
       "path": "Core/UI/control.js",
@@ -340,11 +348,15 @@
     },
     {
       "path": "Core/UI/dashboard.js",
-      "checksum": "97af3ec5"
+      "checksum": "724e80db"
     },
     {
       "path": "Core/UI/income-history.js",
       "checksum": "3182eb99"
+    },
+    {
+      "path": "Core/UI/income-rates.js",
+      "checksum": "7cb8e939"
     },
     {
       "path": "Core/UI/log-model.js",
@@ -356,7 +368,7 @@
     },
     {
       "path": "Core/UI/presentation.js",
-      "checksum": "c9a624c1"
+      "checksum": "7cb713ec"
     },
     {
       "path": "Core/UI/progress-test.js",
@@ -376,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "3cc87416"
+      "checksum": "7a73af7b"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
