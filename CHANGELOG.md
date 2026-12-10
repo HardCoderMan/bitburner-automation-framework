@@ -354,3 +354,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Recheck current action identity, player-work admission and maintenance before actions and skill upgrades; refresh BlackOp and productive readiness before launch.
 - Verify actual action identity and skill level increase; stop the pass on contradictory results. No automatic BlackOps or changes to existing opt-in thresholds.
 - Regression tests; actual unlocked API and comparative performance remain pending.
+
+## 1.0.0-rc.96 — Sleeve mutation and purchase verification
+- Recheck mutation gates across recovery, idle faction/crime assignments and augmentation purchasing; stop remaining work on unverified recovery or crime outcomes.
+- Verify exact installed augmentation inventory changes and conservatively charge each attempted purchase against the pass budget. Existing strategy and permissions unchanged.
+- Regression tests; target 3.0.2 API/RAM and live acceptance pending.
