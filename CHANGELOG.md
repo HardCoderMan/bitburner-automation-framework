@@ -393,3 +393,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Observe buyer, burst and fallback queues separately from RAM admission in Dashboard, Shell and status, without consuming due intervals or changing launch order.
 - Verify exact share worker identity and exit before replacement or reclaim; reject duplicate/invalid identities. Existing permissions unchanged.
 - Live contention and broader placement/arbitration remain pending. No automatic game update.
+
+## 1.0.0-rc.104 — Discrete investment admission
+- For ordinary managed Cloud and money-node Hacknet passes, allow one cheapest otherwise-qualified action if none fits the fractional budget, up to half of unearmarked cash. Preserve all protected program cash and existing utilization/ROI checks; no new purchase permissions.
+- Record candidate price and distinguish ROI/utilization/capacity rejection from budget rejection. Hash and coordinated ROI paths are not relaxed.
+- Live purchase and comparative opportunity-cost evidence remain pending.

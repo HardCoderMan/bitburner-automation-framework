@@ -22,3 +22,15 @@ export function growthFraction(ram,kind){
  if(kind==='cloud')return ram<128?.35:ram<512?.10:.05;
  return 0;
 }
+
+// A fractional pass is a pacing target, not a permanent barrier to a
+// discrete investment. If no eligible quote fits, allow exactly the cheapest
+// qualifying action up to half of unearmarked cash. Never expand a zero budget,
+// consume program savings, or relax the caller's utilization/ROI requirements.
+export function discreteGrowthBudget(budget,surplus,quotes){
+ if(!Number.isFinite(budget)||budget<0||!Number.isFinite(surplus)||surplus<0||budget>surplus||!Array.isArray(quotes))return {budget:0,extended:false,quote:null};
+ const cheapest=quotes.reduce((min,q)=>Number.isFinite(q)&&q>0?Math.min(min,q):min,Infinity);
+ const quote=Number.isFinite(cheapest)?cheapest:null;
+ if(budget>0&&quote!==null&&quote>budget&&quote<=surplus*.5)return {budget:quote,extended:true,quote};
+ return {budget,extended:false,quote};
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.103",
+  "version": "1.0.0-rc.104",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -208,7 +208,7 @@
     },
     {
       "path": "Core/Resources/growth-policy.js",
-      "checksum": "fb0b7ab6"
+      "checksum": "29350919"
     },
     {
       "path": "Core/Resources/income-worker.js",
@@ -388,7 +388,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "9501e699"
+      "checksum": "a505d276"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -424,7 +424,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-manager.js",
-      "checksum": "d507e952"
+      "checksum": "f28a7213"
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
@@ -476,11 +476,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "4d5e7265"
+      "checksum": "1fdd1e6e"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "9992978b"
+      "checksum": "a434ffb8"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",

@@ -6,7 +6,7 @@ import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {managedProgramReserve,managedGrowthCash} from '../../Core/Resources/program-savings.js';
-import {growthFraction} from '../../Core/Resources/growth-policy.js';
+import {growthFraction,discreteGrowthBudget} from '../../Core/Resources/growth-policy.js';
 const PATH='Manager/Hacknet/hacknet-seed.js',FULL='Manager/Hacknet/hacknet-manager.js';
 const shape=(l,r,c)=>l*1.035**(r-1)*(c+5)/6;
 export function ordinaryOptions(h,budget){
@@ -33,8 +33,10 @@ export async function main(ns){
  let budget=Math.max(0,available-earmark)*growthFraction(ns.getServerMaxRam('home'),'hacknet'),spent=0,actions=0;const events=[];
  if(h.numNodes()===0){const cost=h.getPurchaseNodeCost();if(Number.isFinite(cost)&&cost>0&&cost<=available-earmark&&allowed()){const r=purchaseWithinPolicy(ns,cfg,cost,()=>h.purchaseNode()>=0,{remaining:available-earmark,extraReserve:Math.max(reserve+earmark,managedGrowthCash(ns,cfg).protectedCash)});if(r.ok&&r.result){await persistInvestments(ns,'investment-hacknet-seed',[hacknetEvent(h,{type:'buy',cost},0,null)]);ns.tprint('BAF HACKNET | First node purchased: $'+cost);}}return;}
  if(cfg.resources.coordinatedRoi||'cache' in h.getNodeStats(0))return;
+ const pacing=discreteGrowthBudget(budget,Math.max(0,available-earmark),ordinaryOptions(h,Infinity).map(o=>o.cost));
+ if(pacing.extended)budget=pacing.budget;
  const initialBudget=budget;
- for(let i=0;i<48&&allowed();i++){
+ for(let i=0;i<(pacing.extended?1:48)&&allowed();i++){
   const a=ordinaryOptions(h,budget)[0];if(!a)break;
   const quote=a.kind==='buy'?h.getPurchaseNodeCost():a.kind==='level'?h.getLevelUpgradeCost(a.i,1):a.kind==='ram'?h.getRamUpgradeCost(a.i,1):h.getCoreUpgradeCost(a.i,1);
   if(quote!==a.cost)break;
@@ -44,7 +46,7 @@ export async function main(ns){
   spent+=quote;budget-=quote;actions++;events.push(hacknetEvent(h,offer,index,before));
  }
  await persistInvestments(ns,'investment-hacknet-seed',events);
- await recordGrowthAttempt(ns,'hacknet-seed',{budget:initialBudget,actions,spent,reason:actions?'Starter investment completed':'No eligible affordable 24h ROI upgrade'});
+ await recordGrowthAttempt(ns,'hacknet-seed',{budget:initialBudget,quote:pacing.quote,actions,spent,reason:actions?'Starter investment completed':pacing.quote===null?'No option passes 24h ROI':'Cheapest ROI-qualified quote exceeds budget or purchase deferred'});
  if(actions)ns.tprint('BAF HACKNET | Starter growth: '+actions+' actions; spent $'+spent+'; nodes '+h.numNodes());
  else ns.print('HACKNET | No eligible affordable 24h ROI upgrade');
 }
