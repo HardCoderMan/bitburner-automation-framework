@@ -1,5 +1,5 @@
 # Remaining acceptance — RC.129
-This is a finite work queue, not a replacement contract. Gate counts do not change without evidence or an owner-approved scope change. RC.129 integrated live update verified 57/57 entrypoints, ownership PASS and saved profile resume; share WAITING_RAM and stale telemetry require targeted follow-up. Prior live RC.109 already verifies update/profile resume, ordinary Cloud purchase, resource ownership and signed chart continuity; do not repeat those baseline checks without a relevant regression.
+This is a finite work queue, not a replacement contract. Gate counts do not change without evidence or an owner-approved scope change. RC.129 integrated live update verified 57/57 entrypoints, ownership PASS and saved profile resume; 21:32 follow-up confirmed telemetry CHECKPOINT READY (3437 samples), so only share WAITING_RAM remains in basic acceptance. Darknet, Faction and IPvGO read-only checks passed; actual actions remain pending. Prior live RC.109 already verifies update/profile resume, ordinary Cloud purchase, resource ownership and signed chart continuity; do not repeat those baseline checks without a relevant regression.
 
 | Gate | Next evidence or bounded remaining work |
 |---|---|
