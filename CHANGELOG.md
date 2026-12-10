@@ -510,3 +510,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.134 — Shared progression priorities
 - Optional ordered exact augmentation names (up to 20, semicolon-separated), inherited by reachable prerequisites. Faction target and purchase ordering use the same ranks, preserve Red Pill reputation priority, budget/prerequisite gates and manual work protections. Default empty; no new permissions.
+
+## 1.0.0-rc.135 — Hacknet ROI consistency
+- Ordinary managed fallback uses the same configured horizon as full manager; default 24h unchanged. Rejected marginal quote shows positive excess seconds and modeled gain. Optional global ROI gate remains separate. Owner confirmed Dashboard Formulas ownership display fixed. Pr0verFl0 remains manual: generator exposes buffer length, not a unique password; no unsupported model claimed solved.

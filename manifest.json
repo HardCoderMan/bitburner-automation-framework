@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.134",
+  "version": "1.0.0-rc.135",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "bb1ad3a7"
+      "checksum": "2c2a1a12"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -516,11 +516,11 @@
     },
     {
       "path": "Manager/Hacknet/hacknet-manager.js",
-      "checksum": "45726f60"
+      "checksum": "ba6bfb3d"
     },
     {
       "path": "Manager/Hacknet/hacknet-seed.js",
-      "checksum": "a434ffb8"
+      "checksum": "30727be0"
     },
     {
       "path": "Manager/Hacknet/hash-engine.js",

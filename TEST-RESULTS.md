@@ -1,3 +1,7 @@
+# RC.133 owner follow-up — 2026-12-11
+
+Owner confirms Dashboard Formulas display corrected. Hacknet budget $9,730,648.67; best rejected level node 0 quote $7,851.98; rounded 24.00h vs 24.00h, no actions. Actual unrounded payback unavailable in old record. RC.135 makes excess seconds visible and respects same configured horizon in ordinary fallback. Darknet Pr0verFl0 reported unsupported; v3.0.2 generator reveals buffer length only, random password not uniquely determined, remains manual pending verified game-specific support. RC.134 merged; no new whole-gate closure.
+
 # RC.133 live progression checkpoint — 2026-12-11 00:33
 
 Owner update 7 files committed; Supervisor 10950 resumed and eligible services verified. Program preview cash $157.185m, $141.467m after reserve, zero program earmark, no purchases. Faction check current Sector-12 / field untracked, auto work enabled, switching disabled; five memberships including The Black Hand and Netburners, proposed Netburners Hacknet Node NIC Architecture Neural-Upload deficit 1825.46. Current work correctly preserved; no automatic switching authorized. Dashboard live ownership display not separately observed. RC.134 adds shared optional exact-name preferences; default behavior and permissions retained. No full gate closure claimed.
