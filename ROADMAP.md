@@ -1,6 +1,6 @@
 # Current roadmap — RC.138 candidate
 
-Current 26-gate status: **10 complete / 16 partial / 0 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc138-candidate). RC.109 is owner-observed installed; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
+Current 26-gate status: **10 complete / 16 partial / 0 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc138-candidate). RC.138 is owner-observed installed; live Cloud 25/25, 93.42% RAM and ownership PASS, normal-host automatic backdoors and tracked cross-faction switch verified; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
 
@@ -9,14 +9,18 @@ The following groups preserve all 26 existing gates and do not change acceptance
 | Group | Gates | Next concrete deliverable / blocker |
 |---|---|---|
 | Core resource architecture | 1–3 | Finish supported manager placement/migration and shared RAM/cash/process arbitration; deterministic conflict/restore tests and one targeted runtime contention scenario. Existing fallback ownership and income are already evidenced. |
-| Income optimization | 4 | Formulas-mode HWGW admission, preparation and partial-wave recovery; comparable measured throughput with same target/epoch/capacity. Current account lacks Formulas.exe. Do not use fallback income as an HWGW benchmark. |
+| Income optimization | 4 | Formulas-mode HWGW admission, preparation and partial-wave recovery; comparable measured throughput with same target/epoch/capacity. Current account has Formulas.exe and positive observed HWGW income. Do not use fallback income as an HWGW benchmark. |
 | Current-node progression and recovery | 7, 9, 10, 18 | IPvGO actual strategy outcomes; eligible Singularity work and purchase checks; separate authorization for scheduled reset; remaining Watchdog maintenance, retry and RAM admission scenarios. Do not repeat the passed single Supervisor exit or manual augmentation reset without a relevant regression. |
-| Locked modules and further progression | 6, 8, 11–16 | Remaining Darknet topology/puzzle recovery is code work; RC.112 implements stock ambiguity persistence, leaving live acceptance; unlocked API strategy/action evidence and actual BitNode completion depend on game access and applicable authorization. Prefer isolated test saves where appropriate. Current account reports Darknet, stock, Gang, Corporation, Bladeburner, Sleeve and Stanek locked. |
+| Locked modules and further progression | 6, 8, 11–16 | Remaining Darknet topology/puzzle recovery is code work; RC.112 implements stock ambiguity persistence, leaving live acceptance; unlocked API strategy/action evidence and actual BitNode completion depend on game access and applicable authorization. Prefer isolated test saves where appropriate. Darknet is available; stock, Gang, Corporation, Bladeburner, Sleeve and Stanek remain locked in the last capability evidence. |
 | Closed scope | 17 | Owner approved read-only Infiltration advisor; RC.136 live 35/35 locations, eight eligible, ranking verified. Manual gameplay. |
 
-Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. RC.136 is the last owner-observed game installation; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
+Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. RC.138 is the last owner-observed game installation; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
 
 For historical context, see the [RC.74 integrated acceptance runbook](Docs/RC74-ACCEPTANCE.md); use RC.100 for current affected scenarios.
+
+## Post-closure enhancement backlog (not a current gate)
+
+- Dashboard update control, requested by owner on 2026-12-11: show installed/available version and read-only update preview; explicit user-confirmed apply through existing updater, with progress and result, saved-profile resume and rollback access. Preserve updater safety checks, do not auto-update or reopen completed UI/update gates for this deferred enhancement. Prioritize current 16 incomplete gates first.
 
 ## Historical beta integration status and remaining acceptance
 
