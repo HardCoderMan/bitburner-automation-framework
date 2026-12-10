@@ -151,7 +151,7 @@ export async function main(ns) {
     const seen=new Map();
     while (true) {
         const formulas = ns.fileExists("Formulas.exe","home");
-        const files = formulas ? [LOOP,BATCH,"Core/Resources/batch-budget.js"] : [NORMAL];
+        const files = formulas ? [LOOP,BATCH,"Core/Resources/batch-budget.js",NORMAL] : [NORMAL];
         if (files.some(f => !ns.fileExists(f,"home") || !(ns.getScriptRam(f,"home") > 0))) {
             if(check){log.warn("Read-only: missing worker files");return;}
             moduleOutput(ns,'HACKING','log')("WAIT: Missing or invalid worker files");
@@ -246,7 +246,7 @@ export async function main(ns) {
                 }
             }
         }
-        const starterPlan=retained=>planIdleCloudStarters(machines,managed,{assignments,fallback,retained,external:cloudPlan.external,budget:policy.processBudget,formulas,starterTargets:[...RESERVED].filter(validStarter),normalRam,adoptStarter:adoptStarter&&managedStarterControllers(ns.ps('home'))});
+        const starterPlan=retained=>planIdleCloudStarters(machines,managed,{assignments,fallback,retained,external:cloudPlan.external,budget:policy.processBudget,formulas,quotas,starterTargets:[...RESERVED].filter(validStarter),normalRam,adoptStarter:adoptStarter&&managedStarterControllers(ns.ps('home'))});
         if(check){
             const retained=retainedStarterHosts(machines,managed,{assignments,fallback,quotas,external:cloudPlan.external,budget:policy.processBudget,formulas,starterAllowed:validStarter,adoptStarter});
             const starters=starterPlan(retained);
@@ -308,7 +308,7 @@ export async function main(ns) {
             },
             verify:()=>{
                 if(migrationEvidence&&!currentMigrationFeedback(ns,migrationEvidence.sample,migrationEvidence.signature))return false;
-                if(starters.size&&(!managedStarterControllers(ns.ps('home'))||ns.fileExists('Formulas.exe','home')||[...starters.values()].some(t=>!validStarter(t))))return false;
+                if(starters.size&&(!managedStarterControllers(ns.ps('home'))||[...starters.values()].some(t=>!validStarter(t))))return false;
                 if([...retained].some(h=>{const ps=managed(h);return ps.length!==1||!isCloudStarter(ps[0])||!validStarter(ps[0].args[0]);}))return false;
                 const fresh=ns.cloud.getServerNames();
                 if(fresh.length!==cloudNames.length||fresh.some(h=>!cloudSet.has(h)))return false;
@@ -329,7 +329,7 @@ export async function main(ns) {
                 if(retained.has(m.host))continue;
                 const target=starters.get(m.host);
                 if(!target){idle++;continue;}
-                if(!allowed(m.host)||!managedStarterControllers(ns.ps('home'))||ns.fileExists('Formulas.exe','home')||!validStarter(target)||managed(m.host).length||ns.getScriptRam(NORMAL,m.host)!==normalRam){failed++;continue;}
+                if(!allowed(m.host)||!managedStarterControllers(ns.ps('home'))||!validStarter(target)||managed(m.host).length||ns.getScriptRam(NORMAL,m.host)!==normalRam){failed++;continue;}
                 const threads=workerThreads(ns.getServerMaxRam(m.host),ns.getServerUsedRam(m.host),normalRam);
                 if(threads<1||!ns.exec(NORMAL,m.host,threads,target,7)){failed++;continue;}
                 startedStarters++;
