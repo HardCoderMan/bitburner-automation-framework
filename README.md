@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.109 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.110 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -125,7 +125,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.109 candidate)
+## Current status (RC.110 candidate)
+
+RC.110: scheduled Corporation office maintenance and Sleeve recovery/check use narrow entrypoints sharing the existing policy helpers; `--manage` and other explicit advanced modes retain the full managers. Same logical manager identity, existing profile and locks, and shared corporate pass budget are preserved. Performance reports full versus routine actual RAM; acceptance includes narrow entries. RC.109 live baseline: full Corporation 422.95 GB, full Sleeve 65.05 GB. New actual RAM quotes and unlocked API behavior are not yet measured. No new permissions or strategy changes. An older separately installed updater may defer if a new narrow entry is currently running.
 
 RC.109 owner-observed installed: 29 changed/3 added, saved profile resumed, 7 PASS/0 FAIL/0 WARN/1 PENDING (Share RAM). Live Cloud upgrade $4.928m and red negative cash-change chart verified. Resource ownership PASS (95 rooted hosts, 17 targets). Faction Advice remote broker costs 7.55 GB vs 7.25 GB primary and is correctly declined; zero free remote candidates. Contract Home path fits. See TEST-RESULTS.md for evidence and remaining limits. No further update needed for these documentation changes.
 
@@ -203,7 +205,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc109-candidate).
+- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc110-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.
