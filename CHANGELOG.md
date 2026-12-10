@@ -334,3 +334,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Recheck maintenance, capability and safety gates before corporation spending, staffing, sales settings and research; verify hire and exact job allocation outcomes.
 - Refresh product eligibility before investment. Preserve company-only budget, existing strategy permission and no product discontinuation.
 - Focused regression tests; live corporation API, pricing and profitability acceptance pending.
+
+## 1.0.0-rc.92 — Gang mutation verification
+- Verify recruitment roster, equipment inventory and ascension multipliers; reject ambiguous task and warfare results.
+- Refresh mutation admission and reserve each attempted equipment purchase against the pass budget; existing thresholds and permissions unchanged.
+- Focused regressions; live unlocked API and comparative performance remain pending.

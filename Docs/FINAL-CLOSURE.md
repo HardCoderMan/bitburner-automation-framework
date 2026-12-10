@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.91 candidate
+## Current owner-facing status — RC.92 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -17,7 +17,7 @@
 | 9 | Faction / Singularity | Partial | Reachable endgame reputation priority; RC.90 verifies faction join/work and donation reputation, refreshes scheduled join permission and backdoor admission; unlocked API and live work/progression acceptance pending |
 | 10 | Augmentation / reset | Partial | RC.81 BN4 authorized manual reset/callback resume and eventual 8/8 PASS; RC.83 exact controller and fresh policy admission, verified purchase ownership and threshold diagnostics; scheduled automatic purchase and policy-triggered reset live acceptance pending |
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; RC.91 refreshes mutation admission, verifies hiring and exact job assignment changes, and rechecks product eligibility; unlocked API strategy, actual profitability and acceptance pending |
-| 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; unlocked API and comparative live acceptance pending |
+| 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; RC.92 verifies recruitment/equipment/ascension/task outcomes and fresh mutation admission; unlocked API and comparative live acceptance pending |
 | 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; unlocked API and comparative live acceptance pending |
 | 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; unlocked API and live task/purchase acceptance pending |
 | 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; unlocked API and live charge/layout acceptance pending |
