@@ -120,17 +120,22 @@ export function cacheTargets(files,round,limit=MAX_CACHE_ATTEMPTS){
  return [...sorted.slice(offset),...sorted.slice(0,offset)].slice(0,limit);
 }
 export async function collectLocal(ns,host,report,permitted=()=>true,round=null){let collected=0;if(!permitted())return collected;const files=ns.ls(host);for(const file of round===null?cacheFiles(files):cacheTargets(files,round)){if(!permitted())break;try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
-export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
- const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid));
+export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null,rootPid=parentPid}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
+ // A descendant must observe both its immediate parent and original pass
+ // owner. Direct Home children retain the five-argument journal protocol.
+ const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid))&&(rootPid===null||rootPid===parentPid||ns.isRunning(rootPid));
  const host=ns.getHostname();if(trail.includes(host)||!allowed())return;
  const visited=[...trail,host];
  if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed,round);
  if(depth<=0||!allowed())return;
  let launched=0,attempted=0;
- for(const target of rotatedTargets(ns.dnet.probe(),visited,round)){
-  if(observation.eligible&&!observation.eligible(target))continue;
-  if(launched>=2||attempted>=MAX_NEIGHBOR_ATTEMPTS||!allowed())break;
-  attempted++;
+ const seen=new Set();
+ // Darknet edges mutate during an awaited authentication or child visit.
+ // Re-probe at every selection, retaining the local per-pass attempt fence.
+ while(launched<2&&attempted<MAX_NEIGHBOR_ATTEMPTS&&allowed()){
+  const target=rotatedTargets(ns.dnet.probe(),visited,round).find(h=>!seen.has(h)&&(!observation.eligible||observation.eligible(h)));
+  if(target===undefined)break;
+  seen.add(target);attempted++;
   try{
    const d=ns.dnet.getServerDetails(target);
    if(!allowed())break;
@@ -150,7 +155,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    const beforeLaunch=ns.dnet.getServerDetails(target);
    if(!sessionReady(beforeLaunch)){const reason=connectedDetails(beforeLaunch)?'session-lost':'disconnected';observation.note?.(target,reason);report(`${target}: ${reason}; worker not launched`);continue;}
    if(!allowed())break;
-   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid];
+   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid,...(parentPid===null?[]:[rootPid??parentPid])];
    if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
    if(!allowed()||(observation.beforeLaunch&&!sessionReady(ns.dnet.getServerDetails(target)))){if(observation.afterExit)await observation.afterExit();break;}
    const child=ns.exec(EXPLORER,target,1,...args);
@@ -171,4 +176,4 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
   }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch)throw e;}
  }
 }
-export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if((parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string')||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{await explore(ns,{depth,trail,deadline,round,parentPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}
+export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null,rootPid=parentPid]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if(ns.args.length>6||(rootPid!==null&&(!Number.isSafeInteger(rootPid)||rootPid<=0))||(parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string'||!x||x.length>128)||new Set(trail).size!==trail.length||(trail.length>1&&parentPid!==null&&ns.args.length!==6)||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{await explore(ns,{depth,trail,deadline,round,parentPid,rootPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}
