@@ -108,9 +108,9 @@ export function tacticalReplyRisk(board){
  return risk;
 }
 
-export function chooseMove(board,valid){if(!validBoard(board,valid))return null;const baselineThreat=worstCaptureThreat(board);const candidates=[];for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){if(board[x][y]!=='.'||valid[x]?.[y]!==true)continue;const b=board.map(r=>Array.from(r));b[x][y]='X';let captured=0;for(const [a,c] of adjacent(b,x,y))if(b[a][c]==='O'){const g=group(b,a,c);if(!g.lib.size){captured+=g.stones.length;for(const [i,j] of g.stones)b[i][j]='.';}}const own=group(b,x,y);let saved=0;const counted=new Set();for(const [a,c] of adjacent(board,x,y)){if(board[a][c]!=='X')continue;const prior=group(board,a,c);const key=prior.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(prior.lib.size===1&&!counted.has(key)&&own.lib.size>1){saved+=prior.stones.length;counted.add(key);}}
+export function chooseMove(board,valid,strategy='reply'){if(!['baseline','reply'].includes(strategy)||!validBoard(board,valid))return null;const baselineThreat=worstCaptureThreat(board);const candidates=[];for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){if(board[x][y]!=='.'||valid[x]?.[y]!==true)continue;const b=board.map(r=>Array.from(r));b[x][y]='X';let captured=0;for(const [a,c] of adjacent(b,x,y))if(b[a][c]==='O'){const g=group(b,a,c);if(!g.lib.size){captured+=g.stones.length;for(const [i,j] of g.stones)b[i][j]='.';}}const own=group(b,x,y);let saved=0;const counted=new Set();for(const [a,c] of adjacent(board,x,y)){if(board[a][c]!=='X')continue;const prior=group(board,a,c);const key=prior.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(prior.lib.size===1&&!counted.has(key)&&own.lib.size>1){saved+=prior.stones.length;counted.add(key);}}
 if(own.lib.size===0||(!captured&&!saved&&(protectedEye(board,x,y)||ownedPocket(board,x,y))))continue;
-let score=captured*20+saved*14+Math.min(own.lib.size,6)*2-(own.lib.size<=1?12+own.stones.length*5:0)-Math.max(immediateLoss(b,x,y),Math.max(0,worstCaptureThreat(b)-baselineThreat))*12;const threatened=new Set(),friends=new Set();for(const [a,c] of adjacent(b,x,y)){if(b[a][c]==='O'){const g=group(b,a,c),key=g.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(!threatened.has(key)){threatened.add(key);if(g.lib.size===1)score+=4+Math.min(g.stones.length,5);}}if(board[a][c]==='X'){const g=group(board,a,c);friends.add(g.stones.map(([i,j])=>`${i},${j}`).sort().join(';'));}}score+=Math.max(0,friends.size-1)*3;score+=Math.min(x,y,board.length-1-x,board[x].length-1-y)*0.2;if(score>0)candidates.push({x,y,score,board:b});}candidates.sort((a,b)=>b.score-a.score||a.x-b.x||a.y-b.y);let best=null;for(const c of candidates.slice(0,REPLY_CANDIDATE_LIMIT)){const score=c.score-tacticalReplyRisk(c.board);if(score>0&&(!best||score>best.score))best={x:c.x,y:c.y,score};}return best;}
+let score=captured*20+saved*14+Math.min(own.lib.size,6)*2-(own.lib.size<=1?12+own.stones.length*5:0)-Math.max(immediateLoss(b,x,y),Math.max(0,worstCaptureThreat(b)-baselineThreat))*12;const threatened=new Set(),friends=new Set();for(const [a,c] of adjacent(b,x,y)){if(b[a][c]==='O'){const g=group(b,a,c),key=g.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(!threatened.has(key)){threatened.add(key);if(g.lib.size===1)score+=4+Math.min(g.stones.length,5);}}if(board[a][c]==='X'){const g=group(board,a,c);friends.add(g.stones.map(([i,j])=>`${i},${j}`).sort().join(';'));}}score+=Math.max(0,friends.size-1)*3;score+=Math.min(x,y,board.length-1-x,board[x].length-1-y)*0.2;if(score>0)candidates.push({x,y,score,board:b});}candidates.sort((a,b)=>b.score-a.score||a.x-b.x||a.y-b.y);if(strategy==='baseline'){const c=candidates[0];return c?{x:c.x,y:c.y,score:c.score}:null;}let best=null;for(const c of candidates.slice(0,REPLY_CANDIDATE_LIMIT)){const score=c.score-tacticalReplyRisk(c.board);if(score>0&&(!best||score>best.score))best={x:c.x,y:c.y,score};}return best;}
 // Counters are read from the game; a new board or turn limit is not a win.
 export function goCounterSnapshot(stats){
  if(!stats||typeof stats!=='object'||Array.isArray(stats))return null;
@@ -156,12 +156,18 @@ export function goMutationAllowed(ns){
  const ps=ns.ps('home'),name=String(ns.getScriptName()).replace(/^\//,'');
  return !maintenanceActive(ps)&&!ps.some(p=>p.pid!==ns.pid&&(String(p.filename).replace(/^\//,'')===name||/^(Tools\/(Updater|Rollback|Installer)\/|Booster\/|Manager\/Augmentation\/reset-manager\.js$)/.test(String(p.filename).replace(/^\//,''))));
 }
+export function goTimingSummary(samples){
+ if(!Array.isArray(samples)||!samples.every(n=>Number.isFinite(n)&&n>=0))return null;
+ if(!samples.length)return {count:0,mean:null,max:null};
+ const total=samples.reduce((a,b)=>a+b,0);
+ return Number.isFinite(total)?{count:samples.length,mean:total/samples.length,max:Math.max(...samples)}:null;
+}
 export async function main(ns){
  const log=createLogger(ns,'IPVGO',{output:'terminal'}),mode=ns.args[0]??'--check';
  const limit=['--cycle','--play'].includes(mode)?Number(ns.args[1]??100):1;
- const opponent=String(ns.args[2]??'Netburners'),size=Number(ns.args[3]??5);
- if(!['--check','--apply','--play','--cycle'].includes(mode)||ns.args.length>(mode==='--cycle'?4:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000||(mode==='--cycle'&&(![5,7,9,13].includes(size)||!opponent.trim())))return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size]]');
- let progress,baseline=null,tracking=false;
+ const opponent=String(ns.args[2]??'Netburners'),size=Number(ns.args[3]??5),strategy=String(ns.args[4]??'reply');
+ if(!['--check','--apply','--play','--cycle'].includes(mode)||ns.args.length>(mode==='--cycle'?5:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000||(mode==='--cycle'&&(![5,7,9,13].includes(size)||!opponent.trim()||!['baseline','reply'].includes(strategy))))return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size] [baseline|reply]]');
+ let progress,baseline=null,tracking=false;const timings=[];
  try{
   if(mode!=='--check'&&!goMutationAllowed(ns))return log.warn('IPvGO mutation requires home, exclusive manager and no maintenance or safety lock');
   const board=ns.go.getBoardState();log.info(`Board ${board.length}x${board.length}; current player ${ns.go.getCurrentPlayer()}`);
@@ -180,7 +186,7 @@ export async function main(ns){
    if(ns.go.getCurrentPlayer()!=='Black')return progress.done('Not Black turn; stopped without changing board');
    const current=ns.go.getBoardState(),valid=ns.go.analysis.getValidMoves();
    if(!validBoard(current,valid))return progress.fail('Invalid board or legality data; no move/pass');
-   const move=chooseMove(current,valid);
+   const started=Date.now(),move=chooseMove(current,valid,strategy),elapsed=Date.now()-started;if(Number.isFinite(elapsed)&&elapsed>=0)timings.push(elapsed);
    if(!move&&mode==='--apply')return progress.done('No suitable move; no automatic pass');
    if(!goMutationAllowed(ns)||ns.go.getCurrentPlayer()!=='Black')return progress.done('Turn permission changed; stopped');
    const latest=ns.go.getBoardState(),legal=ns.go.analysis.getValidMoves();
@@ -193,5 +199,10 @@ export async function main(ns){
   }
   progress.done(`Turn limit reached · ${moves} moves · ${passes} passes · ${games} new boards`);
  }catch(e){if(progress)progress.fail(e);else log.warn(String(e));}
- finally{if(tracking)reportCounters(log,baseline,readCounters(ns));}
+ finally{if(tracking){
+  reportCounters(log,baseline,readCounters(ns));
+  const timing=goTimingSummary(timings);
+  if(timing?.count)log.info('Strategy '+strategy+' | selection samples '+timing.count+' | mean '+timing.mean.toFixed(2)+' ms | max '+timing.max+' ms');
+  if(mode==='--cycle')log.info('Requested new boards: '+opponent+' / '+size+'x'+size+'; result counters may include an existing board. Compare only matched, fresh-board sessions.');
+ }}
 }
