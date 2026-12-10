@@ -416,3 +416,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Scheduled augmentation purchases join the existing ordinary managed buyer queue, preserving due intervals and existing authorizations.
 - Live stock sizing and execution protect current managed program savings alongside the trading cash floor. Unknown reserve state defers buys; paper mode and sales unchanged. No changes to shared-port or coordinated ROI opt-in defaults.
 - Live trading/augmentation and comparative opportunity-cost validation remain pending.
+
+## 1.0.0-rc.109 — Shared cash window rejection integrity
+- Preserve tightened aggregate ceiling and extended window duration on denied requests without charging the rejected amount. Freeze remaining allowance if charges already exceed the new ceiling.
+- Preserve dedicated-port opt-in and existing mixed-queue rejection. FIFO port cannot guarantee original relative position of the BAF record in a mixed queue; foreign entries are never cleared. Live shared-port acceptance pending.

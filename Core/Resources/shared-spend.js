@@ -20,12 +20,17 @@ export function nextSpend(record,{epoch,now,surplus,cost,fraction,windowMs}){
  // Never increase the initial allowance mid-window. A tighter fraction
  // also constrains the aggregate, not just the next individual purchase.
  // Legacy records retain their original limit and current per-action guard.
- const limit=r.openingSurplus===undefined?r.limit:Math.min(r.limit,r.openingSurplus*fraction);
+ // If previous charges already exceed the new ceiling, freeze the remaining
+ // allowance at zero instead of erasing charges or creating invalid records.
+ const limit=r.openingSurplus===undefined?r.limit:Math.max(r.spent,Math.min(r.limit,r.openingSurplus*fraction));
  const available=Math.max(0,Math.min(limit-r.spent,surplus,surplus*fraction));
- if(cost>available)return {ok:false,reason:'shared spending budget',available};
- const updated={...r,limit,spent:r.spent+cost};
+ const updated={...r,limit};
  if(!fresh&&r.windowMs!==undefined)updated.windowMs=duration;
- return {ok:true,record:updated,available};
+ if(cost>available){
+  const changed=!fresh&&(updated.limit!==r.limit||updated.windowMs!==r.windowMs);
+  return {ok:false,reason:'shared spending budget',available,...(changed?{record:updated}:{})};
+ }
+ return {ok:true,record:{...updated,spent:r.spent+cost},available};
 }
 export function admitSpend(ns,config,cost,surplus){
  const {sharedSpendPort:port,sharedSpendFraction:fraction,sharedSpendWindowMs:windowMs}=config.resources;
@@ -37,7 +42,10 @@ export function admitSpend(ns,config,cost,surplus){
   const epoch=`${info.currentNode}:${info.lastNodeReset}:${info.lastAugReset}`;
   const empty=handle.empty(),record=empty?null:handle.peek();
   const next=nextSpend(record,{epoch,now:Date.now(),surplus,cost,fraction,windowMs});
-  if(!next.ok)return next;
+  if(!next.ok&&!next.record)return next;
+  // A rejected purchase can still tighten the current window. Persist that
+  // policy without charging the rejected amount; a later relaxed setting
+  // must not resurrect allowance during the same window.
   if(!empty){handle.read();if(!handle.empty()){handle.tryWrite(record);return {ok:false,reason:'spending port not dedicated'};}}
   if(!handle.tryWrite(next.record)){if(!empty)handle.tryWrite(record);return {ok:false,reason:'spending port write failed'};}
   return next;
