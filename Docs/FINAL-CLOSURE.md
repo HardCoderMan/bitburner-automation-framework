@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.97 candidate
+## Current owner-facing status — RC.98 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -21,7 +21,7 @@
 | 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; RC.95 verifies action/skill outcomes and fresh player-work, readiness and maintenance admission; unlocked API and comparative live acceptance pending |
 | 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; RC.96 refreshes mutation admission, verifies installed augmentation delta and idle crime identity, defers pass on unverified recovery; unlocked API and live task/purchase acceptance pending |
 | 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; RC.97 verifies exact placement delta and fresh geometry/maintenance admission; unlocked API and live charge/layout acceptance pending |
-| 16 | BitNode / Source-File | Partial | Authorized transition and progression |
+| 16 | BitNode / Source-File | Partial | RC.98 stable epoch/inventory and read-only Home transition checklist; authorized live transition and progression remain pending |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | RC.81 128 GB automatic Scheduler and remote worker recovery, explicit Supervisor recovery and 8/8 acceptance, fail-closed batch warning, managed updater resume passed; RC.82 implements bounded autonomous Supervisor watchdog; new watchdog live fault, maintenance isolation and RAM admission pending; RC.81 authorized manual augmentation reset and callback resume passed in BN4; policy-triggered reset remains separate |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |

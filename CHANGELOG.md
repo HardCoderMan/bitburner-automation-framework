@@ -363,3 +363,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.97 — Stanek layout verification
 - Verify exact observed fragment identity after placement, preserve existing fragments and recheck layout/geometry and maintenance before mutation. No removals or new authorization.
 - Record owner requirement for bounded persistent history across every historical chart; consolidated telemetry implementation and live acceptance pending.
+
+## 1.0.0-rc.98 — BitNode progression preflight
+- Verify stable reset epoch and Source-File inventory across the report; expose Home automation/maintenance/safety blockers when daemon prerequisites pass.
+- Preserve read-only progression and manual transition policy; remote workers, stock orders and actual completion route require manual verification. No reset authorization or automatic transition added.
+- Regression tests; live progression acceptance pending.
