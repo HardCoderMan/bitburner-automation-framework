@@ -2,7 +2,7 @@ import {advancedEntry,sameManagerEntry} from '../Resources/advanced-entrypoints.
 import {RUNTIME_KEY,createIncomeWatch,createTickGuard,createScheduleCheckpoint} from './runtime-recovery.js';
 import {chooseModulePlacement,moduleFallback,remoteBrokerPath,REMOTE_ADVICE_JOB} from '../Resources/module-placement.js';
 import {investmentBuyer,investmentBusy} from '../Resources/investment-admission.js';
-import {admissionOrder,periodicBurstLimit} from '../Resources/admission-order.js';
+import {admissionOrder,periodicBurstLimit,agedShareOrder} from '../Resources/admission-order.js';
 import {ADMISSION_KEY,createAdmissionReporter} from './admission-status.js';
 import {createRecoveryPolicy,legacyConflict,maintenanceActive} from './recovery-policy.js';
 import {replacementCapacity} from '../Resources/resources.js';
@@ -56,7 +56,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
         const nextWaiting=new Map(),nextQueue=[],markWaiting=(id,reason='ram')=>{const since=waitingSince.get(id)??now;nextWaiting.set(id,since);nextQueue.push({id,reason,since});};
         const burstLimit=managedAdmission?periodicBurstLimit(ns.getServerMaxRam('home')):Infinity;
         let periodicStarted=0,investmentStarted=false;
-        for (const item of managedAdmission?admissionOrder(plan,waitingSince):plan) {
+        for (const item of managedAdmission?agedShareOrder(admissionOrder(plan,waitingSince),waitingSince,now):plan) {
             const m = item.module;
             if (m.kind === "service"){const matching=processes.filter(p=>same(p,m));recovery.observe(m.id,matching.length===1?(matching[0].pid??true):false);}
             if (paused || maintenanceActive(processes) || !item.autoStart || (!recovery.canStart(m.id))) continue;
