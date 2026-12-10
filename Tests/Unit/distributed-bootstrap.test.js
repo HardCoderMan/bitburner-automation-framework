@@ -59,3 +59,22 @@ test('failed managed launch restores one eligible bootstrap worker without incre
  const r=await reconcileSchedulerHost(ns,{host:'food',script:WORKER,version:7,targets:['n00dles'],preferredTarget:'n00dles',ramCost:2,allowed:()=>true,adoptBootstrap:true});
  assert.equal(r.status,'bootstrap-restored');assert.deepEqual(calls,[[WORKER,'food',4,'n00dles',7],[WORKER,'food',3,'n00dles','bootstrap']]);
 });
+
+import {bootstrapHealth,bootstrapHealthMessage} from '../../Core/Bootstrap/ownership.js';
+const controller={host:'home',filename:'Core/Bootstrap/bootstrap.js',pid:36,args:[]};
+const remoteWorker={host:'n00dles',filename:WORKER,pid:32,args:['n00dles','bootstrap']};
+test('early health recognizes one controller and remote worker without managed Supervisor',()=>{
+ const r=bootstrapHealth([controller,remoteWorker,{host:'home',filename:'Core/Supervisor/system.js',pid:37,args:['status']},{host:'foodnstuff',filename:'manual.js',pid:40,args:[]}],37);
+ assert.equal(r.status,'ACTIVE');assert.equal(r.remote,1);assert.match(bootstrapHealthMessage(r),/PID 36/);
+ assert.equal(bootstrapHealth([controller],37).status,'STARTING');
+ assert.equal(bootstrapHealth([remoteWorker],37).status,'INSPECT');
+ assert.equal(bootstrapHealth([controller,remoteWorker],37,true).status,'PAUSED');
+ assert.equal(bootstrapHealth([],37),null);
+});
+test('early health recognizes valid sequential phases and refuses duplicates or foreign automation',()=>{
+ assert.equal(bootstrapHealth([{...controller,filename:'Core/Bootstrap/faction-advice.js'},remoteWorker],37).status,'ACTIVE');
+ assert.equal(bootstrapHealth([controller,{...controller,pid:40},remoteWorker],37).status,'CONFLICT');
+ assert.equal(bootstrapHealth([controller,remoteWorker,{...remoteWorker,pid:40}],37).status,'CONFLICT');
+ assert.equal(bootstrapHealth([controller,{...remoteWorker,args:['n00dles',7]}],37).status,'CONFLICT');
+ assert.equal(bootstrapHealth([{...controller,args:['--auto-reset']},remoteWorker],37).status,'INSPECT');
+});

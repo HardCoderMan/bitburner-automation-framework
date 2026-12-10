@@ -276,3 +276,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ### RC.79 updater maintenance fix (separate tool)
 - Accept PID-bound, fresh optional-service WAITING RAM on resumed Supervisor; preserve hard failure for missing hacking, unexplained missing eligible services or duplicates. Explicitly report source commit and backup before service verification. Runtime manifest files/version unchanged; tool checksum updated. Existing installations require separate verified tool refresh.
+
+## RC.80
+- Recognize valid Bootstrap phases and remote workers in terminal health/status; do not flag missing managed Supervisor as an error during normal early startup. Report paused/conflict/starting/orphan states without claiming income. No new permissions or worker scheduling changes.
