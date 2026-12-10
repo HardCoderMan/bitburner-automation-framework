@@ -450,3 +450,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.117 — Verified fleet replacement
 - Revalidate exact cloud worker identity and current permission before each stop; require observed PID exit and empty managed process inventory on replacement hosts before authorizing new deployment. Partial stop fails closed without evicting unrelated jobs. Live HWGW acceptance pending.
+
+## 1.0.0-rc.118 — Validated HWGW preparation
+- Reject inconsistent target/RAM observations and invalid preparation thread estimates; yield before retry. Preserve partial grow/weaken drain before subsequent preparation. Live Formulas-mode performance and fault recovery acceptance pending.
