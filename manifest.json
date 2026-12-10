@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.130",
+  "version": "1.0.0-rc.131",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Core/Resources/program-savings.js",
-      "checksum": "0de72970"
+      "checksum": "6cceef94"
     },
     {
       "path": "Core/Resources/remote-ram-lease.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "d1c7184b"
+      "checksum": "4dc8afa6"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -528,7 +528,7 @@
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",
-      "checksum": "edff74af"
+      "checksum": "8fad2f2c"
     },
     {
       "path": "Manager/Home/core-upgrade.js",
