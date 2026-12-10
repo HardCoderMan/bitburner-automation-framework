@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.129",
+  "version": "1.0.0-rc.130",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -156,7 +156,7 @@
     },
     {
       "path": "Core/Resources/admission-order.js",
-      "checksum": "03a75de3"
+      "checksum": "142c5788"
     },
     {
       "path": "Core/Resources/advanced-entrypoints.js",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "b429f721"
+      "checksum": "692dc09b"
     },
     {
       "path": "Core/Supervisor/system.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "0c796d25"
+      "checksum": "d1c7184b"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -584,7 +584,7 @@
     },
     {
       "path": "Manager/Share/home-share-manager.js",
-      "checksum": "0a497861"
+      "checksum": "9345457f"
     },
     {
       "path": "Manager/Sleeve/recovery-policy.js",

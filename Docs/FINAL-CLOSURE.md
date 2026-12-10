@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.129 candidate
+## Current owner-facing status — RC.130 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -33,7 +33,7 @@
 | 25 | Documentation | Complete | Maintained records; README drift corrected in this PR |
 | 26 | Current account basic acceptance | Complete | 8/8 sampled acceptance; not Stable certification |
 
-RC.129 integrated live update: 57/57 entrypoints, 7/8 acceptance (share WAITING_RAM), no failures, ownership PASS 95 rooted hosts / 18 targets / 25/25 Cloud processes, NORMAL fallback and 99.70% Cloud RAM. Telemetry checkpoint stale at sample, follow-up required. Advanced routine RAM quotes verified; advanced API actions remain locked. See [TEST-RESULTS.md](../TEST-RESULTS.md).
+RC.129 integrated live update: 57/57 entrypoints, 7/8 acceptance (share WAITING_RAM), no failures, ownership PASS 95 rooted hosts / 18 targets / 25/25 Cloud processes, NORMAL fallback and 99.70% Cloud RAM. Telemetry subsequently CHECKPOINT READY (3437 samples). RC.129 Darknet launched workers on darkweb, FatBit and SmartLamp; IPvGO completed one Netburners loss, 22 selection samples averaging 2.18 ms. Share preview showed 3 threads available despite continuous supervisor RAM wait; RC.130 adds bounded aged admission and idle retry, actual recovery pending. Advanced routine RAM quotes verified; advanced API actions remain locked. See [TEST-RESULTS.md](../TEST-RESULTS.md).
 
 See [remaining acceptance](REMAINING-ACCEPTANCE.md) for the bounded next-evidence queue; no repeated baseline testing or additional scope required by that queue.
 

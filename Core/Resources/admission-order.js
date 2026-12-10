@@ -25,3 +25,17 @@ export function periodicBurstLimit(homeRam){
  // Limit only transient launches on small and early-stage Home servers.
  return Number.isFinite(homeRam)&&homeRam>0&&homeRam<=128?4:Infinity;
 }
+
+// One aged, opportunistic service admission opportunity before ordinary
+// periodic bursts. Never reorder when another enabled service needs launch.
+// Root remains first, and all normal RAM/admission checks still apply.
+export const SHARE_WAIT_MS=60000;
+export function agedShareOrder(plan,waiting,now){
+ const since=waiting.get('share'),share=plan.find(x=>x.module.id==='share'&&x.autoStart);
+ if(!share||!Number.isFinite(since)||!Number.isFinite(now)||now-since<SHARE_WAIT_MS||plan.some(x=>x.autoStart&&x.module.kind==='service'&&x.module.id!=='share'))return plan;
+ const next=plan.filter(x=>x!==share);
+ const index=next.findIndex(x=>x.module.kind==='periodic'&&x.module.id!=='root');
+ if(index<0)return plan;
+ next.splice(index,0,share);
+ return next;
+}

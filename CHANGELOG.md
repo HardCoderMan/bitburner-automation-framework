@@ -487,3 +487,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.129 — Advanced module verification batch
 - Refresh Corporation office snapshot before party budgeting. Stop Gang on inconsistent rejected ascension, revalidate Bladeburner replacement policy before productive action, verify exact Sleeve faction task type and stop on ambiguous mutation, and stop Stanek charge pass on layout identity changes. No new permissions or claims of live acceptance.
+
+## 1.0.0-rc.130 — Share admission starvation follow-up
+- After 60 seconds of continuous Share wait, admit it before ordinary periodic bursts if other enabled services do not require admission. Retain root priority and actual RAM/worker/64 GB headroom checks. Idle worker admission retries every 5 seconds. Live recovery remains pending.

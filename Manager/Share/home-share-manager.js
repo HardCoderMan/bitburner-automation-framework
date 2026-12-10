@@ -41,6 +41,8 @@ export async function main(ns){
   const r=reconcileHomeShare(ns,{script,tag,ram,reserve:()=>commandReserve(ns,cfg.resources.homeReserveGb),allowed,check});
   if(check){moduleOutput(ns,'SHARE')(`BAF SHARE CHECK: ${r.status} · ${r.threads} available threads; no changes`);return;}
   if(['stop-failed','launch-failed','invalid-ram'].includes(r.status))moduleOutput(ns,'SHARE','log')('SHARE: '+r.status);
-  await ns.sleep(60000);
+  // A periodic burst may temporarily consume the available worker RAM.
+  // Retry idle admission between Supervisor ticks; active workers retain the normal cadence.
+  await ns.sleep(r.threads===0&&['running','idle','launch-failed'].includes(r.status)?5000:60000);
  }
 }
