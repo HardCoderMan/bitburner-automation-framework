@@ -1,7 +1,7 @@
-import {readState} from '../../Core/State/state.js';
+import {readState,isLocked} from '../../Core/State/state.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
-import {managedGrowthCash} from '../../Core/Resources/program-savings.js';
+import {managedGrowthCash,protectedPlayerCash} from '../../Core/Resources/program-savings.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
 import {loadConfig} from '../../Core/Config/config.js';
@@ -16,7 +16,7 @@ export async function main(ns){
  if(!['--check','--apply','--auto'].includes(mode)||ns.args.length>2||!Number.isSafeInteger(Number(limit))||Number(limit)<1||Number(limit)>50||(mode==='--auto'&&ns.args.length!==1))return log.warn('Usage: --check | --apply [1-50 purchases]');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('Purchase manager already running');
  try{const s=ns.singularity,cfg=loadConfig(ns),policy=cfg.automation;let budget=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available*policy.augmentationBudgetFraction;
- const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Manager\/Augmentation\/(reset-manager|augmentation-manager)\.js$)/.test(p.filename.replace(/^\//,'')));
+ const permitted=()=>!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))&&!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Manager\/Augmentation\/(reset-manager|augmentation-manager)\.js$)/.test(p.filename.replace(/^\//,'')));
  const originalPid=managedSupervisorPid(ns.ps('home'));
  const authorized=()=>{const processes=ns.ps('home');return originalPid!==null&&managedSupervisorPid(processes)===originalPid&&autoPurchaseAllowed(readState(ns,'system-profile'),loadConfig(ns).automation,processes);};
  if(mode==='--auto'&&!authorized()){ns.print('Automatic augmentation purchase not authorized by current config/profile/controller');return;}
@@ -35,8 +35,10 @@ export async function main(ns){
  const before=s.getOwnedAugmentations(true),latest=loadConfig(ns);
  if(mode==='--auto'&&(!authorized()||i>=latest.automation.augmentationMaxPurchases||fresh.name==='NeuroFlux Governor'&&!latest.automation.autoNeuroFlux))return log.warn('Purchase permission changed; stopped');
  const currentCapacity=cashCapacity(ns.getServerMoneyAvailable('home'),latest).available;
+ const protectedCash=mode==='--auto'?protectedPlayerCash(ns,latest):0;
+ if(protectedCash===null)return log.warn('Managed cash reserve unavailable; stopped');
  const remaining=Math.min(budget,currentCapacity*latest.automation.augmentationBudgetFraction);
- const purchase=purchaseWithinPolicy(ns,latest,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining,extraReserve:mode==='--auto'?managedGrowthCash(ns,latest).protectedCash:0});
+ const purchase=purchaseWithinPolicy(ns,latest,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining,extraReserve:mode==='--auto'?Math.max(protectedCash,managedGrowthCash(ns,latest).protectedCash):0});
  if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);
  budget-=fresh.price;
  if(!verifiedAugmentationPurchase(before,s.getOwnedAugmentations(true),fresh.name))return log.warn('Purchase API accepted but queued ownership could not be verified; pass stopped: '+fresh.name);

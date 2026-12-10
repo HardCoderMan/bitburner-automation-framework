@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.127 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.128 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -125,7 +125,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.127 candidate)
+## Current status (RC.128 candidate)
+
+RC.128 filters unreachable prerequisite chains from augmentation priority, refreshes faction membership and configuration at work admission, excludes competing faction managers, and fails closed on unknown automatic purchase reserves. No authorization changes.
 
 RC.127 ranks affordable Stock Manager orders by estimated risk-adjusted edge after fees and spread, recalculates each order before execution, and records cumulative paper buy commissions. Older paper positions without fee history retain the previous one-fee estimate. Live authorization is unchanged.
 

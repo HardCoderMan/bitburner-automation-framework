@@ -481,3 +481,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.127 — Stock executable-order risk ranking
 - Rank affordable order plans by risk-adjusted estimated edge after fees and spread, then re-plan each selected symbol using current portfolio capacity. Reject nonfinite quotes. Track accumulated paper buy commissions; legacy positions use a one-fee estimate when history is unavailable. No changes to live authorization. Live portfolio performance remains unverified.
+
+## 1.0.0-rc.128 — Faction and augmentation admission
+- Exclude unreachable prerequisite chains from augmentation priority using iterative reachability rather than recursive path expansion. This does not promise total-chain affordability after price inflation. Refresh faction city policy, membership and work-switch permission, excluding competing faction managers. Automatic augmentation purchase rejects unknown protected cash and active safety locks. No authorization changes; live Singularity acceptance remains pending.
