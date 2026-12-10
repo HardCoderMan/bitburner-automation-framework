@@ -1,6 +1,6 @@
 # Current roadmap — RC.109 candidate
 
-Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc109-candidate). RC.102 is owner-observed installed; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
+Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc109-candidate). RC.109 is owner-observed installed; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
 
@@ -14,7 +14,7 @@ The following groups preserve all 26 existing gates and do not change acceptance
 | Locked modules and further progression | 6, 8, 11–16 | Remaining Darknet topology/puzzle recovery and stock ambiguity persistence are code work; unlocked API strategy/action evidence and actual BitNode completion depend on game access and applicable authorization. Prefer isolated test saves where appropriate. Current account reports Darknet, stock, Gang, Corporation, Bladeburner, Sleeve and Stanek locked. |
 | Scope decision | 17 | Infiltration gameplay automation is not supported by the documented game API. Owner decision required on keeping it open or accepting a manual/advisory scope; no automatic waiver. |
 
-Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. RC.102 is the last owner-observed game installation; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
+Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. RC.109 is the last owner-observed game installation; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
 
 For historical context, see the [RC.74 integrated acceptance runbook](Docs/RC74-ACCEPTANCE.md); use RC.100 for current affected scenarios.
 
