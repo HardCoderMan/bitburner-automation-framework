@@ -15,7 +15,7 @@ function fixture({ps=[share],other=0,copy=true,kill=true}={}){
  return {s,ns,opts:{host:'n00dles',script,tag,mode:'adaptive',ram:2,reserve:0,allowed:()=>s.allowed}};
 }
 test('booster host eligibility excludes cloud only in adaptive mode',()=>{
- const ns={serverExists:h=>h!=='gone',hasRootAccess:h=>h!=='locked',cloud:{getServerNames:()=>['cloud']}};
+ const ns={ps:()=>[],serverExists:h=>h!=='gone',hasRootAccess:h=>h!=='locked',cloud:{getServerNames:()=>['cloud']}};
  assert.equal(boosterHostEligible(ns,'cloud','adaptive'),false);assert.equal(boosterHostEligible(ns,'cloud','full'),true);
  assert.equal(boosterHostEligible(ns,'gone','full'),false);assert.equal(boosterHostEligible(ns,'locked','full'),false);
 });

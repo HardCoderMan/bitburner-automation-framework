@@ -27,10 +27,12 @@ export function schedulerLeaseAllows(record,processes,host,now=Date.now()){
 export function remoteRamAvailableToConsumer(ns,host){
  // A surviving or manually launched contract job owns its current host until
  // observed exit, even if the broker has died or the lease expired.
- if(host!=='home'&&ns.ps(host).some(p=>norm(p)==='Worker/Contract/contract-job.js'))return false;
- const ps=ns.ps('home');
- if(!brokers(ps).length)return true;
- return schedulerLeaseAllows(readState(ns,REMOTE_RAM_KEY),ps,host);
+ try{
+  if(host!=='home'&&ns.ps(host).some(p=>norm(p)==='Worker/Contract/contract-job.js'))return false;
+  const ps=ns.ps('home');
+  if(!brokers(ps).length)return true;
+  return schedulerLeaseAllows(readState(ns,REMOTE_RAM_KEY),ps,host);
+ }catch{return false;}
 }
 // Keep the existing Scheduler contract; all cooperating income/booster workers
 // now use the same admission fence.

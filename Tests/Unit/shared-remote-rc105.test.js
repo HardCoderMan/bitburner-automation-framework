@@ -24,3 +24,10 @@ test('multiple starter identities are not reclaimed; another contract child bloc
  rows=[{filename:'Worker/Contract/contract-job.js',pid:3,args:[]}];
  assert.equal(prepareRemoteCapacity(ns,'iron-gym',4,opt).reason,'blocked');assert.equal(kills,0);
 });
+
+test('unavailable remote process inventory fails closed for cooperating consumers',()=>{
+ const ns={ps:()=>{throw Error('inventory unavailable');},serverExists:()=>true,hasRootAccess:()=>true,cloud:{getServerNames:()=>[]}};
+ assert.equal(remoteRamAvailableToScheduler(ns,'iron-gym'),false);
+ assert.equal(boosterHostEligible(ns,'iron-gym','adaptive'),false);
+ assert.equal(boosterHostEligible(ns,'iron-gym','full'),false);
+});
