@@ -497,3 +497,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Extend scheduled backdoor targets to progression-relevant company servers and fulcrumassets; prioritize faction unlocks, one target per scheduled pass, preserve terminal restoration and existing manual work guards. Fix missing managed faction flag on Bladeburner-capable accounts. Six-hour chart retention accepted by owner on RC.130.
 
 - Report explicit v3.0.2 CacheReward outcomes (money, independent stock access flags, programs, stock shares, augmentations, counts of data/contract files and karma); distinguish empty scans from failed claims. No new automatic authorization or assumed 4S TIX access.
+
+## 1.0.0-rc.132 — Deterministic game puzzle coverage and live progression
+- FreshInstall_1.0 and Laika4 resolve only unique candidates from the v3.0.2 game catalogs matching the exact hint, format and length; PHP 5.4 resolves repeated-digit clues only. No additional guesses or external networking. Record RC.131 automatic Darknet Formulas.exe reward, $25m contract payout and Home upgrade; no new gate closure until remaining evidence is available.
+
+- Managed Supervisor may reclaim only its exact opportunistic Home Share worker to admit a due job when capacity genuinely suffices; no broad coordinated RAM toggle, no unrelated process termination. Recorded live batch income, Share startup, and remote contract reclaim evidence; exact restoration remains pending.
