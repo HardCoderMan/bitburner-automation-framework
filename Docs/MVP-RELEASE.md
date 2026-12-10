@@ -15,7 +15,11 @@ Release scope: **MVP prerelease**, not Stable certification and not completion o
 - Automatic augmentation purchase requires enabled profile and autoPurchaseAugmentations configuration; both automatic purchase and reset were disabled in the tested profile. Preserve authorization. User priority list, dedicated acquisition budget and coordinated faction progression are next-version improvements; no new feature or permission change in this MVP.
 - Infiltration manual; locked features not claimed as live-accepted. No automatic reset or live stock trading by default.
 
-## Publish
+## Publication hold — 2026-12-11
+
+Owner reconsidered publication: do not create a tag or publish a release until explicit decision after sustained stability evidence. RC.132 remains the recorded tested baseline, not the current candidate. Subsequent RCs must record changes and new evidence. Full contract counts remain unchanged.
+
+## Publish (only after hold lifted)
 Tag the reviewed merged MVP documentation revision (same RC.132 runtime), matching package/manifest/runtime, as v1.0.0-rc.132. Existing tag workflow verifies and creates a draft ZIP and SHA256SUMS.txt; manually review and publish as prerelease. Never move an existing tag. If tag exists, inspect its commit and existing release instead. No npm publication. Full Stable release remains subject to outstanding acceptance.
 
 The release archive and actual release publication are separate from this record. No game state changes are required for this docs-only revision.

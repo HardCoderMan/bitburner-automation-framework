@@ -1,3 +1,11 @@
+# RC.132 Dashboard acquisition regression — 2026-12-11 00:22
+
+Owner screenshot: Formulas.exe already acquired by scheduled Darknet pass, but Overview still displayed historical WAITING BUDGET ($92.31m / $5b, Dec 10 23:45:59). RC.133 reconciles live ownership at snapshot time, reports OWNED without claiming a purchase, preserves journal, distinguishes missing/unavailable observations and TOR. Three regression tests; visual live recheck pending. No new contract closure.
+
+# RC.132 progression diagnostic evidence — 2026-12-11 00:18
+
+Owner growth-attempt-hacknet record: $8,578,726.36 budget, null quote, zero actions/spend, No option passes ROI. Last tracked faction work CyberSec/hacking, not proof of current work. Augmentation preview: Neurotrainer I $4m, Wired Reflexes $2.5m, NeuroFlux Governor $750k; three eligible unique offers, no purchases. RC.133 improves diagnostic detail and allows explicit ROI configuration while keeping defaults unchanged. Owner placed public MVP publication on hold pending stability. No gate closed by these previews.
+
 # RC.132 live basic acceptance — 2026-12-11 00:07
 
 Update applied 3 changed files, Supervisor 8139 resumed with eligible services verified. 00:07:51 acceptance 8 PASS / 0 FAIL / 0 WARN / 0 PENDING, 57/57 entrypoints, 89 committed/3 restored journals, 81/6400 cloud processes, 69.45/256 GB free, Share RUNNING, telemetry CHECKPOINT READY 4283 samples. 00:07:57 health PASS, one Supervisor, no legacy, income EARNING. Backdoor preview zero eligible progression servers; faction preview NiteSec Neural-Retention Enhancement deficit 314.36 rep. Owner reports Hacknet upgrades inactive and requests MVP release before further feature expansion. See Docs/MVP-RELEASE.md; gate counts unchanged, no full certification.

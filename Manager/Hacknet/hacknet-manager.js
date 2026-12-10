@@ -9,10 +9,14 @@ import {fullSession,availableBudget} from '../../Core/Resources/engine.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
 import {pilotAllowed} from '../pilot-guard.js';
 import {loadConfig} from '../../Core/Config/config.js';
+// Report the best rejected marginal opportunity without treating a model as income.
+export function bestHacknetPayback(options){
+ return options.filter(o=>Number.isFinite(o?.cost)&&o.cost>0&&Number.isFinite(o?.payback)&&o.payback>0).reduce((best,o)=>!best||o.payback<best.payback?o:best,null);
+}
 /** Bitburner Hacknet Manager v2.1 - money nodes, ROI + adaptive full upgrade. @param {NS} ns */
 export async function main(ns) {
-    const f = ns.flags([["check", false],["once", false],["roi-hours", 24], ["full-at", 1e12], ["budget-fraction", 0.001], ["max-nodes", 0]]);
     const config = loadConfig(ns);
+    const f = ns.flags([["check", false],["once", false],["roi-hours", config.resources.hacknetRoiHours], ["full-at", 1e12], ["budget-fraction", 0.001], ["max-nodes", 0]]);
     const reserveCap = config.resources.cashReserveCap;
     const reserveFraction = config.resources.cashReserveFraction;
     const roi = Math.max(0, Number(f["roi-hours"])) * 3600;
@@ -145,7 +149,15 @@ export async function main(ns) {
                 const plan=planSpending(offers,{cash:currentCash,reserve:cashCapacity(currentCash,config).reserve,budget:available,horizonSeconds:roi,now,maxActions:1});
                 if(plan.selected.length)best=eligible[Number(plan.selected[0].id)];
             }
-            if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = !qualified.length ? (allFull?'No eligible node / next node outside ROI':'No option passes ROI') : 'Cheapest ROI-qualified quote exceeds available budget'; break; }
+            if (!best) {
+                if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);
+                const nearest=bestHacknetPayback(options);
+                if(!qualified.length&&nearest){
+                    quoteSeen=nearest.cost;
+                    reason='No option passes ROI | best '+(nearest.payback/3600).toFixed(2)+'h / limit '+(roi/3600).toFixed(2)+'h | '+nearest.type+' node '+nearest.index;
+                }else reason=!qualified.length?'No eligible node / next node outside ROI':'Cheapest ROI-qualified quote exceeds available budget';
+                break;
+            }
             let roiOffer=null;if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};roiOffer=offer;await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
             if(fullSession(ns)||freshHacknetQuote(h,best,maxNodes)===null){if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason='stale quote or paused';break;}
             const index=best.type==='buy'?h.numNodes():best.index,before=hacknetObservation(h,best,index);

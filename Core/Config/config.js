@@ -29,6 +29,7 @@ export function resolveConfig(overrides = {}) {
   if (!Number.isSafeInteger(c.resources.sharedSpendWindowMs) || c.resources.sharedSpendWindowMs < 1000 || c.resources.sharedSpendWindowMs > 3600000) throw new Error('Shared spending window must be 1000-3600000 ms');
   if (!Number.isSafeInteger(c.batch.processBudget) || c.batch.processBudget < 100 || c.batch.processBudget > 12800) throw new Error('Batch process budget must be an integer from 100 to 12800');
   for (const n of [c.automation.augmentationMaxPurchases,c.automation.augmentationResetMinimum]) if (!Number.isSafeInteger(n)||n<1||n>50) throw new Error('Augmentation limits must be integers from 1 to 50');
+  if (c.resources.hacknetRoiHours < 1 || c.resources.hacknetRoiHours > 720) throw new Error('Hacknet ROI horizon must be 1–720 hours');
   if (c.booster.minGainPercent > 100) throw new Error('Invalid booster threshold');
   return c;
 }
