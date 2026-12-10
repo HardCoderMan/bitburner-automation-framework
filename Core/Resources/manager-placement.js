@@ -19,9 +19,11 @@ export function remoteHostRows(ns,hosts,cloudHosts){
  const cloud=new Set(cloudHosts);
  return [...new Set(hosts)].filter(h=>h!=='home'&&!cloud.has(h)).map(host=>{
   const rooted=ns.hasRootAccess(host),max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
-  const own=rooted?ns.ps(host).filter(starterOwned):[];
+  const processes=rooted?ns.ps(host):[];
+  const own=processes.filter(starterOwned);
+  const ambiguous=processes.some(p=>typeof p.filename==='string'&&p.filename.replace(/^\//,'')==='Worker/Hacking/worker.js'&&!starterOwned(p));
   const costs=own.map(p=>ns.getScriptRam(p.filename,host));
-  const reclaim=new Set(own.map(p=>p.pid)).size!==own.length||costs.some(r=>!Number.isFinite(r)||r<=0)?NaN:own.reduce((sum,p,i)=>sum+p.threads*costs[i],0);
+  const reclaim=new Set(own.map(p=>p.pid)).size!==own.length||costs.some(r=>!Number.isFinite(r)||r<=0)?NaN:ambiguous?0:own.reduce((sum,p,i)=>sum+p.threads*costs[i],0);
   return {host,rooted,cloud:false,max,used,reclaim,own};
  });
 }
@@ -38,7 +40,7 @@ export function prepareRemoteCapacity(ns,host,required,{allowed,cloudHosts}){
   const current=fresh();
   if(!current)return {ok:false,reason:'capacity changed',reclaimed};
   if(current.max-current.used>=required)break;
-  if(current.own.filter(x=>sameWorker(x,p)).length!==1||!eligible()||!ns.kill(p.pid))return {ok:false,reason:'ownership changed',reclaimed};
+  if(current.reclaim<=0||current.own.filter(x=>sameWorker(x,p)).length!==1||!eligible()||!ns.kill(p.pid))return {ok:false,reason:'ownership changed',reclaimed};
   reclaimed++;
  }
  const final=fresh();

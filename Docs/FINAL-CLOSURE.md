@@ -1,14 +1,14 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.83 candidate
+## Current owner-facing status — RC.84 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
-| 1 | Global RAM management | Partial | Per-host bootstrap and Contract Broker placement with host lease and shared guarded reclaim implemented; general manager migration and live admission/restoration pending |
+| 1 | Global RAM management | Partial | Per-host bootstrap and Contract Broker placement with host lease; RC.84 blocks reclaim on ambiguous starter ownership and adds best-effort exact worker restoration; general manager migration and live contention/restoration pending |
 | 2 | Global economy / ROI | Partial | Shared reserves and buyer admission; identity-checked opt-in Cloud feedback; comparative investment and opportunity-cost validation pending |
-| 3 | Process and resource coordination | Partial | Managed admission fairness, buyer serialization and contract lease implemented; broader arbitration and live contention acceptance pending |
+| 3 | Process and resource coordination | Partial | Managed admission fairness, buyer serialization and contract lease; RC.84 rejects ambiguous broker identity and rechecks exact worker identity before replacement; broader arbitration and live contention acceptance pending |
 | 4 | HWGW optimization | Partial | Measured dynamic optimization |
 | 5 | REP / XP boosters | Complete | Operational acceptance; comparative ROI remains in 2/4 |
 | 6 | Darknet | Partial | Bounded exploration, rotation, cooldown and session revalidation; additional puzzle models, topology and live recovery/cache acceptance pending |

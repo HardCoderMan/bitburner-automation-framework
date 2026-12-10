@@ -14,6 +14,7 @@ import {workerThreads,replacementCapacity} from '../../Core/Resources/resources.
 const isSchedulerWorker=(p,script,version)=>p.filename.replace(/^\//,'')===script &&
     p.args?.length===2 && typeof p.args[0]==='string' && p.args[1]===version;
 const isBootstrapWorker=(p,script)=>script==='Worker/Hacking/worker.js'&&p.filename.replace(/^\//,'')===script&&p.args?.length===2&&p.args[0]==='n00dles'&&p.args[1]==='bootstrap';
+const sameIdentity=(a,b)=>a.pid===b.pid&&a.threads===b.threads&&a.filename.replace(/^\//,'')===b.filename.replace(/^\//,'')&&JSON.stringify(a.args)===JSON.stringify(b.args);
 
 export async function reconcileSchedulerHost(ns,{host,script,version,targets,preferredTarget,ramCost,reserve=0,allowed,adoptBootstrap=false}){
     const inspect=()=>{
@@ -42,20 +43,31 @@ export async function reconcileSchedulerHost(ns,{host,script,version,targets,pre
     if(plan.status!=='replace')return plan;
     const remoteRam=ns.getScriptRam(script,host);
     if(!Number.isFinite(remoteRam)||remoteRam<=0||remoteRam!==ramCost)return {status:'invalid-ram'};
+    const remaining=[...plan.own];
     for(const p of plan.own){
+        const current=ns.ps(host).filter(x=>x.filename.replace(/^\//,'')===script);
+        if(!allowed(host)||current.length!==remaining.length||!remaining.every(old=>current.filter(x=>sameIdentity(old,x)).length===1))return {status:'blocked'};
         if(!ns.kill(p.pid)||ns.ps(host).some(x=>x.pid===p.pid))return {status:'stop-failed'};
+        remaining.shift();
     }
-    if(!allowed(host)||ns.ps(host).some(p=>p.filename.replace(/^\//,'')===script))return {status:'blocked'};
+    const canLaunch=()=>allowed(host)&&!ns.ps(host).some(p=>p.filename.replace(/^\//,'')===script)&&ns.getScriptRam(script,host)===remoteRam;
+    if(!canLaunch())return {status:'blocked'};
     const threads=workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),remoteRam,reserve);
     if(threads<1)return {status:'no-capacity'};
-    const pid=ns.exec(script,host,threads,plan.target,version);
+    let pid=0;
+    try{pid=ns.exec(script,host,threads,plan.target,version);}catch{/* attempt bounded restoration below */}
     if(pid>0)return {status:'started',pid,threads,target:plan.target};
-    // Best-effort restoration of one exact bootstrap worker. No new target,
-    // no ownership override, no restoration if the old target is no longer safe.
-    const prior=plan.own.length===1&&isBootstrapWorker(plan.own[0],script)?plan.own[0]:null;
-    if(prior&&adoptBootstrap&&targets.includes(prior.args[0])&&allowed(host)&&!ns.ps(host).some(p=>p.filename.replace(/^\//,'')===script)){
+    // Restore at most one previously observed exact worker, with its original
+    // target/protocol and no more than its original threads or current capacity.
+    // Never override a fresh lease, safety lock, new worker, or changed quote.
+    const prior=plan.own.length===1?plan.own[0]:null;
+    const bootstrap=prior&&adoptBootstrap&&isBootstrapWorker(prior,script);
+    if(prior&&(bootstrap||isSchedulerWorker(prior,script,version))&&targets.includes(prior.args[0])&&canLaunch()){
         const restoreThreads=Math.min(prior.threads,workerThreads(ns.getServerMaxRam(host),ns.getServerUsedRam(host),remoteRam,reserve));
-        if(restoreThreads>0){const restored=ns.exec(script,host,restoreThreads,...prior.args);if(restored>0)return {status:'bootstrap-restored',pid:restored,threads:restoreThreads,target:prior.args[0]};}
+        if(restoreThreads>0){
+            let restored=0;try{restored=ns.exec(script,host,restoreThreads,...prior.args);}catch{/* no additional launch */}
+            if(restored>0)return {status:bootstrap?'bootstrap-restored':'scheduler-restored',pid:restored,threads:restoreThreads,target:prior.args[0]};
+        }
     }
     return {status:'launch-failed'};
 }
@@ -165,9 +177,10 @@ export async function main(ns) {
                     pilotAllowed(ns,['scheduler.js','cloud-batch-manager.js','rep-booster.js','hacker-booster.js'])&&
                     !fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))
             });
-            if(result.status==='running'||result.status==='started'){
+            if(['running','started','scheduler-restored','bootstrap-restored'].includes(result.status)){
                 running++;
                 if(result.status==='started')ns.print(`WORKER: ${host} -> ${result.target} | ${result.threads} threads`);
+                else if(result.status.endsWith('-restored'))ns.print(`RECOVERY: ${host} | ${result.status} | ${result.threads} threads`);
             }else if(!['blocked','no-capacity','foreign-worker'].includes(result.status)){
                 failed++;
                 ns.print(`FAILED: ${host} | ${result.status}`);
