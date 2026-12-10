@@ -1,6 +1,6 @@
 import {persistInvestments,hacknetObservation,hacknetEvent,recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {managedProgramReserve,managedGrowthCash} from '../../Core/Resources/program-savings.js';
-import {growthFraction} from '../../Core/Resources/growth-policy.js';
+import {growthFraction,discreteGrowthBudget} from '../../Core/Resources/growth-policy.js';
 import {planSpending,publishOffer,competingOffer} from '../../Core/Resources/spending-roi.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
@@ -83,7 +83,7 @@ export async function main(ns) {
             const firstCost = h.getPurchaseNodeCost();
             if (Number.isFinite(firstCost) && firstCost <= surplus) budget = Math.max(budget, firstCost);
         }
-        const initialBudget=budget;
+        let initialBudget=budget,quoteSeen=null,extended=false;
         let spent = 0, actions = 0, reason = budget > 0 ? "no eligible investment" : "no available budget";
         const formulas = ns.fileExists("Formulas.exe", "home");
         const F = formulas ? ns.formulas.hacknetNodes : null;
@@ -129,9 +129,13 @@ export async function main(ns) {
                 add(options,"buy",-1,cost,gain,payback);
             }
             const currentCash = money();
+            const qualified=options.filter(o=>(nodes===0&&o.type==="buy")||(full&&o.type!=="buy")||o.payback<=roi);
+            const pacing=discreteGrowthBudget(budget,surplus,qualified.map(o=>o.cost));
+            quoteSeen=pacing.quote;
+            if(f.once&&!config.resources.coordinatedRoi&&actions===0&&pacing.extended){budget=pacing.budget;initialBudget=budget;extended=true;}
             const available = Math.min(budget, Math.max(0, currentCash - cashCapacity(currentCash,config).reserve));
-            // Preserve bootstrap/full-mode policy; use the common marginal planner for ordinary ROI choices.
-            const eligible=options.filter(o => o.cost <= available && ((nodes === 0 && o.type === "buy") || (full && o.type !== "buy") || o.payback <= roi));
+            // Existing ROI and fresh quote checks remain mandatory.
+            const eligible=qualified.filter(o=>o.cost<=available);
             let best;
             if(nodes===0||full){
                 best=eligible.sort((a,b)=>a.payback-b.payback || b.gain-a.gain)[0];
@@ -141,7 +145,7 @@ export async function main(ns) {
                 const plan=planSpending(offers,{cash:currentCash,reserve:cashCapacity(currentCash,config).reserve,budget:available,horizonSeconds:roi,now,maxActions:1});
                 if(plan.selected.length)best=eligible[Number(plan.selected[0].id)];
             }
-            if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = allFull ? "full nodes / next node outside ROI or budget" : "ROI or budget limit"; break; }
+            if (!best) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = !qualified.length ? (allFull?'No eligible node / next node outside ROI':'No option passes ROI') : 'Cheapest ROI-qualified quote exceeds available budget'; break; }
             let roiOffer=null;if(config.resources.coordinatedRoi&&nodes>0){const offer={id:'hacknet',module:'hacknet',cost:best.cost,gainPerSecond:best.gain,sampledAt:Date.now()};roiOffer=offer;await publishOffer(ns,'hacknet',offer);const fresh=money();if(!competingOffer(ns,'hacknet',offer,fresh,cashCapacity(fresh,config).reserve,budget)){reason='global ROI deferred';break;}}
             if(fullSession(ns)||freshHacknetQuote(h,best,maxNodes)===null){if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason='stale quote or paused';break;}
             const index=best.type==='buy'?h.numNodes():best.index,before=hacknetObservation(h,best,index);
@@ -154,12 +158,13 @@ export async function main(ns) {
             }
             return ok;},{remaining:budget,extraReserve:f.once?Math.max(reserve+earmark,managedGrowthCash(ns,config).protectedCash):reserve+earmark,roiOffer});
             if (!purchaseResult.ok||!purchaseResult.result) { if(config.resources.coordinatedRoi)await publishOffer(ns,'hacknet',null);reason = purchaseResult.reason??"purchase rejected; retry next cycle"; break; }
-            budget -= best.cost; spent += best.cost; actions++;events.push(hacknetEvent(h,best,index,before));
+            quoteSeen=best.cost;budget -= best.cost; spent += best.cost; actions++;reason='Investment completed';events.push(hacknetEvent(h,best,index,before));
+            if(extended)break;
             if(config.resources.coordinatedRoi){await publishOffer(ns,'hacknet',null);break;}
             moduleOutput(ns,'HACKNET','log')(`${best.type} | node ${best.index < 0 ? "new" : best.index} | x${best.n} | $${fmt(best.cost)} | ROI ${(best.payback/3600).toFixed(2)}h`);
         }
         await persistInvestments(ns,'investment-hacknet-manager',events);
-        if(f.once)await recordGrowthAttempt(ns,'hacknet',{budget:initialBudget,actions,spent,reason});
+        if(f.once)await recordGrowthAttempt(ns,'hacknet',{budget:initialBudget,quote:quoteSeen,actions,spent,reason});
         let production = 0, finished = 0;
         for(let i=0;i<h.numNodes();i++) {
             const s=h.getNodeStats(i); production+=s.production;
