@@ -522,3 +522,5 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.138 — Normal game backdoor coverage
 - Discover the ordinary Bitburner network rather than a fixed 15-host progression allowlist. Skip Home, player-owned, Darknet entry, world daemon, installed, unrooted and level-ineligible servers. Scheduled passes attempt up to four installs, stop admitting new installs after 60s, recheck each target and preserve existing terminal/work/maintenance guards. Manual apply continues across the eligible inventory.
+
+- RC.138 also restores normal starter fallback on unassigned empty Cloud hosts when Formulas.exe is available; accounts for assigned parent/wave quota, retained starters and external processes. Home Share active reconciliation interval reduced from 60s to 15s, retaining command reserve and resize hysteresis.
