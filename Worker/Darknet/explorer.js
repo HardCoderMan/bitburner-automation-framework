@@ -51,8 +51,11 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    const beforeLaunch=ns.dnet.getServerDetails(target);
    if(!sessionReady(beforeLaunch)){const reason=connectedDetails(beforeLaunch)?'session-lost':'disconnected';observation.note?.(target,reason);report(`${target}: ${reason}; worker not launched`);continue;}
    if(!allowed())break;
-   const child=ns.exec(EXPLORER,target,1,depth-1,JSON.stringify(visited),deadline,round,ns.pid);
-   if(!child){report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
+   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid];
+   if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
+   if(!allowed()||!sessionReady(ns.dnet.getServerDetails(target))){if(observation.afterExit)await observation.afterExit();break;}
+   const child=ns.exec(EXPLORER,target,1,...args);
+   if(!child){if(observation.afterExit)await observation.afterExit();report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
    launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);
    let cleanupFailed=false;
    try{while(allowed()&&ns.isRunning(child))await ns.sleep(250);}
@@ -64,8 +67,9 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
      report(`${target}: ${cleanupFailed?'worker stop unverified; ending this pass':'exploration worker stopped at deadline or interruption'}`);
     }}catch{cleanupFailed=true;observation.note?.(target,'deferred');report(`${target}: worker cleanup unavailable; ending this pass`);}
     if(cleanupFailed)return {status:'cleanup-unverified',childPid:child};
+    if(observation.afterExit)await observation.afterExit();
    }
-  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);}
+  }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch)throw e;}
  }
 }
 export async function main(ns){const [depth,raw,deadline,round=0,parentPid=null]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}if((parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string')||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');try{await explore(ns,{depth,trail,deadline,round,parentPid});}catch(e){ns.tprint(`Darknet exploration stopped: ${String(e)}`);}}

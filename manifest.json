@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.112",
+  "version": "1.0.0-rc.113",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -328,7 +328,7 @@
     },
     {
       "path": "Core/Supervisor/watchdog.js",
-      "checksum": "2a7bc42b"
+      "checksum": "a0316867"
     },
     {
       "path": "Core/Telemetry/income-collector.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "19b79033"
+      "checksum": "b6f68e6e"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -476,7 +476,7 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "a999be19"
+      "checksum": "930b2d92"
     },
     {
       "path": "Manager/Faction/faction-advice.js",
@@ -620,7 +620,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "0c5432fd"
+      "checksum": "79e74b02"
     },
     {
       "path": "Worker/Faction/advice-job.js",
