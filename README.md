@@ -51,7 +51,7 @@ home; wget https://raw.githubusercontent.com/sonertasci/bitburner-automation-fra
 
 A standalone colored ASCII setup panel displays live verification and installation progress, file counts, elapsed time and results; a bounded ANSI text fallback is used if terminal rendering is unavailable. `--check` remains an optional read-only preview; "to install" is not an error. Omit `--start` for install only. The bootstrap does not authorize automatic spending; installation and startup require adequate RAM. On an existing installation use `baf update`; auto-start is refused if any manifest file was already installed or Home is busy. A completed install is not rolled back for a startup failure. Verify the terminal reports `BAF bootstrap active` before treating startup as successful. If auto-start is skipped, inspect the reason and use `run /Core/Bootstrap/bootstrap.js` when safe. A fresh game has no BAF alias until installation.
 
-After publication, download installer from the reviewed commit rather than a moving branch. See [Tools/Installer/README.md](Tools/Installer/README.md). On a low-RAM Home, try `baf start --invest --advanced` (RC.47 measured fallback) or `run /Core/Bootstrap/bootstrap.js --invest --advanced` directly if the dispatcher cannot fit. Bootstrap keeps remote income workers during its managed handoff. Do not start a second controller. Clean 8 GB install and automatic bootstrap-to-managed handoff to 32 GB passed in BN1; separate 16 GB evidence, low-RAM stop/recovery and final installer visual/RAM checks remain pending.
+After publication, download installer from the reviewed commit rather than a moving branch. See [Tools/Installer/README.md](Tools/Installer/README.md). On a low-RAM Home, try `baf start --invest --advanced` (RC.47 measured fallback) or `run /Core/Bootstrap/bootstrap.js --invest --advanced` directly if the dispatcher cannot fit. Bootstrap keeps remote income workers during its managed handoff. Do not start a second controller. Clean 8 GB install and separate 16/32 GB low-RAM lifecycle acceptance passed in BN1 through RC.81, including final installer visual/RAM and native worker diagnostics. At fully occupied 8 GB, use native ps/tail and the documented exact-PID stop fallback.
 
 ## Progression controls
 
@@ -65,7 +65,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.81 candidate)
 
-RC.81 low-RAM stop and Bootstrap health passed in the game at 16 GB; automatic handoff and ownership-preserving stop/restart passed at 32 GB with positive measured income. Remaining gate 21 evidence: BAF-generated read-only diagnostics while 8 GB Bootstrap is active. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
+RC.81 low-RAM stop and Bootstrap health passed in the game at 16 GB; automatic handoff and ownership-preserving stop/restart passed at 32 GB with positive measured income. Final clean RC.81 8 GB setup and native inspection of BAF-generated live worker diagnostics passed; gate 21 complete. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
 
 RC.80 corrects misleading terminal Bootstrap health/status at low RAM. Clean branded RC.79 setup, 8 GB stop/restart and 16 GB capacity transition observed; further live diagnostics and recovery acceptance pending.
 
@@ -79,7 +79,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **8 complete / 17 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate).
+- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Remaining 16 GB and low-RAM recovery acceptance, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.

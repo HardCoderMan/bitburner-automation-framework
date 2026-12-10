@@ -1,6 +1,6 @@
 # Current roadmap — RC.81 candidate
 
-Current 26-gate status: **8 complete / 17 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
 
 ## Planned implementation and acceptance milestones
 
@@ -425,4 +425,4 @@ RC.78 owner-requested final chart polish: full-width responsive plot, compact cu
 
 RC.79: Gate 20 closed by explicit owner UI acceptance; negative color source-reviewed rather than reproduced live. Remaining low-RAM and recovery gates unchanged.
 
-RC.81 live checkpoint: 16/32 GB ownership-safe lifecycle, early health and positive 32 GB hacking income observed; only the remaining 8 GB active diagnostic criterion of gate 21 is outstanding.
+RC.81 live checkpoint: 16/32 GB ownership-safe lifecycle, early health and positive 32 GB hacking income observed; final clean 8 GB active worker diagnostic subsequently passed; gate 21 closed.
