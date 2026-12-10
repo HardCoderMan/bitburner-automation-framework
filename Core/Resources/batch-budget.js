@@ -40,3 +40,11 @@ export function validBatchTiming(ht,gt,wt){return [ht,gt,wt].every(n=>Number.isF
 export function batchChildPids(processes,target){
  return processes.filter(p=>String(p.filename).replace(/^\//,'')==='Worker/Batch/batch-worker.js'&&p.args?.[0]===target&&Number.isSafeInteger(p.pid)&&p.pid>0).map(p=>p.pid);
 }
+
+// Reject inconsistent target observations rather than entering a zero-yield
+// preparation loop or deriving threads from invalid measurements.
+export function batchTargetState(security,minimum,money,max){
+ if(![security,minimum,money,max].every(Number.isFinite)||minimum<=0||security<minimum-0.000001||max<=0||money<0||money>max*1.000001)return null;
+ const sec=Math.max(0,security-minimum);
+ return {sec,money,max,ready:sec<=0.000001&&money>=max*0.999999};
+}

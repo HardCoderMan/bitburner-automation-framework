@@ -1,4 +1,4 @@
-import {waveLimit,launchBatchGroup,validBatchTiming,batchChildPids} from '../../Core/Resources/batch-budget.js';
+import {waveLimit,launchBatchGroup,validBatchTiming,batchChildPids,batchTargetState} from '../../Core/Resources/batch-budget.js';
 /** @param {NS} ns */
 export async function main(ns) {
     const target = String(ns.args[0] ?? "n00dles");
@@ -17,33 +17,38 @@ export async function main(ns) {
         return;
     }
     let id = 0;
-    const free = () => Math.max(0, Math.floor((ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - RAM_RESERVE) / ram));
+    const free = () => {
+        const max=ns.getServerMaxRam(host),used=ns.getServerUsedRam(host);
+        return [max,used,ram].every(Number.isFinite)&&max>=used&&used>=0&&ram>0?Math.max(0,Math.floor((max-used-RAM_RESERVE)/ram)):0;
+    };
     const launch = (action, threads, delay, batch) => Number.isSafeInteger(threads)&&threads>0&&Number.isFinite(delay)&&delay>=0?ns.run(worker, threads, target, action, Math.ceil(delay), ns.pid + ":" + batch, ++id):0;
     const group=(jobs,batch)=>launchBatchGroup(jobs,([action,threads,end,time])=>launch(action,threads,end-Date.now()-time,batch),pid=>ns.kill(pid));
     async function wait(pids) {
         while (pids.some(pid => ns.isRunning(pid))) await ns.sleep(100);
     }
-    function ready() {
-        return ns.getServerSecurityLevel(target) <= ns.getServerMinSecurityLevel(target) + 0.000001 && ns.getServerMoneyAvailable(target) >= ns.getServerMaxMoney(target) * 0.999999;
-    }
-    async function prepare() {
+    const snapshot=()=>batchTargetState(ns.getServerSecurityLevel(target),ns.getServerMinSecurityLevel(target),ns.getServerMoneyAvailable(target),ns.getServerMaxMoney(target));
+    const ready=()=>snapshot()?.ready===true;
+    async function prepare(state) {
         const cores = ns.getServer(host).cpuCores;
-        const sec = ns.getServerSecurityLevel(target) - ns.getServerMinSecurityLevel(target);
-        const money = ns.getServerMoneyAvailable(target);
-        const max = ns.getServerMaxMoney(target);
+        const {sec,money,max}=state;
+        if(!Number.isSafeInteger(cores)||cores<1){await ns.sleep(1000);return;}
         let action, need;
         if (sec > 0.000001) {
             action = "weaken";
-            need = Math.ceil(sec / ns.weakenAnalyze(1, cores));
+            const effect=ns.weakenAnalyze(1,cores);
+            if(!Number.isFinite(effect)||effect<=0){await ns.sleep(1000);return;}
+            need = Math.ceil(sec / effect);
         } else if (money < max * 0.999999) {
             // Prepare with a grow/weaken pair so the next wave can start immediately.
             const available=free(), effect=ns.weakenAnalyze(1,cores);
             const required=Math.ceil(ns.growthAnalyze(target,max/Math.max(1,money),cores));
             if(!Number.isFinite(effect)||effect<=0||!Number.isFinite(required)||required<=0){await ns.sleep(1000);return;}
             let lo=0,hi=Math.min(available,Number.isFinite(required)?Math.max(1,required):available);
-            while(lo<hi){const mid=Math.ceil((lo+hi)/2);const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(mid,undefined,cores)/effect));if(mid+w<=available)lo=mid;else hi=mid-1;}
+            const weakenFor=n=>{const gain=ns.growthAnalyzeSecurity(n,undefined,cores);return Number.isFinite(gain)&&gain>=0?Math.max(1,Math.ceil(gain/effect)):null;};
+            while(lo<hi){const mid=Math.ceil((lo+hi)/2),w=weakenFor(mid);if(!Number.isSafeInteger(w)){await ns.sleep(1000);return;}if(mid+w<=available)lo=mid;else hi=mid-1;}
             if(lo>0&&effect>0){
-                const w=Math.max(1,Math.ceil(ns.growthAnalyzeSecurity(lo,undefined,cores)/effect));
+                const w=weakenFor(lo);
+                if(!Number.isSafeInteger(w)||lo+w>free()){await ns.sleep(1000);return;}
                 const gt=ns.getGrowTime(target),wt=ns.getWeakenTime(target);
                 if(!Number.isFinite(gt)||gt<=0||!Number.isFinite(wt)||wt<=0){await ns.sleep(1000);return;}
                 const end=Date.now()+Math.max(gt,wt)+LEAD;
@@ -55,8 +60,9 @@ export async function main(ns) {
                 return;
             }
             action = "grow"; need=required;
-        } else return;
-        const n = Math.min(free(), Math.max(1, need));
+        } else {await ns.sleep(1000);return;}
+        if(!Number.isSafeInteger(need)||need<=0){await ns.sleep(1000);return;}
+        const n = Math.min(free(), need);
         if (!Number.isFinite(n) || n < 1) { await ns.sleep(1000); return; }
         let pid=0;try{pid=launch(action,n,0,'prep');}catch{/* retry after delay */}
         if (pid) { ns.print("PREP " + action + " | " + n); await wait([pid]); }
@@ -99,7 +105,9 @@ export async function main(ns) {
         // parent on this host and target. Wait, never kill unknown processes.
         const existing=batchChildPids(ns.ps(host),target);
         if(existing.length){ns.print('WAIT: existing batch children for '+target);await wait(existing);await ns.sleep(100);continue;}
-        if (!ready()) { await prepare(); continue; }
+        const state=snapshot();
+        if(!state){ns.print('WAIT: invalid target snapshot | '+target);await ns.sleep(2000);continue;}
+        if (!state.ready) { await prepare(state); continue; }
         const p = plan();
         if (!p) { ns.print("WAIT: no feasible batch | " + target); await ns.sleep(2000); continue; }
         const start = Date.now();

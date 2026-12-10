@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.117",
+  "version": "1.0.0-rc.118",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Core/Resources/batch-budget.js",
-      "checksum": "f628781d"
+      "checksum": "3c50ae53"
     },
     {
       "path": "Core/Resources/cloud-capacity.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "4f04cb9a"
+      "checksum": "8932964d"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -608,7 +608,7 @@
     },
     {
       "path": "Worker/Batch/batch-loop.js",
-      "checksum": "7ad3e67c"
+      "checksum": "d9ea344f"
     },
     {
       "path": "Worker/Batch/batch-worker.js",
