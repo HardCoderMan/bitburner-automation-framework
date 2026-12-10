@@ -13,13 +13,22 @@ export function authOutcome(result){
 }
 export function sessionReady(details){return connectedDetails(details)&&details.hasSession===true;}
 export const MAX_NEIGHBOR_ATTEMPTS=8;
-export async function collectLocal(ns,host,report,permitted=()=>true){let collected=0;for(const file of cacheFiles(ns.ls(host))){if(!permitted())break;try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
+export const MAX_CACHE_ATTEMPTS=16;
+// Exploration rotates through bounded local work; explicit manual collection
+// keeps its existing all-cache behavior. Do not persist cache names or secrets.
+export function cacheTargets(files,round,limit=MAX_CACHE_ATTEMPTS){
+ const sorted=cacheFiles(files);
+ if(!Number.isSafeInteger(round)||round<0||!Number.isSafeInteger(limit)||limit<=0||!sorted.length)return [];
+ const offset=(round%sorted.length)*(limit%sorted.length)%sorted.length;
+ return [...sorted.slice(offset),...sorted.slice(0,offset)].slice(0,limit);
+}
+export async function collectLocal(ns,host,report,permitted=()=>true,round=null){let collected=0;if(!permitted())return collected;const files=ns.ls(host);for(const file of round===null?cacheFiles(files):cacheTargets(files,round)){if(!permitted())break;try{const result=await ns.dnet.openCache(file);if(result?.success===true){collected++;report(`Cache collected: ${host}/${file}`);}else report(`Cache result unverified: ${host}/${file}`);}catch(e){report(`Cache unavailable: ${host}/${file}: ${String(e)}`);}}return collected;}
 export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
  const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid));
  const host=ns.getHostname();if(trail.includes(host)||!allowed())return;
  const visited=[...trail,host];
- if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed);
- if(depth<=0)return;
+ if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed,round);
+ if(depth<=0||!allowed())return;
  let launched=0,attempted=0;
  for(const target of rotatedTargets(ns.dnet.probe(),visited,round)){
   if(observation.eligible&&!observation.eligible(target))continue;
@@ -54,7 +63,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
      observation.note?.(target,'deferred');
      report(`${target}: ${cleanupFailed?'worker stop unverified; ending this pass':'exploration worker stopped at deadline or interruption'}`);
     }}catch{cleanupFailed=true;observation.note?.(target,'deferred');report(`${target}: worker cleanup unavailable; ending this pass`);}
-    if(cleanupFailed)return;
+    if(cleanupFailed)return {status:'cleanup-unverified',childPid:child};
    }
   }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);}
  }
