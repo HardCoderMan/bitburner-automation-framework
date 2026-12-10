@@ -62,17 +62,18 @@ export function chargeCandidates(fragments){
  return fragments.filter(f=>Number.isSafeInteger(f.id)&&f.id>=0&&f.id<100&&[f.x,f.y,f.rotation].every(n=>Number.isSafeInteger(n)&&n>=0)&&f.rotation<=3&&effectiveCharge(f)!==null).sort((a,b)=>effectiveCharge(a)-effectiveCharge(b)||a.id-b.id||a.x-b.x||a.y-b.y);
 }
 export async function chargeExisting(api,fragments,permitted=()=>true,report=()=>{}){
- let n=0;
+ let n=0;const expected=layoutIdentity(fragments);if(!expected)return n;
  for(const f of chargeCandidates(fragments)){
   if(!permitted())break;
   const match=x=>x.id===f.id&&x.x===f.x&&x.y===f.y&&x.rotation===f.rotation;
   try{
    const current=api.activeFragments();
+   if(JSON.stringify(layoutIdentity(current))!==JSON.stringify(expected)){report('Stanek layout changed; remaining charges deferred');break;}
    if(!Array.isArray(current)||current.filter(x=>x.x===f.x&&x.y===f.y).length!==1)continue;
    const before=effectiveCharge(current.find(match));
    if(before===null||!permitted())continue;
    await api.chargeFragment(f.x,f.y);
-   const live=api.activeFragments();const after=Array.isArray(live)&&live.filter(x=>x.x===f.x&&x.y===f.y).length===1?effectiveCharge(live.find(match)):null;
+   const live=api.activeFragments();if(JSON.stringify(layoutIdentity(live))!==JSON.stringify(expected)){report('Stanek layout changed; remaining charges deferred');break;}const after=Array.isArray(live)&&live.filter(x=>x.x===f.x&&x.y===f.y).length===1?effectiveCharge(live.find(match)):null;
    if(after!==null&&after>before)n++;
    else report('Fragment '+f.id+' charge not verified; layout may have changed');
   }catch(e){report('Fragment '+f.id+' charge deferred: '+String(e));}
