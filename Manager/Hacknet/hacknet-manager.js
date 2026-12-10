@@ -13,6 +13,12 @@ import {loadConfig} from '../../Core/Config/config.js';
 export function bestHacknetPayback(options){
  return options.filter(o=>Number.isFinite(o?.cost)&&o.cost>0&&Number.isFinite(o?.payback)&&o.payback>0).reduce((best,o)=>!best||o.payback<best.payback?o:best,null);
 }
+// Round the positive excess upward so a rejected quote never appears
+// equal to the cutoff. Keep modeled gain distinct from measured production.
+export function hacknetRoiRejection(offer,limit){
+ const excess=Math.max(0,offer.payback-limit);
+ return 'No option passes ROI | best '+(offer.payback/3600).toFixed(4)+'h / limit '+(limit/3600).toFixed(4)+'h | over '+Math.ceil(excess)+'s | '+offer.type+' node '+offer.index+' | modeled gain $'+offer.gain.toPrecision(4)+'/s';
+}
 /** Bitburner Hacknet Manager v2.1 - money nodes, ROI + adaptive full upgrade. @param {NS} ns */
 export async function main(ns) {
     const config = loadConfig(ns);
@@ -154,7 +160,7 @@ export async function main(ns) {
                 const nearest=bestHacknetPayback(options);
                 if(!qualified.length&&nearest){
                     quoteSeen=nearest.cost;
-                    reason='No option passes ROI | best '+(nearest.payback/3600).toFixed(2)+'h / limit '+(roi/3600).toFixed(2)+'h | '+nearest.type+' node '+nearest.index;
+                    reason=hacknetRoiRejection(nearest,roi);
                 }else reason=!qualified.length?'No eligible node / next node outside ROI':'Cheapest ROI-qualified quote exceeds available budget';
                 break;
             }
