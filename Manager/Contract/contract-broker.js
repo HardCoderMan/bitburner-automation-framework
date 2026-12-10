@@ -1,4 +1,4 @@
-import {remoteBrokerPath,remoteJobPath} from '../../Core/Resources/module-placement.js';
+import {remoteBrokerPath,remoteJobPath,remoteOwnerPresent} from '../../Core/Resources/module-placement.js';
 import {acquireRemoteLease,holdsRemoteLease,releaseRemoteLease} from '../../Core/Resources/remote-ram-lease.js';
 import {controlPlaneReserve} from '../../Core/Resources/command-reserve.js';
 import {loadConfig} from '../../Core/Config/config.js';
@@ -8,7 +8,7 @@ import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {discover} from '../../Core/Resources/root-plan.js';
 import {managerPlacement,remoteHostRows,prepareRemoteCapacity,restoreRemoteStarter,stopRemoteJob} from '../../Core/Resources/manager-placement.js';
 const JOB='Worker/Contract/contract-job.js',BROKER='Manager/Contract/contract-broker.js',OLD='Manager/Contract/contract-solver.js',LEDGER='contract-solver-v2-failed.txt';
-const DEPS=[JOB,OLD,'Manager/Contract/extra-solvers.js','Manager/pilot-guard.js','Core/Logger/logger.js','Core/Logger/colors.js','Core/Logger/icons.js','Core/Logger/formatter.js'];
+const DEPS=[JOB,OLD,'Core/Resources/module-placement.js','Manager/Contract/extra-solvers.js','Manager/pilot-guard.js','Core/Logger/logger.js','Core/Logger/colors.js','Core/Logger/icons.js','Core/Logger/formatter.js'];
 const norm=p=>p.filename.replace(/^\//,'');
 export function validLedger(v){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.values(v).every(x=>x===true);}
 export async function main(ns){
@@ -16,8 +16,7 @@ export async function main(ns){
  const allowed=()=>{
   const p=readState(ns,'system-profile'),ps=ns.ps('home');
   return p.status==='active'&&p.data?.enabled?.contracts===true&&p.data?.enabled?.['contracts-remote']===true&&
-   ps.filter(x=>norm(x)==='Core/Supervisor/supervisor.js').length===1&&
-   ps.some(x=>norm(x)==='Core/Supervisor/supervisor.js'&&x.args?.length===1&&x.args[0]==='--managed')&&
+   remoteOwnerPresent(ps,ns.pid,BROKER)&&
    ps.filter(x=>norm(x)==='Manager/Hacking/scheduler.js').length===1&&ps.some(x=>norm(x)==='Manager/Hacking/scheduler.js'&&x.args?.length===0)&&
    !ps.some(x=>x.pid!==ns.pid&&(remoteBrokerPath(norm(x))||[OLD,'contract-solver.js','startup.js'].includes(norm(x))))&&
    !ps.some(x=>/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)/.test(norm(x)))&&

@@ -444,3 +444,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.115 — Advanced cash coordination
 - Serialize Gang development and Sleeve management with ordinary managed player-cash buyers, without queuing routine recruitment or recovery.
 - Reuse the Stock Manager program-savings cash floor for Gang equipment and Sleeve augmentation purchases. Invalid profile or reserve observations defer spending. No new permissions or default changes; live unlocked acceptance pending.
+
+## 1.0.0-rc.116 — Remote ownership coordination
+- Require a single matching remote broker and a single exact managed Supervisor for Contract and Faction Advice worker execution. Faction Advice defers during stop/restart/restore; the Contract Broker verifies its own process identity and stages the shared ownership helper. Live resource contention remains pending.

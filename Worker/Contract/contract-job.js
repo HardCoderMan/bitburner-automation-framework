@@ -1,10 +1,9 @@
 import {solve,SUPPORTED_TYPES} from '../../Manager/Contract/contract-solver.js';
-const BROKER='Manager/Contract/contract-broker.js';
+import {CONTRACT_BROKER as BROKER,remoteOwnerPresent} from '../../Core/Resources/module-placement.js';
 const path=p=>p.filename.replace(/^\//,'');
 export function contractKey(host,name,type,data){return JSON.stringify([host,name,type,data],(_,v)=>typeof v==='bigint'?v.toString():v);}
 export function ownerPresent(processes,pid){
- return processes.some(p=>p.pid===pid&&path(p)===BROKER&&p.args?.length===1&&p.args[0]==='--once')&&
- processes.some(p=>path(p)==='Core/Supervisor/supervisor.js'&&p.args?.includes('--managed'))&&
+ return remoteOwnerPresent(processes,pid,BROKER)&&
  !processes.some(p=>path(p)==='Manager/Contract/contract-solver.js'||path(p)==='contract-solver.js'||path(p)==='startup.js'||/^(Booster\/|Tools\/(Updater|Rollback|Installer)\/)/.test(path(p))||(path(p)==='Core/Supervisor/system.js'&&['stop','restore','restart'].includes(p.args?.[0])));
 }
 export function validGrant(g,{token,pid,key,now}){return !!g&&g.token===token&&g.pid===pid&&g.key===key&&Number.isFinite(g.expires)&&g.expires>=now&&g.expires<=now+20000;}

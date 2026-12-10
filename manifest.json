@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.115",
+  "version": "1.0.0-rc.116",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -232,7 +232,7 @@
     },
     {
       "path": "Core/Resources/module-placement.js",
-      "checksum": "ae1b7f85"
+      "checksum": "c5d2c4c1"
     },
     {
       "path": "Core/Resources/notice-grace.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "aca85014"
+      "checksum": "030b4b8f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -452,7 +452,7 @@
     },
     {
       "path": "Manager/Contract/contract-broker.js",
-      "checksum": "86f34725"
+      "checksum": "8cd0b818"
     },
     {
       "path": "Manager/Contract/contract-solver.js",
@@ -616,7 +616,7 @@
     },
     {
       "path": "Worker/Contract/contract-job.js",
-      "checksum": "8fd73cd2"
+      "checksum": "0faba52a"
     },
     {
       "path": "Worker/Darknet/explorer.js",
@@ -624,7 +624,7 @@
     },
     {
       "path": "Worker/Faction/advice-job.js",
-      "checksum": "f85ca01e"
+      "checksum": "c0fa8c91"
     },
     {
       "path": "Worker/Hacking/worker.js",

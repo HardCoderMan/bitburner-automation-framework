@@ -42,3 +42,12 @@ export function placementAudit(modules,quotes,network,cloudHosts,homeCapacity,{b
   return {id:m.id,...policy,primaryRam:primary,brokerRam,jobRam,homeSavingGb:saving,freeRemoteHosts:fits,readiness};
  });
 }
+
+// Common process protocol for both remote workers. Exactly one broker and
+// one managed Supervisor must be visible; a second identity is not permission.
+export function remoteOwnerPresent(processes,pid,expectedBroker){
+ if(!Array.isArray(processes)||!Number.isSafeInteger(pid)||pid<=0||!remoteBrokerPath(expectedBroker))return false;
+ const norm=p=>String(p?.filename??'').replace(/^\//,'');
+ const owners=processes.filter(p=>remoteBrokerPath(norm(p))),sup=processes.filter(p=>norm(p)==='Core/Supervisor/supervisor.js');
+ return owners.length===1&&owners[0].pid===pid&&norm(owners[0])===expectedBroker&&owners[0].args?.length===1&&owners[0].args[0]==='--once'&&sup.length===1&&sup[0].args?.length===1&&sup[0].args[0]==='--managed';
+}
