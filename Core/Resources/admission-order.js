@@ -3,7 +3,7 @@
 // existing internal order even when one member has been waiting longer.
 const groups={
  'hacknet-seed':'hacknet','cloud-seed':'cloud','home-growth':'home-auto-ram',
- 'program-create':'programs','faction-advice':'faction-join'
+ 'program-create':'programs','faction-advice':'faction-join','contracts-remote':'contracts'
 };
 const group=id=>groups[id]??id;
 export function admissionOrder(plan,waiting){
@@ -16,7 +16,7 @@ export function admissionOrder(plan,waiting){
  return [...plan].sort((a,b)=>{
   const x=a.module.id,y=b.module.id,gx=group(x),gy=group(y);
   const t=tier(x)-tier(y);if(t)return t;
-  if(gx===gy)return 0; // stable registry order
+  if(gx===gy){if(gx==='contracts')return Number(x==='contracts-remote')-Number(y==='contracts-remote');return 0;} // stable registry order except Home-first contracts
   const ax=age.get(gx)??Infinity,ay=age.get(gy)??Infinity;
   return ax<ay?-1:ax>ay?1:first.get(gx)-first.get(gy);
  });
