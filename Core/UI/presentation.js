@@ -89,12 +89,37 @@ export function programAttemptSummary(record,format){
 
 // Each plotted value is a rolling rate, not an instantaneous transaction.
 // Preserve missing intervals; never connect across a reset or a sampling gap.
-export function chartSeries(history,metric,minutes=2){
- if(!['hacking','hacknet','contracts','cash','stock','wealth'].includes(metric)||![2,5,10].includes(minutes)||!Array.isArray(history))return null;
+export const INCOME_HISTORY_MS=6*60*60*1000;
+export const INCOME_HISTORY_LIMIT=10810;
+export const INCOME_WINDOWS=Object.freeze([2,5,10,30,60,180,360]);
+export function chartWindow(history,minutes=2,anchor=null){
+ if(!INCOME_WINDOWS.includes(minutes)||!Array.isArray(history))return null;
+ let first=Infinity,last=-Infinity;
+ for(const r of history){if(Number.isFinite(r?.time)){first=Math.min(first,r.time);last=Math.max(last,r.time);}}
+ if(!Number.isFinite(first))return null;
+ const duration=minutes*60000,earliest=Math.min(last,first+duration),end=anchor===null||!Number.isFinite(anchor)?last:Math.max(earliest,Math.min(last,anchor));
+ return {start:end-duration,end,earliest,last,canBack:end>earliest,canForward:end<last};
+}
+export function retainIncomeHistory(history,row){
+ if(!Number.isFinite(row?.time))return [];
+ const last=history.at(-1)?.time;
+ if(Number.isFinite(last)&&row.time<last)return [row];
+ return [...history.filter(r=>r.time>=row.time-INCOME_HISTORY_MS&&r.time<row.time),row].slice(-INCOME_HISTORY_LIMIT);
+}
+// Preserve extrema and chronology when compressing long plotted series.
+export function chartPlotPoints(segment,start,end){
+ if(segment.length<=600)return segment;
+ const buckets=new Map(),width=(end-start)/240;
+ for(const r of segment){const key=Math.floor((r.time-start)/width);const b=buckets.get(key);if(!b)buckets.set(key,{first:r,last:r,min:r,max:r});else{b.last=r;if(r.value<b.min.value)b.min=r;if(r.value>b.max.value)b.max=r;}}
+ return [...buckets.values()].flatMap(b=>[...new Set([b.first,b.min,b.max,b.last])].sort((a,c)=>a.time-c.time));
+}
+export function chartSeries(history,metric,minutes=2,anchor=null){
+ if(!['hacking','hacknet','contracts','cash','cashSample','stock','wealth'].includes(metric)||!INCOME_WINDOWS.includes(minutes)||!Array.isArray(history))return null;
  const ordered=[...new Map(history.filter(r=>Number.isFinite(r?.time)).map(r=>[r.time,r])).values()].sort((a,b)=>a.time-b.time);
  if(!ordered.length)return null;
- const end=ordered.at(-1).time,start=end-minutes*60000;
- const rows=ordered.filter(r=>r.time>=start),values=rows.filter(r=>Number.isFinite(r[metric]));
+ const viewport=chartWindow(ordered,minutes,anchor);if(!viewport)return null;
+ const {start,end}=viewport;
+ const rows=ordered.filter(r=>r.time>=start&&r.time<=end),values=rows.filter(r=>Number.isFinite(r[metric]));
  if(!values.length)return null;
  const segments=[];let segment=[];
  for(const r of rows){
@@ -108,5 +133,5 @@ export function chartSeries(history,metric,minutes=2){
  // Mean of the observed rolling samples, not a total or time-weighted rate.
  const avg=nums.reduce((n,v)=>n+v/nums.length,0);
  if(!Number.isFinite(max-min)||!Number.isFinite(avg))return null;
- return {start,end,min,max:max===min?min+1:max,low,high,avg,current:Number.isFinite(rows.at(-1)[metric])?rows.at(-1)[metric]:null,count:nums.length,segments};
+ return {start,end,min,max:max===min?min+1:max,low,high,avg,current:Number.isFinite(rows.at(-1)[metric])?rows.at(-1)[metric]:null,count:nums.length,segments:segments.map(s=>chartPlotPoints(s,start,end))};
 }
