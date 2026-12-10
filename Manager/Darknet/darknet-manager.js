@@ -91,7 +91,7 @@ export async function main(ns){
    async clearChild(pass){pass.child=null;await savePass(pass);},
    async complete(pass){if(pass.child)throw Error('Darknet child not verified');pass.status='complete';await savePass(pass);}
   };
-  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound,visitLedger,saveVisits,passJournal,graphCoordination:true});return log.info('Bounded exploration ended; unsupported puzzles remain manual');
+  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound,visitLedger,saveVisits,passJournal,graphCoordination:true});return log.info('Bounded exploration ended; see per-host results and deferred models');
  }
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;
