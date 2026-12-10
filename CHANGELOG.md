@@ -437,3 +437,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.113 — Interrupted pass and maintenance recovery
 - Persist a bounded Darknet pass and exact direct-child launch intent before mutation. After interruption, defer until the original deadline and verified absence of the intended child; inaccessible inventory fails closed. No new puzzle solver, permissions or remote eviction.
 - Watchdog disarms on sampled maintenance/locks even if the Supervisor has not exited yet. Re-arm only after a fresh unblocked observation. Live acceptance pending.
+
+## 1.0.0-rc.114 — Shared contract admission
+- Prefer the Home solver when it fits; serialize Home and remote solver launches and share their periodic cadence. Remote broker is eligible only with the existing enabled primary profile, smaller RAM quote and insufficient Home capacity for primary. No new remote eviction or contract answer logic. Live contention acceptance pending.

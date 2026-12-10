@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.113 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.114 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -125,7 +125,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.113 candidate)
+## Current status (RC.114 candidate)
+
+RC.114 coordinates Home and remote contract admission as one periodic task: Home-first priority, mutually exclusive launches and a shared cadence; the broker runs only with an enabled primary and a lower RAM requirement when Home cannot fit the primary. Live contention acceptance remains pending.
 
 RC.113 adds a reset-scoped Darknet pass checkpoint and exact direct-child launch intent before dispatch; interrupted passes cannot immediately replay and unreadable surviving-child inventory blocks new passes. Unknown puzzle models remain manual. Watchdog disarms on any observed maintenance/lock, even while the old Supervisor is still present, and requires fresh post-maintenance observation. Live Darknet and maintenance acceptance remain pending.
 
