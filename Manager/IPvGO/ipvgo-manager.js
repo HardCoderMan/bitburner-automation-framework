@@ -1,5 +1,6 @@
 import {createProgress} from '../../Core/UI/progress.js';
 import {isLocked} from '../../Core/State/state.js';
+import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 const adjacent=(b,x,y)=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([i,j])=>b[i]?.[j]!==undefined);
 function group(b,x,y){const color=b[x][y],stones=[[x,y]],seen=new Set([`${x},${y}`]),lib=new Set();for(let i=0;i<stones.length;i++){for(const [a,c] of adjacent(b,...stones[i])){const k=`${a},${c}`;if(b[a][c]==='.')lib.add(k);else if(b[a][c]===color&&!seen.has(k)){seen.add(k);stones.push([a,c]);}}}return {stones,lib};}
@@ -48,7 +49,7 @@ export function protectedEye(board,x,y){
  return diag.length===4?bad<=1:bad===0;
 }
 export function validBoard(board,valid){
- return Array.isArray(board)&&board.length>0&&board.length<=13&&board.every((r,x)=>(typeof r==='string'||Array.isArray(r))&&r.length===board.length&&[...r].every(v=>['X','O','.','#'].includes(v))&&Array.isArray(valid?.[x])&&valid[x].length===board.length&&valid[x].every(v=>typeof v==='boolean'));
+ return Array.isArray(board)&&board.length>0&&board.length<=13&&Array.isArray(valid)&&valid.length===board.length&&Array.from(board).every((r,x)=>(typeof r==='string'||Array.isArray(r))&&r.length===board.length&&[...r].every(v=>['X','O','.','#'].includes(v))&&Array.isArray(valid[x])&&valid[x].length===board.length&&Array.from(valid[x]).every((v,y)=>typeof v==='boolean'&&(!v||r[y]==='.')));
 }
 export function chooseMove(board,valid){if(!validBoard(board,valid))return null;const baselineThreat=worstCaptureThreat(board);let best=null;for(let x=0;x<board.length;x++)for(let y=0;y<board[x].length;y++){if(board[x][y]!=='.'||valid[x]?.[y]!==true)continue;const b=board.map(r=>Array.from(r));b[x][y]='X';let captured=0;for(const [a,c] of adjacent(b,x,y))if(b[a][c]==='O'){const g=group(b,a,c);if(!g.lib.size){captured+=g.stones.length;for(const [i,j] of g.stones)b[i][j]='.';}}const own=group(b,x,y);let saved=0;const counted=new Set();for(const [a,c] of adjacent(board,x,y)){if(board[a][c]!=='X')continue;const prior=group(board,a,c);const key=prior.stones.map(([i,j])=>`${i},${j}`).sort().join(';');if(prior.lib.size===1&&!counted.has(key)&&own.lib.size>1){saved+=prior.stones.length;counted.add(key);}}
 if(own.lib.size===0||(!captured&&!saved&&protectedEye(board,x,y)))continue;
@@ -83,4 +84,57 @@ function reportCounters(log,before,after){
  log.info('Observed game results: '+r.completed+' completed | '+r.wins+' wins | '+r.losses+' losses | win rate '+(r.winRate===null?'N/A':(100*r.winRate).toFixed(1)+'%'));
  for(const row of r.rows)log.info(row.opponent+': '+row.wins+' wins / '+row.losses+' losses');
 }
-export async function main(ns){const log=createLogger(ns,'IPVGO',{output:'terminal'});const mode=ns.args[0]??'--check';const limit=mode==='--cycle'?Number(ns.args[1]??100):mode==='--play'?Number(ns.args[1]??100):1;if(!['--check','--apply','--play','--cycle'].includes(mode)||ns.args.length>(mode==='--cycle'?4:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000)return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size]]');let progress,baseline=null,tracking=false;try{if(mode!=='--check'&&(ns.getHostname()!=='home'||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k))))return log.warn('IPvGO mutation requires home and no safety lock');if(mode!=='--check'&&ns.ps(ns.getHostname()).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return log.warn('IPvGO automation already running');const board=ns.go.getBoardState();log.info(`Board ${board.length}x${board.length}; current player ${ns.go.getCurrentPlayer()}`);if(mode==='--check')return log.success('Read-only check complete');baseline=readCounters(ns);tracking=true;progress=createProgress(ns,'IPvGO automation');let games=0,moves=0,passes=0;for(let i=0;i<limit;i++){if(['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return progress.done('Safety lock active; stopped');if(mode==='--cycle'&&ns.go.getCurrentPlayer()==='None'){const opponent=String(ns.args[2]??'Netburners'),size=Number(ns.args[3]??5);if(![5,7,9,13].includes(size))return progress.fail('Invalid board size');ns.go.resetBoardState(opponent,size);games++;}if(ns.go.getCurrentPlayer()!=='Black')return progress.done('Not Black turn; stopped without changing board');const current=ns.go.getBoardState(),valid=ns.go.analysis.getValidMoves();if(!validBoard(current,valid))return progress.fail('Invalid board or legality data; no move/pass');const move=chooseMove(current,valid);if(!move){if(mode==='--apply')return progress.done('No suitable move; no automatic pass');await ns.go.passTurn();passes++;}else{await ns.go.makeMove(move.x,move.y);moves++;}progress.report('Playing IPvGO',i+1,limit);if(mode==='--play'||mode==='--cycle')await ns.sleep(200);}progress.done(`Turn limit reached · ${moves} moves · ${passes} passes · ${games} new boards`);}catch(e){if(progress)progress.fail(e);else log.warn(String(e));}finally{if(tracking)reportCounters(log,baseline,readCounters(ns));}}
+
+// Verify the documented opponent response and the resulting turn together.
+// A pass can leave the board unchanged; a missing response is not success.
+export function confirmedGoTurn(result,player,boardSize){
+ if(!result||typeof result!=='object')return false;
+ if(result.type==='gameOver')return player==='None';
+ if(player!=='Black')return false;
+ if(result.type==='pass')return true;
+ return result.type==='move'&&Number.isSafeInteger(result.x)&&Number.isSafeInteger(result.y)&&result.x>=0&&result.y>=0&&result.x<boardSize&&result.y<boardSize;
+}
+export function goMutationAllowed(ns){
+ if(ns.getHostname()!=='home'||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))return false;
+ const ps=ns.ps('home'),name=String(ns.getScriptName()).replace(/^\//,'');
+ return !maintenanceActive(ps)&&!ps.some(p=>p.pid!==ns.pid&&(String(p.filename).replace(/^\//,'')===name||/^(Tools\/(Updater|Rollback|Installer)\/|Booster\/|Manager\/Augmentation\/reset-manager\.js$)/.test(String(p.filename).replace(/^\//,''))));
+}
+export async function main(ns){
+ const log=createLogger(ns,'IPVGO',{output:'terminal'}),mode=ns.args[0]??'--check';
+ const limit=['--cycle','--play'].includes(mode)?Number(ns.args[1]??100):1;
+ const opponent=String(ns.args[2]??'Netburners'),size=Number(ns.args[3]??5);
+ if(!['--check','--apply','--play','--cycle'].includes(mode)||ns.args.length>(mode==='--cycle'?4:mode==='--play'?2:1)||!Number.isSafeInteger(limit)||limit<1||limit>1000||(mode==='--cycle'&&(![5,7,9,13].includes(size)||!opponent.trim())))return log.warn('Usage: baf ipvgo [--check|--apply|--play [max turns]|--cycle [max turns] [opponent] [size]]');
+ let progress,baseline=null,tracking=false;
+ try{
+  if(mode!=='--check'&&!goMutationAllowed(ns))return log.warn('IPvGO mutation requires home, exclusive manager and no maintenance or safety lock');
+  const board=ns.go.getBoardState();log.info(`Board ${board.length}x${board.length}; current player ${ns.go.getCurrentPlayer()}`);
+  if(mode==='--check')return log.success('Read-only check complete');
+  baseline=readCounters(ns);tracking=true;progress=createProgress(ns,'IPvGO automation');
+  let games=0,moves=0,passes=0;
+  for(let i=0;i<limit;i++){
+   if(!goMutationAllowed(ns))return progress.done('Safety gate closed; stopped');
+   if(mode==='--cycle'&&ns.go.getCurrentPlayer()==='None'){
+    if(!goMutationAllowed(ns)||ns.go.getCurrentPlayer()!=='None')return progress.done('Reset permission or turn changed');
+    ns.go.resetBoardState(opponent,size);
+    const fresh=ns.go.getBoardState(),mask=ns.go.analysis.getValidMoves();
+    if(!validBoard(fresh,mask)||fresh.length!==size||ns.go.getCurrentPlayer()!=='Black')return progress.fail('New board could not be verified; stopped');
+    games++;
+   }
+   if(ns.go.getCurrentPlayer()!=='Black')return progress.done('Not Black turn; stopped without changing board');
+   const current=ns.go.getBoardState(),valid=ns.go.analysis.getValidMoves();
+   if(!validBoard(current,valid))return progress.fail('Invalid board or legality data; no move/pass');
+   const move=chooseMove(current,valid);
+   if(!move&&mode==='--apply')return progress.done('No suitable move; no automatic pass');
+   if(!goMutationAllowed(ns)||ns.go.getCurrentPlayer()!=='Black')return progress.done('Turn permission changed; stopped');
+   const latest=ns.go.getBoardState(),legal=ns.go.analysis.getValidMoves();
+   if(!validBoard(latest,legal)||JSON.stringify(current)!==JSON.stringify(latest)||JSON.stringify(valid)!==JSON.stringify(legal))return progress.done('Board or legality changed; stopped without submitting stale move');
+   const result=move?await ns.go.makeMove(move.x,move.y):await ns.go.passTurn();
+   if(!confirmedGoTurn(result,ns.go.getCurrentPlayer(),current.length))return progress.fail('IPvGO turn response unverified; stopped');
+   if(move)moves++;else passes++;
+   progress.report('Playing IPvGO',i+1,limit);
+   if(mode==='--play'||mode==='--cycle')await ns.sleep(200);
+  }
+  progress.done(`Turn limit reached · ${moves} moves · ${passes} passes · ${games} new boards`);
+ }catch(e){if(progress)progress.fail(e);else log.warn(String(e));}
+ finally{if(tracking)reportCounters(log,baseline,readCounters(ns));}
+}
