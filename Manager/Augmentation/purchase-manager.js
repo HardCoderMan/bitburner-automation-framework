@@ -38,7 +38,7 @@ export async function main(ns){
  const protectedCash=mode==='--auto'?protectedPlayerCash(ns,latest):0;
  if(protectedCash===null)return log.warn('Managed cash reserve unavailable; stopped');
  const remaining=Math.min(budget,currentCapacity*latest.automation.augmentationBudgetFraction);
- const purchase=purchaseWithinPolicy(ns,latest,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining,extraReserve:protectedCash});
+ const purchase=purchaseWithinPolicy(ns,latest,fresh.price,()=>s.purchaseAugmentation(fresh.faction,fresh.name),{remaining,extraReserve:mode==='--auto'?Math.max(protectedCash,managedGrowthCash(ns,latest).protectedCash):0});
  if(!purchase.ok||!purchase.result)return log.warn(`Purchase rejected: ${r.name} (${purchase.reason??'API'})`);
  budget-=fresh.price;
  if(!verifiedAugmentationPurchase(before,s.getOwnedAugmentations(true),fresh.name))return log.warn('Purchase API accepted but queued ownership could not be verified; pass stopped: '+fresh.name);
