@@ -428,7 +428,7 @@
     },
     {
       "path": "Manager/Cloud/cloud-seed.js",
-      "checksum": "e1a2c71e"
+      "checksum": "5dc8656a"
     },
     {
       "path": "Manager/Contract/contract-broker.js",
@@ -488,7 +488,7 @@
     },
     {
       "path": "Manager/Home/auto-ram-upgrade.js",
-      "checksum": "0fc98d02"
+      "checksum": "edff74af"
     },
     {
       "path": "Manager/Home/core-upgrade.js",

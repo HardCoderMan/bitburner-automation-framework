@@ -3,7 +3,7 @@ import {loadConfig} from '../../Core/Config/config.js';
 import {purchaseWithinPolicy} from '../../Core/Resources/spending.js';
 import {managedGrowthCash} from '../../Core/Resources/program-savings.js';
 import {cashCapacity} from '../../Core/Resources/resources.js';
-import {readState,isLocked} from '../../Core/State/state.js';
+import {readState,writeState,isLocked} from '../../Core/State/state.js';
 import {recordGrowthAttempt} from '../../Core/Logger/investments.js';
 import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
@@ -30,5 +30,5 @@ export async function main(ns){
   if(result.ok&&result.result&&ns.getServerMaxRam('home')===before*2){actions=1;spent=quote;reason='RAM upgraded';ns.tprint('BAF HOME | RAM upgraded '+before+' -> '+ns.getServerMaxRam('home')+' GB | $'+quote);}
   else reason=result.reason??'API rejected or upgrade unverified';
  }catch(e){reason=String(e);}
- finally{await recordGrowthAttempt(ns,'home-auto-ram',{budget,quote,actions,spent,reason});}
+ finally{if(!actions&&reason!=='No current RAM demand')try{await writeState(ns,'home-growth-attempt',{ram:before,time:Date.now(),reason});}catch{}await recordGrowthAttempt(ns,'home-auto-ram',{budget,quote,actions,spent,reason});}
 }

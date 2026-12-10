@@ -12,6 +12,7 @@ function fixture(){
 test('reported 57.1m cash case prioritizes 50m access unlock before 5b Formulas',async()=>{
  const {ns,owned}=fixture();await writeState(ns,'system-profile',{enabled:{programs:true}});
  const quote=id=>id==='DarkscapeNavigator.exe'?50e6:5e9;
+ await writeState(ns,'program-attempt',{id:'Formulas.exe',ok:false,reason:'budget: need $5000000000; available $51549385'});
  assert.equal(scheduledProgramStep(ns,quote).id,'DarkscapeNavigator.exe');
  assert.equal(managedProgramReserve(ns,51.39e6),50e6);
  owned.add('DarkscapeNavigator.exe');
