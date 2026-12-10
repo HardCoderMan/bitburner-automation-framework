@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.81",
+  "version": "1.0.0-rc.82",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -108,7 +108,7 @@
     },
     {
       "path": "Core/Diagnostics/health.js",
-      "checksum": "c46f4a0e"
+      "checksum": "4472a302"
     },
     {
       "path": "Core/Diagnostics/readiness.js",
@@ -144,7 +144,7 @@
     },
     {
       "path": "Core/Registry/modules.js",
-      "checksum": "d8c6778c"
+      "checksum": "78450d12"
     },
     {
       "path": "Core/Registry/registry.js",
@@ -308,11 +308,15 @@
     },
     {
       "path": "Core/Supervisor/supervisor.js",
-      "checksum": "a3f861dd"
+      "checksum": "6473e0cf"
     },
     {
       "path": "Core/Supervisor/system.js",
-      "checksum": "2ad9973c"
+      "checksum": "73a90b2a"
+    },
+    {
+      "path": "Core/Supervisor/watchdog.js",
+      "checksum": "2a7bc42b"
     },
     {
       "path": "Core/Terminal/terminal.js",
@@ -328,7 +332,7 @@
     },
     {
       "path": "Core/UI/console-model.js",
-      "checksum": "ba3a0a2d"
+      "checksum": "749abb75"
     },
     {
       "path": "Core/UI/control.js",
@@ -368,7 +372,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "2f889db4"
+      "checksum": "85eb992f"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -570,7 +574,7 @@
   "tools": [
     {
       "path": "Tools/Updater/updater.js",
-      "checksum": "743c1120"
+      "checksum": "c1d1d041"
     },
     {
       "path": "Tools/Rollback/rollback.js",

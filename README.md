@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.81 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.82 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -63,9 +63,11 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.81 candidate)
+## Current status (RC.82 candidate)
 
-RC.81 128 GB live Scheduler/worker auto-recovery and explicit Supervisor recovery passed, with managed updater resume and 8/8 acceptance. Independent watchdog not implemented; authorized augmentation reset/resume still pending.
+RC.82 adds an independent managed Supervisor Watchdog on Home (64 GB admission floor and ordinary command reserve). It only recovers a previously observed managed Supervisor, waits for a confirmed absence, limits recovery to three attempts with cooldown, and blocks recovery during lifecycle maintenance, reset and safety locks. It does not change the saved profile or kill unrelated processes. Explicit stop/restart stops Watchdog first. Refresh the reviewed updater tool separately as documented before the next managed update; the previous updater recognizes the registry entry but does not stop it first. Live fault, RAM and lifecycle acceptance for this new component remains pending; do not repeat already accepted RC.81 scenarios unnecessarily.
+
+RC.81 128 GB live Scheduler/worker auto-recovery and explicit Supervisor recovery passed, with managed updater resume and 8/8 acceptance. Independent watchdog was absent in RC.81; RC.82 implements it, with live validation pending. See recorded reset/resume evidence and remaining gates.
 
 RC.81 low-RAM stop and Bootstrap health passed in the game at 16 GB; automatic handoff and ownership-preserving stop/restart passed at 32 GB with positive measured income. Final clean RC.81 8 GB setup and native inspection of BAF-generated live worker diagnostics passed; gate 21 complete. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
 
@@ -81,7 +83,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate).
+- **9 complete / 16 partial / 1 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc82-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - Remaining 16 GB and low-RAM recovery acceptance, global RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules, reset and further UI evidence remain open. Infiltration gameplay remains manual. No Stable claim.

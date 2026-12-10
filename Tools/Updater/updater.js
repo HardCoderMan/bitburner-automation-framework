@@ -5,6 +5,7 @@ import {fullSession} from '../../Core/Resources/engine.js';
 import {ADMISSION_KEY,waitingRam} from '../../Core/Supervisor/admission-status.js';
 function inventory(ns){const q=['home'],seen=new Set(q);for(let i=0;i<q.length;i++)for(const h of ns.scan(q[i]))if(!seen.has(h)){seen.add(h);q.push(h);}try{for(const h of ns.cloud.getServerNames())seen.add(h);}catch{}return [...seen].filter(h=>ns.hasRootAccess(h)).flatMap(host=>ns.ps(host).map(p=>({...p,host,filename:p.filename.replace(/^\//,'')})));}
 const SUP='Core/Supervisor/supervisor.js';
+const WATCHDOG='Core/Supervisor/watchdog.js';
 const workers=['Worker/Hacking/worker.js','Worker/Batch/batch-loop.js','Worker/Batch/batch-worker.js','Worker/Share/share-ram.js','Worker/Contract/contract-job.js'];
 const managed=p=>p.filename===SUP||MODULES.some(m=>m.kind!=='manual'&&m.script===p.filename)||workers.includes(p.filename);
 const framework=p=>/^(Core|Manager|Worker|Booster|Analyzer)\//.test(p.filename);
@@ -20,6 +21,8 @@ export function pauseForUpdate(ns){
  if(fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)))throw Error('Safety lock active');
  const plan=planMaintenance(inventory(ns),readState(ns,'system-profile'));
  if(!plan.resume)return false;
+ // Stop the independent recovery process before its protected Supervisor.
+ for(const p of inventory(ns).filter(p=>p.filename===WATCHDOG))if(ns.isRunning(p.pid)&&!ns.kill(p.pid))throw Error('Unable to stop Supervisor Watchdog; update not applied');
  for(let i=0;i<4;i++){
   // Re-scan after stopping producers so newly created workers cannot escape.
   const group=inventory(ns).filter(managed).filter(p=>i===0?p.filename===SUP:i===1?p.filename!==SUP&&!workers.includes(p.filename):i===2?p.filename==='Worker/Batch/batch-loop.js':workers.includes(p.filename));

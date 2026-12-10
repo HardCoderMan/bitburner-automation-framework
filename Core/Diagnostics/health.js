@@ -52,6 +52,8 @@ export async function main(ns){
  }
  const r=inspectHealth(processes,readState(ns,'system-profile'),collectAutomationCapabilities(ns),paused,waitingRam(readState(ns,ADMISSION_KEY),processes));
  (r.supervisors===1?log.success:log.warn)(`Managed Supervisor: ${r.supervisors}`);
+ const watchers=processes.filter(p=>p.host==='home'&&p.filename==='Core/Supervisor/watchdog.js');
+ (watchers.length===1?log.info:log.warn)('Supervisor Watchdog: '+(watchers.length===1?'RUNNING (PID '+watchers[0].pid+'; process presence only)':watchers.length>1?'DUPLICATE':r.supervisors===0?'STOPPED':ns.getServerMaxRam('home')<64?'WAITING RAM (64 GB admission floor)':'NOT RUNNING / inspect RAM and admission'));
  (r.conflict?log.error:log.info)(`Legacy processes: ${r.legacy}; conflict: ${r.conflict?'YES':'NO'}`);
  if(r.paused)log.warn('Safety lock or maintenance active; services may be intentionally paused');
  if(r.duplicates.length)log.error('Duplicate managed services: '+r.duplicates.join(', '));

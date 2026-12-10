@@ -282,3 +282,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## RC.81
 - Small Home (<=16 GB) stop/preview routes through guarded Bootstrap-only helper; producer first, tagged workers only, re-scan, lock and conflict refusal. Exact read-only preview/status does not interrupt Bootstrap. Normal managed stop above 16 GB unchanged. Actual RAM/live acceptance pending.
+
+## 1.0.0-rc.82 — Supervisor Watchdog
+- Independent managed Home watchdog, admitted only from 64 GB and within ordinary RAM reserve; no saved-profile changes.
+- Recover only a previously observed exact managed Supervisor; bounded retries, lifecycle and reset/booster guards, and watcher-first managed stop/update ordering. No process kills from Watchdog itself.
+- Read-only health presence and focused Node policy tests. Actual game RAM, fault recovery and lifecycle isolation not certified; gate counts unchanged.
