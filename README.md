@@ -127,7 +127,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.131 candidate)
 
-RC.131 prioritizes Formulas.exe savings when all Cloud slots have at least 128 GB (or the game RAM cap if lower). All available cash up to the program cost is protected from managed reinvestment; the one 128→256 GB Home baseline upgrade may bypass that earmark when Formulas is the scheduled priority, retaining base cash and shared purchase admission. Incomplete or unknown fleet inventory retains existing pacing. No change to current workers or manual purchase permissions.
+RC.131 prioritizes Formulas.exe savings when all Cloud slots have at least 128 GB (or the game RAM cap if lower). All available cash up to the program cost is protected from managed reinvestment; the one 128→256 GB Home baseline upgrade may bypass that earmark when Formulas is the scheduled priority, retaining base cash and shared purchase admission. Incomplete or unknown fleet inventory retains existing pacing. No change to current workers or manual purchase permissions. Backdoor coverage includes company progression servers, one installation per scheduled pass; world daemon excluded. RC.130 six-hour chart retention accepted.
 
 RC.130 addresses observed Share admission starvation: after 60 seconds of continuous RAM wait, allow Share an admission opportunity before ordinary periodic bursts when no other service needs launching; root remains first and existing RAM reserve remains intact. Idle share worker admission retries after 5 seconds. Live confirmation pending.
 
