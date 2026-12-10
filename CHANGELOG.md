@@ -308,3 +308,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Retain and drain every launched child PID after incomplete HWGW or paired preparation, including cancellation failure or exception.
 - Wait for surviving same-host/same-target children after parent restart; never kill unknown old children.
 - Validate timing, delay and thread quotes. Existing worker protocol, gap and default policy unchanged; focused Node tests, live fault and throughput evidence pending.
+
+## 1.0.0-rc.87 — Darknet pass recovery
+- Bound automatic cache attempts to 16 per local exploration pass, rotate through the observed list and recheck cancellation before network probing.
+- Pause safely if the permission gate changes during a checkpoint; retain unverified direct child PID in the running manager and defer further exploration until exit is confirmed.
+- Existing explicit manual collection and supported empty-password/session-only puzzle behavior unchanged. No new permissions or credentials stored; whole-network/restart recovery and live validation pending.
