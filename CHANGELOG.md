@@ -373,3 +373,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Managed Home collector samples income every 5s, checkpoints every 30s, keeps six hours; optional RAM-admitted service with single writer and exact supervisor ownership.
 - Dashboard reads existing compatible checkpoint; Overview and Income share history/navigation and a global extrema-preserving rendering cap. Explicit collector/stale status; no fabricated offline data.
 - No low-RAM bootstrap change or new spending permission. Live RAM, long-session and reopen acceptance pending.
+
+## 1.0.0-rc.100 — Integrated update candidate
+- Separate central telemetry checkpoint status, Supervisor identity, sample age/count and measured script RAM in acceptance report; original eight snapshot checks retained.
+- Deterministic collector lifecycle regression and owner-facing reviewed-SHA update/acceptance runbook. No change to spending/reset policy or Stable gate count.
+- Live update, new watchdog/telemetry behavior, unlocked advanced actions and comparative acceptance remain pending.

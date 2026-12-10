@@ -1,3 +1,5 @@
+import {loadIncomeHistory} from '../UI/income-history.js';
+import {telemetryAcceptance,TELEMETRY_SCRIPT} from '../Telemetry/policy.js';
 import {acceptanceModules,acceptanceEpoch,sameAcceptanceEpoch,startupCapacity} from './acceptance-context.js';
 import {MODULES} from '../Registry/modules.js';
 import {RUNTIME_KEY,readRuntimeStatus} from '../Supervisor/runtime-recovery.js';
@@ -70,7 +72,10 @@ export async function main(ns){
  const extraPaths=['Core/Commands/commands.js','Core/Bootstrap/bootstrap.js','Core/Supervisor/supervisor.js','Manager/Hacking/scheduler.js','Manager/Root/root-manager.js','Core/Supervisor/system.js','Core/Diagnostics/health.js'];
  const startup=startupCapacity(auditPaths(ns,extraPaths),ram.max);
  const modules=acceptanceModules(MODULES,profile,caps,rows,processes,ram.free,waiting);
- const report={version:VERSION,time:new Date().toISOString(),bitNode:caps.currentNode,epoch,coherent,checks,counts,capabilities:caps.flags,sourceFiles:caps.sourceFiles,ram,startup,profileStatus:profile.status,modules,liveAcceptance:'PENDING: fresh save, unlocked APIs, reset, rollback apply and sustained throughput require separate evidence'};
+ const sampledAt=Date.now();
+ const telemetry=telemetryAcceptance(loadIncomeHistory(ns,sampledAt),processes.filter(p=>p.host==='home'),sampledAt,{max:ram.max,ram:rows.find(r=>r.path===TELEMETRY_SCRIPT)?.ram,waiting});
+ (telemetry.status==='PASS'?log.info:telemetry.status==='FAIL'?log.error:log.warn)('Income telemetry: '+telemetry.status+' — '+telemetry.observation+(telemetry.reason?' · '+telemetry.reason:'')+' · '+telemetry.rows+' saved samples; separate diagnostic, not live chart acceptance');
+ const report={telemetry,version:VERSION,time:new Date().toISOString(),bitNode:caps.currentNode,epoch,coherent,checks,counts,capabilities:caps.flags,sourceFiles:caps.sourceFiles,ram,startup,profileStatus:profile.status,modules,liveAcceptance:'PENDING: fresh save, unlocked APIs, reset, rollback apply and sustained throughput require separate evidence'};
  if(!coherent)log.warn('Reset epoch changed or unknown; do not use this report as acceptance evidence');
  log.info('Bootstrap static RAM: '+(startup.bootstrap??'unknown')+' GB; estimated control minimum: '+(startup.controlMinimum??'unknown')+' GB; fresh startup not tested');
  for(const m of modules)log.info(m.id+' | '+m.readiness+' | '+(m.ram===null?'RAM unknown':m.ram.toFixed(2)+' GB')+' | live acceptance not tested');

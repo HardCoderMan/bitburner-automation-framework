@@ -14,7 +14,20 @@ export function telemetryReadStatus(status,rows,now,processes){
  if(status==='blocked')return 'SAVE BLOCKED';
  const owners=processes.filter(p=>norm(p)===TELEMETRY_SCRIPT);
  if(owners.length!==1||!managed(owners[0]))return owners.length>1?'COLLECTOR CONFLICT':'COLLECTOR NOT RUNNING';
+ const supervisors=processes.filter(p=>norm(p)===SUP);
+ if(supervisors.length!==1||!managed(supervisors[0]))return 'SUPERVISOR UNVERIFIED';
  const latest=rows.at(-1)?.time;
  if(!Number.isFinite(latest))return 'COLLECTING';
  return now-latest>2*TELEMETRY_CHECKPOINT_MS?'CHECKPOINT STALE':'CHECKPOINT READY';
+}
+
+// Diagnostic only: never promote a saved sample or process presence to live
+// acceptance of rendering, income accuracy, performance or future recovery.
+export function telemetryAcceptance(storage,processes,now,{max=null,ram=null,waiting=[]}={}){
+ const rows=Array.isArray(storage?.rows)?storage.rows:[];
+ const status=telemetryReadStatus(storage?.status??'blocked',rows,now,processes);
+ const latest=rows.at(-1)?.time,first=rows[0]?.time;
+ const verdict=status==='SAVE BLOCKED'||status==='COLLECTOR CONFLICT'||status==='SUPERVISOR UNVERIFIED'?'FAIL':status==='CHECKPOINT READY'?'PASS':status==='CHECKPOINT STALE'?'WARN':'PENDING';
+ const reason=status==='COLLECTOR NOT RUNNING'?(Number.isFinite(max)&&max<TELEMETRY_MIN_RAM?'below 128 GB admission floor':waiting.includes('telemetry')?'waiting for RAM':'collector not observed'):'';
+ return {status:verdict,observation:status,reason,rows:rows.length,first:Number.isFinite(first)?first:null,latest:Number.isFinite(latest)?latest:null,ageMs:Number.isFinite(latest)&&Number.isFinite(now)&&now>=latest?now-latest:null,scriptRam:Number.isFinite(ram)&&ram>0?ram:null,liveAcceptance:'NOT_TESTED_BY_SNAPSHOT'};
 }
