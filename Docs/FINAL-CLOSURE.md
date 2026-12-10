@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.95 candidate
+## Current owner-facing status — RC.96 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -19,7 +19,7 @@
 | 11 | Corporation | Partial | Company budget, staffing and upgrade verification; RC.91 refreshes mutation admission, verifies hiring and exact job assignment changes, and rechecks product eligibility; unlocked API strategy, actual profitability and acceptance pending |
 | 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; RC.92 verifies recruitment/equipment/ascension/task outcomes and fresh mutation admission; unlocked API and comparative live acceptance pending |
 | 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; RC.95 verifies action/skill outcomes and fresh player-work, readiness and maintenance admission; unlocked API and comparative live acceptance pending |
-| 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; unlocked API and live task/purchase acceptance pending |
+| 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; RC.96 refreshes mutation admission, verifies installed augmentation delta and idle crime identity, defers pass on unverified recovery; unlocked API and live task/purchase acceptance pending |
 | 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; unlocked API and live charge/layout acceptance pending |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
