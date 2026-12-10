@@ -2,7 +2,7 @@
 
 ## Current owner-facing status — RC.136 candidate
 
-**9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
+**10 complete / 16 partial / 0 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
 | # | Work gate | Status | Evidence or remaining work |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; RC.96 refreshes mutation admission, verifies installed augmentation delta and idle crime identity, defers pass on unverified recovery; RC.110 narrow recovery/check entry retains existing recovery outcome validation; unlocked API, actual RAM quote verified RC.129; live task/purchase acceptance pending |
 | 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; RC.97 verifies exact placement delta and fresh geometry/maintenance admission; unlocked API and live charge/layout acceptance pending |
 | 16 | BitNode / Source-File | Partial | RC.98 stable epoch/inventory and read-only Home transition checklist; authorized live transition and progression remain pending |
-| 17 | Infiltration | Open | v3.0.2 API limitation verified; live read-only advisor evaluated 35/35 locations, eight eligible at difficulty 3.49, ranked reward/clearance and Pareto alternatives. Owner advisory-only scope approval pending. |
+| 17 | Infiltration | Complete | v3.0.2 API limitation verified; live read-only advisor evaluated 35/35 locations, eight eligible at difficulty 3.49, ranked reward/clearance and Pareto alternatives. Owner explicitly approved advisory-only scope on 2026-12-11; gate CLOSED. Minigames, travel and reward claims remain manual. |
 | 18 | Recovery / lifecycle | Partial | RC.81 128 GB automatic Scheduler and remote worker recovery, explicit Supervisor recovery and 8/8 acceptance, fail-closed batch warning, managed updater resume passed; RC.82 implements bounded autonomous Supervisor watchdog; RC.100 live unexpected Supervisor exit recovered on first attempt with existing income processes preserved and collector resumed; RC.113 disarms Watchdog during any sampled maintenance/lock even when the old Supervisor is present; deliberate-stop maintenance isolation, retry exhaustion and low-RAM live admission remain pending; RC.81 authorized manual augmentation reset and callback resume passed in BN4; policy-triggered reset remains separate |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Complete | Owner acceptance RC.79: live layout, Logs/investments, chart windows/metric, process controls, Help and navigation; negative sign color accepted by source review (subsequently observed live in RC.109); genuine runtime error/external About link not separately demonstrated. RC.100 background checkpoints and first Income chart load observed; owner exercised navigation, reopen and Overview checks without reporting defects; RC.109 live negative cash-change chart renders red below zero, Overview and Income show 356 samples across 30-minute windows spanning update, and acceptance recorded 1,866 saved samples. RC.130 six-hour retention accepted by owner: 4293 valid samples with CHECKPOINT READY. RC.132 stale Formulas acquisition card reported by owner; RC.133 reconciles live ownership (owner confirmed corrected Dashboard on RC.133). |
@@ -115,7 +115,7 @@ Do not use a count of commits or releases as a completion metric. Track independ
 | Strategy | Measured HWGW/ROI, booster, IPvGO/stock behavior and remaining Darknet/advanced manager strategy | Partial; functional gaps and unlocked acceptance |
 | Progression | Authorized augmentation reset/resume, safe BitNode transition and unlocked API behavior | Partial; disposable tests and functional gaps |
 | UI | Live Dashboard/Shell and telemetry behavior | Pending live checks |
-| Unsupported gameplay | Infiltration manual unless supported API verified; scope change requires owner approval | Unresolved scope |
+| Unsupported gameplay | Owner-approved read-only Infiltration advisor; manual minigames/travel/reward | CLOSED — gate 17 live preview and scope approval |
 
 RC.16 also validates legacy takeover records before stopping BAF and stops batch parents before children; this closes the specific implementation defect, not all recovery requirements. Do not claim stable until remaining agreed gates pass or the owner expressly changes scope.
 
