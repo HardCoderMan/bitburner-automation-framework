@@ -18,3 +18,13 @@ This is a finite work queue, not a replacement contract. Gate counts do not chan
 
 ## Stock ambiguity recovery (RC.112)
 Read the journal using `cat /BAF/State/stock-live-intent.txt`. Inspect the actual in-game positions and orders before proceeding. With no competing Stock Manager, explicit `run Manager/Stock/stock-manager.js --mode live --confirm-live --acknowledge-order TOKEN` acknowledges the exact pending token only when the symbol's position is readable and its order book is accessible with no open order on that symbol. This exits without submitting a trade; it does not prove whether the prior trade executed. Corrupt records require manual inspection and recovery. Never replay a pending order. Neither this runbook nor the code enables live trading or authorizes a reset.
+
+
+## Watchdog targeted acceptance (gate 18)
+The RC.113 recovery policy is exercised through its actual entrypoint with a virtual clock, real profile decoding and simulated Netscript process/RAM observations. This is automated regression evidence, not game acceptance. Existing RC.100 unexpected-Supervisor-exit acceptance remains valid.
+
+- Deliberate stop: in an exported disposable save with the current candidate installed, record `ps` on Home and confirm the managed Watchdog and Supervisor. Run `baf stop`, then inspect `ps` after at least 30 seconds. Both must remain absent; unrelated scripts must remain intact. Restore with `baf restart` and verify the saved profile and unique Supervisor/Watchdog. Do not repeat the earlier unexpected-exit test.
+- RAM admission: in a disposable save, use a controlled unrelated RAM holder and an explicitly authorized unexpected Supervisor exit. The holder must not be killed by BAF; insufficient RAM must defer recovery without consuming attempts. After releasing only the test holder, verify recovery when enough RAM is available. If capacity cannot be arranged safely, leave this scenario pending.
+- Retry exhaustion: the automated entrypoint test verifies exactly three failed launches, 15s/30s backoff, one exhaustion notification and no further launch. Actual fault injection requires a disposable save and a controlled failure mechanism; do not corrupt installed files or destabilize the current account merely to force it. Record actual evidence or an explicit owner-approved change to the acceptance criterion.
+
+Never infer full recovery acceptance from a successful CI run. No profile changes or new automatic reset/purchase authorization are introduced.
