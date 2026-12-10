@@ -30,7 +30,7 @@ test('managed growth protects SQL and cheaper access unlock, then bounded Formul
  owned.add('SQLInject.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,220e6);assert.equal(managedGrowthCash(ns,cfg).protectedCash,80e6);
  owned.add('DarkscapeNavigator.exe');
  cloudRam=16;assert.equal(managedGrowthCash(ns,cfg).earmark,67.5e6);assert.equal(managedGrowthCash(ns,cfg).surplus,202.5e6);
- cloudRam=128;assert.equal(managedGrowthCash(ns,cfg).surplus,202.5e6);
+ cloudRam=128;assert.equal(managedGrowthCash(ns,cfg).earmark,270e6);assert.equal(managedGrowthCash(ns,cfg).surplus,0);
  cloudRam=16;cash=6e9;assert.equal(managedGrowthCash(ns,cfg).earmark,5e9);assert.ok(managedGrowthCash(ns,cfg).surplus>0);
  cash=300e6;owned.add('Formulas.exe');assert.equal(managedGrowthCash(ns,cfg).surplus,270e6);
 });
