@@ -13,12 +13,12 @@ This is a finite work queue, not a replacement contract. Gate counts do not chan
 | 10 | RC.128 excludes unreachable prerequisite chains from priority and guards automatic reserve admission; observe automatic purchase only if authorized; policy-triggered reset requires separate authorization. Manual reset already passed. |
 | 11–15 | RC.129 refreshes office-care quotes, rejects ambiguous ascension, rechecks Bladeburner strategy, verifies exact Sleeve work type and fences Stanek layout changes. Corporation, Gang, Bladeburner, Sleeve and Stanek still need unlocked API action/outcome and applicable strategy acceptance. Use isolated test saves where possible. |
 | 16 | Authorized actual BitNode transition; do not reset the current save just for a checklist. |
-| 17 | Infiltration API limitation: owner scope decision, not automatic waiver. |
+| 17 | Infiltration API limitation verified in v3.0.2 source: only getPossibleLocations and getInfiltration are exposed. Existing read-only advisor requires live preview; manual gameplay scope still requires owner approval. |
 | 18 | Deliberate-stop maintenance isolation, retry exhaustion and low-RAM admission. Unexpected Supervisor exit already passed. |
 
 ## Owner release hold
 
-Public MVP release deferred by owner on 2026-12-11. Keep RC.132 verified baseline, test RC.133 on existing save without forced reset. Require sustained operation across scheduled passes, positive measured income, no duplicate/conflicting processes, no unresolved runtime errors and explicit confirmation of deferred-work reasons. Use existing reports; locked APIs and fault-injection gates remain pending. No release publication until owner decides; do not equate basic acceptance with Stable.
+Public MVP release deferred by owner on 2026-12-11. Keep RC.132–135 verified baselines; RC.135 owner reported 8/8 PASS and 512 GB Home. RC.136 passed CI and was merged, game installation and live takeover pending. Continue on existing save without forced reset. Require sustained operation across scheduled passes, positive measured income, no duplicate/conflicting processes, no unresolved runtime errors and explicit confirmation of deferred-work reasons. Use existing reports; locked APIs and fault-injection gates remain pending. No release publication until owner decides; do not equate basic acceptance with Stable.
 
 ## Stock ambiguity recovery (RC.112)
 Read the journal using `cat /BAF/State/stock-live-intent.txt`. Inspect the actual in-game positions and orders before proceeding. With no competing Stock Manager, explicit `run Manager/Stock/stock-manager.js --mode live --confirm-live --acknowledge-order TOKEN` acknowledges the exact pending token only when the symbol's position is readable and its order book is accessible with no open order on that symbol. This exits without submitting a trade; it does not prove whether the prior trade executed. Corrupt records require manual inspection and recovery. Never replay a pending order. Neither this runbook nor the code enables live trading or authorizes a reset.
@@ -32,3 +32,33 @@ The RC.113 recovery policy is exercised through its actual entrypoint with a vir
 - Retry exhaustion: the automated entrypoint test verifies exactly three failed launches, 15s/30s backoff, one exhaustion notification and no further launch. Actual fault injection requires a disposable save and a controlled failure mechanism; do not corrupt installed files or destabilize the current account merely to force it. Record actual evidence or an explicit owner-approved change to the acceptance criterion.
 
 Never infer full recovery acceptance from a successful CI run. No profile changes or new automatic reset/purchase authorization are introduced.
+
+## Finite closure sequence — RC.136
+
+Use the already merged RC.136 runtime; do not increment version for this evidence checklist. No reset, new purchase permission, manual work takeover or forced fault on the current save is authorized by this document.
+
+| Phase | Gates | Required evidence |
+|---|---|---|
+| Current account, non-destructive | 2, 9, 10 | With existing authorized config, observe automatic Hacknet upgrade (investment journal with actual before/after), idle-to-BAF faction work (live work and matching tracking record), and automatic augmentation purchase (manager success with verified queued ownership; compare queue before/after). Positive modeled ROI alone, a launched manager, and purchase preview are not evidence of action. |
+| Current account, read-only | 1, 3, 4 | Capture performance, ownership and income over the same epoch with inventory/assignment signatures; require comparable windows for attributable ROI or migration improvement. Capture actual broker restoration if it occurs; absence of a conflict is not restoration evidence. |
+| Current account, optional gameplay | 6, 7, 17 | Observe scheduled Darknet passes and graph/restart evidence; matched IPvGO baseline/reply sessions as described above; run infiltration preview and record actual API output. |
+| Disposable save or explicitly authorized transition | 8, 10–16, 18 | Locked API live actions, authorized reset/BitNode transition, controlled lifecycle faults. Do not sacrifice the owner's active save for acceptance. |
+
+First checkpoint: install RC.136; retain existing config/profile, verify acceptance and actual player work. Run sequentially, not concurrently if RAM is limited:
+
+```
+baf update
+baf acceptance
+baf faction --check
+baf augmentation --check
+cat /BAF/State/growth-attempt-hacknet.txt
+cat /BAF/State/investment-hacknet-manager.txt
+cat /BAF/State/faction-work.txt
+baf infiltration --check
+```
+
+Do not repeat baseline checks without a new candidate or regression. If a requested action did not occur, inspect the exact blocker before adding code.
+
+### Infiltration contract boundary
+
+Version-pinned public API implementation: https://github.com/bitburner-official/bitburner-src/blob/v3.0.2/src/NetscriptFunctions/Infiltration.ts ; interface: https://github.com/bitburner-official/bitburner-src/blob/v3.0.2/src/ScriptEditor/NetscriptDefinitions.d.ts . The namespace exposes only location enumeration and difficulty/reward estimates (the implementation uses constant rewards without market demand), not entering or completing minigames or claiming rewards. BAF's existing advisor ranks estimates, not guaranteed actual reward/time. No UI injection is proposed. Gate 17 remains Open until owner explicitly accepts advisory-only scope and the preview passes. This does not modify the original reconstructed contract or waive other gates.
