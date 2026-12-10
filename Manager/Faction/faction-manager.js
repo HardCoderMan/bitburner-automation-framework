@@ -39,16 +39,16 @@ function canFactionWork(ns,s){try{const access=advancedAccess(ns,'bladeburner');
 export async function main(ns){
  const log=createLogger(ns,'FACTION',{output:'terminal'}),[mode='--check',target,amount]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
- if(ns.ps('home').some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')===ns.getScriptName().replace(/^\//,'')))return;
+ if(ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,''))))return;
  if(!['--check','--join','--work','--donate','--auto'].includes(mode)||ns.args.length>(mode==='--donate'?3:['--check','--auto'].includes(mode)?1:2))return log.warn('Usage: --check | --join FACTION | --work FACTION | --donate FACTION AMOUNT | --auto');
  try{const s=ns.singularity,invites=s.checkFactionInvitations(),factions=ns.getPlayer().factions,cfg=loadConfig(ns);
  if(mode==='--check'){log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);const offers=collectOffers(s,factions),owned=s.getOwnedAugmentations(true),best=progressionFactionTarget(offers,owned,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available),pill=endgameOffer(offers,owned);if(best)log.info(`Next reachable rep target: ${best.name} @ ${best.faction} (${best.deficit.toFixed(2)} rep)`);if(pill)log.info(pill.rep>=pill.required?'The Red Pill reputation ready; acquisition and installation remain manual.':'The Red Pill requires '+(pill.required-pill.rep).toFixed(2)+' more rep');return;}
- const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+ const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  if(!permitted())return log.warn('Safety lock or maintenance active');
  if(mode==='--auto'){
    for(const f of joinCandidates(invites,factions,cfg.automation.cityFactionGroup)){
      if(!permitted())return;
-     if(joinCandidates(s.checkFactionInvitations(),ns.getPlayer().factions,cfg.automation.cityFactionGroup).includes(f)){
+     if(joinCandidates(s.checkFactionInvitations(),ns.getPlayer().factions,loadConfig(ns).automation.cityFactionGroup).includes(f)){
       const accepted=s.joinFaction(f),outcome=factionJoinOutcome(accepted,ns.getPlayer().factions,f);
       if(outcome==='unknown')return log.warn('Faction join unverified; stopping pass: '+f);
       if(outcome==='confirmed')log.success(`Joined ${f}`);
@@ -66,7 +66,7 @@ export async function main(ns){
    if(!canFactionWork(ns,s))return log.warn('Bladeburner action active or unknown; faction work deferred');
    const latest=s.getCurrentWork();if(!factionWorkTransition(current,latest,record,cfg.automation.autoSwitchFactionWork))return log.info('Player work changed or unknown; preserved');
    if(!permitted())return log.warn('Safety lock or maintenance active');
-   const kind=startVerifiedFactionWork(s,best.faction,work=>permitted()&&canFactionWork(ns,s)&&factionWorkTransition(current,work,record,cfg.automation.autoSwitchFactionWork));if(kind){await writeState(ns,'faction-work',{faction:best.faction,kind});return log.success(`Working for ${best.faction}: ${kind} (${best.name})`);}
+   const kind=startVerifiedFactionWork(s,best.faction,work=>permitted()&&canFactionWork(ns,s)&&ns.getPlayer().factions.includes(best.faction)&&factionWorkTransition(current,work,record,loadConfig(ns).automation.autoSwitchFactionWork));if(kind){await writeState(ns,'faction-work',{faction:best.faction,kind});return log.success(`Working for ${best.faction}: ${kind} (${best.name})`);}
    return log.warn('No supported work type accepted');
  }
  if(mode==='--join'){
