@@ -11,7 +11,7 @@ test('sleeve recovery preserves running work and checks new assignments',()=>{
 });
 test('idle sleeve faction planning prioritizes endgame without displacing active work',()=>{
  const calls=[],tasks=[null,{type:'FACTION',factionName:'Busy'}];
- const api={getSleeve:()=>({shock:0,sync:100}),getTask:i=>tasks[i],setToFactionWork:(i,faction,work)=>{tasks[i]={type:'FACTION',factionName:faction};calls.push(faction);return true;}};
+ const api={getSleeve:()=>({shock:0,sync:100}),getTask:i=>tasks[i],setToFactionWork:(i,faction,work)=>{tasks[i]={type:'FACTION',factionName:faction,factionWorkType:work};calls.push(faction);return true;}};
  assert.equal(assignFactionGoals(api,[{shock:0,sync:100},{shock:0,sync:100}],[{name:'Small',faction:'A',deficit:1},{name:'The Red Pill',faction:'Daedalus',deficit:1000}],null),1);
  assert.deepEqual(calls,['Daedalus']);assert.equal(tasks[1].factionName,'Busy');
 });
@@ -34,7 +34,7 @@ test('fresh sleeve health and verified faction assignment are mandatory',()=>{
  const rows=[{shock:0,sync:100}],api={getSleeve:()=>({shock:1,sync:100}),getTask:()=>null,setToFactionWork:()=>assert.fail('shocked sleeve')};
  assert.equal(assignIdleFaction(api,rows,['A'],'A','hacking'),false);
  api.getSleeve=()=>rows[0];api.setToFactionWork=()=>true;
- assert.equal(assignIdleFaction(api,rows,['A'],'A','hacking'),false);
+ assert.throws(()=>assignIdleFaction(api,rows,['A'],'A','hacking'),/unverified/);
 });
 test('ambiguous Stanek coordinates and malformed fragment definitions fail closed',async()=>{
  const a=fragment(1,0,0,0),b=fragment(2,0,0,0);
