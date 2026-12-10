@@ -16,3 +16,7 @@ Source: recovered project decisions and existing 0.12.0/0.12.1 release notes. Th
 - Re-evaluate placement after home upgrades, server availability changes and process exits. Move eligible work toward home only when capacity and ownership permit; prevent duplicate managers, avoid unnecessary restarts, preserve unrelated jobs.
 - Keep authoritative state and configuration on home; remote modules require explicit stateless contracts or a validated home message protocol. Never blindly copy a stateful manager to a remote host.
 - Automatic bootstrap-to-managed transition, ownership-safe stop/recovery and read-only diagnostics must pass real 8/16/32 GB tests and upgrade transitions. These are acceptance requirements, not claims of completed implementation.
+
+## Owner-approved Infiltration scope (2026-12-11, RC.136)
+
+Gate 17 is limited to the supported public Netscript API: read-only location inventory, estimated difficulty and cash/REP rewards, ranking by reward per clearance and non-dominated alternatives. Minigames, travel and reward claims remain manual. No UI injection or unsupported gameplay automation required. Owner explicitly accepted this boundary after live 35/35 location inventory and eight eligible ranked alternatives at difficulty 3.49. Gate 17 CLOSED; this decision does not approve the entire reconstructed contract, authorize other mutations, or waive remaining gates.
