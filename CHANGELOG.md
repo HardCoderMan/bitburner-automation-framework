@@ -447,3 +447,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.116 — Remote ownership coordination
 - Require a single matching remote broker and a single exact managed Supervisor for Contract and Faction Advice worker execution. Faction Advice defers during stop/restart/restore; the Contract Broker verifies its own process identity and stages the shared ownership helper. Live resource contention remains pending.
+
+## 1.0.0-rc.117 — Verified fleet replacement
+- Revalidate exact cloud worker identity and current permission before each stop; require observed PID exit and empty managed process inventory on replacement hosts before authorizing new deployment. Partial stop fails closed without evicting unrelated jobs. Live HWGW acceptance pending.
