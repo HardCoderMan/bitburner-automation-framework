@@ -13,8 +13,24 @@ export function eligible(rows,owned,budget,{allowNeuroFlux=true}={}){
  // A cheap prerequisite of an expensive reachable augmentation takes priority over
  // unrelated purchases, because each purchase increases future augmentation prices.
  const usable=rows.filter(r=>validOffer(r)&&r.rep>=r.required&&!have.has(r.name)&&r.name!=='NeuroFlux Governor'&&r.name!=='The Red Pill'&&r.price<=budget);
- function priority(name,seen=new Set()){if(seen.has(name))return 0;const next=new Set(seen);next.add(name);return Math.max(best.get(name)?.price??0,...usable.filter(r=>r.prereqs.includes(name)).map(r=>Math.max(r.price,priority(r.name,next))));}
- return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||priority(b.name)-priority(a.name)||b.price-a.price||a.name.localeCompare(b.name));
+ // Establish reachable prerequisites first; unavailable/cyclic dependencies
+ // must not inflate priority. This is reachability, not a total-chain quote.
+ const reachable=new Set(have),ordered=[];
+ let pending=usable;
+ while(pending.length){
+  const ready=pending.filter(r=>r.prereqs.every(n=>reachable.has(n)));
+  if(!ready.length)break;
+  for(const r of ready){reachable.add(r.name);ordered.push(r);}
+  const completed=new Set(ready);pending=pending.filter(r=>!completed.has(r));
+ }
+ const weights=new Map();
+ for(const r of ordered)weights.set(r.name,Math.max(weights.get(r.name)??0,r.price));
+ for(let i=ordered.length-1;i>=0;i--){
+  const r=ordered[i],value=weights.get(r.name)??r.price;
+  for(const n of r.prereqs)if(!have.has(n))weights.set(n,Math.max(weights.get(n)??0,value));
+ }
+ const priority=r=>Math.max(r.price,weights.get(r.name)??0);
+ return [...best.values()].sort((a,b)=>Number(a.name==='NeuroFlux Governor')-Number(b.name==='NeuroFlux Governor')||priority(b)-priority(a)||b.price-a.price||a.name.localeCompare(b.name));
 }
 // Refresh the exact selected augmentation, not a stale quote from the planner.
 export function freshAugmentationOffer(s,factions,offer,{allowNeuroFlux=true}={}){
