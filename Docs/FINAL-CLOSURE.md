@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.96 candidate
+## Current owner-facing status — RC.97 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -20,7 +20,7 @@
 | 12 | Gang | Partial | Team wanted recovery, recruitment respect priority and territory guards; RC.92 verifies recruitment/equipment/ascension/task outcomes and fresh mutation admission; unlocked API and comparative live acceptance pending |
 | 13 | Bladeburner | Partial | Complete-action admission, skill progression and opt-in uncertainty reduction; RC.95 verifies action/skill outcomes and fresh player-work, readiness and maintenance admission; unlocked API and comparative live acceptance pending |
 | 14 | Sleeve | Partial | Fresh recovery reconciliation, faction priority and budget controls; RC.96 refreshes mutation admission, verifies installed augmentation delta and idle crime identity, defers pass on unverified recovery; unlocked API and live task/purchase acceptance pending |
-| 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; unlocked API and live charge/layout acceptance pending |
+| 15 | Stanek | Partial | Non-destructive layout and cumulative charge verification; RC.97 verifies exact placement delta and fresh geometry/maintenance admission; unlocked API and live charge/layout acceptance pending |
 | 16 | BitNode / Source-File | Partial | Authorized transition and progression |
 | 17 | Infiltration | Open | Gameplay API limitation; manual only |
 | 18 | Recovery / lifecycle | Partial | RC.81 128 GB automatic Scheduler and remote worker recovery, explicit Supervisor recovery and 8/8 acceptance, fail-closed batch warning, managed updater resume passed; RC.82 implements bounded autonomous Supervisor watchdog; new watchdog live fault, maintenance isolation and RAM admission pending; RC.81 authorized manual augmentation reset and callback resume passed in BN4; policy-triggered reset remains separate |
@@ -386,3 +386,5 @@ RC.81 live 128 GB BN1 recovery checkpoint, 2026-12-10 local, game 3.0.2. RC.79 -
 RC.93 owner-requested Dashboard enhancement: six-hour session history, previous/next/live viewport controls and adjacent-sample net cash rate. Prior UI acceptance retained for its original scope; new chart behavior and long-session rendering require separate live acceptance. No offline/persistent history or transaction-level loss accounting claimed.
 
 RC.94 owner-requested persistent income history: bounded compact same-augmentation Home checkpoints every 30 seconds and on normal closure/navigation, restore on reopen with explicit gap. Forced stop may omit recent observations; no collector while closed, cross-reset lifetime data, or live RAM/restore acceptance yet.
+
+RC.97 owner requirement for consolidated telemetry: all historical charts must preserve bounded persistent history (target six hours), signed extrema, honest gaps, reset boundaries and navigation without unbounded rendering/storage cost. Audit all chart surfaces; snapshot-only indicators are distinct. RC.94 income checkpoint is implemented; shared collection and cross-chart acceptance remain pending, including RAM, reopen and long-session tests.

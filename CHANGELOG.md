@@ -359,3 +359,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Recheck mutation gates across recovery, idle faction/crime assignments and augmentation purchasing; stop remaining work on unverified recovery or crime outcomes.
 - Verify exact installed augmentation inventory changes and conservatively charge each attempted purchase against the pass budget. Existing strategy and permissions unchanged.
 - Regression tests; target 3.0.2 API/RAM and live acceptance pending.
+
+## 1.0.0-rc.97 — Stanek layout verification
+- Verify exact observed fragment identity after placement, preserve existing fragments and recheck layout/geometry and maintenance before mutation. No removals or new authorization.
+- Record owner requirement for bounded persistent history across every historical chart; consolidated telemetry implementation and live acceptance pending.
