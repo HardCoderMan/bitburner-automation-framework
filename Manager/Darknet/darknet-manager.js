@@ -2,8 +2,8 @@ import {fullSession} from '../../Core/Resources/engine.js';
 import {maintenanceActive} from '../../Core/Supervisor/recovery-policy.js';
 import {createLogger} from '../../Core/Logger/logger.js';
 import {readState,writeState,isLocked} from '../../Core/State/state.js';
-import {cacheFiles,collectLocal,explore} from '../../Worker/Darknet/explorer.js';
-export {cacheFiles};
+import {cacheFiles,collectLocal,explore,createVisitLedger} from '../../Worker/Darknet/explorer.js';
+export {cacheFiles,createVisitLedger};
 export function parseDarknetArgs(args){
  const [mode='--check',rawDepth=2,rawRounds=3]=args,depth=Number(rawDepth),rounds=Number(rawRounds);
  if(!['--check','--hints','--collect','--explore','--watch','--service'].includes(mode)||args.length>(mode==='--watch'?3:['--explore','--service'].includes(mode)?2:1)||!Number.isSafeInteger(depth)||depth<0||depth>4||!Number.isSafeInteger(rounds)||rounds<1||rounds>20)return null;
@@ -36,27 +36,6 @@ export function darknetPassReadiness(record,now,processes){
   }catch{return {status:'unknown'};}
  }
  return d.status==='complete'||now>=d.deadline?{status:'ready'}:{status:'waiting',until:d.deadline};
-}
-const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'auth-timeout':30000,'session-lost':15000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
-export function createVisitLedger(record,clock=Date.now){
- const rows=new Map(),now=clock();
- if(record.status==='active'){
-  if(!Array.isArray(record.data)||record.data.length>256)throw Error('Invalid Darknet visit ledger');
-  for(const r of record.data){
-   if(typeof r?.host!=='string'||!r.host||r.host.length>128||!Object.hasOwn(RETRY_MS,r.result)||
-      !Number.isSafeInteger(r.at)||r.at<0||r.at>now||rows.has(r.host))throw Error('Invalid Darknet visit entry');
-   rows.set(r.host,{host:r.host,result:r.result,at:r.at});
-  }
- }else if(!['missing','stale'].includes(record.status))throw Error('Unsafe Darknet visit ledger');
- return {
-  eligible(host){const r=rows.get(host);return !r||clock()-r.at>=RETRY_MS[r.result];},
-  note(host,result){
-   if(typeof host!=='string'||!host||host.length>128||!Object.hasOwn(RETRY_MS,result))return;
-   rows.delete(host);rows.set(host,{host,result,at:clock()});
-   while(rows.size>256)rows.delete(rows.keys().next().value);
-  },
-  snapshot(){return [...rows.values()];}
- };
 }
 export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null,visitLedger=null,saveVisits=null,passJournal=null}={}){
  let failures=0,visitsPending=false,pendingChild=null;
