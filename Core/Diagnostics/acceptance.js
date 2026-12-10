@@ -67,14 +67,14 @@ export async function main(ns){
  const counts=Object.fromEntries(['PASS','FAIL','WARN','PENDING'].map(k=>[k,checks.filter(c=>c.status===k).length]));
  for(const c of checks)(c.status==='PASS'?log.success:c.status==='FAIL'?log.error:log.warn)(`${c.id}: ${c.status} — ${c.detail}`);
  const epoch=acceptanceEpoch(caps);
- let finalEpoch=null;try{finalEpoch=ns.getResetInfo();}catch{}
- const coherent=sameAcceptanceEpoch(epoch,finalEpoch);
  const extraPaths=['Core/Commands/commands.js','Core/Bootstrap/bootstrap.js','Core/Supervisor/supervisor.js','Manager/Hacking/scheduler.js','Manager/Root/root-manager.js','Core/Supervisor/system.js','Core/Diagnostics/health.js'];
  const startup=startupCapacity(auditPaths(ns,extraPaths),ram.max);
  const modules=acceptanceModules(MODULES,profile,caps,rows,processes,ram.free,waiting);
  const sampledAt=Date.now();
  const telemetry=telemetryAcceptance(loadIncomeHistory(ns,sampledAt),processes.filter(p=>p.host==='home'),sampledAt,{max:ram.max,ram:rows.find(r=>r.path===TELEMETRY_SCRIPT)?.ram,waiting});
  (telemetry.status==='PASS'?log.info:telemetry.status==='FAIL'?log.error:log.warn)('Income telemetry: '+telemetry.status+' — '+telemetry.observation+(telemetry.reason?' · '+telemetry.reason:'')+' · '+telemetry.rows+' saved samples; separate diagnostic, not live chart acceptance');
+ let finalEpoch=null;try{finalEpoch=ns.getResetInfo();}catch{}
+ const coherent=sameAcceptanceEpoch(epoch,finalEpoch);
  const report={telemetry,version:VERSION,time:new Date().toISOString(),bitNode:caps.currentNode,epoch,coherent,checks,counts,capabilities:caps.flags,sourceFiles:caps.sourceFiles,ram,startup,profileStatus:profile.status,modules,liveAcceptance:'PENDING: fresh save, unlocked APIs, reset, rollback apply and sustained throughput require separate evidence'};
  if(!coherent)log.warn('Reset epoch changed or unknown; do not use this report as acceptance evidence');
  log.info('Bootstrap static RAM: '+(startup.bootstrap??'unknown')+' GB; estimated control minimum: '+(startup.controlMinimum??'unknown')+' GB; fresh startup not tested');
