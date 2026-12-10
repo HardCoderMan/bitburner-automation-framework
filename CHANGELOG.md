@@ -478,3 +478,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.126 — IPvGO comparison and verified paper checkpoints
 - Add explicit baseline/reply cycle choice and observed selection timing; reply remains default. Game counters may include a pre-existing board; compare fresh matched sessions only. Validate simulated stock state and exact previous-file identity before checkpoint, verify write, and stop on conflict. No new live stock authorization; game acceptance pending.
+
+## 1.0.0-rc.127 — Stock executable-order risk ranking
+- Rank affordable order plans by risk-adjusted estimated edge after fees and spread, then re-plan each selected symbol using current portfolio capacity. Reject nonfinite quotes. Track accumulated paper buy commissions; legacy positions use a one-fee estimate when history is unavailable. No changes to live authorization. Live portfolio performance remains unverified.

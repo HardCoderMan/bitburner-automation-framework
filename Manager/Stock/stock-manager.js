@@ -21,12 +21,18 @@ export function stockRiskQuote({forecast,vol,ask,bid,shares,fee=100000}){
  const net=20*edge-friction-vol;
  return {edge,friction,net,score:net/Math.max(vol,0.000001)};
 }
+// Rank the affordable order, not the displayed single-share edge.
+// Every chosen symbol is re-planned against current cash before execution.
+export function rankStockOrders(plans){
+ return plans.filter(p=>p&&typeof p.s==='string'&&Number.isFinite(p.risk?.score)&&p.risk.net>0&&Number.isFinite(p.quote)&&p.quote>0)
+  .sort((a,b)=>b.risk.score-a.risk.score||b.risk.net-a.risk.net||a.s.localeCompare(b.s));
+}
 export function validPaperState(s,symbols){
  if(!s||typeof s!=='object'||!Number.isFinite(s.cash)||s.cash<0||!Number.isFinite(s.realized)||
     !Number.isSafeInteger(s.trades)||s.trades<0||!Number.isSafeInteger(s.ticks)||s.ticks<0||
     !s.positions||typeof s.positions!=='object'||Array.isArray(s.positions))return false;
  return Object.entries(s.positions).every(([symbol,p])=>symbols.includes(symbol)&&p&&
-   Number.isSafeInteger(p.shares)&&p.shares>0&&Number.isFinite(p.price)&&p.price>0);
+   Number.isSafeInteger(p.shares)&&p.shares>0&&Number.isFinite(p.price)&&p.price>0&&(p.buyFees===undefined||(Number.isFinite(p.buyFees)&&p.buyFees>=0)));
 }
 // Paper state is simulation-only; verify each persisted checkpoint before
 // continuing. An unexpected file edit must not be silently overwritten.
@@ -124,8 +130,8 @@ export async function main(ns) {
         const price = live ? await journal(s,'sell',shares,pos,()=>{const book=liveOrderStatus(ns,symbols);if(book.status==='unknown'||book.symbols.includes(s))return null;if(!f.liquidate){const forecast=ns.stock.getForecast(s);if(!Number.isFinite(forecast)||forecast<0||forecast>.53)return null;}return execute(s,'sell',shares,pos,()=>ns.stock.sellStock(s,shares));}) : ns.stock.getBidPrice(s);
         if (!(price > 0)||!Number.isFinite(price)) return;
         if (paper&&state.cash+shares*price-fee<0)return;
+        const pnl = shares*(price-entry)-fee-(paper?(state.positions[s]?.buyFees??fee):fee);
         if (paper) { state.cash += shares*price-fee; delete state.positions[s]; }
-        const pnl = shares*(price-entry)-2*fee;
         state.realized += pnl; state.trades++;
         moduleOutput(ns,'STOCK','log')("SELL " + s + " | " + shares + " | est. PnL " + money(pnl));
     }
@@ -143,7 +149,7 @@ export async function main(ns) {
         if(base===null)return null;
         return config.resources.coordinatedRoi?productiveCashReserve(pendingProductiveOffers(ns,'stock'),current,base,Date.now()):base;
     }
-    async function buy(p) {
+    function planBuy(p) {
         if(live&&!mutationAllowed())return;
         const rows=symbols.map(symbol=>({symbol,position:position(symbol),bid:ns.stock.getBidPrice(symbol)}));
         if(live&&!stockAdmission(liveOrderStatus(ns,symbols),rows.map(r=>r.position)).buy)return;
@@ -163,6 +169,11 @@ export async function main(ns) {
         // a large purchase using only the displayed unit ask.
         const risk=stockRiskQuote({...fresh,ask:Math.max(fresh.ask,(quote-fee)/shares),shares,fee});
         if(!risk||fresh.forecast<0.60||risk.net<=0)return;
+        return {s:p.s,pos,old,entry,fresh,budget,shares,quote,quoteFor,risk};
+    }
+    async function buy(p) {
+        const plan=planBuy(p);if(!plan)return;
+        const {pos,old,entry,fresh,budget,shares,quote,quoteFor}=plan;
         // The planning reserve above is advisory; the shared purchase guard adds the
         // current productive offer once to the base reserve at execution time.
         const price=live?await journal(p.s,'buy',shares,pos,()=>{
@@ -178,7 +189,7 @@ export async function main(ns) {
             return attempt.ok?attempt.result:null;
         }):fresh.ask;
         if (!(price > 0)||!Number.isFinite(price)) return;
-        if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares)}; }
+        if (paper) { state.cash -= shares*price+fee; state.positions[p.s]={shares:old+shares,price:(old*entry+shares*price)/(old+shares),buyFees:(state.positions[p.s]?.buyFees??(old?fee:0))+fee}; }
         state.trades++;
         moduleOutput(ns,'STOCK','log')("BUY " + p.s + " | " + shares + " | " + money(shares*price+fee));
     }
@@ -188,7 +199,7 @@ export async function main(ns) {
     while (true) {
         if (!pilotAllowed(ns,["stock-manager.js"])) return;
         if (live && !mutationAllowed()) { moduleOutput(ns,'STOCK')("STOCK PAUSED: Safety gate closed"); return; }
-        const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && Number.isFinite(p.forecast) && p.forecast>=0 && p.forecast<=1 && Number.isFinite(p.vol) && p.vol>=0 && p.vol<=1 && p.ask>0 && p.bid>0 && p.bid<=p.ask).sort((a,b)=>b.score-a.score);
+        const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && Number.isFinite(p.forecast) && p.forecast>=0 && p.forecast<=1 && Number.isFinite(p.vol) && p.vol>=0 && p.vol<=1 && Number.isFinite(p.ask) && Number.isFinite(p.bid) && p.ask>0 && p.bid>0 && p.bid<=p.ask).sort((a,b)=>b.score-a.score);
         const admission=live?stockAdmission(liveOrderStatus(ns,symbols),symbols.map(position)):{sell:true,buy:true,reason:null};
         if(live&&admission.reason!==lastMarketNotice){
             if(admission.reason)moduleOutput(ns,'STOCK')('Stock guard: '+admission.reason+'; '+(admission.buy?'ordinary TIX trading allowed':'new buys paused'));
@@ -197,11 +208,12 @@ export async function main(ns) {
         }
         try{if ((live || paper)&&admission.sell) {
             for (const p of picks) if (p.forecast <= 0.53) await sell(p.s);
-            for (const p of picks) {
-                if(!admission.buy)break;
-                if (p.forecast < 0.60 || p.score <= 0) continue;
-                if (live && locked()) return;
-                await buy(p);
+            if(admission.buy){
+                const ranked=rankStockOrders(picks.filter(p=>p.forecast>=0.60&&p.score>0).map(planBuy));
+                for(const p of ranked){
+                    if(live&&locked())return;
+                    await buy(p);
+                }
             }
         }}catch(e){moduleOutput(ns,'STOCK')('BLOCKED: '+String(e));return;}
         state.ticks++;
