@@ -476,7 +476,7 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "930b2d92"
+      "checksum": "bff7f0f2"
     },
     {
       "path": "Manager/Faction/faction-advice.js",
@@ -620,7 +620,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "79e74b02"
+      "checksum": "6ce7ce07"
     },
     {
       "path": "Worker/Faction/advice-job.js",

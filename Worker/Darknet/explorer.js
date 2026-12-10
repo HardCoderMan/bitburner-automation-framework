@@ -53,7 +53,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid];
    if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
-   if(!allowed()||!sessionReady(ns.dnet.getServerDetails(target))){if(observation.afterExit)await observation.afterExit();break;}
+   if(!allowed()||(observation.beforeLaunch&&!sessionReady(ns.dnet.getServerDetails(target)))){if(observation.afterExit)await observation.afterExit();break;}
    const child=ns.exec(EXPLORER,target,1,...args);
    if(!child){if(observation.afterExit)await observation.afterExit();report(`${target}: worker launch failed (RAM or session)`);observation.note?.(target,'launch-failed');continue;}
    launched++;observation.note?.(target,'launched');report(`${target}: exploration worker started`);
