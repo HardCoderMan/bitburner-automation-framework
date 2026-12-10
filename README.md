@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.131 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.132 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -125,7 +125,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.131 candidate)
+## Current status (RC.132 candidate)
+
+RC.131 owner live evidence confirms scheduled Darknet cache collection awarded Formulas.exe, avoiding the quoted $5b purchase, and automatic Home upgrade 128→256 GB for $100.684m. RC.132 supports unique in-game FreshInstall, Laika and repeated-digit sorted clues; ambiguous puzzles still defer. HWGW throughput, share recovery and full Darknet acceptance remain pending.
 
 RC.131 prioritizes Formulas.exe savings when all Cloud slots have at least 128 GB (or the game RAM cap if lower). All available cash up to the program cost is protected from managed reinvestment; the one 128→256 GB Home baseline upgrade may bypass that earmark when Formulas is the scheduled priority, retaining base cash and shared purchase admission. Incomplete or unknown fleet inventory retains existing pacing. No change to current workers or manual purchase permissions. Backdoor coverage includes company progression servers, one installation per scheduled pass; world daemon excluded. RC.130 six-hour chart retention accepted. Darknet cache reports now expose observed cash, WSE/TIX/4S data, program, stock and other reward details; scheduled exploration remains opt-in.
 
