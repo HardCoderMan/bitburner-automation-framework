@@ -12,6 +12,53 @@ export function authOutcome(result){
  return 'auth-failed';
 }
 export function sessionReady(details){return connectedDetails(details)&&details.hasSession===true;}
+// Deterministic game puzzle decoding only. Source: Bitburner v3.0.2,
+// src/DarkNet/controllers/ServerGenerator.ts and models/dictionaryData.ts.
+// Unknown/ambiguous models, ranges and unsupported encodings stay manual.
+export function puzzleAnswer(d){
+ if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<0||d.passwordLength>64)return null;
+ if(d.passwordLength===0)return '';
+ const hint=typeof d.passwordHint==='string'&&d.passwordHint.length<=1024?d.passwordHint:'';
+ const data=typeof d.data==='string'&&d.data.length<=1024?d.data:'';
+ let answer=null;
+ switch(d.modelId){
+  case 'DeskMemo_3.1':
+   answer=/^(?:The password is|The PIN is|Remember to use|It's set to|The key is|The secret is) ([0-9]+)$/.exec(hint)?.[1]??null;break;
+  case 'CloudBlare(tm)':
+   if(hint==='Type the numbers to prove you are human'&&/^[0-9/\[\]╬╸.\-()*~:;><#\\]+$/.test(data))answer=data.replace(/[^0-9]/g,'');break;
+  case '110100100':
+   if(hint==='beep boop'&&/^[01]{8}( [01]{8})*$/.test(data))answer=data.split(' ').map(x=>String.fromCharCode(parseInt(x,2))).join('');break;
+  case 'BellaCuore': {
+   // Range clues have multiple possible answers: never guess.
+   if(hint!=="The password is the value of the number '"+data+"'"||!/^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(data))break;
+   const values={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0;
+   for(let i=0;i<data.length;i++)n+=values[data[i]]<(values[data[i+1]]??0)?-values[data[i]]:values[data[i]];
+   answer=String(n);break;
+  }
+  case 'PrimeTime 2': {
+   if(!/^[0-9]{1,16}$/.test(data)||hint!=='The password is the largest prime factor of '+data)break;
+   let n=Number(data),last=1;
+   if(!Number.isSafeInteger(n)||n<2)break;
+   // Explicit work ceiling avoids blocking the game thread on unknown input.
+   for(let f=2;f<=n/f&&f<=100000;f=f===2?3:f+2)while(n%f===0){last=f;n/=f;}
+   if(n>1&&n>100001**2)break;
+   // Verify primality of the remaining factor within the same ceiling.
+   if(n>1){let prime=true;for(let f=2;f<=n/f&&f<=100000;f=f===2?3:f+2)if(n%f===0){prime=false;break;}if(!prime||Math.sqrt(n)>100000)break;last=Math.max(last,n);}
+   answer=String(last);break;
+  }
+  case 'OctantVoxel': {
+   const m=/^([0-9]{1,2}),([0-9A-F]{1,32})$/.exec(data);
+   if(!m||hint!=='the password is the base '+m[1]+' number '+m[2]+' in base 10')break;
+   const base=Number(m[1]);if(base<2||base>16)break;
+   let n=0,valid=true;for(const x of m[2]){const digit=parseInt(x,16);if(digit>=base){valid=false;break;}n=n*base+digit;if(!Number.isSafeInteger(n)){valid=false;break;}}
+   if(valid)answer=String(n);break;
+  }
+ }
+ if(typeof answer!=='string'||answer.length!==d.passwordLength)return null;
+ const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':null;
+ return format!==null&&format===d.passwordFormat?answer:null;
+}
+
 export const MAX_NEIGHBOR_ATTEMPTS=8;
 export const MAX_CACHE_ATTEMPTS=16;
 // Exploration rotates through bounded local work; explicit manual collection
@@ -39,9 +86,11 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
-    // Only the explicitly empty-password game puzzle is solved automatically.
-    if(d.passwordLength!==0){report(`${target}: unsupported puzzle model ${d.modelId??'unknown'}; manual access needed`);observation.note?.(target,'unsupported');continue;}
-    const result=await ns.dnet.authenticate(target,'');const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
+    // Exactly one deterministic game-puzzle answer, never brute force.
+    const answer=puzzleAnswer(d);
+    if(answer===null){report(`${target}: unsupported or ambiguous puzzle model ${d.modelId??'unknown'}; manual access needed`);observation.note?.(target,'unsupported');continue;}
+    if(!allowed())break;
+    const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
    }
    if(!allowed())break;
    const beforeCopy=ns.dnet.getServerDetails(target);

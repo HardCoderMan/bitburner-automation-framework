@@ -453,3 +453,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.118 — Validated HWGW preparation
 - Reject inconsistent target/RAM observations and invalid preparation thread estimates; yield before retry. Preserve partial grow/weaken drain before subsequent preparation. Live Formulas-mode performance and fault recovery acceptance pending.
+
+## 1.0.0-rc.119 — Deterministic Darknet game puzzles
+- Add six deterministic model branches alongside empty-password support, validated against Bitburner v3.0.2 game generator source. Validate exact hint/data, output length and format; cap factorization; defer ambiguous or unsupported inputs. No brute force or credential persistence. Live game acceptance pending.
+- Reference: https://github.com/bitburner-official/bitburner-src/blob/v3.0.2/src/DarkNet/controllers/ServerGenerator.ts
