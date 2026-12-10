@@ -65,7 +65,7 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.81 candidate)
 
-RC.81 128 GB live Scheduler/worker auto-recovery and explicit Supervisor recovery passed, with managed updater resume and 8/8 acceptance. Independent watchdog not implemented; authorized augmentation reset/resume still pending.
+RC.81 128 GB live Scheduler/worker auto-recovery and explicit Supervisor recovery passed, with managed updater resume and 8/8 acceptance. Authorized BN4 BitWire reset and automatic saved-profile resume reached 8/8; independent Supervisor watchdog and unattended augmentation purchasing/policy-triggered reset remain unverified or unimplemented.
 
 RC.81 low-RAM stop and Bootstrap health passed in the game at 16 GB; automatic handoff and ownership-preserving stop/restart passed at 32 GB with positive measured income. Final clean RC.81 8 GB setup and native inspection of BAF-generated live worker diagnostics passed; gate 21 complete. At fully occupied 8 GB, inspect ps, stop the exact current Bootstrap phase PID using native kill PID, then run /Core/Bootstrap/stop-workers.js. Never use killall.
 
