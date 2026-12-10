@@ -41,3 +41,24 @@ export function progressionFactionTarget(rows,owned,budget){
  const affordable=targets.filter(r=>r.price<=budget);
  return (affordable.length?affordable:targets).sort((a,b)=>a.deficit-b.deficit||a.faction.localeCompare(b.faction))[0]??null;
 }
+
+// The managed controller must be the only Supervisor invocation on Home.
+// Invalid or ambiguous identity is not permission for irreversible actions.
+export function managedSupervisorPid(processes){
+ const matches=processes.filter(p=>String(p.filename).replace(/^\//,'')==='Core/Supervisor/supervisor.js');
+ const p=matches[0];
+ return matches.length===1&&Number.isSafeInteger(p.pid)&&p.pid>0&&p.threads===1&&Array.isArray(p.args)&&p.args.length===1&&p.args[0]==='--managed'?p.pid:null;
+}
+export function autoAugmentationDecision(profile,policy,id,processes){
+ const key=id==='aug-purchase'?'autoPurchaseAugmentations':id==='aug-reset'?'autoInstallAugmentations':null;
+ if(!key||policy?.[key]!==true)return 'CONFIG DISABLED';
+ if(profile?.status!=='active'||profile.data?.enabled?.[id]!==true)return 'PROFILE DISABLED';
+ if(managedSupervisorPid(processes)===null)return 'SUPERVISOR UNAVAILABLE';
+ return 'AUTHORIZED';
+}
+export function verifiedAugmentationPurchase(before,after,name){
+ if(!Array.isArray(before)||!Array.isArray(after)||!before.every(x=>typeof x==='string')||!after.every(x=>typeof x==='string')||typeof name!=='string')return false;
+ const expected=[...before,name].sort();
+ const observed=[...after].sort();
+ return expected.length===observed.length&&expected.every((v,i)=>v===observed[i]);
+}
