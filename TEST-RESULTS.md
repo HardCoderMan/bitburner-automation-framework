@@ -1,3 +1,7 @@
+# Gate 17 CLOSED — owner scope approval, 2026-12-11
+
+Owner explicitly accepted advisory-only Infiltration scope after RC.136 read-only live inventory 35/35 and eight ranked alternatives at difficulty 3.49. Version-pinned game source exposes only getPossibleLocations and getInfiltration. Manual gameplay, travel and reward claims outside automated scope. Current ledger 10 complete / 16 partial / 0 open. No new runtime candidate or stable publication.
+
 # RC.136 live evidence — 2026-12-11 01:14
 
 Owner update committed five runtime files, Supervisor 16426 resumed. Investment journal shows nodes 0–3 each level 75→76 at $7,851.978887966407 and 76→77 at $8,166.058043485064, eight verified stat changes, $64,072.14772580588 total; subsequent modeled 25.9634h exceeds configured 25h, no further action. Actual production delta not measured. Tracked Netburners/hacking confirmed in live work and faction-work record; REP 1841.22→2186.52, proposed target changed from NIC (33.78 deficit) to Cache Architecture (313.48 deficit). Same-faction progression verified, cross-faction switching pending. Augmentation purchase AUTHORIZED, reset CONFIG DISABLED, three queued augmentations unchanged between 01:10 and 01:14; acquisition source not confirmed, no automatic purchase claim. Infiltration advisor 35/35 locations, eight at 3.49, sorted cash/clearance with alternatives, read-only preview passed; scope approval pending. No new whole gate closure.
