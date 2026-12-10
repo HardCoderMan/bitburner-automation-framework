@@ -460,3 +460,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.120 — Additional bounded Darknet models
 - Add MathML exact integer expressions via a bounded arithmetic parser, never execute clue text; reject non-exact arithmetic and injected text. Add deterministic OrdoXenos game clue decoding with strict mask/length/format validation. Correct BellaCuore zero to `nulla` per v3.0.2 generator. Whole-network and actual game acceptance pending.
+
+## 1.0.0-rc.121 — Dynamic Darknet local discovery
+- Re-probe before each bounded neighbor selection; do not attempt the same local host twice in a pass. Descendants carry original pass owner PID in addition to immediate parent; stop new work when either exits. Preserve the direct-child journal protocol. No global graph deduplication claim; live topology and recovery acceptance pending.
