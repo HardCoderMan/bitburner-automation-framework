@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.133 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.134 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -77,6 +77,8 @@ flowchart TD
 Current scope and limitations are tracked in the [closure matrix](Docs/FINAL-CLOSURE.md). Infiltration remains manual because the supported gameplay API does not expose automated execution. No Stable certification is implied by CI alone.
 
 Managed Hacknet ROI defaults to 24 hours; `resources.hacknetRoiHours` accepts an explicit 1–720 hour setting in the existing config. No automatic increase or new spending permission. Faction `--check` reports actual current work, tracked identity and switching policy.
+
+Optional `automation.preferredAugmentations` is an ordered semicolon-separated list of exact augmentation names (up to 20); reachable prerequisites inherit priority. Both REP planning and purchase ranking respect it without bypassing affordability or existing work/purchase permissions. Empty list retains prior behavior; The Red Pill REP priority remains first.
 
 ## Developer checks
 
