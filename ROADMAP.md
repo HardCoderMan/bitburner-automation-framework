@@ -1,30 +1,20 @@
-# Current roadmap — RC.81 candidate
+# Current roadmap — RC.100 candidate
 
-Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc81-candidate). RC.21 ordinary deployment and sampled resource ownership passed. Prioritize comparative HWGW/ROI and remaining current-node acceptance; clean save and advanced API gates remain open. The following beta table and deltas are historical, not the current status.
+Current 26-gate status: **9 complete / 16 partial / 1 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc100-candidate). RC.100 is installed and current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
-## Planned implementation and acceptance milestones
+## Closure-focused work groups
 
-This is a proposed sequence, not a completion promise or release deadline. Each candidate needs CI/security and appropriate game acceptance before closing a work gate.
+The following groups preserve all 26 existing gates and do not change acceptance scope. They replace the historical RC-number-based schedule as the recommended order; no new release number or deadline is promised.
 
-| Candidate target | Scope | Work gates |
+| Group | Gates | Next concrete deliverable / blocker |
 |---|---|---|
-| RC.50 | Shared remote placement and diagnostics; expand distributed manager infrastructure | 1, 3 |
-| RC.51 | Income feedback and investment optimization | 2, 4 |
-| RC.52 | Darknet | 6 |
-| RC.53 | IPvGO | 7 |
-| RC.54 | Stock | 8 |
-| RC.55 | Faction and augmentation | 9, 10, 16 |
-| RC.56 | Corporation | 11 |
-| RC.57 | Gang | 12 |
-| RC.58 | Bladeburner | 13 |
-| RC.59 | Sleeve and Stanek | 14, 15 |
-| RC.60 | Integrated acceptance, clean 8 GB and UI/lifecycle checks | 18, 20, 21, 26 |
+| Core resource architecture | 1–3 | Finish supported manager placement/migration and shared RAM/cash/process arbitration; deterministic conflict/restore tests and one targeted runtime contention scenario. Existing fallback ownership and income are already evidenced. |
+| Income optimization | 4 | Formulas-mode HWGW admission, preparation and partial-wave recovery; comparable measured throughput with same target/epoch/capacity. Current account lacks Formulas.exe. Do not use fallback income as an HWGW benchmark. |
+| Current-node progression and recovery | 7, 9, 10, 18 | IPvGO actual strategy outcomes; eligible Singularity work and purchase checks; separate authorization for scheduled reset; remaining Watchdog maintenance, retry and RAM admission scenarios. Do not repeat the passed single Supervisor exit or manual augmentation reset without a relevant regression. |
+| Locked modules and further progression | 6, 8, 11–16 | Remaining Darknet topology/puzzle recovery and stock ambiguity persistence are code work; unlocked API strategy/action evidence and actual BitNode completion depend on game access and applicable authorization. Prefer isolated test saves where appropriate. Current account reports Darknet, stock, Gang, Corporation, Bladeburner, Sleeve and Stanek locked. |
+| Scope decision | 17 | Infiltration gameplay automation is not supported by the documented game API. Owner decision required on keeping it open or accepting a manual/advisory scope; no automatic waiver. |
 
-Gate 17 (Infiltration) requires a scope decision because gameplay has no supported automation API. No automatic reset, new spending permission or unsupported game action is implied by this plan.
-
-## Current acceptance phase
-
-Follow [RC.74 integrated acceptance](Docs/RC74-ACCEPTANCE.md). Planned feature work is frozen; record current-account evidence first, then separate clean-save and unlocked API tests. Remaining implementation gaps require explicit assessment; Stable remains blocked.
+Do not equate additional strategies with already passed baseline operations. Every future change should name the exact open criterion it addresses, acceptance evidence needed, and whether it is code work, live evidence, or an owner scope decision. No broad new feature round, repeated baseline commands or count inflation. The current RC.100 remains the game candidate; use [RC.100 acceptance](Docs/RC100-ACCEPTANCE.md) for affected scenarios only. Stable stays blocked unless remaining criteria are met or explicitly adjusted by the owner.
 
 ## Historical beta integration status and remaining acceptance
 
