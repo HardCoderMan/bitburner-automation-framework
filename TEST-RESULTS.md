@@ -1,3 +1,7 @@
+# RC.138 normal game backdoor coverage — pending live acceptance
+
+Owner reported having to install several backdoors manually. RC.137 candidate discovery was limited to four faction and eleven company hosts and one scheduled attempt. RC.138 discovers the ordinary game network and admits up to four attempts per scheduled pass, no new attempt after 60s. World daemon excluded because v3.0.2 Singularity.installBackdoor opens BitVerse on that server. Existing safety/work/terminal checks retained. Two regression tests; live coverage pending. RC.137 PR186 merged; no Stable release or new gate closure.
+
 # RC.137 game clue integration — pending live acceptance
 
 Owner reported repeated unsupported-model completion message and asked about collecting game notes. v3.0.2 source `src/DarkNet/effects/effects.ts`, `Constants.ts`, `models/dictionaryData.ts` and programming/darknet.md confirm generated `.data.txt` hints. RC.136 normal scanner uses ns.scan and does not discover Darknet. RC.137 consumes local generated clues under existing per-target and pass limits; three regression tests; not a global archive and does not claim complete puzzle coverage. Gate 17 already closed by PR185. No new gate closure or Stable release.
