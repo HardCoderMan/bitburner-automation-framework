@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.99 candidate
+## Current owner-facing status — RC.100 candidate
 
 **9 complete / 16 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -390,3 +390,5 @@ RC.94 owner-requested persistent income history: bounded compact same-augmentati
 RC.97 owner requirement for consolidated telemetry: all historical charts must preserve bounded persistent history (target six hours), signed extrema, honest gaps, reset boundaries and navigation without unbounded rendering/storage cost. Audit all chart surfaces; snapshot-only indicators are distinct. RC.94 income checkpoint is implemented; shared collection and cross-chart acceptance remain pending, including RAM, reopen and long-session tests.
 
 RC.99: audited in-game UI and analyzers; Overview and Income are the historical chart surfaces and now share a single reset-scoped checkpoint writer, scheduled by managed Supervisor subject to 128 GB floor and RAM reserve. Dashboard is read-only for history; both charts navigate saved data and preserve signed extrema/gaps with a global 964-point plot cap. Collector stopped/low-RAM/offline periods are not fabricated. Live RAM and long-session/reopen acceptance pending; no gate count change.
+
+RC.100 integrated candidate: see [update and acceptance runbook](RC100-ACCEPTANCE.md). Telemetry checkpoint diagnostics and deterministic collector lifecycle regression added. Original eight sampled acceptance checks and 26 work gates remain unchanged. Release to current game only after required PR checks, merged main CI and immutable SHA are verified; live current-account smoke, new watchdog/telemetry and applicable unlocked scenarios remain pending. No repeated previously accepted clean-save, rollback or contract matrix merely for version bump; rerun only impacted scenarios or regressions. Remaining implementation gaps and unsupported Infiltration are not waived.

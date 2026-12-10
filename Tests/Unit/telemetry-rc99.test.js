@@ -13,8 +13,8 @@ test('collector requires exactly one owned managed process and Supervisor',()=>{
 test('telemetry statuses distinguish absent, stale, blocked and ready history',()=>{
  assert.equal(telemetryReadStatus('ready',[],1000,[]),'COLLECTOR NOT RUNNING');
  assert.equal(telemetryReadStatus('blocked',[],1000,[own]),'SAVE BLOCKED');
- assert.equal(telemetryReadStatus('restored',[{time:1000}],70000,[own]),'CHECKPOINT STALE');
- assert.equal(telemetryReadStatus('restored',[{time:1000}],2000,[own]),'CHECKPOINT READY');
+ assert.equal(telemetryReadStatus('restored',[{time:1000}],70000,[sup,own]),'CHECKPOINT STALE');
+ assert.equal(telemetryReadStatus('restored',[{time:1000}],2000,[sup,own]),'CHECKPOINT READY');
 });
 test('collector computes signed short cash rate and never bridges downtime',()=>{
  const a={time:1000,reset:1,cash:1000},b={time:6000,reset:1,cash:500};
