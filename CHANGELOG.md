@@ -318,3 +318,8 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Validate complete board/mask and refresh both before mutation; reject maintenance, duplicate manager and safety locks.
 - Verify reset board size, legality data and current player, and verify returned move/pass/gameOver response before counting a completed turn. Stop on ambiguity.
 - Existing tactical strategy and explicit opt-in preserved. API response shape based on public upstream Go documentation (dev); pinned runtime verification and comparative win rate remain pending.
+
+## 1.0.0-rc.89 — Stock execution verification
+- Verify live long share delta and unchanged short exposure after each API acknowledgement; reject ambiguous results and stop the current trading session.
+- Recheck position and safety gates before live actions; validate symbol inventory, configuration and liquidation results. Explicit confirmed liquidation retains its augmentation-lock exception.
+- Four focused Node tests, existing live opt-in unchanged; no persistent halt across Supervisor restarts, live profit or order-interaction certification.
