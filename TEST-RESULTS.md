@@ -1,3 +1,7 @@
+# RC.137 game clue integration — pending live acceptance
+
+Owner reported repeated unsupported-model completion message and asked about collecting game notes. v3.0.2 source `src/DarkNet/effects/effects.ts`, `Constants.ts`, `models/dictionaryData.ts` and programming/darknet.md confirm generated `.data.txt` hints. RC.136 normal scanner uses ns.scan and does not discover Darknet. RC.137 consumes local generated clues under existing per-target and pass limits; three regression tests; not a global archive and does not claim complete puzzle coverage. Gate 17 already closed by PR185. No new gate closure or Stable release.
+
 # Gate 17 CLOSED — owner scope approval, 2026-12-11
 
 Owner explicitly accepted advisory-only Infiltration scope after RC.136 read-only live inventory 35/35 and eight ranked alternatives at difficulty 3.49. Version-pinned game source exposes only getPossibleLocations and getInfiltration. Manual gameplay, travel and reward claims outside automated scope. Current ledger 10 complete / 16 partial / 0 open. No new runtime candidate or stable publication.
