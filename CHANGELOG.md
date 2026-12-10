@@ -429,3 +429,7 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 ## 1.0.0-rc.111 — Narrow Gang and Bladeburner entrypoints
 - Routine Gang recruitment/check and Bladeburner recovery/check route to narrower scripts, retaining shared policy and full manager exports. Existing advanced modes, permissions and logical identity unchanged.
 - Performance/acceptance use the existing variant inventory. Actual RAM savings and unlocked game API acceptance pending.
+
+## 1.0.0-rc.112 — Stock interruption recovery
+- Persist one reset-scoped, verified live order intent before every buy/sell, including liquidation. Recheck admission, position, orders and buy quote/cash after writing; retain pending state on ambiguous execution or interruption. Never replay automatically.
+- Explicit token acknowledgement requires live confirmation and accessible order book, submits no order and exits. Paper mode unchanged. Locked live acceptance remains pending.
