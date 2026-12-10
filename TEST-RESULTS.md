@@ -1,3 +1,11 @@
+# RC.141 live faction acceptance — 2026-12-11 02:35–02:37
+
+Installed 3 changed/0 added, source committed and saved profile Supervisor resumed (PID 35013). Darknet respected maintenance lock during update.
+
+RC.141 live 02:37:07 priority preview used actual owned augmentations, faction reputation and cash. Default Neural Wit Amplifier at Slum Snakes (2601.90 REP); temporary Hacknet Node Core Direct-Neural Interface at Netburners (8004.42 REP) and Kernel Direct-Neural Interface at Netburners (3004.42 REP) both selected at rank 0 with retain tracked work false. Shared ranking/retention policy verified read-only; no configured preference or actual work mutation in this test. Prior live tracked work and cross-faction switching already verified. Owner explicitly accepted Backdoor functionality on 2026-12-11; no separate RC.141 terminal-restoration trace was produced because no eligible hosts remained. Close gate 9 within this recorded acceptance scope; future restoration log remains available for observation. No runtime or permission changes.
+
+Gate counts: 12 complete / 14 partial / 0 open. No runtime change or release publication.
+
 # RC.140 faction/backdoor checkpoint — 2026-12-11 02:31
 
 RC.140 live 02:30:55 tracked Slum Snakes field work, auto work/switch enabled, Neural Wit Amplifier target deficit 2815.33 REP; 02:31:04 zero eligible normal backdoors; config preferredAugmentations empty. RC.141 adds read-only `baf faction --priority-check [exact augmentation name]` using the same selection and work-retention functions (no config/work change), and logs verified terminal restoration only after actual movement. Explicit configured priority behavior and future eligible backdoor restoration live evidence remain pending; do not force reset or change policy.
