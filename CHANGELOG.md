@@ -472,3 +472,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.124 — Darknet capacity admission and IPvGO territory preservation
 - Managed graph exploration checks live free RAM and staged script RAM before dispatch; blocked RAM is already counted in used RAM (v3.0.2 ramblock source). No automatic RAM reallocation or unrelated process eviction. IPvGO avoids filling small enclosed healthy friendly pockets except for capture/rescue. Actual RAM reduction and live win-rate improvement are unverified.
+
+## 1.0.0-rc.125 — IPvGO bounded tactical reply ranking
+- Simulate local White replies at liberties of vulnerable Black groups for the top 12 legal Black candidates; account for capture, newly exposed groups and possible recapture conservatively. Actual legal moves remain API-owned and hypothetical ko is unknown. Comparative game outcomes remain pending.
