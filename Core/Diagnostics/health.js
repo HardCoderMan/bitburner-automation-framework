@@ -8,6 +8,7 @@ import {MODULES} from '../Registry/modules.js';
 import {collectAutomationCapabilities} from '../Capabilities/capabilities.js';
 import {fullSession} from '../Resources/engine.js';
 import {createLogger} from '../Logger/logger.js';
+import {bootstrapHealth,bootstrapHealthMessage} from '../Bootstrap/ownership.js';
 export const SUP='Core/Supervisor/supervisor.js';
 const legacy=/^(startup|root-manager|scheduler|cloud-manager|cloud-batch-manager|worker|batch-loop|batch-worker|stock-manager|hacknet-manager|home-share-manager|share-ram|contract-solver|note-scanner|rep-booster|hacker-booster)\.js$/;
 export function inspectHealth(processes,profile,caps,paused=false,waiting=[]){
@@ -40,7 +41,16 @@ export async function main(ns){
  if(ns.getHostname()!=='home')return log.warn('Run on home');
  if(ns.args.length)return log.warn('Usage: baf health');
  const processes=inventory(ns);
- const r=inspectHealth(processes,readState(ns,'system-profile'),collectAutomationCapabilities(ns),maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k)),waitingRam(readState(ns,ADMISSION_KEY),processes));
+ const paused=maintenanceActive(ns.ps('home'))||fullSession(ns)||['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
+ const early=bootstrapHealth(processes,ns.pid,paused);
+ // A managed Supervisor may briefly coexist with bootstrap workers during
+ // adoption. Keep the ordinary managed health path unless a controller remains.
+ if(early&&(early.controller||!processes.some(p=>p.host==='home'&&p.filename===SUP))){
+  (early.status==='ACTIVE'?log.success:early.status==='CONFLICT'?log.error:log.warn)(bootstrapHealthMessage(early));
+  log.info('Early control plane; managed Supervisor telemetry not required. No income benchmark performed.');
+  return;
+ }
+ const r=inspectHealth(processes,readState(ns,'system-profile'),collectAutomationCapabilities(ns),paused,waitingRam(readState(ns,ADMISSION_KEY),processes));
  (r.supervisors===1?log.success:log.warn)(`Managed Supervisor: ${r.supervisors}`);
  (r.conflict?log.error:log.info)(`Legacy processes: ${r.legacy}; conflict: ${r.conflict?'YES':'NO'}`);
  if(r.paused)log.warn('Safety lock or maintenance active; services may be intentionally paused');

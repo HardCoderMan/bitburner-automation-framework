@@ -1,6 +1,6 @@
 # Integrated closure branch
 
-## Current owner-facing status — RC.79 candidate
+## Current owner-facing status — RC.80 candidate
 
 **8 complete / 17 partial / 1 open (26 total).** These are the existing owner-facing work gates, not a new or approved replacement of the reconstructed contract. Completed gates are limited to their recorded acceptance scope.
 
@@ -26,7 +26,7 @@
 | 18 | Recovery / lifecycle | Partial | Runtime diagnostics and bounded scheduling retry implemented; ordinary 128 GB stop/restart passed (62 -> 0 -> 8/8); fault injection, reset and other interruption scenarios pending |
 | 19 | Contract Solver | Complete | 30/30 game-generated types accepted in RC.16 |
 | 20 | Dashboard / Shell | Complete | Owner acceptance RC.79: live layout, Logs/investments, chart windows/metric, process controls, Help and navigation; negative sign color accepted by source review, no live negative sample; genuine runtime error/external About link not separately demonstrated. |
-| 21 | Fresh account / 8 GB | Partial | Clean BN1 8 GB install, bootstrap/root/income and automatic managed handoff to 32 GB verified; 32 GB 120s positive income and conflict-free health. Separate 16 GB observation, ownership-safe stop/recovery and remaining low-RAM diagnostics pending |
+| 21 | Fresh account / 8 GB | Partial | Clean RC.79 branded install, 8 GB stop/recovery and separate 16 GB observation passed; earlier 32 GB handoff/income passed. Corrected early diagnostics, 16/32 GB ownership-safe recovery and 8 GB read-only diagnostics pending |
 | 22 | Updater | Complete | Tested runtime update and profile resume |
 | 23 | Rollback | Complete | Actual RC.16 → RC.15 → RC.16 source recovery |
 | 24 | CI / security | Complete | Required reviewed candidate checks |
@@ -362,3 +362,7 @@ RC.79 BN1 128 GB owner evidence, 2026-12-10 local: at 00:32:06 acceptance 8 PASS
 ## RC.79 Dashboard / Shell owner closure (gate 20)
 
 RC.79 owner UI acceptance, 2026-12-10: owner confirmed five remaining checklist items (2/5/10-minute chart windows; process filtering/sorting/grouping; View Logs; Shell Help/command links; Dashboard/Shell round trip). Cash change 10m screenshot at 00:46:20 shows correct selected metric, 58.3s rolling rate, 196 valid samples, current +$173.52k/s, min +$16.01k/s, max +$189.92k/s, sample average +$109.20k/s, positive green trace, missing initial history blank, locked stock/wealth. No negative sample present. Reviewed RC.79 chart code uses a zero-baseline sign gradient and per-point negative color; owner explicitly accepts source review instead of live negative-color reproduction and reports no further color/axis/title issue. Gate 20 CLOSED on owner acceptance; genuine runtime error reproduction and any external About-link behavior not separately demonstrated, not claimed as live-tested. This is scoped owner acceptance, not independent verification of every possible UI scenario. Gate ledger now 8 complete / 17 partial / 1 open (26 unchanged). No runtime, profile or other gate changes.
+
+## RC.80 early diagnostics checkpoint
+
+RC.79 clean disposable save, game 3.0.2: branded setup preview measured 4.75 GB and verified 143/143 in 43.3s; clean single-line install verified and added 143/143 in 41.8s, both aliases and bootstrap startup observed. At 8 GB one Bootstrap used all RAM and seven hosts rooted. n00dles worker PID 9 with exact bootstrap args; controller PID 23 killed, stop-workers completed, 8 GB free and n00dles empty. Bootstrap PID 25 restarted and n00dles worker PID 32 observed. At 16 GB: 8 GB used/8 GB free, one Bootstrap PID 36, baf health executable but misleadingly reports missing managed Supervisor and inspection required. This is a diagnostics defect, not proof of failed bootstrap. RC.80 candidate corrects terminal health/status to recognize valid early controller/phase and remote workers, distinguishes missing/starting/paused/conflict, does not claim throughput. No purchase/profile/worker logic change. Two regression tests. New actual RAM and diagnostics retest required; 16/32 stop/recovery, unrelated-script preservation and 8 GB read-only diagnostics remain pending. Gate 21 stays partial, 8 complete / 17 partial / 1 open.
