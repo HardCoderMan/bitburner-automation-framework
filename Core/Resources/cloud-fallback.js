@@ -47,14 +47,24 @@ export function retainedStarterHosts(machines,processes,{assignments,fallback,qu
 }
 
 /** Cold/restart recovery: the Batch controller may create starter-protocol
- * workers on unassigned normal-mode hosts, while the Scheduler owns their
+ * workers on unassigned hosts in either mode, while the Scheduler owns their
  * reserved target domain. Do not reserve more processes than remain. */
-export function planIdleCloudStarters(machines,processes,{assignments,fallback,retained,external,budget,formulas,starterTargets,normalRam,adoptStarter}){
+export function planIdleCloudStarters(machines,processes,{assignments,fallback,retained,external,budget,formulas,quotas,starterTargets,normalRam,adoptStarter}){
  const plan=new Map();
- if(formulas||!adoptStarter||!Number.isSafeInteger(external)||external<0||!Number.isSafeInteger(budget)||budget<0||!Number.isFinite(normalRam)||normalRam<=0)return plan;
+ if(!adoptStarter||!Number.isSafeInteger(external)||external<0||!Number.isSafeInteger(budget)||budget<0||!Number.isFinite(normalRam)||normalRam<=0)return plan;
  const targets=[...new Set(starterTargets)].filter(t=>typeof t==='string'&&t.length>0);
  if(!targets.length)return plan;
- let remaining=budget-external-assignments.size-retained.size;
+ let assignedCost=assignments.size;
+ if(formulas){
+  if(!(quotas instanceof Map))return plan;
+  assignedCost=0;
+  for(const host of assignments.keys()){
+   const q=quotas.get(host);
+   if(!Number.isSafeInteger(q)||q<1||q>128)return plan;
+   assignedCost+=1+4*q;
+  }
+ }
+ let remaining=budget-external-assignedCost-retained.size;
  const counts=new Map(targets.map(t=>[t,0]));
  for(const h of retained){const p=processes(h)[0];if(p&&counts.has(p.args?.[0]))counts.set(p.args[0],counts.get(p.args[0])+1);}
  for(const m of machines){
