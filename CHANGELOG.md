@@ -507,3 +507,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 - Preserve default 24h Hacknet ROI; permit explicit 1–720h config override. On ROI rejection report best finite quote and modeled payback. Faction check distinguishes actual current work, tracked BAF work and switching policy. No new spending, work-switch or reset permission. Public MVP publication on owner-requested hold.
 
 - Dashboard reconciles the last acquisition attempt with live Home program/TOR ownership. A cache reward or manual acquisition shows OWNED, not the obsolete budget warning or a fabricated purchase. Historical state remains intact.
+
+## 1.0.0-rc.134 — Shared progression priorities
+- Optional ordered exact augmentation names (up to 20, semicolon-separated), inherited by reachable prerequisites. Faction target and purchase ordering use the same ranks, preserve Red Pill reputation priority, budget/prerequisite gates and manual work protections. Default empty; no new permissions.
