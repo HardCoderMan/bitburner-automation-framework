@@ -67,8 +67,14 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 const fullLaunch=history.get(fullId);
                 if(Number.isFinite(fullLaunch)&&now-fullLaunch<60000){nextQueue.push({id:m.id,reason:'fallback',since:fullLaunch});continue;}
             }
-            const last = history.get(m.id);
+            const contractPeer=m.id==='contracts'?'contracts-remote':m.id==='contracts-remote'?'contracts':null;
+            const last = contractPeer&&managedAdmission?Math.max(history.get(m.id)??-Infinity,history.get(contractPeer)??-Infinity):history.get(m.id);
             if (m.kind === 'periodic' && Number.isFinite(last) && now-last<m.intervalMs) continue;
+            if(contractPeer&&managedAdmission){
+                const peer=modules.find(x=>x.id===contractPeer);
+                if(peer&&ns.ps('home').some(p=>sameManagerEntry(peer.script,p.filename))){markWaiting(m.id,'fallback');continue;}
+                if(m.id==='contracts-remote'&&(enabled.contracts!==true||config.resources.coordinatedRoi))continue;
+            }
             if(m.id==='contracts-remote'&&ns.ps('home').some(p=>remoteBrokerPath(p.filename)))continue;
             // Queue a due periodic job without pretending its RAM is unavailable.
             // Services are never subject to this transient-job burst limit.
@@ -103,6 +109,13 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
                 if(!Number.isFinite(latest)||latest<0||latest>max+0.001){events.push({id:m.id,status:'invalid-ram'});continue;}
                 capacity=Math.max(0,max-latest-reserve);
             }
+            // Remote contracts are only a lower-RAM fallback, never a second
+            // independent solver or a substitute when Home already fits.
+            if(managedAdmission&&m.id==='contracts-remote'){
+                const primary=modules.find(x=>x.id==='contracts');
+                const primaryRam=primary?ns.getScriptRam(primary.script,'home'):0;
+                if(!Number.isFinite(primaryRam)||primaryRam<=ram||primaryRam<=capacity)continue;
+            }
             const fallback=managedAdmission?moduleFallback(m):null;
             const mayFallback=Boolean(fallback&&capacity<ram&&ns.fileExists(fallback,'home')&&ns.fileExists(REMOTE_ADVICE_JOB,'home')&&!ns.ps('home').some(p=>remoteBrokerPath(p.filename)));
             const placement=chooseModulePlacement({...m,script:entry},ram,capacity,mayFallback?ns.getScriptRam(fallback,'home'):null,mayFallback);
@@ -111,7 +124,7 @@ export function createSupervisor(ns, registry, {clock = Date.now, coordinator = 
             try {
                 if(m.kind === "service") recovery.recordLaunchAttempt(m.id);
                 const pid = ns.exec(placement.script,'home',1,...placement.args);
-                if (pid>0) {if(exclusiveBuyer)investmentStarted=true;history.set(m.id,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid,...(placement.remote?{placement:'remote-broker'}:{})});}
+                if (pid>0) {if(exclusiveBuyer)investmentStarted=true;history.set(m.id,now);if(contractPeer&&managedAdmission)history.set(contractPeer,now);if(m.kind==='periodic'){periodicStarted++;recovery.clear(m.id);}events.push({id:m.id,status:'started',pid,...(placement.remote?{placement:'remote-broker'}:{})});}
                 else {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed'});}
             } catch(error) {if(m.kind==='periodic')recovery.recordLaunchAttempt(m.id);events.push({id:m.id,status:'failed',error:String(error)});}
             finally {coordinator.release(lease.id,m.id);}
