@@ -46,5 +46,10 @@ export async function main(ns){const log=createLogger(ns,'BACKDOOR',{output:'ter
    attempts++;log.info(`Installing backdoor: ${h}`);await ns.singularity.installBackdoor();
    if(ns.getServer(h).backdoorInstalled)log.success(h);else log.warn(`Not installed: ${h}`);
   }
- }finally{if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected))moveTerminal(origin);else log.warn('Terminal changed externally; current connection preserved');}
+ }finally{
+  if(canRestoreTerminal(ns.singularity.getCurrentServer(),expected)){
+   const moved=expected!==origin;moveTerminal(origin);
+   if(moved){if(ns.singularity.getCurrentServer()===origin)log.success('Terminal restored and verified: '+origin);else log.warn('Terminal restoration could not be verified: '+origin);}
+  }else log.warn('Terminal changed externally; current connection preserved');
+ }
  }catch(e){log.error(String(e));}}

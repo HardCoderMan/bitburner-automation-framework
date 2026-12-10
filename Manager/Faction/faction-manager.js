@@ -26,6 +26,15 @@ export function retainFactionWork(current,targets,best,available,ranks=new Map()
  const bestRank=ranks.get(best.name)??Infinity;
  return (reachable.length?reachable:targets).some(r=>r.faction===current.factionName&&(ranks.get(r.name)??Infinity)<=bestRank);
 }
+// Preview a temporary preference using the same ranking and retention policy
+// as managed work. Never write config or start/change player work here.
+export function previewFactionPriority(rows,owned,available,preferred,current=null){
+ const baseline=progressionFactionTarget(rows,owned,available,'');
+ const selected=progressionFactionTarget(rows,owned,available,preferred);
+ const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true});
+ const ranks=augmentationRanks(rows,owned,preferred);
+ return {baseline,selected,rank:selected?(ranks.get(selected.name)??null):null,retain:retainFactionWork(current,targets,selected,available,ranks)};
+}
 export function startVerifiedFactionWork(s,faction,admit){
  for(const kind of workTypes(s,faction)){
   const before=s.getCurrentWork();if(!admit(before))return null;
@@ -41,8 +50,27 @@ export async function main(ns){
  const log=createLogger(ns,'FACTION',{output:'terminal'}),[mode='--check',target,amount]=ns.args;
  if(singularityAccess(ns)!==true||ns.getHostname()!=='home')return log.warn('Singularity LOCKED or home required');
  if(ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,''))))return;
- if(!['--check','--join','--work','--donate','--auto'].includes(mode)||ns.args.length>(mode==='--donate'?3:['--check','--auto'].includes(mode)?1:2))return log.warn('Usage: --check | --join FACTION | --work FACTION | --donate FACTION AMOUNT | --auto');
+ if(!['--check','--priority-check','--join','--work','--donate','--auto'].includes(mode)||ns.args.length>(mode==='--donate'?3:['--check','--auto'].includes(mode)?1:2))return log.warn('Usage: --check | --priority-check [AUGMENTATION] | --join FACTION | --work FACTION | --donate FACTION AMOUNT | --auto');
  try{const s=ns.singularity,invites=s.checkFactionInvitations(),factions=ns.getPlayer().factions,cfg=loadConfig(ns);
+ if(mode==='--priority-check'){
+  if(target!==undefined&&(typeof target!=='string'||!target.trim()||target.length>120||/[;\r\n]/.test(target)))return log.warn('Specify one exact augmentation name');
+  const rows=collectOffers(s,factions),owned=s.getOwnedAugmentations(true),available=cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available;
+  const work=s.getCurrentWork(),record=readState(ns,'faction-work'),current=ownsWork(work,record)?work:null;
+  const targets=factionTargets(rows,owned,Infinity,{includeRedPill:true});
+  const baseline=progressionFactionTarget(rows,owned,available,'');
+  const describe=r=>r?r.name+' @ '+r.faction+' ('+r.deficit.toFixed(2)+' rep)':'none';
+  log.info('Configured preference: '+(cfg.automation.preferredAugmentations||'none')+' | default target: '+describe(baseline));
+  const names=target===undefined?[...new Set(targets.map(r=>r.name))].sort():[target];
+  let shown=0;
+  for(const name of names){
+   const p=previewFactionPriority(rows,owned,available,name,current);
+   if(target===undefined&&(!p.selected||p.rank===null||p.selected.faction===baseline?.faction||p.retain))continue;
+   log.info('Temporary preference: '+name+' | selected: '+describe(p.selected)+' | priority rank: '+(p.rank??'none')+' | retain tracked work: '+p.retain);
+   if(++shown>=5)break;
+  }
+  if(!shown)log.info('No alternative cross-faction priority target under current affordability and reachability');
+  return log.info('Read-only priority preview; no configuration or player work changed');
+ }
  if(mode==='--check'){const work=s.getCurrentWork(),record=readState(ns,'faction-work'),profile=readState(ns,'system-profile');log.info('Current work: '+(work===null?'idle':work?.type==='FACTION'?String(work.factionName)+' / '+String(work.factionWorkType):String(work?.type??'unknown'))+' | '+(ownsWork(work,record)?'tracked BAF faction work':'not tracked BAF faction work'));log.info('Automatic faction work: '+(profile.status==='active'&&profile.data?.enabled?.faction===true?'enabled':'disabled or unavailable')+' | automatic switching: '+(cfg.automation.autoSwitchFactionWork?'enabled':'disabled'));log.info(`Invitations: ${invites.join(', ')||'none'}`);for(const f of factions)log.info(`${f}: rep ${s.getFactionRep(f).toFixed(2)}, favor ${s.getFactionFavor(f).toFixed(2)}`);const offers=collectOffers(s,factions),owned=s.getOwnedAugmentations(true),best=progressionFactionTarget(offers,owned,cashCapacity(ns.getServerMoneyAvailable('home'),cfg).available,cfg.automation.preferredAugmentations),pill=endgameOffer(offers,owned);if(best)log.info(`Next reachable rep target: ${best.name} @ ${best.faction} (${best.deficit.toFixed(2)} rep)`);if(pill)log.info(pill.rep>=pill.required?'The Red Pill reputation ready; acquisition and installation remain manual.':'The Red Pill requires '+(pill.required-pill.rep).toFixed(2)+' more rep');return;}
  const permitted=()=>!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>p.pid!==ns.pid&&['Manager/Faction/faction-manager.js','Manager/Faction/join-manager.js'].includes(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));
  if(!permitted())return log.warn('Safety lock or maintenance active');
