@@ -1,3 +1,7 @@
+# RC.138 augmentation blocker — 2026-12-11 01:56
+
+RC.138 live 01:52–01:56: preview showed only NeuroFlux Governor ($5.144m); authorized auto pass made no purchase. Status confirmed NeuroFlux auto OFF, reset CONFIG DISABLED, 3 queued, cash $371.903m, TIX unavailable. RC.139 distinguishes policy-disabled NeuroFlux, budget limits and unmet eligibility; no purchase/reset permission changed. Actual automatic purchase remains pending.
+
 # RC.138 live evidence — 2026-12-11 01:45
 
 Owner reports automatic Backdoor success iron-gym, nectar-net, max-hardware and phantasy, with five remaining normal targets at 01:45:24. Cloud 25 hosts all active (14 batch parents, 11 starters), 245 batch workers, 270 total processes, 93.42% RAM sampled, free 2.460k GB, 1312 parent wave slots, ownership PASS 95 rooted/18 targets, observed/planned 270/5273 within 6400, other scripts 0. Cloud-worker-4 and -5 upgraded to 1024 GB for $68,124,672 each; worker-4 sampled immediately after upgrade at 49.86%. Home utilization not provided. Faction tracked Slum Snakes/field at 589.16 REP, LuminCloaking-V1 target deficit 910.84, Netburners 4254.10 REP; prior tracked Netburners/hacking confirms observed cross-faction change. Aug-purchase AUTHORIZED, reset CONFIG DISABLED, unchanged three queued at $673.336m cash. TIX unavailable, reset blocked. No attributable matched income or verified new purchase, explicit preference, terminal restoration or Home refill evidence. Dashboard update control deferred per owner; no new runtime version or whole gate closure.
