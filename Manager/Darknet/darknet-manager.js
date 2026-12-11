@@ -9,6 +9,15 @@ export function parseDarknetArgs(args){
  if(!['--check','--hints','--collect','--explore','--watch','--service'].includes(mode)||args.length>(mode==='--watch'?3:['--explore','--service'].includes(mode)?2:1)||!Number.isSafeInteger(depth)||depth<0||depth>4||!Number.isSafeInteger(rounds)||rounds<1||rounds>20)return null;
  return {mode,depth,rounds:mode==='--service'?Infinity:mode==='--watch'?rounds:1};
 }
+// Read-only diagnostics are not exploration owners. Unknown or mutating
+// invocations still conflict, including manual collection.
+export function darknetOwners(processes){
+ return processes.filter(p=>{
+  if(String(p.filename).replace(/^\//,'')!=='Manager/Darknet/darknet-manager.js')return false;
+  const parsed=Array.isArray(p.args)?parseDarknetArgs(p.args):null;
+  return !parsed||!['--check','--hints'].includes(parsed.mode);
+ });
+}
 export function darknetRetryDelay(failures){return Math.min(300000,15000*2**Math.max(0,Math.min(5,failures)));}
 export function nextDarknetRound(record){
  if(['missing','stale'].includes(record.status))return 0;
@@ -94,8 +103,8 @@ export async function main(ns){
  }
  if(mode==='--explore'||mode==='--watch'||mode==='--service'){
   if(host!=='home')return log.warn('Start exploration on home');
-  if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
-  const permitted=()=>{const owners=ns.ps('home').filter(p=>p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js');return owners.length===1&&owners[0].pid===ns.pid&&!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Core\/Supervisor\/system\.js$)/.test(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));};
+  if(darknetOwners(ns.ps(host)).some(p=>p.pid!==ns.pid))return log.warn('Exploration already running');
+  const permitted=()=>{const owners=darknetOwners(ns.ps('home'));return owners.length===1&&owners[0].pid===ns.pid&&!fullSession(ns)&&!maintenanceActive(ns.ps('home'))&&!ns.ps('home').some(p=>/^(Tools\/(Updater|Installer|Rollback)\/|Core\/Supervisor\/system\.js$)/.test(p.filename.replace(/^\//,'')))&&!['augmentation-lock','rep-booster-lock','xp-booster-lock'].some(k=>isLocked(ns,k));};
   // Reserve the next rotation before exploration so interrupted passes advance fairly.
   const reserveRound=async()=>{const round=nextDarknetRound(readState(ns,'darknet-rotation'));await writeState(ns,'darknet-rotation',{nextRound:(round+1)%1001});return round;};
   const visitLedger=createVisitLedger(readState(ns,'darknet-visits'));
