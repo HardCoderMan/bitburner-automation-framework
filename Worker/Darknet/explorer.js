@@ -160,6 +160,58 @@ export function readGameClues(ns,host){
  const files=ns.ls(host).filter(name=>GAME_CLUE_FILES.includes(name.replace(/^\//,''))).slice(0,8);
  return gameNoteClues(files.map(name=>({name,text:ns.read(name)})));
 }
+// Share only exact host-named, game-generated notes. Adjacent and generic
+// dictionary clues retain their local scope. Bounded reset-scoped bank.
+export const GAME_NOTE_TTL=1800000, GAME_NOTE_LIMIT=64;
+const validNamedNote=r=>r&&typeof r.host==='string'&&r.host.length>0&&r.host.length<=128&&!/\s/.test(r.host)&&validGameWord(r.word)&&Number.isSafeInteger(r.at)&&r.at>=0;
+export function validNamedNotes(rows){
+ return Array.isArray(rows)&&rows.length<=GAME_NOTE_LIMIT&&rows.every(validNamedNote)&&new Set(rows.map(r=>JSON.stringify([r.host,r.word]))).size===rows.length;
+}
+export function createGameNoteBank(record,clock=Date.now){
+ const entries=new Map();
+ const key=r=>JSON.stringify([r.host,r.word]);
+ function merge(rows){
+  const now=clock();
+  if(!validNamedNotes(rows)||rows.some(r=>r.at>now))return false;
+  for(const r of rows){
+   if(now-r.at>=GAME_NOTE_TTL)continue;
+   const k=key(r),old=entries.get(k);
+   if(!old||old.at<r.at)entries.set(k,{host:r.host,word:r.word,at:r.at});
+  }
+  prune();return true;
+ }
+ function prune(){
+  const now=clock();
+  for(const [k,r] of entries)if(now-r.at>=GAME_NOTE_TTL)entries.delete(k);
+  const sorted=[...entries.entries()].sort((a,b)=>b[1].at-a[1].at||a[0].localeCompare(b[0]));
+  // Evict entire host groups when over limit; never discard one conflicting
+  // candidate and accidentally convert ambiguity into a unique answer.
+  for(const [,r] of sorted.slice(GAME_NOTE_LIMIT))for(const [k,x] of entries)if(x.host===r.host)entries.delete(k);
+ }
+ if(record.status==='active'){if(!merge(record.data))throw Error('Invalid game note bank');}
+ else if(!['missing','stale'].includes(record.status))throw Error('Unsafe game note bank');
+ return {merge,observe(named){
+  const at=clock(),rows=[...new Map(named.map(r=>[key(r),{host:r.host,word:r.word,at}])).values()];
+  return merge(rows);
+ },snapshot(){prune();return [...entries.values()];},candidate(target,d){
+  prune();
+  const matches=[...entries.values()].filter(r=>r.host===target);
+  if(matches.length!==1)return null;
+  return gameClueCandidate({named:matches,nearby:[],common:[]},target,d);
+ }};
+}
+export function graphSeed(raw){
+ if(typeof raw!=='string'||raw.length>50000)return null;
+ const hosts=graphHosts(raw);if(hosts)return {hosts,notes:[]};
+ let d;try{d=JSON.parse(raw);}catch{return null;}
+ const list=graphHosts(JSON.stringify(d?.hosts));
+ return list&&validNamedNotes(d.notes)?{hosts:list,notes:d.notes}:null;
+}
+export function graphNoteResult(raw){
+ let d;try{d=JSON.parse(raw);}catch{return null;}
+ if(!d||typeof d!=='object')return null;
+ return d.notes===undefined?[]:validNamedNotes(d.notes)?d.notes:null;
+}
 const RETRY_MS=Object.freeze({'unsupported':300000,'auth-failed':120000,'auth-timeout':30000,'session-lost':15000,'copy-failed':30000,'launch-failed':30000,'disconnected':15000,'deferred':30000,'launched':0});
 export function createVisitLedger(record,clock=Date.now){
  const rows=new Map(),now=clock();
@@ -223,7 +275,7 @@ export function openLocalVisits(ns,clock=Date.now){
 
 
 // Managed sequential DFS shares bounded observations via a child result file.
-// No passwords, hints, cache names or shared Netscript ports.
+// Only bounded host-named game notes may accompany the graph; no shared ports or external credentials.
 export const GRAPH_LIMIT=256;
 export function graphHosts(raw){
  if(typeof raw!=='string'||raw.length>34000)return null;
@@ -291,7 +343,7 @@ export async function collectLocal(ns,host,report,permitted=()=>true,round=null)
  report('Cache scan: '+host+' | '+collected+'/'+targets.length+' collected');
  return collected;
 }
-export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null,rootPid=parentPid,graph=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
+export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,round=0,parentPid=null,rootPid=parentPid,graph=null,clueBank=null}={},report=s=>ns.tprint(s),permitted=()=>true,observation={}){
  // A descendant must observe both its immediate parent and original pass
  // owner. Direct Home children retain the five-argument journal protocol.
  const allowed=()=>Date.now()<deadline&&permitted()&&(parentPid===null||ns.isRunning(parentPid))&&(rootPid===null||rootPid===parentPid||ns.isRunning(rootPid));
@@ -299,8 +351,11 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
  const visited=[...trail,host];
  if(graph){for(const h of visited)graph.add(h);if(graph.size>GRAPH_LIMIT)return {status:'graph-unverified'};}
  if(ns.dnet.isDarknetServer(host))await collectLocal(ns,host,report,allowed,round);
- if(depth<=0||!allowed())return;
+ if(!allowed())return;
+ if(depth<=0&&!clueBank)return;
  const clues=readGameClues(ns,host);
+ if(clueBank&&!clueBank.observe(clues.named))return {status:'graph-unverified'};
+ if(depth<=0)return;
  if(clues.named.length||clues.nearby.length||clues.common.length)report('Game note candidates: named '+clues.named.length+' | adjacent '+clues.nearby.length+' | dictionary '+clues.common.length);
  let launched=0,attempted=0;
  const seen=new Set();
@@ -319,7 +374,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!d.hasSession){
     // One candidate per target/pass, deterministic answer first; otherwise
     // use only bounded notes generated within the Bitburner Darknet.
-    const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round);
+    const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round)??clueBank?.candidate(target,d)??null;
     if(answer===null){report(`${target}: no supported solution or matching game note for ${d.modelId??'unknown'}; deferred`);observation.note?.(target,'unsupported');continue;}
     if(!allowed())break;
     const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
@@ -336,7 +391,9 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    const token=graph?ns.pid+'-'+deadline+'-'+attempted:null, resultFile=graph?graphFile(token):null,seed=graph?[...graph]:null;
    if(graph&&(!resultFile||ns.fileExists(resultFile,host)||ns.fileExists(resultFile,target)))return {status:'graph-unverified'};
-   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid,...(graph?[rootPid??ns.pid,token,JSON.stringify(seed)]:parentPid===null?[]:[rootPid??parentPid])];
+   const notes=clueBank?.snapshot()??[];
+   const seedArg=notes.length?{hosts:seed,notes}:seed;
+   const args=[depth-1,JSON.stringify(visited),deadline,round,ns.pid,...(graph?[rootPid??ns.pid,token,JSON.stringify(seedArg)]:parentPid===null?[]:[rootPid??parentPid])];
    if(observation.beforeLaunch)await observation.beforeLaunch(target,args);
    if(!allowed()||(observation.beforeLaunch&&!sessionReady(ns.dnet.getServerDetails(target)))){if(observation.afterExit)await observation.afterExit();break;}
    if(graph&&!remoteExplorerFits(ns,host,target,true)){if(observation.afterExit)await observation.afterExit();observation.note?.(target,'launch-failed');report(target+': explorer RAM changed; deferred');continue;}
@@ -359,17 +416,17 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
     // Pull only a verified result from this exact child after observed exit.
     // Missing/changed topology is uncertainty, not permission to revisit.
     if(!allowed())return {status:'graph-unverified'};
-    let merged=null;
+    let merged=null,notesResult=null;
     try{
      if(sessionReady(ns.dnet.getServerDetails(target))&&!ns.fileExists(resultFile,host)&&ns.fileExists(resultFile,target)&&await ns.scp(resultFile,host,target)){
-      merged=mergeGraphResult(ns.read(resultFile),token,target,seed);
+      const raw=ns.read(resultFile);merged=mergeGraphResult(raw,token,target,seed);notesResult=graphNoteResult(raw);
      }
     }finally{
      // Names are scoped to this parent/attempt; never remove unrelated files.
      try{if(ns.fileExists(resultFile,host))ns.rm(resultFile,host);}catch{}
      try{if(sessionReady(ns.dnet.getServerDetails(target))&&ns.fileExists(resultFile,target))ns.rm(resultFile,target);}catch{}
     }
-    if(!merged)return {status:'graph-unverified'};
+    if(!merged||notesResult===null||(clueBank&&!clueBank.merge(notesResult)))return {status:'graph-unverified'};
     for(const h of merged)graph.add(h);
    }
   }catch(e){observation.note?.(target,'deferred');report(`${target}: exploration deferred: ${String(e)}`);if(observation.beforeLaunch||observation.beforeAttempt||graph)throw e;}
@@ -377,19 +434,20 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
 }
 export async function main(ns){
  const [depth,raw,deadline,round=0,parentPid=null,rootPid=parentPid,token=null,rawGraph=null]=ns.args;let trail;try{trail=JSON.parse(raw);}catch{return ns.tprint('Invalid explorer trail');}
- const graphMode=ns.args.length===8,seed=graphMode?graphHosts(rawGraph):null,file=graphMode?graphFile(token):null;
+ const graphMode=ns.args.length===8,packet=graphMode?graphSeed(rawGraph):null,seed=packet?.hosts??null,file=graphMode?graphFile(token):null;
  if((!graphMode&&ns.args.length>6)||(graphMode&&(!file||!seed||token.split('-')[0]!==String(parentPid)||token.split('-')[1]!==String(deadline)))||(rootPid!==null&&(!Number.isSafeInteger(rootPid)||rootPid<=0))||(parentPid!==null&&(!Number.isSafeInteger(parentPid)||parentPid<=0))||!Number.isSafeInteger(depth)||depth<0||depth>4||!Array.isArray(trail)||trail.length>5||trail.some(x=>typeof x!=='string'||!x||x.length>128)||new Set(trail).size!==trail.length||(trail.length>1&&parentPid!==null&&!graphMode&&ns.args.length!==6)||!Number.isSafeInteger(round)||round<0||round>1000||!Number.isFinite(deadline)||deadline>Date.now()+180000)return ns.tprint('Invalid explorer parameters');
  try{
   const host=ns.getHostname();
   if(graphMode&&(host==='home'||parentPid===null||rootPid===null||!seed.includes(host)||trail.some(h=>!seed.includes(h))||ns.fileExists(file,host)))return ns.tprint('Invalid explorer graph');
   if(parentPid!==null&&host!=='home'){
    if(!ns.isRunning(parentPid)||!ns.isRunning(rootPid)||Date.now()>=deadline)return;
-   const local=openLocalVisits(ns),graph=graphMode?new Set(seed):null;
+   const local=openLocalVisits(ns),graph=graphMode?new Set(seed):null,clueBank=graphMode?createGameNoteBank({status:'active',data:packet.notes}):null;
    let result;
-   try{result=await explore(ns,{depth,trail,deadline,round,parentPid,rootPid,graph},s=>ns.tprint(s),local.owner,local);}
+   try{result=await explore(ns,{depth,trail,deadline,round,parentPid,rootPid,graph,clueBank},s=>ns.tprint(s),local.owner,local);}
    finally{if(local.owner())await local.save();}
    if(graphMode&&!result&&local.owner()&&ns.isRunning(parentPid)&&ns.isRunning(rootPid)&&Date.now()<deadline&&!ns.fileExists(file,host)){
-    const raw=JSON.stringify({token,host,status:'complete',hosts:[...graph]});
+    const notes=clueBank.snapshot();
+    const raw=JSON.stringify({token,host,status:'complete',hosts:[...graph],...(notes.length?{notes}:{})});
     await ns.write(file,raw,'w');
     if(ns.read(file)!==raw)throw Error('Graph result write unverified');
    }

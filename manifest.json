@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0-rc.143",
+  "version": "1.0.0-rc.144",
   "files": [
     {
       "path": "Analyzer/Income/income-analyzer.js",
@@ -400,7 +400,7 @@
     },
     {
       "path": "Core/Version/version.js",
-      "checksum": "8e5e270d"
+      "checksum": "21b8bcb2"
     },
     {
       "path": "Manager/Augmentation/augmentation-manager.js",
@@ -476,7 +476,7 @@
     },
     {
       "path": "Manager/Darknet/darknet-manager.js",
-      "checksum": "a049af94"
+      "checksum": "9170eb5a"
     },
     {
       "path": "Manager/Faction/faction-advice.js",
@@ -620,7 +620,7 @@
     },
     {
       "path": "Worker/Darknet/explorer.js",
-      "checksum": "fee34e60"
+      "checksum": "a22bb677"
     },
     {
       "path": "Worker/Faction/advice-job.js",
