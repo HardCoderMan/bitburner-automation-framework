@@ -68,7 +68,7 @@ export function puzzleAnswer(d){
    if(["The password is the default password","It's still the default","The default password is set","I never changed the password","It's still the factory settings"].includes(hint))answer=uniqueGameCandidate(['admin','password','0000','12345'],d);
    break;
   case 'EuroZone Free':
-   if(hint==='My favorite EU country')answer=uniqueGameCandidate(['Austria','Belgium','Bulgaria','Croatia','Republic of Cyprus','Czech Republic','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','Poland','Portugal','Romania','Slovakia','Slovenia','Spain','Sweden'],d);
+   if(hint==='My favorite EU country')answer=uniqueGameCandidate(GAME_COUNTRIES,d);
    break;
   case 'Laika4':
    if(["It's my dog's name","It's the dog's name","my first dog's name"].includes(hint))answer=uniqueGameCandidate(['fido','spot','rover','max'],d);
@@ -183,6 +183,140 @@ export async function playNumberPuzzle(ns,target,d,allowed){
   if(direction===1)lo=Number(guess)+1;else hi=Number(guess)-1;
  }
  return 'auth-failed';
+}
+
+// Bounded finite-domain logic puzzles from Bitburner v3.0.2.
+// Use the game model's clue grammar and exact feedback, never external inputs.
+export const FINITE_GAME_LIMIT=900, FINITE_GAME_STEPS=10;
+const gameAlphabetic=s=>/^[A-Za-z]+$/.test(s);
+const gameFormat=s=>/^[0-9]+$/.test(s)?'numeric':gameAlphabetic(s)?'alphabetic':/^[A-Za-z0-9]+$/.test(s)?'alphanumeric':'ASCII';
+const GAME_COUNTRIES=['Austria','Belgium','Bulgaria','Croatia','Republic of Cyprus','Czech Republic','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','Poland','Portugal','Romania','Slovakia','Slovenia','Spain','Sweden'];
+export function finiteGamePlan(d){
+ if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<1||d.passwordLength>64)return null;
+ const {modelId,passwordHint:hint,passwordLength:n,passwordFormat:format,data}=d;
+ const filter=rows=>rows.filter(x=>x.length===n&&gameFormat(x)===format);
+ let values=null,kind='direct';
+ if(modelId==='Laika4'&&["It's my dog's name","It's the dog's name","my first dog's name"].includes(hint))values=filter(['fido','spot','rover','max']);
+ else if(modelId==='EuroZone Free'&&hint==='My favorite EU country')values=filter(GAME_COUNTRIES);
+ else if(modelId==='PHP 5.4'&&format==='numeric'&&typeof data==='string'&&/^[0-9]{1,9}$/.test(data)&&data.length===n&&data===[...data].sort().join('')&&["The password is shuffled","The key is made from","I accidentally sorted the password:","The PIN uses"].some(p=>hint===p+' '+data)){
+  values=[];
+  const permute=(prefix,remaining)=>{
+   if(values.length>FINITE_GAME_LIMIT)return;
+   if(!remaining.length){values.push(prefix);return;}
+   for(let i=0;i<remaining.length;i++){
+    if(i&&remaining[i]===remaining[i-1]||!prefix&&n>1&&remaining[i]==='0')continue;
+    permute(prefix+remaining[i],remaining.slice(0,i)+remaining.slice(i+1));
+    if(values.length>FINITE_GAME_LIMIT)return;
+   }
+  };
+  permute('',data);
+  if(n>=5)kind='rms';
+ }else if(format==='numeric'&&n<=3){
+  const model={
+   'DeepGreen':['Only a true master may pass','mastermind'],
+   'NIL':["you are one who's'nt authorized",'positions'],
+   'RateMyPix.Auth':['!!🌶️!!','count'],
+   'Factori-Os':['The password is divisible by 1 ;)','divisibility'],
+   'BigMo%od':['(password % n) % (n % 32)','modulo'],
+   'KingOfTheHill':['Ascend the highest mountain!','direct']
+  }[modelId];
+  if(model&&hint===model[0])kind=model[1];
+  else if(modelId==='2G_cellular'&&["I thought about it for some time, but that is not the password.","I spent a while on it, but that's not right","I considered it for a bit, but that's not it","I spent some time on it, but that's not the password"].includes(hint))kind='prefix';
+  else return null;
+  const lo=n===1?0:10**(n-1),hi=10**n-1;
+  if(kind==='direct'&&hi-lo+1>FINITE_GAME_STEPS)return null;
+  values=Array.from({length:hi-lo+1},(_,i)=>String(lo+i));
+ }
+ return values&&values.length&&values.length<=FINITE_GAME_LIMIT?{kind,values}:null;
+}
+// Pure model-specific puzzle scoring. Null means a malformed query, not zero.
+export function finiteGameScore(kind,value,guess){
+ const v=Number(value),g=Number(guess);
+ if(kind==='divisibility')return g>0?String(v%g===0):null;
+ if(kind==='modulo')return g>0?String((v%g)%(((g-1)%32)+1)):null;
+ if(kind==='rms'){
+  if(value.length!==guess.length)return null;
+  return Math.sqrt([...value].reduce((sum,c,i)=>sum+(Number(c)-Number(guess[i]))**2,0)/value.length).toFixed(3);
+ }
+ if(value.length!==guess.length)return null;
+ const matches=[...value].map((c,i)=>c===guess[i]);
+ const exact=matches.filter(Boolean).length;
+ if(kind==='positions')return matches.map(x=>x?'yes':"yesn't").join(',');
+ if(kind==='count')return String(exact);
+ if(kind==='prefix')return String(matches.indexOf(false));
+ if(kind==='mastermind'){
+  const a=[...value].filter((_,i)=>!matches[i]),b=[...guess].filter((_,i)=>!matches[i]);let misplaced=0;
+  for(const c of a){const i=b.indexOf(c);if(i>=0){b.splice(i,1);misplaced++;}}
+  return exact+','+misplaced;
+ }
+ return null;
+}
+export function finiteGameFeedback(logs,kind,guess,n,clue){
+ if(!Array.isArray(logs)||logs.length>16)return null;
+ const found=new Set();
+ for(const raw of logs){
+  if(typeof raw!=='string'||raw.length>2048)continue;
+  let d;try{d=JSON.parse(raw);}catch{continue;}
+  if(d?.code!==401||d.passwordAttempted!==guess)continue;
+  let v=null;
+  if(kind==='mastermind'&&/^\d+,\d+$/.test(d.data??'')){
+   const [a,b]=d.data.split(',').map(Number);if(a>=0&&b>=0&&a+b<=n)v=d.data;
+  }else if(kind==='positions'&&typeof d.data==='string'){
+   const a=d.data.split(',');if(a.length===n&&a.every(x=>x==='yes'||x==="yesn't"))v=d.data;
+  }else if(kind==='count'&&typeof d.data==='string'){
+   const a=d.data.split('/');if(a.length===2&&a[1]===String(n)){const count=a[0]==='0'?0:a[0].split('🌶️').length-1;if(count<=n&&(count===0?a[0]==='0':a[0]==='🌶️'.repeat(count)))v=String(count);}
+  }else if(kind==='prefix'&&typeof d.message==='string'){
+   const m=/^Found a mismatch while checking each character \((\d+)\)$/.exec(d.message);if(m&&Number(m[1])<n)v=m[1];
+  }else if(kind==='rms'&&typeof d.data==='string'&&d.data.startsWith(clue+'; RMS Deviation:')){
+   const x=d.data.slice(clue.length+'; RMS Deviation:'.length);if(/^\d\.\d{3}$/.test(x))v=x;
+  }else if(kind==='divisibility'&&(d.data==='true'||d.data==='false'))v=d.data;
+  else if(kind==='modulo'&&typeof d.data==='string'&&/^(?:0|[1-9]\d?)$/.test(d.data)&&Number(d.data)<32)v=d.data;
+  if(v!==null)found.add(v);
+ }
+ return found.size===1?[...found][0]:null;
+}
+function gameProbe(values,kind,round,used){
+ const choices=[];
+ // Sample at most 16 candidates, choose a query that splits the current
+ // finite game domain; deterministic rotation prevents identical tie order.
+ for(let i=0;i<Math.min(16,values.length);i++){
+  const x=values[(Math.floor(i*values.length/Math.min(16,values.length))+round)%values.length];
+  if(!used.has(x))choices.push(x);
+ }
+ if(kind==='divisibility'||kind==='modulo')for(const x of ['2','3','5','7','11','13','17','19','23','29','31','32'])if(!used.has(x))choices.push(x);
+ let best=values.find(x=>!used.has(x))??null,worst=Infinity;
+ for(const guess of choices){
+  const bins=new Map();for(const x of values){const score=finiteGameScore(kind,x,guess);bins.set(score,(bins.get(score)??0)+1);}
+  const largest=Math.max(...bins.values());if(largest<worst){worst=largest;best=guess;}
+ }
+ return best;
+}
+export async function playFiniteGamePuzzle(ns,target,d,allowed,round=0){
+ const plan=finiteGamePlan(d);if(!plan)return 'unsupported';
+ let values=plan.values.slice(),kind=plan.kind;
+ const same=()=>{if(!allowed())return false;const fresh=ns.dnet.getServerDetails(target);return connectedDetails(fresh)&&fresh.modelId===d.modelId&&fresh.passwordHint===d.passwordHint&&fresh.data===d.data&&fresh.passwordLength===d.passwordLength&&fresh.passwordFormat===d.passwordFormat;};
+ const used=new Set();
+ if(kind==='direct'){const offset=round%values.length;values=[...values.slice(offset),...values.slice(0,offset)];}
+ for(let step=0;step<FINITE_GAME_STEPS&&values.length;step++){
+  if(!same())return 'deferred';
+  const guess=kind==='direct'||values.length===1?values[0]:gameProbe(values,kind,round,used);
+  if(guess===null||used.has(guess))return 'deferred';
+  used.add(guess);
+  const result=await ns.dnet.authenticate(target,guess),outcome=authOutcome(result);
+  if(outcome!=='auth-failed')return outcome;
+  if(result?.code!==401||!same())return 'deferred';
+  values=values.filter(x=>x!==guess);
+  if(!values.length)return 'auth-failed';
+  if(kind==='direct')continue;
+  if(step+1>=FINITE_GAME_STEPS)return 'deferred';
+  const feedback=await ns.dnet.heartbleed(target,{peek:true,logsToCapture:16});
+  if(!same()||feedback?.success!==true)return 'deferred';
+  const score=finiteGameFeedback(feedback.logs,kind,guess,d.passwordLength,d.data);
+  if(score===null)return 'deferred';
+  values=values.filter(x=>finiteGameScore(kind,x,guess)===score);
+  if(!values.length)return 'deferred';
+ }
+ return 'deferred';
 }
 
 // Bitburner v3.0.2 generated .data.txt files only (effects/effects.ts).
@@ -435,9 +569,10 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
     const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round)??clueBank?.candidate(target,d)??null;
     let outcome;
     if(answer===null){
-     if(interactiveUsed||!numberPuzzleRange(d)){report(target+': no supported solution or matching game note for '+(d.modelId??'unknown')+'; deferred');observation.note?.(target,'unsupported');continue;}
-     interactiveUsed=true;outcome=await playNumberPuzzle(ns,target,d,allowed);
-     if(outcome==='ok')report(target+': numeric game puzzle verified | '+d.modelId);
+     const numberRange=numberPuzzleRange(d),finite=numberRange?null:finiteGamePlan(d);
+     if(interactiveUsed||!numberRange&&!finite){report(target+': no supported solution or matching game note for '+(d.modelId??'unknown')+'; deferred');observation.note?.(target,'unsupported');continue;}
+     interactiveUsed=true;outcome=numberRange?await playNumberPuzzle(ns,target,d,allowed):await playFiniteGamePuzzle(ns,target,d,allowed,round);
+     if(outcome==='ok')report(target+': bounded game puzzle verified | '+d.modelId);
     }else{
      if(!allowed())break;
      outcome=authOutcome(await ns.dnet.authenticate(target,answer));
