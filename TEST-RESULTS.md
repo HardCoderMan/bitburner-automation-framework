@@ -1,3 +1,11 @@
+# RC.141 Cloud recovery and measured income — 2026-12-11 15:24
+
+RC.141 15:24:47 follow-up: ownership PASS, 95 rooted hosts, 20 targets, no other scripts, 340 observed/4649 planned within 6400, 25/25 Cloud hosts active (16 batch parents, 9 starters), 315 batch children, 90.49% RAM, 12,855 GB free. Earlier 14:37 FAIL and global mutation deferral ended after worker-21 upgrade; current recovery verified without manual intervention reported, precise orphan cause not established. Fleet-wide fail-closed guard unchanged. Home Share refill and exact remote contention/restoration evidence remain pending.
+
+RC.141 completed 14:37:35–14:42:35 income window: global hacking $1.039b ($3.464m/s), sampled Cloud $1.032b (99.34% of global), batch $1.031b ($3.437m/s), starter $1.260m, Hacknet gross $9.591k, cash +$254.487m, liquid wealth +$254.462m. Two Cloud upgrades cost $784.796m in this window; ownership block and fleet changes confound attribution. Positive batch throughput and net cash verified; no matched optimization/ROI claim. Hourly rates are extrapolations, sample reconciliation plausible only.
+
+No new gate closure, runtime or policy changes. Counts remain 12 complete / 14 partial.
+
 # RC.141 live faction acceptance — 2026-12-11 02:35–02:37
 
 Installed 3 changed/0 added, source committed and saved profile Supervisor resumed (PID 35013). Darknet respected maintenance lock during update.
