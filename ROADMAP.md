@@ -1,5 +1,9 @@
 # Current roadmap — RC.147 candidate
 
+**Delivery queue: 12 accepted / 13 acceptance-ready candidates / 1 known functional gap (Darknet, gate 6).** Acceptance-ready means the existing implementation is available to exercise the remaining documented criterion, not that every original requirement has been independently audited or passed. The original 12 complete / 14 partial gate ledger is unchanged. Freeze speculative feature/diagnostic churn; remaining review and any fixes must address a specific failed criterion or a concrete unmet requirement.
+
+[Consolidated delivery queue](Docs/REMAINING-ACCEPTANCE.md#consolidated-delivery-queue--rc147).
+
 Current 26-gate status: **12 complete / 14 partial / 0 open**. See the [current closure matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc147-candidate). RC.141 is owner-observed installed; faction gate 9 accepted in recorded scope; IPvGO gate 7 complete in tested scope and automatic augmentation purchase verified; live Cloud 25/25, 93.42% RAM and ownership PASS, normal-host automatic backdoors and tracked cross-faction switch verified; successful Cloud upgrade and negative cash-change rendering are recorded, and actual placement quotes show the Faction Advice broker has no Home RAM advantage; RC.100 current-account update, fallback ownership/income, initial chart checkpoint and single unexpected Supervisor exit recovery are evidenced. Previous 8/16/32 GB, solver coverage and rollback acceptance are retained. The historical sections below are not the current work list.
 
 ## Closure-focused work groups
