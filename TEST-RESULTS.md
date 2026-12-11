@@ -1,3 +1,7 @@
+# RC.146 advanced admission candidate
+
+RC.146 centralizes existing maintenance mutation admission in the shared advanced entry guard, before touching feature APIs; read-only checks retain the existing maintenance policy. Real full/narrow entrypoint regression matrix covers nine entrypoints across locked/unknown capability, maintenance, augmentation lock, competing manager and read-only maintenance preview (54 scenarios). No new action permissions or automatic profile changes. Unlocked live outcomes and comparative strategies remain pending; tests are simulated Netscript observations, not live evidence.
+
 # RC.145 income window evidence candidate
 
 RC.145 adds read-only per-sample income-window evidence: canonical Cloud host/RAM/managed allocation signatures (excluding transient batch children), hacking level and reset epoch; distinguishes unavailable, changed reset, changed fleet, changed skill and sampled stable. Reports start/end signatures and change counts alongside actual income/expense counters. Unknown/mixed ownership is not certified. No automatic comparison claim, policy change, new purchase, or mutation; equal sampled signatures alone cannot prove attributable ROI or control unobserved events. Live matched windows remain pending.
