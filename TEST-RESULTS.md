@@ -1,3 +1,7 @@
+# RC.148 number puzzle candidate
+
+RC.148 adds bounded interactive numeric gameplay for AccountsManager_4.2 and BellaCuore range puzzles using v3.0.2 in-game directional feedback; at most one interactive target and ten guesses per explorer pass, with exact model/metadata rechecks, cancellation, and ambiguity deferral. Unique EuroZone country clues and near-integer fractional-base OctantVoxel clues supported. Source: game v3.0.2 ServerGenerator.ts, authentication.ts and NetscriptFunctions/Darknet.ts. This adds the in-game feedback API to explorer RAM cost; existing RAM admission remains and actual RAM must be verified. Other unsupported interactive models remain open, no scope waiver or gate closure.
+
 # RC.147 stock and callback candidate
 
 RC.147 stops paper simulation before a new tick if its checkpoint was externally changed. Augmentation resume refuses conflicting active profiles, revalidates exclusive automation ownership and exact intent/profile after awaited writes and before spawning, including package/bootstrap conflicts. Callback remains one-shot: if final checks fail after consuming intent, inspect and start manually; no automatic replay. Entry-point tests exercise paper resume/conflict, exact callback launch, conflicting profile, concurrent maintenance, and read-only progression with changing epoch. No new reset, transition or live trade permission. Live outcomes remain pending.
