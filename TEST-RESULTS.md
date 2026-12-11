@@ -1,3 +1,9 @@
+# RC.141 Home Share refill — 2026-12-11
+
+RC.141 live Home Share refill PASS: 512 GB Home, read-only preview 97 threads; owner killed only tagged Share worker PID 18197; RAM fell to 53.15 GB used / 458.85 GB free. Share Manager independently relaunched tagged worker PID 18357; RAM returned to 445.15 GB used / 66.85 GB free (86.94%), 392 GB restored. Supervisor, Scheduler, Watchdog, Batch, Telemetry and Share Manager PIDs 1–6 unchanged. Manual worker-stop recovery verified; not a controlled periodic-job contention or remote broker restoration test.
+
+Gate counts remain 12 complete / 14 partial. No runtime or policy change.
+
 # RC.141 Cloud recovery and measured income — 2026-12-11 15:24
 
 RC.141 15:24:47 follow-up: ownership PASS, 95 rooted hosts, 20 targets, no other scripts, 340 observed/4649 planned within 6400, 25/25 Cloud hosts active (16 batch parents, 9 starters), 315 batch children, 90.49% RAM, 12,855 GB free. Earlier 14:37 FAIL and global mutation deferral ended after worker-21 upgrade; current recovery verified without manual intervention reported, precise orphan cause not established. Fleet-wide fail-closed guard unchanged. Home Share refill and exact remote contention/restoration evidence remain pending.
