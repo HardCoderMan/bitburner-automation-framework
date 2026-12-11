@@ -13,22 +13,23 @@ This is a finite work queue, not a replacement contract. Gate counts do not chan
 | 16 | Authorized actual BitNode transition; do not reset the current save just for a checklist. |
 | 18 | Deliberate-stop maintenance isolation, retry exhaustion and low-RAM admission. Unexpected Supervisor exit already passed. |
 
-## Development versus live acceptance (RC.146)
+## Consolidated delivery queue — RC.147
 
-No incremental game updates during development. Preserve the 26 original gates; classify remaining work separately from accepted closure.
+**Delivery queue: 12 accepted / 13 acceptance-ready candidates / 1 known functional gap (Darknet, gate 6).** Acceptance-ready means the existing implementation is available to exercise the remaining documented criterion, not that every original requirement has been independently audited or passed. The original 12 complete / 14 partial gate ledger is unchanged. Freeze speculative feature/diagnostic churn; remaining review and any fixes must address a specific failed criterion or a concrete unmet requirement.
 
-| Gates | Development / automated evidence remaining | Deferred live acceptance |
+| Gates | Delivery disposition | Remaining acceptance |
 |---|---|---|
-| 1, 3 | Review exact reclaim/restoration and contended-admission regression paths; avoid adding diagnostics without a concrete missing criterion | Actual competing jobs, broker restoration and broader arbitration |
-| 2, 4 | Review sampled comparison and actual investment/return attribution; preserve existing policy guards | Comparable windows, partial-wave and fleet-replacement evidence |
-| 6 | Shared game-note bank implemented RC.144; remaining interactive model coverage and integration review | Shared-note use, graph/cooldown/restart scenarios |
-| 8 | RC.147 paper resume/conflict entrypoint tests added; live intent recovery already implemented | Paper resume/conflict and authorized live order results |
-| 10 | RC.147 callback ownership and exact checkpoint tests added; policy reset still requires explicit live authorization | Authorized actual policy reset |
-| 11–15 | RC.146 common admission entrypoint matrix; review per-module action/outcome and strategy coverage | Unlocked API actions and applicable strategy comparisons |
-| 16 | RC.147 actual read-only progression entrypoint epoch tests; no automatic transition implemented or authorized | Separately authorized actual BitNode transition |
-| 18 | Existing watchdog fault tests; RC.147 callback maintenance exclusion tested | Disposable-save controlled fault cases |
+| 5, 7, 9, 17, 19–26 | Accepted (12) | No repeat without regression |
+| 1, 3 | Acceptance-ready (2) | Actual contended admission, exact remote restoration and shared arbitration within authorized modes |
+| 2, 4 | Acceptance-ready (2) | Actual attributable ROI, matched HWGW comparison and controlled partial-wave/replacement cases |
+| 8 | Acceptance-ready (1) | Paper resume/conflict and authorized live trading/recovery |
+| 10 | Acceptance-ready (1) | Authorized policy reset; manual reset and automatic purchases already observed |
+| 11–15 | Acceptance-ready (5) | Unlocked API action/outcome and applicable strategy acceptance; no forced progression |
+| 16 | Acceptance-ready (1) | Actual authorized manual BitNode transition; do not infer authorization to automate it |
+| 18 | Acceptance-ready (1) | Disposable-save deliberate stop, retry exhaustion and low-RAM recovery |
+| 6 | Known functional gap (1) | Remaining unsupported interactive game models; shared notes implemented in RC.144, live use/restart pending |
 
-No gate count is changed by this classification. Do not repeat accepted baselines, force a reset or enable additional spending/trading to obtain evidence. Once the remaining development review is done, deploy one reviewed immutable SHA and perform consolidated acceptance.
+Development queue exit criterion: address only the identified Darknet model gap or record explicit owner-approved deferral of unsupported models; do not silently narrow the contract. Then one consolidated immutable-SHA deployment, existing-save read-only and non-destructive checks, isolated unlocked/fault scenarios when available. Fix concrete observed failures, not hypothetical additional features. The reconstructed PROJECT-CONTRACT remains a working draft, except its explicitly owner-approved provisions. If acceptance uncovers missing behavior or a contract discrepancy, reopen the affected item with the exact failed criterion; no claim of Stable or public release approval.
 
 ## Owner release hold
 

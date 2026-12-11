@@ -131,11 +131,15 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 ## Current status (RC.147 candidate)
 
+**Delivery queue: 12 accepted / 13 acceptance-ready candidates / 1 known functional gap (Darknet, gate 6).** Acceptance-ready means the existing implementation is available to exercise the remaining documented criterion, not that every original requirement has been independently audited or passed. The original 12 complete / 14 partial gate ledger is unchanged. Freeze speculative feature/diagnostic churn; remaining review and any fixes must address a specific failed criterion or a concrete unmet requirement.
+
+[Consolidated delivery queue](Docs/REMAINING-ACCEPTANCE.md#consolidated-delivery-queue--rc147).
+
 RC.147 stops paper simulation before a new tick if its checkpoint was externally changed. Augmentation resume refuses conflicting active profiles, revalidates exclusive automation ownership and exact intent/profile after awaited writes and before spawning, including package/bootstrap conflicts. Callback remains one-shot: if final checks fail after consuming intent, inspect and start manually; no automatic replay. Entry-point tests exercise paper resume/conflict, exact callback launch, conflicting profile, concurrent maintenance, and read-only progression with changing epoch. No new reset, transition or live trade permission. Live outcomes remain pending.
 
 RC.146 centralizes existing maintenance mutation admission in the shared advanced entry guard, before touching feature APIs; read-only checks retain the existing maintenance policy. Real full/narrow entrypoint regression matrix covers nine entrypoints across locked/unknown capability, maintenance, augmentation lock, competing manager and read-only maintenance preview (54 scenarios). No new action permissions or automatic profile changes. Unlocked live outcomes and comparative strategies remain pending; tests are simulated Netscript observations, not live evidence.
 
-Development and live acceptance are tracked separately in [remaining acceptance](Docs/REMAINING-ACCEPTANCE.md#development-versus-live-acceptance-rc146).
+Development and live acceptance are tracked separately in [remaining acceptance](Docs/REMAINING-ACCEPTANCE.md#consolidated-delivery-queue--rc147).
 
 RC.145 adds read-only per-sample income-window evidence: canonical Cloud host/RAM/managed allocation signatures (excluding transient batch children), hacking level and reset epoch; distinguishes unavailable, changed reset, changed fleet, changed skill and sampled stable. Reports start/end signatures and change counts alongside actual income/expense counters. Unknown/mixed ownership is not certified. No automatic comparison claim, policy change, new purchase, or mutation; equal sampled signatures alone cannot prove attributable ROI or control unobserved events. Live matched windows remain pending.
 
