@@ -548,3 +548,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.146
 - RC.146 centralizes existing maintenance mutation admission in the shared advanced entry guard, before touching feature APIs; read-only checks retain the existing maintenance policy. Real full/narrow entrypoint regression matrix covers nine entrypoints across locked/unknown capability, maintenance, augmentation lock, competing manager and read-only maintenance preview (54 scenarios). No new action permissions or automatic profile changes. Unlocked live outcomes and comparative strategies remain pending; tests are simulated Netscript observations, not live evidence.
+
+## 1.0.0-rc.147
+- RC.147 stops paper simulation before a new tick if its checkpoint was externally changed. Augmentation resume refuses conflicting active profiles, revalidates exclusive automation ownership and exact intent/profile after awaited writes and before spawning, including package/bootstrap conflicts. Callback remains one-shot: if final checks fail after consuming intent, inspect and start manually; no automatic replay. Entry-point tests exercise paper resume/conflict, exact callback launch, conflicting profile, concurrent maintenance, and read-only progression with changing epoch. No new reset, transition or live trade permission. Live outcomes remain pending.

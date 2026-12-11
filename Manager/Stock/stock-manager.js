@@ -198,6 +198,7 @@ export async function main(ns) {
     let lastMarketNotice=null;
     while (true) {
         if (!pilotAllowed(ns,["stock-manager.js"])) return;
+        if(paper&&ns.read(file)!==paperRaw){moduleOutput(ns,'STOCK')('BLOCKED: paper checkpoint changed before next tick; simulation stopped');return;}
         if (live && !mutationAllowed()) { moduleOutput(ns,'STOCK')("STOCK PAUSED: Safety gate closed"); return; }
         const picks = symbols.map(market).filter(p => Number.isFinite(p.score) && Number.isFinite(p.forecast) && p.forecast>=0 && p.forecast<=1 && Number.isFinite(p.vol) && p.vol>=0 && p.vol<=1 && Number.isFinite(p.ask) && Number.isFinite(p.bid) && p.ask>0 && p.bid>0 && p.bid<=p.ask).sort((a,b)=>b.score-a.score);
         const admission=live?stockAdmission(liveOrderStatus(ns,symbols),symbols.map(position)):{sell:true,buy:true,reason:null};

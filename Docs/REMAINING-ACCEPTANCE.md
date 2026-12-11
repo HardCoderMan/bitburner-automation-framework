@@ -1,4 +1,4 @@
-# Remaining acceptance — RC.146
+# Remaining acceptance — RC.147
 This is a finite work queue, not a replacement contract. Gate counts do not change without evidence or an owner-approved scope change. RC.129 integrated live update verified 57/57 entrypoints, ownership PASS and saved profile resume; 21:32 follow-up confirmed telemetry CHECKPOINT READY (3437 samples), and RC.132 later restored 8/8 basic acceptance with no missing service or pending RAM at sample time. RC.130 targets continuous wait despite a 3-thread preview; automatic manager admission observed at 256 GB (Share RUNNING); RC.132 8/8 basic acceptance and health PASS; exact worker reclaim/restoration trace remains pending. Darknet workers launched on darkweb, FatBit and SmartLamp, and IPvGO completed one Netburners loss with 22 measured decisions. RC.131 scheduled Darknet exploration collected Formulas.exe; cash-saving and Home 128→256 upgrade verified. Comparative strategy, periodic contention and Faction work outcome remain pending. Prior live RC.109 already verifies update/profile resume, ordinary Cloud purchase, resource ownership and signed chart continuity; do not repeat those baseline checks without a relevant regression.
 
 | Gate | Next evidence or bounded remaining work |
@@ -22,11 +22,11 @@ No incremental game updates during development. Preserve the 26 original gates; 
 | 1, 3 | Review exact reclaim/restoration and contended-admission regression paths; avoid adding diagnostics without a concrete missing criterion | Actual competing jobs, broker restoration and broader arbitration |
 | 2, 4 | Review sampled comparison and actual investment/return attribution; preserve existing policy guards | Comparable windows, partial-wave and fleet-replacement evidence |
 | 6 | Shared game-note bank implemented RC.144; remaining interactive model coverage and integration review | Shared-note use, graph/cooldown/restart scenarios |
-| 8 | Review paper checkpoint and live intent recovery regression coverage | Paper resume/conflict and authorized live order results |
-| 10 | Review existing policy-reset admission/callback tests | Authorized actual policy reset |
+| 8 | RC.147 paper resume/conflict entrypoint tests added; live intent recovery already implemented | Paper resume/conflict and authorized live order results |
+| 10 | RC.147 callback ownership and exact checkpoint tests added; policy reset still requires explicit live authorization | Authorized actual policy reset |
 | 11–15 | RC.146 common admission entrypoint matrix; review per-module action/outcome and strategy coverage | Unlocked API actions and applicable strategy comparisons |
-| 16 | Review transition admission and callback contract | Separately authorized actual BitNode transition |
-| 18 | Existing watchdog fault tests; review maintenance and low-RAM paths | Disposable-save controlled fault cases |
+| 16 | RC.147 actual read-only progression entrypoint epoch tests; no automatic transition implemented or authorized | Separately authorized actual BitNode transition |
+| 18 | Existing watchdog fault tests; RC.147 callback maintenance exclusion tested | Disposable-save controlled fault cases |
 
 No gate count is changed by this classification. Do not repeat accepted baselines, force a reset or enable additional spending/trading to obtain evidence. Once the remaining development review is done, deploy one reviewed immutable SHA and perform consolidated acceptance.
 
