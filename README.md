@@ -1,3 +1,11 @@
+# RC.141 live follow-up — 2026-12-11 14:37–15:20
+
+RC.141 live 14:37:29 ownership FAIL: cloud-worker-21 PID 353 unverified batch child; 25 hosts, 15 batch parents, 2 starters, 8 idle hosts, 56.22% RAM, 42,143 GB free, 223 observed/4449 planned processes. Global fleet mutation correctly deferred in 18 warnings from 14:37:41 through 14:46:11; no further warning in supplied log after worker-21 upgrade to 4096 GB. Exact child args/parent identity and post-event audit unavailable; cause and restoration not confirmed. Do not kill/adopt an unverifiable worker or infer successful recovery. Next: fresh performance audit and existing /BAF/income-report.txt; prior 300s window overlapped the ownership block and two Cloud upgrades, so not a controlled comparative benchmark.
+
+RC.141 live 15:19:12 automatic rothman-uni backdoor success and explicit Terminal restored and verified: home; closes previously unobserved restoration trace within already accepted gate 9. 14:46:26 second automatic augmentation purchase verified, Hacknet Node Cache Architecture Neural-Upload from Netburners, $71.677m. 15:08:47 Darknet cache awarded CTK x11 and karma loss -3; Pr0verFl0, PHP 5.4 and AccountsManager_4.2 remained unsupported/deferred. No new gate closure.
+
+Gate counts remain 12 complete / 14 partial. No runtime changes.
+
 # Bitburner Automation Framework (BAF)
 
 **BAF by Soner Taşcı — v1.0.0-rc.141 (release candidate)**
