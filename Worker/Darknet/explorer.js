@@ -67,6 +67,9 @@ export function puzzleAnswer(d){
   case 'FreshInstall_1.0':
    if(["The password is the default password","It's still the default","The default password is set","I never changed the password","It's still the factory settings"].includes(hint))answer=uniqueGameCandidate(['admin','password','0000','12345'],d);
    break;
+  case 'EuroZone Free':
+   if(hint==='My favorite EU country')answer=uniqueGameCandidate(['Austria','Belgium','Bulgaria','Croatia','Republic of Cyprus','Czech Republic','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','Poland','Portugal','Romania','Slovakia','Slovenia','Spain','Sweden'],d);
+   break;
   case 'Laika4':
    if(["It's my dog's name","It's the dog's name","my first dog's name"].includes(hint))answer=uniqueGameCandidate(['fido','spot','rover','max'],d);
    break;
@@ -114,16 +117,72 @@ export function puzzleAnswer(d){
    break;
   }
   case 'OctantVoxel': {
-   const m=/^([0-9]{1,2}),([0-9A-F]{1,32})$/.exec(data);
+   const m=/^([0-9]{1,2}(?:\.[0-9]{1,15})?),([0-9A-G]{1,32}(?:\.[0-9A-G]{1,64})?)$/.exec(data);
    if(!m||hint!=='the password is the base '+m[1]+' number '+m[2]+' in base 10')break;
-   const base=Number(m[1]);if(base<2||base>16)break;
-   let n=0,valid=true;for(const x of m[2]){const digit=parseInt(x,16);if(digit>=base){valid=false;break;}n=n*base+digit;if(!Number.isSafeInteger(n)){valid=false;break;}}
-   if(valid)answer=String(n);break;
+   const base=Number(m[1]);if(base<2||base>17.6)break;
+   if(Number.isInteger(base)&&m[2].includes('.'))break;
+   const [whole,fraction='']=m[2].split('.');let n=0,valid=true;
+   for(let i=0;i<whole.length+fraction.length;i++){const digit=parseInt((whole+fraction)[i],36);if(!Number.isInteger(digit)||digit>=base){valid=false;break;}n+=digit*base**(whole.length-i-1);}
+   const rounded=Math.round(n);
+   if(valid&&Number.isSafeInteger(rounded)&&rounded>0&&Math.abs(n-rounded)<0.001)answer=String(rounded);break;
   }
  }
  if(typeof answer!=='string'||answer.length!==d.passwordLength)return null;
- const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':/^-\d+$/.test(answer)&&d.modelId==='MathML'?'ASCII':null;
+ const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':/^-\d+$/.test(answer)&&d.modelId==='MathML'||d.modelId==='EuroZone Free'&&/^[A-Za-z ]+$/.test(answer)?'ASCII':null;
  return format!==null&&format===d.passwordFormat?answer:null;
+}
+
+// Bounded numeric guessing minigames in Bitburner v3.0.2.
+export const NUMBER_PUZZLE_STEPS=10;
+function romanGameNumber(s){
+ if(s==='nulla')return 0;
+ if(typeof s!=='string'||!s||!/^(M{0,6})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(s))return null;
+ const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0;
+ for(let i=0;i<s.length;i++)n+=v[s[i]]<(v[s[i+1]]??0)?-v[s[i]]:v[s[i]];
+ return n;
+}
+export function numberPuzzleRange(d){
+ if(d?.passwordFormat!=='numeric'||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<1||d.passwordLength>4)return null;
+ let lo=d.passwordLength===1?0:10**(d.passwordLength-1),hi=10**d.passwordLength-1;
+ if(d.modelId==='AccountsManager_4.2'){
+  if(d.passwordHint!=='The password is a number between 0 and '+(hi+1)||d.data!=='')return null;
+ }else if(d.modelId==='BellaCuore'){
+  if(typeof d.data!=='string'||d.data.length>64)return null;
+  const parts=d.data.split(',');if(parts.length!==2||d.passwordHint!=="The password is between '"+parts[0]+"' and '"+parts[1]+"'")return null;
+  const min=romanGameNumber(parts[0]),max=romanGameNumber(parts[1]);if(min===null||max===null||min>max)return null;
+  lo=Math.max(lo,min);hi=Math.min(hi,max);
+ }else return null;
+ return lo<=hi&&hi-lo<1024?{lo,hi}:null;
+}
+export function numberPuzzleDirection(logs,model,guess){
+ if(!Array.isArray(logs)||logs.length>16)return null;
+ const found=new Set();
+ for(const raw of logs){
+  if(typeof raw!=='string'||raw.length>2048)continue;
+  let d;try{d=JSON.parse(raw);}catch{continue;}
+  if(d?.code!==401||d.passwordAttempted!==guess)continue;
+  const direction=model==='AccountsManager_4.2'?(d.data==='Higher'?1:d.data==='Lower'?-1:null):model==='BellaCuore'?(d.data==='PARUM BREVIS'?1:d.data==='ALTUS NIMIS'?-1:null):null;
+  if(direction!==null)found.add(direction);
+ }
+ return found.size===1?[...found][0]:null;
+}
+export async function playNumberPuzzle(ns,target,d,allowed){
+ const range=numberPuzzleRange(d);if(!range)return 'unsupported';
+ let {lo,hi}=range;
+ const same=()=>{if(!allowed())return false;const fresh=ns.dnet.getServerDetails(target);return connectedDetails(fresh)&&fresh.modelId===d.modelId&&fresh.passwordHint===d.passwordHint&&fresh.data===d.data&&fresh.passwordLength===d.passwordLength&&fresh.passwordFormat===d.passwordFormat;};
+ for(let step=0;step<NUMBER_PUZZLE_STEPS&&lo<=hi;step++){
+  if(!same())return 'deferred';
+  const guess=String(Math.floor((lo+hi)/2));
+  const outcome=authOutcome(await ns.dnet.authenticate(target,guess));
+  if(outcome!=='auth-failed')return outcome;
+  if(lo===hi||!same())return 'auth-failed';
+  const feedback=await ns.dnet.heartbleed(target,{peek:true,logsToCapture:16});
+  if(!same()||feedback?.success!==true)return 'deferred';
+  const direction=numberPuzzleDirection(feedback.logs,d.modelId,guess);
+  if(direction===null)return 'deferred';
+  if(direction===1)lo=Number(guess)+1;else hi=Number(guess)-1;
+ }
+ return 'auth-failed';
 }
 
 // Bitburner v3.0.2 generated .data.txt files only (effects/effects.ts).
@@ -357,7 +416,7 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
  if(clueBank&&!clueBank.observe(clues.named))return {status:'graph-unverified'};
  if(depth<=0)return;
  if(clues.named.length||clues.nearby.length||clues.common.length)report('Game note candidates: named '+clues.named.length+' | adjacent '+clues.nearby.length+' | dictionary '+clues.common.length);
- let launched=0,attempted=0;
+ let launched=0,attempted=0,interactiveUsed=false;
  const seen=new Set();
  // Darknet edges mutate during an awaited authentication or child visit.
  // Re-probe at every selection, retaining the local per-pass attempt fence.
@@ -372,13 +431,19 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!allowed())break;
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
-    // One candidate per target/pass, deterministic answer first; otherwise
-    // use only bounded notes generated within the Bitburner Darknet.
+    // Deterministic and note-derived answers first; bounded numeric minigame fallback.
     const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round)??clueBank?.candidate(target,d)??null;
-    if(answer===null){report(`${target}: no supported solution or matching game note for ${d.modelId??'unknown'}; deferred`);observation.note?.(target,'unsupported');continue;}
-    if(!allowed())break;
-    const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
-    if(deterministic===null)report(`${target}: game note authentication verified | ${d.modelId??'unknown'}`);
+    let outcome;
+    if(answer===null){
+     if(interactiveUsed||!numberPuzzleRange(d)){report(target+': no supported solution or matching game note for '+(d.modelId??'unknown')+'; deferred');observation.note?.(target,'unsupported');continue;}
+     interactiveUsed=true;outcome=await playNumberPuzzle(ns,target,d,allowed);
+     if(outcome==='ok')report(target+': numeric game puzzle verified | '+d.modelId);
+    }else{
+     if(!allowed())break;
+     outcome=authOutcome(await ns.dnet.authenticate(target,answer));
+     if(outcome==='ok'&&deterministic===null)report(target+': game note authentication verified | '+(d.modelId??'unknown'));
+    }
+    if(outcome!=='ok'){report(target+': '+outcome);observation.note?.(target,outcome);continue;}
    }
    if(!allowed())break;
    const beforeCopy=ns.dnet.getServerDetails(target);

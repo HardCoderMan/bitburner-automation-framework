@@ -1,6 +1,6 @@
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.147 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.148 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -129,7 +129,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.147 candidate)
+## Current status (RC.148 candidate)
+
+RC.148 adds bounded interactive numeric gameplay for AccountsManager_4.2 and BellaCuore range puzzles using v3.0.2 in-game directional feedback; at most one interactive target and ten guesses per explorer pass, with exact model/metadata rechecks, cancellation, and ambiguity deferral. Unique EuroZone country clues and near-integer fractional-base OctantVoxel clues supported. Source: game v3.0.2 ServerGenerator.ts, authentication.ts and NetscriptFunctions/Darknet.ts. This adds the in-game feedback API to explorer RAM cost; existing RAM admission remains and actual RAM must be verified. Other unsupported interactive models remain open, no scope waiver or gate closure.
 
 **Delivery queue: 12 accepted / 13 acceptance-ready candidates / 1 known functional gap (Darknet, gate 6).** Acceptance-ready means the existing implementation is available to exercise the remaining documented criterion, not that every original requirement has been independently audited or passed. The original 12 complete / 14 partial gate ledger is unchanged. Freeze speculative feature/diagnostic churn; remaining review and any fixes must address a specific failed criterion or a concrete unmet requirement.
 
@@ -303,7 +305,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc147-candidate).
+- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc148-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.
