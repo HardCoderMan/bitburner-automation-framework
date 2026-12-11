@@ -137,7 +137,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.142 candidate)
+## Current status (RC.143 candidate)
+
+RC.142 owner live 2026-12-11 15:53–15:54: installed 3 files and resumed saved-profile Supervisor PID 24304; explicit depth-2 watch completed 3/3 passes at 15:54:09, :29 and :48, each reporting 4 observed hosts including home; 6 distinct observed hosts across the three passes. Read-only check between passes showed active checkpoint, ready, complete graph, rotation 78, 1 launched Home visit; no authentication or cache action by check. Successful graph exchange and repeated bounded rotation verified; not evidence of cross-branch collision prevention, interrupted restart or note-derived access. RC.143 distinguishes valid read-only check/hints invocations from exploration owners, preserving conflict handling for all mutating and malformed invocations. Potential concurrent diagnostic interruption identified by code review, not reproduced by owner. Central clue exchange and unsupported interactive models remain open.
 
 RC.141 live 15:48:13 read-only probe found darkweb / ZeroLogon; no caches opened. RC.142 adds reset-scoped last bounded graph summary (count of observed hosts, including attempted/deferred hosts and Home, not full network coverage or authenticated host count), exposes pass readiness and Home visit outcomes in read-only --check, and reports successful local game-note authentication without candidate values. No changes to exploration depth, timing, auth selection, permissions or cache policy. Live graph/restart evidence, central clue exchange and remaining interactive models still pending.
 
@@ -285,7 +287,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc142-candidate).
+- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc143-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.
