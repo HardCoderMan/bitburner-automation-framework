@@ -8,7 +8,7 @@ Gate counts remain 12 complete / 14 partial. No runtime changes.
 
 # Bitburner Automation Framework (BAF)
 
-**BAF by Soner Taşcı — v1.0.0-rc.141 (release candidate)**
+**BAF by Soner Taşcı — v1.0.0-rc.142 (release candidate)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) · [Star / Watch / Fork on GitHub](https://github.com/sonertasci/bitburner-automation-framework) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -137,7 +137,9 @@ Read-only commands: `baf progression`, `baf infiltration`, `baf darknet --check`
 
 `Core/`, `Manager/`, `Booster/`, `Worker/`, `Analyzer/`, `Tools/`, `Tests/`, `Docs/` retain their existing casing and canonical paths. BAF is licensed under the [MIT License](LICENSE), copyright Soner Taşcı. Third-party rights and game assets are not granted by this license.
 
-## Current status (RC.141 candidate)
+## Current status (RC.142 candidate)
+
+RC.141 live 15:48:13 read-only probe found darkweb / ZeroLogon; no caches opened. RC.142 adds reset-scoped last bounded graph summary (count of observed hosts, including attempted/deferred hosts and Home, not full network coverage or authenticated host count), exposes pass readiness and Home visit outcomes in read-only --check, and reports successful local game-note authentication without candidate values. No changes to exploration depth, timing, auth selection, permissions or cache policy. Live graph/restart evidence, central clue exchange and remaining interactive models still pending.
 
 RC.141 live Home Share refill PASS: 512 GB Home, read-only preview 97 threads; owner killed only tagged Share worker PID 18197; RAM fell to 53.15 GB used / 458.85 GB free. Share Manager independently relaunched tagged worker PID 18357; RAM returned to 445.15 GB used / 66.85 GB free (86.94%), 392 GB restored. Supervisor, Scheduler, Watchdog, Batch, Telemetry and Share Manager PIDs 1–6 unchanged. Manual worker-stop recovery verified; not a controlled periodic-job contention or remote broker restoration test.
 
@@ -283,7 +285,7 @@ RC.79 live Logs and investment histories accepted by owner. Tool-only updater co
 
 RC.79 adds a read-only Logs tab, individual process log navigation, and bounded reset-scoped investment histories in Cloud/Hacknet. Logs are polled for the selected process only; recent process retention is game-limited. History starts at RC.79, records successful operations, and may omit interrupted passes. No purchase policy or profile changes.
 
-- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc141-candidate).
+- **12 complete / 14 partial / 0 open** across the existing 26 work gates. See the [current matrix](Docs/FINAL-CLOSURE.md#current-owner-facing-status--rc142-candidate).
 - RC.15–16: actual 30-type contract acceptance and source rollback/reapply; RC.17–19: managed resource ownership, four Booster modes, measured reports and interruption recovery; RC.20–21: UI, Help and fresh resource admission safeguards.
 - RC.21 live: seven changed files, saved profile resumed, 8/8 acceptance, 96 rooted hosts, 28 targets, 4,570/6,400 observed cloud processes and 6,397 allocated parent slots. No observed ownership conflict. This does not establish throughput improvement or exercise all opt-in purchase paths.
 - General RAM/cash arbitration, comparative HWGW/ROI, advanced/unlocked modules and new recovery/reset paths remain open; previously accepted 8/16/32 GB and UI scenarios are not automatically reopened. Infiltration gameplay remains manual. No Stable claim.

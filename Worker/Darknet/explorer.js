@@ -319,10 +319,11 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!d.hasSession){
     // One candidate per target/pass, deterministic answer first; otherwise
     // use only bounded notes generated within the Bitburner Darknet.
-    const answer=puzzleAnswer(d)??gameClueCandidate(clues,target,d,round);
+    const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round);
     if(answer===null){report(`${target}: no supported solution or matching game note for ${d.modelId??'unknown'}; deferred`);observation.note?.(target,'unsupported');continue;}
     if(!allowed())break;
     const result=await ns.dnet.authenticate(target,answer);const outcome=authOutcome(result);if(outcome!=='ok'){report(`${target}: ${outcome}`);observation.note?.(target,outcome);continue;}
+    if(deterministic===null)report(`${target}: game note authentication verified | ${d.modelId??'unknown'}`);
    }
    if(!allowed())break;
    const beforeCopy=ns.dnet.getServerDetails(target);

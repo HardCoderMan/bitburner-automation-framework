@@ -1,3 +1,7 @@
+# RC.142 Darknet diagnostics candidate
+
+RC.141 live 15:48:13 read-only probe found darkweb / ZeroLogon; no caches opened. RC.142 adds reset-scoped last bounded graph summary (count of observed hosts, including attempted/deferred hosts and Home, not full network coverage or authenticated host count), exposes pass readiness and Home visit outcomes in read-only --check, and reports successful local game-note authentication without candidate values. No changes to exploration depth, timing, auth selection, permissions or cache policy. Live graph/restart evidence, central clue exchange and remaining interactive models still pending.
+
 # RC.141 Home Share refill — 2026-12-11
 
 RC.141 live Home Share refill PASS: 512 GB Home, read-only preview 97 threads; owner killed only tagged Share worker PID 18197; RAM fell to 53.15 GB used / 458.85 GB free. Share Manager independently relaunched tagged worker PID 18357; RAM returned to 445.15 GB used / 66.85 GB free (86.94%), 392 GB restored. Supervisor, Scheduler, Watchdog, Batch, Telemetry and Share Manager PIDs 1–6 unchanged. Manual worker-stop recovery verified; not a controlled periodic-job contention or remote broker restoration test.

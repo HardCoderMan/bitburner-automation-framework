@@ -533,3 +533,6 @@ RC.60 recovery hardening: retain pending schedule checkpoints on persistence fai
 
 ## 1.0.0-rc.141
 - RC.140 live 02:30:55 tracked Slum Snakes field work, auto work/switch enabled, Neural Wit Amplifier target deficit 2815.33 REP; 02:31:04 zero eligible normal backdoors; config preferredAugmentations empty. RC.141 adds read-only `baf faction --priority-check [exact augmentation name]` using the same selection and work-retention functions (no config/work change), and logs verified terminal restoration only after actual movement. Explicit configured priority behavior and future eligible backdoor restoration live evidence remain pending; do not force reset or change policy.
+
+## 1.0.0-rc.142
+- RC.141 live 15:48:13 read-only probe found darkweb / ZeroLogon; no caches opened. RC.142 adds reset-scoped last bounded graph summary (count of observed hosts, including attempted/deferred hosts and Home, not full network coverage or authenticated host count), exposes pass readiness and Home visit outcomes in read-only --check, and reports successful local game-note authentication without candidate values. No changes to exploration depth, timing, auth selection, permissions or cache policy. Live graph/restart evidence, central clue exchange and remaining interactive models still pending.
