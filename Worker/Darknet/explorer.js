@@ -19,7 +19,7 @@ export function sessionReady(details){return connectedDetails(details)&&details.
 // Parse only the arithmetic grammar; never evaluate the clue as JavaScript.
 // Accept exact safe-integer intermediate results only, avoiding game parser
 // rounding and scientific-notation differences.
-export function gameArithmetic(raw){
+export function gameArithmetic(raw,allowFraction=false){
  if(typeof raw!=='string'||raw.length>512)return null;
  const s=raw.replaceAll('ҳ','*').replaceAll('÷','/').replaceAll('➕','+').replaceAll('➖','-').trim();
  if(!s||!/^[0-9 +*/()\-]+$/.test(s))return null;
@@ -28,7 +28,7 @@ export function gameArithmetic(raw){
  const apply=(a,b,op)=>{
   if(a===null||b===null||op==='/'&&b===0)return null;
   const n=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
-  return Number.isSafeInteger(n)?n:null;
+  return (allowFraction?Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER:Number.isSafeInteger(n))?n:null;
  };
  function atom(depth){
   if(depth>12)return null;
@@ -104,7 +104,7 @@ export function puzzleAnswer(d){
    answer=String(last);break;
   }
   case 'MathML':
-   if(hint==='The password is the evaluation of this expression')answer=gameArithmetic(data);
+   if(hint==='The password is the evaluation of this expression')answer=gameArithmetic(data,true);
    break;
   case 'OrdoXenos': {
    const parts=data.split(';');if(parts.length!==2)break;
@@ -128,7 +128,7 @@ export function puzzleAnswer(d){
   }
  }
  if(typeof answer!=='string'||answer.length!==d.passwordLength)return null;
- const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':/^-\d+$/.test(answer)&&d.modelId==='MathML'||d.modelId==='EuroZone Free'&&/^[A-Za-z ]+$/.test(answer)?'ASCII':null;
+ const format=/^[0-9]+$/.test(answer)?'numeric':/^[A-Za-z]+$/.test(answer)?'alphabetic':/^[A-Za-z0-9]+$/.test(answer)?'alphanumeric':/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/.test(answer)&&d.modelId==='MathML'||d.modelId==='EuroZone Free'&&/^[A-Za-z ]+$/.test(answer)?'ASCII':null;
  return format!==null&&format===d.passwordFormat?answer:null;
 }
 
@@ -317,6 +317,108 @@ export async function playFiniteGamePuzzle(ns,target,d,allowed,round=0){
   if(!values.length)return 'deferred';
  }
  return 'deferred';
+}
+
+// Special game models, only in the simulated Bitburner network.
+export const LAB_MOVE_LIMIT=128;
+const LAB_DIRS=[['north',0,-2],['east',2,0],['south',0,2],['west',-2,0]];
+const validLabCoords=a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=4096&&n%2===1);
+export function labView(data,coords){
+ if(typeof data!=='string'||!validLabCoords(coords))return null;
+ const rows=data.split('\n');
+ if(rows.length!==3||rows.some(row=>row.length!==3||!/^[ █@]{3}$/.test(row))||rows[1][1]!=='@')return null;
+ return {coords,north:rows[0][1]===' ',east:rows[1][2]===' ',south:rows[2][1]===' ',west:rows[1][0]===' '};
+}
+function validLabReport(view){return view?.success===true&&validLabCoords(view.coords)&&LAB_DIRS.every(([name])=>typeof view[name]==='boolean');}
+export function labStep(view,visited,stack){
+ if(!validLabCoords(view?.coords)||!LAB_DIRS.every(([name])=>typeof view[name]==='boolean'))return null;
+ const [x,y]=view.coords;
+ const options=LAB_DIRS.filter(([name,dx,dy])=>view[name]&&validLabCoords([x+dx,y+dy])).map(([name,dx,dy])=>({name,coords:[x+dx,y+dy]}));
+ const forward=options.find(o=>!visited.has(o.coords.join(',')));
+ if(forward)return {...forward,back:false};
+ const previous=stack.at(-1);
+ const back=previous&&options.find(o=>o.coords[0]===previous[0]&&o.coords[1]===previous[1]);
+ return back?{...back,back:true}:null;
+}
+export async function playLabyrinth(ns,target,d,allowed){
+ if(d?.modelId!=='(The Labyrinth)'||!ns.dnet.isDarknetServer(ns.getHostname()))return 'unsupported';
+ const same=()=>allowed()&&(()=>{const x=ns.dnet.getServerDetails(target);return connectedDetails(x)&&x.modelId===d.modelId&&x.depth===d.depth&&x.passwordHint===d.passwordHint;})();
+ if(!same())return 'deferred';
+ let view=await ns.dnet.labreport();
+ if(!same()||!validLabReport(view))return 'deferred';
+ const visited=new Set([view.coords.join(',')]),stack=[];
+ for(let i=0;i<LAB_MOVE_LIMIT;i++){
+  if(!same())return 'deferred';
+  const step=labStep(view,visited,stack);
+  if(!step)return 'deferred';
+  const result=await ns.dnet.authenticate(target,'go '+step.name);
+  if(!same())return 'deferred';
+  if(result?.success===true)return sessionReady(ns.dnet.getServerDetails(target))?'ok':'session-lost';
+  if([351,404,408,503].includes(result?.code))return authOutcome(result);
+  if(result?.code!==401||result.message!=='You have moved to '+step.coords.join(',')+'.')return 'deferred';
+  const fresh=labView(result.data,step.coords);if(!fresh)return 'deferred';
+  if(step.back)stack.pop();else stack.push(view.coords);
+  visited.add(step.coords.join(','));view=fresh;
+ }
+ return 'deferred';
+}
+export function specialGamePlan(d){
+ if(!d||!Number.isSafeInteger(d.passwordLength)||d.passwordLength<1||d.passwordLength>64)return null;
+ if(d.modelId==='Pr0verFl0'&&d.passwordLength>=4&&d.passwordLength<=7&&['numeric','alphabetic','alphanumeric'].includes(d.passwordFormat)&&d.passwordHint==='Warning: password buffer is '+d.passwordLength+' bytes')return 'buffer-game';
+ if(d.modelId==='OpenWebAccessPoint'&&d.passwordHint==="(I'm busy browsing social media at the cafe)"&&d.passwordLength<=10&&['numeric','alphabetic','alphanumeric'].includes(d.passwordFormat))return 'packet-game';
+ if(d.modelId==='NIL'&&d.passwordHint==="you are one who's'nt authorized"&&d.passwordFormat==='numeric'&&d.passwordLength>=4&&d.passwordLength<=15)return 'position-game';
+ return null;
+}
+// Only the exact synthetic login announcement from packetSniffing.ts.
+// Do not scan arbitrary files, network traffic, unrelated logs or prefixes.
+export function gamePacketClue(logs,d){
+ if(!Array.isArray(logs)||logs.length>16)return null;
+ const matches=new Set();
+ for(const row of logs){
+  if(typeof row!=='string'||row.length>256)continue;
+  const m=/^Logging in with passcode: ([A-Za-z0-9]{1,10}) \.\.\.$/.exec(row);
+  if(m&&m[1].length===d.passwordLength&&gameFormat(m[1])===d.passwordFormat)matches.add(m[1]);
+ }
+ return matches.size===1?[...matches][0]:null;
+}
+export async function playSpecialGamePuzzle(ns,target,d,allowed){
+ const kind=specialGamePlan(d);if(!kind)return 'unsupported';
+ const same=()=>allowed()&&(()=>{const fresh=ns.dnet.getServerDetails(target);return connectedDetails(fresh)&&fresh.modelId===d.modelId&&fresh.passwordHint===d.passwordHint&&fresh.data===d.data&&fresh.passwordLength===d.passwordLength&&fresh.passwordFormat===d.passwordFormat;})();
+ if(!same())return 'deferred';
+ if(kind==='buffer-game'){
+  // v3.0.2 simulated two equal text fields; not a real memory operation.
+  const move='■'.repeat(d.passwordLength*2);
+  return authOutcome(await ns.dnet.authenticate(target,move));
+ }
+ if(kind==='packet-game'){
+  const feedback=await ns.dnet.heartbleed(target,{peek:true,logsToCapture:16});
+  if(!same()||feedback?.success!==true)return 'deferred';
+  const answer=gamePacketClue(feedback.logs,d);
+  return answer===null?'deferred':authOutcome(await ns.dnet.authenticate(target,answer));
+ }
+ // Numeric position-matching puzzle: nine game feedback rounds at most,
+ // followed by a final game answer. No search over arbitrary strings.
+ const positions=Array(d.passwordLength).fill(null);
+ for(let digit=0;digit<9;digit++){
+  if(!same())return 'deferred';
+  const guess=String(digit).repeat(d.passwordLength);
+  const result=await ns.dnet.authenticate(target,guess),outcome=authOutcome(result);
+  if(outcome!=='auth-failed')return outcome;
+  if(result?.code!==401||!same())return 'deferred';
+  const feedback=await ns.dnet.heartbleed(target,{peek:true,logsToCapture:16});
+  if(!same()||feedback?.success!==true)return 'deferred';
+  const score=finiteGameFeedback(feedback.logs,'positions',guess,d.passwordLength,d.data);
+  if(score===null)return 'deferred';
+  const rows=score.split(',');
+  for(let i=0;i<rows.length;i++)if(rows[i]==='yes'){
+   if(positions[i]!==null&&positions[i]!==String(digit))return 'deferred';
+   positions[i]=String(digit);
+  }
+  if(positions.every(x=>x!==null))break;
+ }
+ const answer=positions.map(x=>x??'9').join('');
+ if(answer[0]==='0'||!same())return 'deferred';
+ return authOutcome(await ns.dnet.authenticate(target,answer));
 }
 
 // Bitburner v3.0.2 generated .data.txt files only (effects/effects.ts).
@@ -566,12 +668,12 @@ export async function explore(ns,{depth=2,trail=[],deadline=Date.now()+180000,ro
    if(!connectedDetails(d)){observation.note?.(target,'disconnected');continue;}
    if(!d.hasSession){
     // Deterministic and note-derived answers first; bounded numeric minigame fallback.
-    const deterministic=puzzleAnswer(d),answer=deterministic??gameClueCandidate(clues,target,d,round)??clueBank?.candidate(target,d)??null;
+    const maze=d.modelId==='(The Labyrinth)',deterministic=maze?null:puzzleAnswer(d),answer=maze?null:deterministic??gameClueCandidate(clues,target,d,round)??clueBank?.candidate(target,d)??null;
     let outcome;
     if(answer===null){
-     const numberRange=numberPuzzleRange(d),finite=numberRange?null:finiteGamePlan(d);
-     if(interactiveUsed||!numberRange&&!finite){report(target+': no supported solution or matching game note for '+(d.modelId??'unknown')+'; deferred');observation.note?.(target,'unsupported');continue;}
-     interactiveUsed=true;outcome=numberRange?await playNumberPuzzle(ns,target,d,allowed):await playFiniteGamePuzzle(ns,target,d,allowed,round);
+     const numberRange=numberPuzzleRange(d),special=specialGamePlan(d),finite=numberRange||special||maze?null:finiteGamePlan(d);
+     if(interactiveUsed||!numberRange&&!finite&&!special&&!maze){report(target+': no supported solution or matching game note for '+(d.modelId??'unknown')+'; deferred');observation.note?.(target,'unsupported');continue;}
+     interactiveUsed=true;outcome=maze?await playLabyrinth(ns,target,d,allowed):special?await playSpecialGamePuzzle(ns,target,d,allowed):numberRange?await playNumberPuzzle(ns,target,d,allowed):await playFiniteGamePuzzle(ns,target,d,allowed,round);
      if(outcome==='ok')report(target+': bounded game puzzle verified | '+d.modelId);
     }else{
      if(!allowed())break;
