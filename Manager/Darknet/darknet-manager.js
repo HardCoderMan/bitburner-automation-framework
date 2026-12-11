@@ -18,6 +18,13 @@ export function nextDarknetRound(record){
 
 export const DARKNET_PASS_KEY='darknet-pass';
 export const DARKNET_PASS_MS=180000;
+export const DARKNET_GRAPH_KEY='darknet-graph-summary';
+export function graphSummary(record,now=Date.now()){
+ if(['missing','stale'].includes(record.status))return {status:record.status};
+ const d=record.data;
+ if(record.status!=='active'||!d||!Number.isSafeInteger(d.at)||d.at<0||d.at>now||!Number.isSafeInteger(d.hosts)||d.hosts<1||d.hosts>256||!Number.isSafeInteger(d.round)||d.round<0||d.round>1000||!['complete','incomplete'].includes(d.status))return {status:'unknown'};
+ return {status:d.status,at:d.at,hosts:d.hosts,round:d.round};
+}
 // A reset-scoped write-ahead pass barrier prevents immediate replay after a
 // killed manager. A pending direct child is identified by the exact launch
 // arguments, not merely its filename. Unknown inventory is not proof of exit.
@@ -37,7 +44,7 @@ export function darknetPassReadiness(record,now,processes){
  }
  return d.status==='complete'||now>=d.deadline?{status:'ready'}:{status:'waiting',until:d.deadline};
 }
-export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null,visitLedger=null,saveVisits=null,passJournal=null,graphCoordination=false}={}){
+export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{reserveRound=null,visitLedger=null,saveVisits=null,passJournal=null,graphCoordination=false,saveGraph=null}={}){
  let failures=0,visitsPending=false,pendingChild=null;
  const paused=async()=>{report('Exploration paused by safety lock');if(rounds!==Infinity)return false;await ns.sleep(15000);return true;};
  for(let round=0;round<rounds;round++) {
@@ -57,9 +64,11 @@ export async function watchDarknet(ns,{depth,rounds},report,permitted=()=>true,{
    if(!permitted()){if(!await paused())return;continue;}
    const pass=passJournal?await passJournal.begin():null;
    const observe=pass?{eligible:h=>visitLedger?.eligible(h)??true,note:(h,r)=>visitLedger?.note(h,r),beforeLaunch:(host,args)=>passJournal.stage(pass,host,args),afterExit:()=>passJournal.clearChild(pass)}:visitLedger??{};
-   try{const result=await explore(ns,{depth,round:rotation,...(pass?{deadline:pass.deadline}:{}) ,graph:graphCoordination?new Set(['home']):null},report,permitted,observe);
+   const graph=graphCoordination?new Set(['home']):null;
+   try{const result=await explore(ns,{depth,round:rotation,...(pass?{deadline:pass.deadline}:{}) ,graph},report,permitted,observe);
     if(result?.status==='cleanup-unverified')pendingChild=result.childPid;
     else if(pass&&!pass.child){if(result?.status==='graph-unverified')report('Graph result unavailable; remaining pass deferred');await passJournal.complete(pass);}
+    if(graph&&saveGraph){const status=!result&&permitted()&&(!pass||Date.now()<pass.deadline)?'complete':'incomplete';await saveGraph({at:Date.now(),hosts:graph.size,round:rotation,status});report('Bounded graph '+status+' | '+graph.size+' observed hosts including home');}
    }
    finally{if(saveVisits){visitsPending=true;await saveVisits();visitsPending=false;}}
    failures=0;
@@ -75,6 +84,14 @@ export async function main(ns){
  const host=ns.getHostname(),neighbors=ns.dnet.probe();log.info(`Adjacent Darknet hosts from ${host}: ${neighbors.join(', ')||'none'}`);
  for(const target of neighbors){try{const d=ns.dnet.getServerDetails(target);log.info(`${target}: ${d.isOnline===false?'offline':'discovered'}, depth ${d.depth??'unknown'}, model ${d.modelId??'unknown'}`);if(mode==='--hints')log.info(`${target}: puzzle format ${d.passwordFormat??'unknown'}, length ${d.passwordLength??'unknown'}, hint ${String(d.passwordHint??'none').slice(0,300)}, data ${String(d.data??'none').slice(0,300)}`);}catch(e){log.warn(`${target}: details unavailable`);}}
  if(mode==='--hints')return;
+ if(mode==='--check'&&host==='home'){
+  const pass=readState(ns,DARKNET_PASS_KEY),ready=darknetPassReadiness(pass,Date.now(),h=>ns.ps(h));
+  log.info('Exploration checkpoint: '+pass.status+' | readiness '+ready.status);
+  const summary=graphSummary(readState(ns,DARKNET_GRAPH_KEY));
+  log.info('Last bounded graph: '+summary.status+(summary.hosts===undefined?'':' | '+summary.hosts+' observed hosts including home | rotation '+summary.round+' | age '+Math.floor((Date.now()-summary.at)/1000)+'s'));
+  try{const visits=createVisitLedger(readState(ns,'darknet-visits')).snapshot();const counts=new Map();for(const row of visits)counts.set(row.result,(counts.get(row.result)??0)+1);log.info('Home visit ledger: '+visits.length+' entries'+(counts.size?' | '+[...counts].sort().map(([k,n])=>k+' '+n).join(', '):''));}catch{log.warn('Home visit ledger unavailable');}
+  return log.info('Read-only; no caches opened or authentication attempted');
+ }
  if(mode==='--explore'||mode==='--watch'||mode==='--service'){
   if(host!=='home')return log.warn('Start exploration on home');
   if(ns.ps(host).some(p=>p.pid!==ns.pid&&p.filename.replace(/^\//,'')==='Manager/Darknet/darknet-manager.js'))return log.warn('Exploration already running');
@@ -91,7 +108,7 @@ export async function main(ns){
    async clearChild(pass){pass.child=null;await savePass(pass);},
    async complete(pass){if(pass.child)throw Error('Darknet child not verified');pass.status='complete';await savePass(pass);}
   };
-  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound,visitLedger,saveVisits,passJournal,graphCoordination:true});return log.info('Bounded exploration ended; see per-host results and deferred models');
+  await watchDarknet(ns,options,s=>log.info(s),permitted,{reserveRound,visitLedger,saveVisits,passJournal,graphCoordination:true,saveGraph:d=>writeState(ns,DARKNET_GRAPH_KEY,d)});return log.info('Bounded exploration ended; see per-host results and deferred models');
  }
  if(!ns.dnet.isDarknetServer(host))return log.info('Local collection requires a Darknet host; no caches opened');
  const files=cacheFiles(ns.ls(host));log.info(`${files.length} local caches`);if(mode==='--check')return;
