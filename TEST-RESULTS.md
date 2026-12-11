@@ -1,3 +1,7 @@
+# RC.149 finite game puzzle candidate
+
+RC.149 adds a bounded finite-domain game puzzle engine for ambiguous Laika4/EuroZone country clues, PHP 5.4 permutations and RMS feedback, and small numeric DeepGreen, NIL, RateMyPix.Auth, Factori-Os, BigMo%od, 2G_cellular and one-digit KingOfTheHill. Max 900 candidates, 16 sampled probe candidates plus bounded arithmetic probes, ten attempts, one interactive target per explorer pass, cancellation and unambiguous in-game feedback required. Larger domains, unsupported Pr0verFl0/OpenWebAccessPoint and special Labyrinth gameplay remain deferred; TopPass remains note-driven. No general password search or external network use. Not a complete model guarantee or a live result. No additional API imports beyond RC.148; no deployment or gate closure.
+
 # RC.148 number puzzle candidate
 
 RC.148 adds bounded interactive numeric gameplay for AccountsManager_4.2 and BellaCuore range puzzles using v3.0.2 in-game directional feedback; at most one interactive target and ten guesses per explorer pass, with exact model/metadata rechecks, cancellation, and ambiguity deferral. Unique EuroZone country clues and near-integer fractional-base OctantVoxel clues supported. Source: game v3.0.2 ServerGenerator.ts, authentication.ts and NetscriptFunctions/Darknet.ts. This adds the in-game feedback API to explorer RAM cost; existing RAM admission remains and actual RAM must be verified. Other unsupported interactive models remain open, no scope waiver or gate closure.
