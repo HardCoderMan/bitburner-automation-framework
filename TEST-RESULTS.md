@@ -1,3 +1,7 @@
+# RC.145 income window evidence candidate
+
+RC.145 adds read-only per-sample income-window evidence: canonical Cloud host/RAM/managed allocation signatures (excluding transient batch children), hacking level and reset epoch; distinguishes unavailable, changed reset, changed fleet, changed skill and sampled stable. Reports start/end signatures and change counts alongside actual income/expense counters. Unknown/mixed ownership is not certified. No automatic comparison claim, policy change, new purchase, or mutation; equal sampled signatures alone cannot prove attributable ROI or control unobserved events. Live matched windows remain pending.
+
 # RC.144 game-note sharing candidate
 
 RC.144 adds a reset-scoped shared bank of exact host-named Bitburner-generated game notes only, up to 64 entries, 30-minute expiry, deduplicated and merged through existing verified sequential graph exchange, including leaf discoveries. Valid legacy graph seeds/results remain readable. Conflicting shared clues defer; local adjacent/dictionary clues remain local. Completed bounded passes persist the bank on Home; diagnostics report counts only. Game-only clue values may be present in local state and transient worker arguments/result files; never external credentials or raw values in terminal logging. No additional attempts, depth, cache actions or authorization changes. Live shared-note transfer and use, interrupted restart and unsupported interactive models still pending.

@@ -2,6 +2,41 @@ import {cloudIncomeKind} from '../../Core/Resources/income-worker.js';
 import {createProgress} from '../../Core/UI/progress.js';
 import {clock,timing,duration} from '../../Core/Time/time.js';
 import {moduleOutput} from '../../Core/Logger/legacy-output.js';
+// Parent/starter/normal allocations, not ephemeral HWGW children. Scope
+// signatures describe sampled capacity and configuration, not optimality.
+export function incomeFleetSignature(rows){
+ if(!Array.isArray(rows)||rows.length>256)return null;
+ const names=new Set(),out=[];
+ for(const r of rows){
+  if(typeof r?.host!=='string'||!r.host||names.has(r.host)||!Number.isFinite(r.ram)||r.ram<0||!Array.isArray(r.processes))return null;
+  names.add(r.host);
+  const jobs=[];
+  for(const p of r.processes){
+   const name=String(p.filename).replace(/^\//,'');
+   if(['Worker/Batch/batch-worker.js','batch-worker.js'].includes(name))continue;
+   if(!['Worker/Batch/batch-loop.js','Worker/Hacking/worker.js'].includes(name)||!Array.isArray(p.args)||typeof p.args[0]!=='string'||!Number.isSafeInteger(p.threads)||p.threads<1)return null;
+   if(name==='Worker/Batch/batch-loop.js'){
+    if(p.args.length!==3||p.args[1]!==14||!Number.isSafeInteger(p.args[2])||p.args[2]<1||p.threads!==1)return null;
+   }else if(!['starter','normal'].includes(cloudIncomeKind(p)))return null;
+   jobs.push([name,p.args,p.threads]);
+  }
+  if(jobs.length>1)return null;
+  out.push([r.host,r.ram,jobs]);
+ }
+ return JSON.stringify(out.sort((a,b)=>a[0].localeCompare(b[0])));
+}
+export function createWindowEvidence(){
+ let first=null,last=null,changes=0,unknown=0,samples=0,firstLevel=null,lastLevel=null,skillChanges=0,epoch=null,epochChanged=false;
+ return {observe({signature,level,reset}){
+  samples++;
+  if(typeof signature!=='string'||!Number.isFinite(level)||level<1||typeof reset!=='string'){unknown++;return;}
+  if(first===null){first=signature;firstLevel=level;epoch=reset;}
+  if(last!==null&&last!==signature)changes++;
+  if(lastLevel!==null&&lastLevel!==level)skillChanges++;
+  if(epoch!==reset)epochChanged=true;
+  last=signature;lastLevel=level;
+ },snapshot(){return {status:unknown||samples<2||first===null?'UNAVAILABLE':epochChanged?'RESET_CHANGED':changes?'FLEET_CHANGED':skillChanges?'SKILL_CHANGED':'SAMPLED_STABLE',samples,unknown,changes,skillChanges,firstLevel,lastLevel,epochChanged,first,last,epoch};}};
+}
 /** @param {NS} ns */
 export async function main(ns) {
     ns.disableLog('ALL');
@@ -30,7 +65,11 @@ export async function main(ns) {
     // Only direct hacking workers; never count the supervising loop.
     const seen = new Map(), totals = new Map(), samples = new Map(), modes = new Map();
     const clouds = ns.cloud.getServerNames();
-    const cloudSet = new Set(clouds), targets = new Map();
+    const cloudSet = new Set(clouds), targets = new Map(), evidence=createWindowEvidence();
+    function sampleEvidence(){
+        try{const rows=ns.cloud.getServerNames().map(host=>({host,ram:ns.getServerMaxRam(host),processes:ns.ps(host)}));const r=ns.getResetInfo();const valid=[r.currentNode,r.lastNodeReset,r.lastAugReset].every(Number.isFinite);evidence.observe({signature:incomeFleetSignature(rows),level:ns.getHackingLevel(),reset:valid?JSON.stringify([r.currentNode,r.lastNodeReset,r.lastAugReset]):null});}
+        catch{evidence.observe({signature:null,level:null,reset:null});}
+    }
     function collect(baseline = false) {
         const rows = new Map();
         function add(r, host) {
@@ -72,6 +111,7 @@ export async function main(ns) {
         try { collect(baseline); } catch (e) { cloudError = String(e); }
     }
     safeCollect(true);
+    sampleEvidence();
     const a = snapshot();
     const id = `${a.time}-${ns.pid}`;
     const reportPath='/BAF/income-report.txt';
@@ -85,8 +125,10 @@ export async function main(ns) {
     while (Date.now() - a.time < seconds * 1000) {
         await ns.sleep(Math.min(1000, Math.max(1, seconds * 1000 - (Date.now() - a.time))));
         safeCollect();
+        sampleEvidence();
         progress.report('Measuring income',Math.min(Math.ceil(seconds),Math.floor((Date.now()-a.time)/1000)),Math.ceil(seconds));
     }
+    sampleEvidence();
     const b = snapshot(), elapsed = (b.time - a.time) / 1000;
     const diff = k => Number.isFinite(a.sources[k]) && Number.isFinite(b.sources[k]) ? b.sources[k] - a.sources[k] : NaN;
     const lines = [`INCOME ANALYZER v1.1 | ${elapsed.toFixed(2)}s | ${new Date().toISOString()}`, 'SOURCE | WINDOW | /SEC | /MIN | /HOUR'];
@@ -118,6 +160,12 @@ export async function main(ns) {
         lines.push(`CLOUD/GLOBAL | ${global > 0 ? (100*sum/global).toFixed(2)+'%' : 'N/A'}`);
         lines.push(`RECONCILIATION | ${!Number.isFinite(global) || global < 0 ? 'UNAVAILABLE' : sum > global + Math.max(1, global*0.001) ? 'INVALID: sampled cloud exceeds global; do not use for targeting' : 'PLAUSIBLE ONLY: not an exact ledger'}`);
     }
+    const e=evidence.snapshot();
+    lines.push('', 'WINDOW COMPARABILITY | '+e.status+' | samples '+e.samples+' | unknown '+e.unknown+' | fleet changes '+e.changes+' | skill changes '+e.skillChanges,
+      'HACKING LEVEL | '+(e.firstLevel??'N/A')+' -> '+(e.lastLevel??'N/A'),
+      'RESET EPOCH | '+(e.epoch??'N/A'),
+      'FLEET START | '+(e.first??'N/A'), 'FLEET END | '+(e.last??'N/A'),
+      'Stable sampled signatures are necessary evidence, not proof of equal workload, exact ROI or no between-sample changes. Compare actual start/end signatures and source expenses across windows.');
     lines.push('', 'NOTES: Global counters are authoritative for this window; hourly rates are extrapolations. Cloud sampling counts direct starter, normal and batch hack workers by host/PID and monotonic money counters, not parent loops. Presence samples show a worker is present, not that its current action is hack. Recent history is bounded; missed jobs and boundary effects remain possible. Zero sampled income is not proof of zero actual income. Stock net contribution estimates cash accounting plus liquidation-value change, not realized profit. No processes are modified.');
     const report=`STATUS: COMPLETED\n${header} | Finished: ${clock(b.time,a.time)}\n${lines.join('\n')}`;
     await ns.write('/BAF/income-last-completed.txt',report,'w');
